@@ -1,0 +1,12 @@
+{
+  "schema": "inferint.vision-ocr-candidates/1",
+  "engine": "tesseract.js",
+  "version": "7.0.0",
+  "recommendedIntegrationCandidate": {"engine": "tesseract.js", "version": "6.0.1", "languageData": "fast", "qualified": false, "reason": "Measured integer and float compatibility; v7 float model failed. Product decoder and real-world quality remain unqualified."},
+  "language": "eng",
+  "license": "Apache-2.0",
+  "artifacts": [
+    {"id": "fast", "repo": "tesseract-ocr/tessdata_fast", "revision": "87416418657359cb625c412a48b6e1d6d41c29bd", "directory": "lang", "bytes": 4113088, "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"},
+    {"id": "best", "repo": "tesseract-ocr/tessdata_best", "revision": "e12c65a915945e4c28e237a9b52bc4a8f39a0cec", "directory": "lang-best", "bytes": 15400601, "sha256": "8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba"}
+  ]
+}

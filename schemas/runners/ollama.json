@@ -1,0 +1,209 @@
+{
+  "contractVersion": "harbor.runner-schema/2",
+  "id": "ollama/read-only-v1",
+  "runner": "ollama",
+  "revision": 1,
+  "researched": "2026-10-29",
+  "sources": [
+    "https://docs.ollama.com/api-reference/show-model-details",
+    "https://docs.ollama.com/api/ps",
+    "https://docs.ollama.com/api/openai-compatibility"
+  ],
+  "versionPolicy": {
+    "selection": "Runner-specific response fingerprints plus field/type checks; never port-only",
+    "compatibility": "Schema skeleton; exact installed builds and successful fields are recorded in live validation evidence",
+    "unknownVersion": "Read-only structural probing; no editing authority"
+  },
+  "settings": [
+    {
+      "id": "runner.version",
+      "label": "Server version",
+      "type": "string",
+      "unit": null,
+      "readSource": "version.version",
+      "provenance": "runtime",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "model.loaded",
+      "label": "Loaded in memory",
+      "type": "boolean",
+      "unit": null,
+      "readSource": "running.models[name] membership",
+      "provenance": "runtime",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "context.active",
+      "label": "Active context",
+      "type": "integer",
+      "unit": "tokens",
+      "readSource": "running.models[].context_length",
+      "provenance": "runtime",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "memory.vram",
+      "label": "Model VRAM allocation",
+      "type": "integer",
+      "unit": "bytes",
+      "readSource": "running.models[].size_vram",
+      "provenance": "runtime",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "memory.loaded",
+      "label": "Loaded model size",
+      "type": "integer",
+      "unit": "bytes",
+      "readSource": "running.models[].size",
+      "provenance": "runtime",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "model.quantization",
+      "label": "Model quantization",
+      "type": "string",
+      "unit": null,
+      "readSource": "show.details.quantization_level",
+      "provenance": "model-metadata",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "model.architecture",
+      "label": "Architecture",
+      "type": "string",
+      "unit": null,
+      "readSource": "show.details.family",
+      "provenance": "model-metadata",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "context.model_limit",
+      "label": "Model context metadata",
+      "type": "integer",
+      "unit": "tokens",
+      "readSource": "show.model_info[architecture.context_length]",
+      "provenance": "model-metadata",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "model.capabilities",
+      "label": "Declared capabilities",
+      "type": "array",
+      "unit": null,
+      "readSource": "show.capabilities",
+      "provenance": "model-metadata",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "model.parameters",
+      "label": "Configured model parameters",
+      "type": "string",
+      "unit": null,
+      "readSource": "show.parameters",
+      "provenance": "configuration",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    }
+  ],
+  "unknownPolicy": "No inferred defaults, implicit process ownership or inferred active values. Raw unmapped fields remain evidence.",
+  "validation": {
+    "installedBuild": "0.40.12",
+    "result": "Real inference + read-only metadata + environment approval/dashboard passed on Windows",
+    "evidence": "docs/evidence/four-runners/ollama.json",
+    "scope": "Schema skeleton only; no settings mutation or native Linux validation"
+  },
+  "control": {
+    "contract": "harbor.runner-control/1",
+    "authorization": "Explicit scoped approval, independent of discovery",
+    "scope": "Ollama selected-model unload/load; daemon stays running",
+    "actions": [
+      "reload",
+      "unload",
+      "load"
+    ],
+    "settings": [],
+    "requestSettings": "../control-settings.json",
+    "contextPolicy": "Durable conversation checkpoint; replay history, rebuild KV; no automatic tool replay"
+  }
+}

@@ -1,0 +1,16 @@
+'use strict';
+const crypto=require('node:crypto');
+// A renderer owns the device; the main process requests one bounded frame at a time.
+// A camera grant cannot authorize audio, another window, or an unsolicited frame.
+class CameraAdapter{
+ constructor({window,allowed,push,now=Date.now,onExpired=()=>{}}){Object.assign(this,{window,allowed,push,now,onExpired});this.id=null;this.pending=null;}
+ begin(){this.close();this.id=crypto.randomUUID();this.expires=this.now()+600000;const id=this.id;this.timer=setTimeout(()=>{if(this.id===id){this.close();this.onExpired();}},600000);this.timer.unref?.();return {id,expires:this.expires};}
+ valid(){return !!this.id&&this.now()<this.expires&&this.allowed();}
+ permissionRequest(w,p,d){return w===this.window()?.webContents&&p==='media'&&this.valid()&&d?.isMainFrame===true&&d.requestingUrl===w.getURL()&&Array.isArray(d.mediaTypes)&&d.mediaTypes.length===1&&d.mediaTypes[0]==='video';}
+ permissionCheck(w,p,origin,d){return w===this.window()?.webContents&&p==='media'&&this.valid()&&d?.mediaType==='video'&&d.isMainFrame!==false&&d.requestingUrl===w.getURL();}
+ assert(id){if(!this.valid()||id!==this.id)throw Error('Camera session expired. Start the webcam again.');}
+ observe(signal){signal?.throwIfAborted();this.assert(this.id);if(this.pending)throw Error('A camera frame is already pending');const requestId=crypto.randomUUID(),id=this.id;return new Promise((resolve,reject)=>{const cleanup=()=>signal?.removeEventListener('abort',abort),abort=()=>{if(this.pending?.requestId===requestId){this.pending=null;clearTimeout(timer);cleanup();reject(signal.reason||Error('Camera capture cancelled'));}},timer=setTimeout(()=>{if(this.pending?.requestId===requestId)this.pending=null;cleanup();reject(Error('Camera frame timed out'));},5000);this.pending={id,requestId,resolve,reject,timer,cleanup};signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted){abort();return;}this.push('cowork-camera',{type:'frame',id,requestId});});}
+ frame(p){this.assert(p?.id);const pending=this.pending;if(!pending||p.requestId!==pending.requestId)throw Error('Camera frame request expired');this.pending=null;clearTimeout(pending.timer);pending.cleanup?.();try{if(p.error)throw Error('Camera capture failed');if(typeof p.data!=='string'||p.data.length>2796204||!/^[-A-Za-z0-9+/=]+$/.test(p.data))throw Error('Camera frame exceeds limits');const png=Buffer.from(p.data,'base64');if(png.length<24||png.length>2*1024**2||png.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||png.toString('ascii',12,16)!=='IHDR')throw Error('Camera frame must be PNG');const width=png.readUInt32BE(16),height=png.readUInt32BE(20);if(!width||!height||width>1280||height>1280)throw Error('Camera frame dimensions exceed limits');pending.resolve({png,fingerprint:crypto.createHash('sha256').update(png).digest('hex'),title:'Selected webcam',text:'',elements:[],target:{kind:'camera',sourceId:this.id}});return {accepted:true};}catch(error){pending.reject(error);throw error;}}
+ close(){clearTimeout(this.timer);const id=this.id;this.id=null;if(this.pending){clearTimeout(this.pending.timer);this.pending.cleanup?.();this.pending.reject(Error('Camera capture stopped'));this.pending=null;}if(id)this.push('cowork-camera',{type:'stopped',id});}
+}
+module.exports={CameraAdapter};

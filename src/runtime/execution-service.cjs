@@ -1,0 +1,109 @@
+'use strict';
+const path = require('node:path'), crypto = require('node:crypto');
+const core = require('../core.cjs');
+const {TaskService} = require('../tasks/service.cjs');
+const {TaskExecutor} = require('../tasks/executor.cjs');
+const {compress} = require('../context/compression.cjs');
+const {MAX} = require('./execution-state.cjs');
+const {digest} = require('./queue.cjs');
+const {ChatExecutor} = require('../chat/executor.cjs');
+
+class RuntimeExecutionService {
+  constructor({runtime, notify, host}) { Object.assign(this, {runtime, notify, host}); this.active = new Map(); }
+  readInput(id) {
+    const raw = this.runtime.db.prepare('SELECT manifest FROM assets WHERE id=?').get(id);
+    if (!raw) throw Error('Execution input asset is missing'); const asset = JSON.parse(raw.manifest);
+    if (asset.ownerId !== 'execution-input' || asset.audienceId !== 'local-owner' || asset.mime !== 'application/json' || asset.bytes > MAX || asset.index.length > 1024) throw Error('Invalid execution input scope');
+    const chunks = [];
+    for (let sequence = 0; sequence < asset.index.length; sequence++) chunks.push(Buffer.from(this.runtime.assets.read({id, ownerId: asset.ownerId, audienceId: asset.audienceId, sequence}).data, 'base64'));
+    const bytes = Buffer.concat(chunks); if (bytes.length !== asset.bytes || crypto.createHash('sha256').update(bytes).digest('hex') !== asset.sha256) throw Error('Execution input integrity failed');
+    try { const value = JSON.parse(bytes.toString('utf8')); if (!value || Object.keys(value).some(k => !['chat', 'config'].includes(k))) throw Error(); return value; } catch { throw Error('Invalid execution input'); }
+  }
+  start(input) {
+    if (!input || Object.keys(input).some(k => !['assetId', 'expectedRevision'].includes(k)) || !Number.isSafeInteger(input.expectedRevision)) throw Error('Invalid execution admission');
+    if (this.active.size >= 2) throw Error('Runtime execution capacity reached');
+    const bundle = this.readInput(input.assetId), meta = this.runtime.executions.acquire({...bundle, expectedRevision: input.expectedRevision});
+    const entry = {meta, controller: new AbortController(), done: null}; this.active.set(meta.chat_id, entry);
+    // A durable ownership record exists before the acknowledgement or first model request.
+    entry.done = new Promise(resolve => setImmediate(resolve)).then(() => this.run(entry)).catch(() => {this.active.delete(meta.chat_id); this.notify({type: 'execution-stopped', chatId: meta.chat_id, epoch: meta.epoch, failure: 'Runtime execution failed before its checkpoint could be finalized; recover before continuing'});});
+    return meta;
+  }
+  run(entry) {
+    const root=path.basename(this.runtime.root)==='runtime'?path.dirname(this.runtime.root):this.runtime.root;
+    return require('../observability/journal.cjs').within(root,{chatId:entry.meta.chat_id,epoch:entry.meta.epoch,category:'runtime-execution'},()=>this.runObserved(entry));
+  }
+  async runObserved(entry) {
+    const repo = this.runtime.executions, chatId = entry.meta.chat_id, epoch = entry.meta.epoch;
+    const {value} = repo.read(chatId), chat = value.chat, config = value.config;
+    const emit = type => this.notify({type, chatId, epoch, revision: entry.meta.revision, status: entry.meta.status});
+    if (config.mode === 'chat') return this.runChat(entry, value);
+    const localStore = {
+      root: path.dirname(this.runtime.root), state: {chats: [chat], taskWorkspaces: {[chat.taskRecord.id]: config}},
+      save: () => { entry.meta = repo.write(chatId, epoch, entry.meta.revision, {chat, config}, 'running'); emit('execution-changed'); },
+      audit: (action, details) => core.Store.prototype.audit.call(localStore, action, details)
+    };
+    const ask = (method, args) => this.host({chatId, taskId: chat.taskRecord.id, epoch, method, args}, entry.controller.signal);
+    let toolState = {tools: [], localNames: [], effects: {}};
+    const capabilities = {
+      tools: ({network = true} = {}) => toolState.tools.filter(t => network || toolState.localNames.includes(t.function.name)),
+      local: name => toolState.localNames.includes(name), effect: name => toolState.effects[name] || 'write',
+      call: async (name, args, options) => {const result = await ask('capabilityCall', {name, args, callId: options.context.callId}); if (result.delivery) options.onDelivery(result.delivery); return result.value;},
+      deliveryMarker: (receipt, content) => {if (digest(JSON.parse(content)) !== receipt.digest) throw Error('Runtime tool result differs from its delivery receipt'); return {id: receipt.id, jobId: receipt.jobId, digest: receipt.digest, format: receipt.format};},
+      ackDelivery: receipt => ask('capabilityAck', receipt)
+    };
+    const tasks = new TaskService({store: localStore, onUpdate: () => emit('execution-changed')});
+    tasks.change(chatId, task => tasks.event(task, 'runtime_owner', {pid: process.pid, epoch}));
+    const resolve = async () => {const resolved = await ask('resolve', {}); toolState = resolved.capabilities; return resolved.context;};
+    const measure = (connection, messages, tools) => ask('measure', {messages, tools});
+    const executor = new TaskExecutor({tasks, store: localStore, capabilities, resolve, measure,
+      onDelta: data => this.notify({type: 'execution-delta', chatId, epoch, revision: entry.meta.revision, data}),
+      onUpdate: () => emit('execution-changed'),
+      compact: async (_chat, context, signal, system, tools) => {
+        tools ||= [...require('../tasks/executor.cjs').CODING_TOOLS, ...capabilities.tools({network: config.execution?.network !== 'deny'})];
+        const result = await compress({chat, connection: context.connection, history: core.conversationHistory, system,
+          measure: (messages, currentTools) => measure(context.connection, messages, currentTools),
+          complete: (messages, options) => core.complete(context.connection, context.key, messages, {...options, generation: {temperature: .2}, reasoningEffort: 'none'}),
+          checkpoint: () => repo.archive({chat, config}), signal, tools, reservedReply: context.generation?.max_tokens || 2048,
+          progress: (label, percent) => this.notify({type: 'execution-progress', chatId, epoch, label, percent})});
+        chat.summary = result.summary; chat.messages = result.messages; chat.lastCompression = {at: new Date().toISOString(), before: result.before, after: result.after, archive: result.archive}; localStore.save();
+      }
+    });
+    let failure = null;
+    try { await executor.run({chatId, signal: entry.controller.signal}); }
+    catch (error) { failure = String(error.message).slice(0, 1000); try {tasks.interrupted(chatId, failure);} catch {} }
+    finally {
+      for (const message of chat.messages) if (message.status === 'writing') message.status = 'interrupted';
+      try { entry.meta = repo.write(chatId, epoch, entry.meta.revision, {chat, config}, 'stopped'); }
+      catch { failure = 'Runtime checkpoint could not be finalized; ownership retained for recovery'; }
+      this.active.delete(chatId); this.notify({type: 'execution-stopped', chatId, epoch, revision: entry.meta.revision, failure});
+    }
+  }
+  async runChat(entry, {chat, config}) {
+    const repo = this.runtime.executions, chatId = chat.id, epoch = entry.meta.epoch;
+    const store = {root: path.dirname(this.runtime.root), state: {chats: [chat]}, save: () => {
+      entry.meta = repo.write(chatId, epoch, entry.meta.revision, {chat, config}, 'running');
+      this.notify({type: 'execution-changed', chatId, epoch, revision: entry.meta.revision});
+    }};
+    const executor = new ChatExecutor({store, config,
+      ask: (method, args) => this.host({chatId, taskId: chat.taskRecord?.id || chatId, epoch, method, args}, entry.controller.signal),
+      archive: () => repo.archive({chat, config}), cancel: error => entry.controller.abort(error),
+      progress: (label, percent) => this.notify({type: 'execution-progress', chatId, epoch, label, percent}),
+      delta: data => this.notify({type: 'execution-delta', chatId, epoch, revision: entry.meta.revision, data}),
+      deliveryMarker: (receipt, content) => {
+        if (digest(receipt.format === 'text' ? content : JSON.parse(content)) !== receipt.digest) throw Error('Saved tool content differs from the durable result');
+        return {id: receipt.id, jobId: receipt.jobId, digest: receipt.digest, format: receipt.format};
+      }});
+    let failure = null, result;
+    try {result = await executor.run({chatId, trackTask: config.trackTask, signal: entry.controller.signal});}
+    catch (error) {failure = String(error.message).slice(0, 1000);}
+    finally {
+      for (const message of chat.messages) if (message.status === 'writing') message.status = 'interrupted';
+      try {entry.meta = repo.write(chatId, epoch, entry.meta.revision, {chat, config}, 'stopped');}
+      catch {failure = 'Runtime checkpoint could not be finalized; ownership retained for recovery';}
+      this.active.delete(chatId); this.notify({type: 'execution-stopped', chatId, epoch, revision: entry.meta.revision, failure, result});
+    }
+  }
+  stop({chatId, epoch}) { const entry = this.active.get(chatId); if (!entry || entry.meta.epoch !== epoch) return {stopping: false}; entry.controller.abort(Error('Execution stopped by user')); return {stopping: true}; }
+  async close() { const entries = [...this.active.values()]; for (const entry of entries) entry.controller.abort(Error('Runtime shutting down')); await Promise.allSettled(entries.map(e => e.done)); }
+}
+module.exports = {RuntimeExecutionService};

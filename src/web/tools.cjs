@@ -1,0 +1,11 @@
+'use strict';
+const tool = (name, description, properties, required = []) => ({type: 'function', function: {name: 'cap_web_'+name, description, parameters: {type: 'object', properties, required, additionalProperties: false}}});
+const jobProperty = {jobId: {type: 'string', description: 'Reuse the research job ID returned by earlier web tools.'}};
+const TOOLS = [
+  tool('search', 'Search the configured provider. Results are previews, not page reads. If browser assistance is requested, stop and let the user assist; do not repeat the request.', {...jobProperty, query: {type: 'string'}, sites: {type: 'array', items: {type: 'string'}, maxItems: 5}, freshness: {type: 'string', enum: ['day','week','month','year']}, mode: {type: 'string', enum: ['quick','research']}}, ['query']),
+  tool('open', 'Read a public HTTPS page and return source IDs, text anchors and coverage. Reddit and blocked/dynamic pages use explicit user assistance. Never treat a challenge or login page as the article.', {...jobProperty, url: {type: 'string'}, assisted: {type: 'boolean', description: 'Request the user browser for a dynamic or logged-in page.'}}, ['url']),
+  tool('read', 'Read more text from a saved source in this conversation. Cite its URL and anchor; identify previews and partial comment coverage.', {...jobProperty, sourceId: {type: 'string'}, offset: {type: 'integer', minimum: 0}, maxCharacters: {type: 'integer', minimum: 1000, maximum: 20000}}, ['jobId','sourceId']),
+  tool('follow', 'Open selected link IDs from an actual saved page, at most four. Uses the same research budget.', {...jobProperty, sourceId: {type: 'string'}, linkIds: {type: 'array', items: {type: 'string'}, maxItems: 4}}, ['jobId','sourceId','linkIds']),
+  tool('research', 'Search and read several sources with persistent progress, citations and bounded concurrency. Use this for multi-source research. Stop if user browser assistance is needed; the original job is preserved.', {...jobProperty, query: {type: 'string'}, sites: {type: 'array', items: {type: 'string'}, maxItems: 5}, mode:{type:'string',enum:['quick','research']}, pages: {type: 'integer', minimum: 1, maximum: 30}, freshness: {type: 'string', enum: ['day','week','month','year']}}, ['query'])
+];
+module.exports={TOOLS};

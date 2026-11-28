@@ -1,0 +1,33 @@
+'use strict';
+// Local release promotion only. Never provisions identities, runs installers or changes user data.
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'..'),backup=path.resolve(root,'../inferint-0.16.0-before-plan'),manifest=JSON.parse(fs.readFileSync(path.join(backup,'manifest.json'),'utf8')),live=path.resolve(manifest.live),hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+if(live.toLowerCase()!==path.resolve('E:/agent/inferint').toLowerCase())throw Error('Unexpected deployment target');
+const tierRoot=path.join(root,'qualification/qualified-release-qwen8b-v4'),tiers=JSON.parse(fs.readFileSync(path.join(tierRoot,'tiers.json'),'utf8')),integrity=JSON.parse(fs.readFileSync(path.join(root,'package-integrity-0170.json'),'utf8'));
+const assessment=require('./assess-release.cjs').assess(tierRoot,integrity.implementationHash);
+if(!assessment.controlPassed||!integrity.passed)throw Error('Release control qualification has not passed');
+fs.writeFileSync(path.join(tierRoot,'release-assessment.json'),JSON.stringify(assessment,null,2));
+const uiFile=path.resolve(root,'../plan-0170-packaged-ui-v4/result.json'),autonomousFile=path.join(root,'qualification/packaged-autonomous-v4/result.json');
+if(JSON.parse(fs.readFileSync(uiFile,'utf8')).passed!==true||JSON.parse(fs.readFileSync(autonomousFile,'utf8')).passed!==true)throw Error('Packaged application checks have not passed');
+const regression=fs.readFileSync(path.join(root,'verification-0170-tests.log'),'utf8');if(!/pass 224/.test(regression)||!/fail 0/.test(regression)||!/skipped 0/.test(regression))throw Error('Final regression suite has not passed');
+const assessmentTests=fs.readFileSync(path.join(root,'release-assessment-tests.log'),'utf8');if(!/pass 6/.test(assessmentTests)||!/fail 0/.test(assessmentTests)||!/skipped 0/.test(assessmentTests))throw Error('Release assessment tests have not passed');
+for(const tier of tiers.tiers){const report=JSON.parse(fs.readFileSync(tier.report,'utf8'));if(report.implementationChanged||report.implementationHash!==integrity.implementationHash)throw Error('Endurance evidence does not match the packaged implementation');}
+const second=JSON.parse(fs.readFileSync(path.join(root,'qualification/qualified-release-v4/15m/report.json'),'utf8'));if(!second.passed||second.implementationHash!==integrity.implementationHash)throw Error('Second-model qualification does not match this release');
+if(second.model===JSON.parse(fs.readFileSync(tiers.tiers[0].report,'utf8')).model)throw Error('Cross-model evidence must use a different model');
+const sourceEntries=[];function scan(directory){for(const e of fs.readdirSync(directory,{withFileTypes:true})){const file=path.join(directory,e.name);if(e.isSymbolicLink())throw Error('Unexpected source link');if(e.isDirectory())scan(file);else sourceEntries.push([path.relative(root,file),hash(fs.readFileSync(file))]);}}scan(path.join(root,'src'));
+if(hash(Buffer.from(JSON.stringify(sourceEntries.sort())))!==integrity.implementationHash)throw Error('Source changed after qualification');
+const archive=path.join(root,'dist-0.17.0/win-unpacked/resources/app.asar');if(hash(fs.readFileSync(archive))!==integrity.archiveSha256)throw Error('Package changed after verification');
+const copies=[];function collect(relative){const from=path.join(root,relative);if(!fs.existsSync(from))return;const stat=fs.lstatSync(from);if(stat.isSymbolicLink())throw Error('Unexpected release link');if(stat.isDirectory())for(const name of fs.readdirSync(from))collect(path.join(relative,name));else copies.push(relative);}
+for(const relative of ['src','schemas','scripts','test','docs','package.json','package-lock.json'])collect(relative);
+const old=new Map(manifest.entries.map(e=>[e.relative,e.sha256]));for(const relative of copies){const target=path.join(live,relative);if(fs.existsSync(target)){const expected=old.get(relative);if(expected?hash(fs.readFileSync(target))!==expected:hash(fs.readFileSync(target))!==hash(fs.readFileSync(path.join(root,relative))))throw Error('Live source changed or a new file collides: '+relative);}}
+const targetDist=path.join(live,'dist-0.17.0');if(fs.existsSync(targetDist))throw Error('A 0.17.0 distribution already exists; preserve/review it before promotion');
+const launchers=['Start-Inferint.cmd','Start-Inferint.ps1'].map(name=>{const file=path.join(live,name),before=fs.readFileSync(file,'utf8');if(hash(Buffer.from(before))!==old.get(name)||!before.includes('dist-0.16.0'))throw Error('Launcher changed since backup: '+name);return {file,before};});
+// The old release and conversation data stay in place. No recursive deletion or move.
+for(const relative of copies){const target=path.join(live,relative);fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(path.join(root,relative),target);}
+fs.cpSync(path.join(root,'dist-0.17.0'),targetDist,{recursive:true,errorOnExist:true,force:false});
+const evidence=path.join(live,'docs/qualification-0.17.0');fs.mkdirSync(evidence,{recursive:true});for(const tier of tiers.tiers)fs.copyFileSync(tier.report,path.join(evidence,tier.name+'.json'));for(const name of ['verification-0170-tests.log','package-integrity-0170.json'])fs.copyFileSync(path.join(root,name),path.join(evidence,path.basename(name)));fs.copyFileSync(path.join(root,'qualification/qualified-release-v4/15m/report.json'),path.join(evidence,'qwen35-4b-15m.json'));
+for(const [source,name] of [[uiFile,'packaged-ui.json'],[autonomousFile,'packaged-autonomous.json'],[path.join(tierRoot,'tiers.json'),'tiers.json']])fs.copyFileSync(source,path.join(evidence,name));
+for(const [source,name] of [[path.join(tierRoot,'release-assessment.json'),'release-assessment.json'],[path.join(root,'release-assessment-tests.log'),'release-assessment-tests.log']])fs.copyFileSync(source,path.join(evidence,name));
+for(const [relative,name] of [['qualification/qualified-release-v4/1h/report.json','qwen35-4b-failed-1h.json'],['qualification/qualified-release-v4/tiers.json','qwen35-4b-tiers.json'],['qualification/release-qwen3-8b-v4/report.json','qwen3-8b-short.json']])fs.copyFileSync(path.join(root,relative),path.join(evidence,name));
+for(const {file,before} of launchers)fs.writeFileSync(file,before.replaceAll('dist-0.16.0','dist-0.17.0'));
+const result={promoted:new Date().toISOString(),version:'0.17.0',live,backup,implementationHash:integrity.implementationHash,controlQualificationPassed:assessment.controlPassed,unattendedTargetPassed:assessment.unattendedTargetPassed,oldReleasePreserved:true,userDataUntouched:true};fs.writeFileSync(path.join(evidence,'deployment.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));

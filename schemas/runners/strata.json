@@ -1,0 +1,191 @@
+{
+  "contractVersion": "harbor.runner-schema/2",
+  "id": "strata/read-only-v1",
+  "runner": "strata",
+  "revision": 1,
+  "researched": "2026-10-29",
+  "sources": [
+    "https://github.com/Niko1221/Strata/blob/main/docs/AI_REFERENCE.md",
+    "https://github.com/Niko1221/Strata/blob/main/docs/DETAILS.md"
+  ],
+  "versionPolicy": {
+    "selection": "Runner-specific response fingerprints plus field/type checks; never port-only",
+    "compatibility": "Schema skeleton; exact installed builds and successful fields are recorded in live validation evidence",
+    "unknownVersion": "Read-only structural probing; no editing authority"
+  },
+  "settings": [
+    {
+      "id": "context.active",
+      "label": "Native context",
+      "type": "integer",
+      "unit": "tokens",
+      "readSource": "status.context.native",
+      "provenance": "runtime",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "runner.parallel",
+      "label": "Serving slots",
+      "type": "integer",
+      "unit": null,
+      "readSource": "status.concurrency.serving",
+      "provenance": "runtime",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "runner.parallel_requested",
+      "label": "Requested slots",
+      "type": "integer",
+      "unit": null,
+      "readSource": "status.concurrency.requested",
+      "provenance": "configuration",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "runner.build",
+      "label": "Engine build",
+      "type": "string",
+      "unit": null,
+      "readSource": "status.engine",
+      "provenance": "runtime",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "model.id",
+      "label": "Advertised model ID",
+      "type": "string",
+      "unit": null,
+      "readSource": "status.model",
+      "provenance": "model-metadata",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "runner.loaded",
+      "label": "Model loaded",
+      "type": "boolean",
+      "unit": null,
+      "readSource": "status.loaded",
+      "provenance": "runtime",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "capability.vision",
+      "label": "Vision available",
+      "type": "boolean",
+      "unit": null,
+      "readSource": "status.vision.available",
+      "provenance": "runtime",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "activity.in_flight",
+      "label": "In-flight requests",
+      "type": "integer",
+      "unit": null,
+      "readSource": "status.activity.in_flight",
+      "provenance": "runtime",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "cache.elastic",
+      "label": "Elastic VRAM",
+      "type": "boolean",
+      "unit": null,
+      "readSource": "status.vram.elastic",
+      "provenance": "runtime",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    }
+  ],
+  "unknownPolicy": "No inferred defaults, implicit process ownership or inferred active values. Raw unmapped fields remain evidence.",
+  "validation": {
+    "installedBuild": "Engine 0.1.45 / existing source server",
+    "result": "Real inference + read-only metadata + environment approval/dashboard passed on Windows",
+    "evidence": "docs/evidence/four-runners/strata.json",
+    "scope": "Schema skeleton only; no settings mutation or native Linux validation"
+  },
+  "control": {
+    "contract": "harbor.runner-control/1",
+    "authorization": "Explicit scoped approval, independent of discovery",
+    "scope": "Strata engine unload/load; API server stays running",
+    "actions": [
+      "reload",
+      "unload",
+      "load"
+    ],
+    "settings": [],
+    "requestSettings": "../control-settings.json",
+    "contextPolicy": "Durable conversation checkpoint; replay history, rebuild KV; no automatic tool replay"
+  }
+}

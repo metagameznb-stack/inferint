@@ -1,0 +1,433 @@
+# Browser assistance candidate: 0.39.0
+
+2026-11-28: implemented selected-tab watching and automatic continuation of the
+original research job after a user completes verification/login. The paired
+Chrome/Edge helper uses an explicit Watch click, a 15-minute exact-page grant,
+stable-content detection and the existing authenticated loopback channel.
+Runtime claims prevent duplicate continuation; changed turn/task/model/endpoint/
+account, cancellation, expiry and missing session evidence stop automatic replay.
+Manual share/paste/resume remain available. Full-app automatic/manual and real DOM
+fixtures pass; Chrome transport, protected sites and model responses are simulated.
+938 full checks and 37 focused checks passed. Candidate build, source/resource
+integrity and isolated packaged startup passed. Real browser installation and
+live protected-site account qualification remain open. Production stays 0.38.0.
+[Research/design](plans/2026-11-28-web-assistance.md),
+[setup](WEB_RESEARCH.md), [qualification](qualification-0.39.0/REPORT.md).
+
+# Production update: 0.38.0
+
+2026-11-27: promoted both workspace launchers and the owned notification shortcut
+to 0.38.0 after strict release acceptance. Final regression passed 926/926 plus
+seven restart-lifecycle checks. A serial native journey passed Chat, Coding,
+Optimize Apply, actual restart and portable restore; fresh packaged speech/vision
+also passed. The 6.29 GB ZIP64 distribution verifies all 610 entries. All 139
+production backup files match their source hashes; conversations, runner settings
+and production state are unchanged. 0.36.0 remains available for rollback.
+Production was left closed; the next normal launch uses 0.38.0.
+[Promotion](qualification-0.38.0/deployment.json),
+[preservation proof](qualification-0.38.0/production-verification.json),
+[scope and remaining provider gates](qualification-0.38.0/REPORT.md).
+
+# Backend reproduction candidate history: 0.38.0
+
+2026-11-27: deployment now resolves the existing inference adapter's lifecycle
+instead of keeping another central server-family list. Added native LM Studio
+and legacy Strata capture, destination planning, private settings and verification;
+llama.cpp/Ollama remain supported. Real independent LM Studio CPU reproduction
+and a second guarded startup passed, including exact load-config readback and
+inference. Strata's installed 87 GB graph inventories cleanly; full copy/inference
+is pending available disk and physical-machine qualification. Unsupported backend
+deployment remains unresolved rather than silently becoming an external URL.
+925 full regression checks passed, followed by 26 final focused deployment checks.
+The 0.38.0 candidate builds, matches source/schemas, and passes isolated desktop
+smoke. Production launcher/data remain on 0.36.0 and unchanged. [Scope/evidence](qualification-0.38.0/REPORT.md),
+[design](plans/2026-11-27-backend-deployment-adapters.md), [usage](CONFIGURED_DEPLOYMENT.md).
+
+# Configured deployment candidate: 0.37.0
+
+2026-11-27: implemented and locally verified the Windows configured-setup installer. 917 full regression tests and 18 focused deployment tests passed. The last startup resource guard was verified with the focused suite and final packaged journey. Real 9.25 GB / 679-file exports installed into a fresh isolated directory and then passed repeated versioned upgrades and rollback, verified owned llama.cpp/Qwen inference, restored runtime settings and shared knowledge, and reopened successfully. A separate private Ollama daemon/model inference check passed. Five isolated destination fixtures covered identities, settings, retries, update/rollback and credentials. These are one-host checks, not five physical PCs. [Evidence](qualification-0.37.0/deployment-qualification.json), [usage/limits](CONFIGURED_DEPLOYMENT.md). The normal launcher remains on qualified 0.36.0; this candidate has not received the general release promotion.
+
+# Windows release convergence: 0.36.0
+
+2026-11-27: the current product source passed 893 regression checks, seven added
+restart-lifecycle checks, and packaged Windows acceptance. A real owned
+llama.cpp/Qwen3.5-4B journey exercised discovery, PDF/image OCR Chat, the default
+corroboration hold, explicit empirical-only staging and reproduced 4K→2.5K Apply,
+8K command-verified Coding, actual app/server restart, portable session restore
+and a newly completed grounded follow-up after compaction. Saved coding tools
+were not replayed. Fresh packaged native speech/vision checks also passed.
+
+Source, schemas, runtime dependency declarations and 519 pinned resource files
+match the package. Receipts bind to the archive hash. The only product refinement
+in this convergence pass explains the corroboration hold; its policy remains
+unchanged. Earlier fixture/runner failures are retained and separately assessed.
+Distribution/promotion status is recorded in `docs/qualification-0.36.0/`.
+
+See [release scope and evidence](RELEASE_0.36.0.md) and
+[upstream research and the accepted plan](plans/2026-11-27-release-convergence.md).
+Native Linux, full configured-environment export, wider automatic tuning and the
+broader adapter-only consumer migration remain open.
+
+# Previous source increment: bounded native optimization portfolio
+
+2026-11-24–27: extended Optimize through the seven requested steps: workload-aware
+context reduction, batch/microbatch candidates, native Ollama and LM Studio
+adapters, q8 KV, GPU/CPU placement, and local n-gram/simple-draft/MTP trials where
+verified native controls exist. The coordinator changes one setting at a time,
+restores between phases, repeats winning controlled comparisons, stages evidence,
+and separately reproduces Apply before writing known-good state.
+
+Managed llama.cpp uses the supervised launch transaction. Ollama uses an owned
+daemon and private trial aliases while preserving the original manifest. LM Studio
+preserves the complete SDK load configuration and cross-checks context, slots,
+batch/microbatch, attention and KV placement against native backend arguments.
+An SDK echo alone is insufficient: the qualified LM Studio backend ignores the
+speculative load settings, so those controls are explicitly unavailable in Optimize.
+
+Admission remains conservative and limited to Windows/NVIDIA, dense Qwen3.5,
+one request at a time, explicit 2K–16K context and text-only profiles. Projectors,
+opaque engine overrides, unaccounted model options and incompatible saved native
+KV state block affected trials. Unknown tool/multimodal demand prevents context
+shrinking. Existing manual native staging and other server adapters are preserved.
+This does not qualify automatic MoE, Linux, UMA, multi-GPU, YaRN growth or SSD KV.
+
+Live tests include a reproduced llama.cpp 4K→2K Apply, native KV/placement and
+speculation measurements, and cancellation/restoration on Ollama. Slower or
+non-reproducing candidates retain the starting settings. Installer packaging is
+unchanged. Validation passed 892/892 Node checks and hidden main/preload/renderer
+integration. No OOM was observed; the original Ollama service retained its process
+identity and all lab services were stopped. See the [portfolio design and capability matrix](plans/2026-11-24-optimization-portfolio.md)
+and [qualification report](evidence/optimization-portfolio-2026-11-26/REPORT.md).
+
+# Earlier source increment: initial owned-server Optimize workflow
+
+2026-11-24: added Chat/Coding optimization plans, durable experiment ownership,
+native benchmarks, bounded CPU-thread trials, resource calibration and live
+watchdog, cancellation with exact launch-profile restoration, measured suggestion
+staging and a separate apply/reproduce/rollback path. Only a reproduced apply writes
+workload-scoped last-known-good state. Interrupted ownership disables automatic
+restart and requires manual reconciliation.
+
+The first provider is deliberately narrow: app-owned llama.cpp b11960 on
+Windows/NVIDIA, dense Qwen3.5, full GPU placement, F16 KV, one slot and explicit
+2K–16K context/settings. It tests generation-thread decreases; it does not yet
+automatically search context, offload, quantization, speculation or other servers.
+
+A live Qwen4B Chat test completed 42 measured requests. Neither 8→6 nor 8→4
+threads improved decode reliably, so nothing was staged and the starting profile
+was restored. A separate Coding run passed its synthetic quality checks and was
+cancelled during a changed candidate after 13 measurements; exact restoration was
+verified. That cancellation run retained at least 80.5 GiB RAM and 10.5 GiB VRAM
+free, with GPU temperature at most 62°C. No OOM/allocation errors were found.
+
+Validation: 132 targeted checks passed, followed by 36 lifecycle/renderer checks
+including the additional recovery-hold test. The broader sandbox run passed
+840/852; its 12 Windows/TLS/isolation failures passed in a 69-check unrestricted
+rerun. Five actual Windows settings-runtime checks and an isolated main/preload/
+renderer Electron check also passed. Live testing found no winner: successful
+winning/apply/reproduction-failure paths are covered by deterministic fixtures,
+not claimed as live hardware gains. Installer packaging remains unchanged.
+
+See [workflow and limits](plans/2026-11-24-owned-optimizer.md) and
+[qualification evidence](evidence/owned-optimizer-2026-11-24/REPORT.md).
+
+## Earlier source increment: resource-guarded inference optimization pilot
+
+2026-11-23: completed a live three-model by three-server matrix (Qwen 0.8B and
+4B dense models; GPT-OSS 20B MoE; llama.cpp, Ollama and LM Studio). The pilot
+measured 38 configurations, exercised shared discovery/chat/control services,
+checked durable conversation preservation across lifecycle operations and verified
+native draft staging on all three products. Separate cold and cached-history tests
+showed that MTP and n-gram gains depend strongly on reusable output structure.
+Native input-capacity checks covered 4K, 8K and 16K; speculation inputs extended
+to roughly 52K tokens within 64K allocated context. No OOM errors were observed;
+97 targeted regression checks passed. A small production fix accepts LM Studio's
+string `reasoning` response field alongside `reasoning_content`.
+
+See [pilot evidence](evidence/optimization-pilot-2026-11-23/REPORT.md) for measured
+results, different token budgets, quality/coverage limits and server-control gaps.
+This is Windows/NVIDIA, concurrency-one evidence from three server products sharing
+llama.cpp lineage. The pilot itself did not ship an Optimize coordinator or certify
+arbitrary adapter settings, broad model quality, Linux, or other engines. Test
+services were stopped and the user's original Ollama service was preserved.
+
+## Previous source increment: shared composer routing for voice and visual inputs
+
+2026-11-23: typed messages and voice conversations now share Auto/Chat/Coding routing,
+queued attachments and image-analysis settings. Spoken Coding requests preserve the
+original transcript and sources during setup, execute only after the existing
+workspace/command approval, support cancellation through review/resume and speak a
+saved host task status based on verified completion. Existing typed drafts survive.
+Source changes during recording fail with a durable unsent transcript for review.
+Stable spoken request identities reconcile lost acknowledgements and reject duplicate
+runtime execution.
+
+The composer selects camera, window, browser or sampled video evidence directly;
+visual selection persists for follow-ups and can be detached. Native capture authority
+is bound to the current conversation/app instance, so imported or restored selection
+metadata cannot reopen capture. Webcam preview can live in the main composer and
+stops on view/conversation changes. Advanced video motion/timeline controls remain
+in Co-work; the composer video path samples frames and does not interpret its audio.
+
+Modern Office/ODF text/cell extraction and five audio formats now use managed
+attachments. Office readers do not execute macros, formulas or external references.
+Audio reuses existing STT without microphone access, with isolated decoding,
+segment checkpoints and cached transcripts. **Use enabled tools with sources** is
+an explicit opt-in to existing authorized research/tools. Files cannot enable tools
+or expand command/workspace authority. PDF size/range/index behavior is unchanged.
+See [supported behavior and limits](PROMPT_CODING_FLOW.md#uploaded-sources-in-the-shared-composer--2026-11-23).
+
+Desktop qualification exercised Office plus audio in a spoken Chat request, raw
+transcript retention, saved Coding setup, approved workspace writes and verification,
+voice completion after review, rejected stale attachment selections, durable unsent
+transcripts, portable Office/audio originals, eight real decoded video frames across
+spoken and typed follow-ups, and visual detach. Speech capture/STT text, vision
+interpretation and LLM responses/tool calls were controlled fixtures; microphone,
+webcam hardware and broad model quality are not newly qualified. Evidence:
+`.cache/universal-composer-qualified/result.json`. WAV, MP3, M4A, OGG and FLAC passed actual
+Chromium decoding/resampling checks (`.cache/universal-audio-formats/result.json`).
+Camera lifecycle tests cover chat ownership and discarded late permission grants.
+The final 191 unit/runtime/session checks passed
+(`.cache/universal-regression-final.log`); all changed scripts passed syntax checks.
+No installer or installed profile was promoted.
+
+# Earlier source increment: resumable PDF ingestion up to 2 GiB
+
+2026-11-23: PDFs now use streamed copying/hashing, private 1 MiB range reads,
+page-at-a-time text extraction and OCR, parser recycling, memory/time/disk guards,
+and a background SQLite keyword index. Questions receive bounded page-cited
+excerpts with explicit coverage. Cancellation and restart preserve committed pages;
+completed extraction is reused, and **Use in next message** queues the same PDF
+without another original copy. Identical reimports also share a verified original.
+Text/image limits and coding workspace/command authority remain unchanged.
+
+The 2 GiB figure is an input ceiling subject to processing budgets. PDF.js still
+reserves a file-sized parser buffer; range access does not prove constant committed
+memory. Keyword excerpts are not semantic retrieval or exhaustive whole-document
+reasoning. Figures/layout and password-protected PDFs remain unsupported. See
+[budgets and behavior](PROMPT_CODING_FLOW.md#uploaded-sources-in-the-shared-composer--2026-11-23).
+
+A real Electron check ingested a valid two-page PDF padded to exactly 2,147,483,648
+bytes using 2,048 copy chunks. In the final measured run, parsing requested 2,097,152
+bytes, host RSS increased 52,285,440 bytes and peak parser working set was
+116,719,616 bytes. Import/index/query took 3.364 seconds on this machine, excluding
+fixture construction. A second question reused the index and original. This tests
+the size boundary and file-access path; it does not qualify arbitrary complex or
+scanned 2 GiB documents, nor establish a performance curve. Evidence:
+`.cache/large-pdf-final/result.json`.
+
+Desktop checks also covered 41-page batch recycling, text/scanned PDFs, actual local
+OCR, password/corrupt-file failures, cancellation, a forced memory-guard failure,
+external-request rejection, app restart, portable restore/import and PDF-backed Coding
+with approved verification. Responses/tool calls were fixtures; broad LLM-answer or
+retrieval-quality qualification is not claimed. Evidence:
+`.cache/large-pdf-sandbox-final/result.json`,
+`.cache/large-pdf-composer-01/phase-{1,2}.json`, and
+`.cache/large-pdf-coding-01/result.json`.
+
+The backend/runtime/session regression passed 103 checks. The final focused run
+passed 62 checks (`.cache/large-pdf-focused-final.log`), and the final runtime-chat
+run includes an explicit 2 GiB metadata/excerpt checkpoint check
+(`.cache/large-pdf-runtime-final.log`). Source syntax checks also passed. Generated
+multi-gigabyte test PDFs were removed after verification; JSON measurements and
+the small rendered preview remain.
+This is a source update; no installer was rebuilt or deployed.
+
+# Earlier source increment: PDF references in Chat and Coding
+
+2026-11-23: the existing Auto / Chat / Coding selector now supports attachments in
+Coding as well as Chat. Coding requests preserve source identity during setup and
+require the existing workspace/command approval. Uploaded originals are reference
+material; they are not installed or executed in the workspace.
+
+PDF inputs support text extraction and scanned-page OCR using the existing vision
+permissions and service. A pinned PDF.js dependency runs in an isolated renderer
+with external requests denied. Limits are 10 MiB / 40 pages per PDF, 120,000
+characters per combined source envelope and a two-minute extraction deadline.
+Figures/layout, encrypted PDFs and Office/audio/video uploads remain unsupported.
+See [composer behavior](PROMPT_CODING_FLOW.md#uploaded-sources-in-the-shared-composer--2026-11-23).
+
+Verification: 85 backend/runtime/session checks passed; after the PDF import fix,
+51 focused attachment/router/composer/bundle/protocol checks passed. Actual Electron
+checks covered text extraction, scanned-page rasterization, malformed/password/page
+limit failures, cancellation and blocked foreign requests. The main/preload/renderer
+check processed text and scanned PDFs with real local OCR, then verified restart,
+named restore, portable import and reopening an imported PDF without model inference
+during restore. A separate Coding check used an attached PDF to write answer.txt
+and pass its approved command, with no inference before approval, no copied PDF
+in the workspace, one committed request and duplicate-resume rejection. LLM responses
+and tool calls were controlled fixtures; this does not qualify model-answer quality.
+Screenshots of restored Chat and completed Coding were inspected. Evidence:
+`.cache/pdf-coding-backend.log`, `.cache/pdf-coding-focused.log`,
+`.cache/pdf-sandbox-02/result.json`, `.cache/pdf-composer-01/phase-{1,2}.json`
+and `.cache/pdf-coding-visual/result.json`. This source increment has not been
+packaged into a new installer.
+
+# Earlier source increment: durable attachments in the shared composer
+
+2026-11-23: the standard Prompt composer now accepts managed UTF-8 text/code and
+PNG/JPEG originals, routes image questions through the existing vision/OCR service,
+and retains original question text, source identity, analysis provenance and answers
+through the shared runtime. Source previews, explicit vision/speech enablement,
+dictation, conversational voice controls and in-place read-aloud are available from
+the chat composer. Default models, compute policies and existing service permissions
+are reused. See [supported inputs and behavior](PROMPT_CODING_FLOW.md#uploaded-sources-in-the-shared-composer--2026-11-23).
+
+Managed originals and per-message IDs survive a complete desktop process restart,
+named-state restoration and portable session export/import/re-export. Failed
+preparation retains the draft; pending accepted inputs remain recoverable after a
+lost desktop acknowledgement. Attachment reading offers no research/action tools;
+it does not grant coding workspace access or change model/server settings.
+
+Verification: the full 800-check regression run passed 788 in the sandbox; all six
+files containing the 12 sandbox-restricted failures then passed in the native Windows
+rerun (69/69 checks). The final attachment/composer/speech focused run passed 17/17.
+The two-process Electron main/preload/renderer check completed discovery, submitted
+Markdown plus a screenshot, ran actual local OCR, used one controlled chat response,
+then verified restart, original-byte preservation, named restore and portable export/
+import without inference during restoration. The visible final composer was inspected.
+Evidence is in `.cache/composer-regression.log`, `.cache/composer-native-regression.log`,
+`.cache/composer-focused-final.log` and `.cache/composer-desktop-final/phase-{1,2}.json`.
+
+That increment was source-only. Office/audio/video uploads, broad model-answer
+quality and multimodal native
+KV snapshots remain outside this increment. Existing specialized media workflows remain
+available through their established services.
+
+# Earlier source increment: source-aware model corroboration
+
+[Local model corroboration](MODEL_CORROBORATION.md) now adds a separate source-cited signal to scheduled recommendation reviews. It can use scoped operational records, successful/failed experiments, explicitly selected memory/history and optional enabled public-page research with support/challenge queries. Excerpts are untrusted data; outputs have no execution tools and must match a closed schema with actual source IDs. Model support never promotes a recommendation to measured validation. Challenges, gaps, stale sources or revoked scope hold data-backed staging when corroboration is enabled.
+
+[Qualification](qualification-model-corroboration/verification.json): native regression 588/588, affected native checks 134/134, final focused checks 49/49, desktop report/source inspection and a real Qwen run passed. Two real assessments over seven operational sources each returned insufficient support; recommendations remained provisional and engine settings were unchanged. Private/external source providers were controlled fixtures in this qualification. Existing retrieval pins and installed application/profile are unchanged; full P1 benchmark/quality/stability qualification remains open.
+
+# Earlier source increment: recurring evidence reviews
+
+[Recurring scheduled reviews](SCHEDULED_REVIEWS.md) now run every 15 minutes by default while InferInt is open and the model is idle. Policy, due times, execution leases, progress and outcomes are durable; missed intervals coalesce into one catch-up review. Dashboard offers pause, interval, automatic-staging preference, Run now and history. Active conversations defer the job, and policy changes/shutdown revoke staging scope. The job reviews evidence and stages only previously qualified improvements; it does not benchmark, load/restart models or apply settings.
+
+[Qualification](qualification-scheduled-review/verification.json): 575/575 native regression, 27/27 final focused checks, desktop scheduling/configuration/history/pause integration, and a real Qwen two-review/busy-deferral check passed. The live check used simulated due times, preserved process/effective settings, retained Unknown allocation qualification and stopped its owned server. No closed-application OS task or installed-profile promotion was performed. Accepted memory/retrieval pins are unchanged.
+
+# Earlier source increment: durable activity evidence
+
+[Durable observability and incremental suggestions](OBSERVABILITY.md) now joins model/embedding request metadata, hardware telemetry, inventory facts, audit/runtime events, resource evaluations and typed engine-allocation reports in a local FULL-synchronous SQLite ledger. Evidence-linked suggestions distinguish missing measurements, inference, inconclusive trials, validation and staged changes. Qualified single-lever experiment records can stage through fresh shared constraints; incomplete evidence, storage gaps, drift and failed gates block that path. Ordinary usage logs do not establish a performance win, and no automatic apply is introduced.
+
+[Qualification](qualification-observability/verification.json): 553/553 native full regression, 112/112 affected Windows checks, 33/33 final refinement checks and desktop IPC/renderer integration passed. A real isolated Qwen run recorded request usage/timing and 14 engine allocations, including a reported 50.25 MiB recurrent state. That produced a scoped inferred suggestion, not a calibrated feasibility or quality claim. The original settings remained unchanged and the test server stopped. Controlled fixtures exercise validated automatic staging through the actual control service and shared solver; real P1 benchmark/quality/stability workers remain open. Accepted retrieval pins and installed application/profile are unchanged.
+
+# Earlier source increment: hardware-aware configuration P0
+
+The [shared feasibility foundation](HARDWARE_OPTIMIZATION.md) now governs scoped controls, legacy settings, imported/managed profiles and private configuration evaluation/staging. Live snapshots, dependent context/KV/concurrency ranges, physical-pool budgets, the 20% reserve preference and non-reducible application floors share one solver. Unknown state is explicit; known violations block mutation and unqualified automatic application is disabled. Resource records distinguish staged, observed and effective-verified settings from future workload qualification.
+
+[Qualification](qualification-hardware-optimization/verification.json): native regression 539/539, final focused Windows checks 88/88 and real desktop IPC/renderer integration passed. A real isolated llama.cpp b11960 / Qwen3.5-4B / RTX 5070 Ti run staged two 32K slots, doubled estimated attention KV from 1.10 to 2.20 GiB, rejected native-context and memory-budget violations and retained a working model. Total feasibility correctly remained Unknown due to uncalibrated recurrent/workspace costs. No proposed engine setting was applied; the owned server stopped. No speed improvement, full-context quality, AMD UMA, Linux or optimizer crash/OOM qualification is claimed. P1 Quick Optimize remains unimplemented and its control is disabled. Accepted retrieval pins and installed application/profile are unchanged.
+
+# Earlier source increment: answer-source fallback
+
+The [answer-source policy](ANSWER_GROUNDING.md) now wraps factual chat with selected-memory lookup, enabled public web checks, current-conversation search and explicitly labeled model inference. Weak support triggers distinct supporting/challenging queries. Missing citations, unresolved conflicts, failed checks and unverified inference stay low confidence, with source provenance retained in the reply and protected checkpoint. Conversation citations open the captured speaker/excerpt. The accepted embedding/retrieval configuration is unchanged. Current qualification uses controlled model/provider responses; fresh real-model quality and independent semantic review remain open.
+
+[Qualification](qualification-answer-grounding/verification.json): native full regression 509/509, final focused checks 32/32, and an actual desktop/main/preload/runtime citation-viewer check passed. The initial sandbox run could not exercise native Windows ownership/AppContainer/link checks; the native rerun passed. Final focused checks cover the subsequent continuation and source-policy refinements. No installer or installed-profile promotion was performed.
+
+# Local semantic memory
+
+The project owner [accepted Qwen3 Embedding 0.6B Q8 and current general hybrid retrieval on 2026-11-17](decisions/2026-11-17-memory-retrieval.md); this tuning round is closed. Brimstone measured 91.35% annotated support-span recall@8, with 400 paired records verified; 471 regression tests passed. The [answer-grounding evaluator](benchmarks/memory-grounding/README.md) uses 200 frozen evidence replays, a local chat runner and independent-review reporting.
+
+The first [live answer-stage run](benchmarks/memory-grounding/RESULTS.md) completed all 200 attempts using local Qwen3.5-4B Q4_K_M on GPU: zero request errors, one repetitive reply at the token limit, p50 2.64 s and p95 4.84 s. Of 160 corpus-answerable questions, 39 answers had no source URL; delimiter-aware checks found five unoffered targets among 254 citation occurrences. These are mechanical diagnostics, not factual accuracy or semantic citation precision. Accepted retrieval files and frozen inputs matched, the owned server stopped, and 20 evaluator checks passed. Independent semantic review remains pending.
+
+Opt-in local embedding profiles, verified artifact/process/model/tokenizer identity, encrypted resumable vector generations, explicit activation/rollback and scoped keyword/vector retrieval are implemented in source. See [setup and exact limits](TOPIC_MEMORY_SEMANTIC.md), [increment](specs/2026-11-15-capabilities/memory-semantic-increment.md) and [qualification](qualification-memory-semantic/result.json). Independent human quality review, scale and packaged release gates remain open. The installed application/profile is unchanged; M2 remains in progress.
+
+# Latest source increment: topic memory
+
+Local encrypted Memory Spaces, explicit note/file/web imports, conversation-scoped keyword retrieval, source citations/revisions, forgetting and source export are implemented in source. See [setup and limits](TOPIC_MEMORY.md) and [qualification](qualification-memory/result.json). M2 remains in progress. Embedding implementation and the accepted retrieval baseline are covered above; no installer or installed-profile promotion is part of this increment.
+
+# Latest installed update: Inferint 0.23.0
+
+Web research now includes bounded public reads, configured search and explicit normal-browser assistance. See [release scope and validation](RELEASE_0.23.0.md) and [setup](WEB_RESEARCH.md). M0 and M1 remain in progress; other capability families are not complete. Earlier source-only records below describe historical states. The deployment receipt records promotion to the installed executable.
+
+# Latest installed update: Inferint 0.22.1
+
+The shared-runtime chat/compression increment is packaged and selected by the launchers. See [release and validation](RELEASE_0.22.1.md). Five capability families remain in progress; next is the bounded public-web slice. Earlier source-only records below describe their original delivery state.
+
+# Latest source increment: runtime chat and compression
+
+Ordinary generation, tool-reply checkpoints and manual/automatic compression now share the existing runtime with coding. Electron remains the credential/approval broker; idle compatibility state, unattended operation and full lifecycle migration remain open. See [implementation and limits](specs/2026-11-15-capabilities/chat-increment.md). This source increment does not update the installed 0.22.0 build or mark the five capability families complete.
+
+# Latest update: Inferint 0.22.0
+
+Capabilities now include instruction-only skills, typed HTTP mappings, reviewed hosted MCP tools and immutable repository refreshes. Remote calls require per-invocation approval; decline pauses once, and uncertain outcomes remain visible and require reconciliation without replay. See RELEASE_0.22.0.md and qualification-0.22.0 for scope, limits and verification. Provider/model responses are simulated in protocol/UI fixtures; public reads and local TLS framing are exercised.
+
+# Latest update: Inferint 0.21.0
+
+The product is now Inferint. App labels, package/installer/executable names, launchers, documentation and development interfaces use the new name. Existing saved-data formats, approvals, worker identity storage and launch aliases remain compatible. See RELEASE_0.21.0.md and qualification-0.21.0 for the rename scope and verification.
+
+# Latest update: Inferint 0.20.0
+
+The first repository capability milestone is delivered: inert public GitHub inspection, selected-model proposals, a versioned local registry and explicit activation of constrained HTTP GET connectors. Executable plugins, automatic skill activation and external MCP servers remain unsupported in this milestone. See RELEASE_0.20.0.md and qualification-0.20.0 for scope, security limits, tests and deployment evidence. Model interpretation is simulated in qualification; live public inspection and read-only HTTP requests are exercised. Earlier endurance and identity limitations still apply.
+
+# Latest update: Inferint 0.19.0
+
+Git task workspaces, explicit patch review and optional GitHub connection during coding setup are delivered in 0.19.0. See RELEASE_0.19.0.md and qualification-0.19.0 for the regression, packaged workflow and deployment evidence. GitHub sign-in is simulated in automated tests; users connect their own account through the browser. No automatic commit, push or pull request is created. Previous endurance and identity qualification limits remain in effect.
+
+# Latest update: Inferint 0.18.0
+
+Bounded diagnostic recovery is delivered in 0.18.0. See RELEASE_0.18.0.md and qualification-0.18.0 for 250 passing tests, packaged repair/exhaustion/permission scenarios, continuation checks and two short real-model holdouts. Records below describe previous releases and are not a new four-hour claim for 0.18.0.
+
+# Latest update: Inferint 0.17.1
+
+Immediate task attention and durable reply/resume are delivered in 0.17.1. See RELEASE_0.17.1.md and qualification-0.17.1 for the 235-test run, packaged restart/composer checks, notification delivery test and deployment receipt. The record below describes the preceding 0.17.0 release; its multi-hour results are not claimed as a new 0.17.1 run.
+
+# Inferint 0.17.0 execution record
+
+The Windows implementation is delivered within the qualification scope below. This is a preview release: scoped-account lifecycle and Node AppContainer remain experimental. The deployment receipt under docs/qualification-0.17.0 records promotion; implementation does not imply that untested provisioning paths are certified.
+
+## Implemented plan
+
+| Area | Behavior |
+| --- | --- |
+| Execution contracts | Host/SID-bound approval, reviewed policies, environment allowlists, durable operation journals and stale-approval migration |
+| Routing | Visible Auto reasons, ambiguous route choice, Chat/Coding overrides, per-chat drafts, preserved pending requests and once-only continuation |
+| Coding setup | Structured commands/literal arguments, inert bounded project suggestions and coding authorization independent of advanced mode |
+| Progress and recovery | Host stream/tool repetition guards, classified evidence, cumulative budgets, revision-bound edits, pinned checks/source fingerprints and unresolved-operation reconciliation |
+| Supervision | Native process-tree ownership, suspended launch into Job, resource limits, controller-death cleanup and termination receipts |
+| Optional identity | In-app review/create, scope changes, selection, credential rotation, disable/remove; disabled-until-ready provisioning, validated controller token, protected metadata and identity leases |
+| Isolation | Explicit staged Node AppContainer, dependency snapshots, denied network capabilities and validated returned patches |
+| Storage | Conflict-aware checkpoint previews/restoration, full-byte backups, quota, protected retention and reviewed orphan cleanup |
+
+## Final verification
+
+- **224/224 regression tests passed**, zero skipped. Includes six release-assessment tests and real native Windows process/AppContainer fixtures.
+- **61/61 packaged source files match**. Frozen implementation SHA-256: cee173fb4f09aeea2150cf57e5fe78d1a310833d0788cec6064a29c1920a59e8.
+- Packaged UI passed structured setup, missing-setup routing, cancel/request preservation, stale-request rejection, once-only continuation and account review/cancel without provisioning.
+- Packaged autonomous fixture made eleven requests, continued after unsupported plain-text completion, and finished only after the configured checker passed on final source.
+- Release assessment audited **2,198 journaled operations and 941 native-worker receipts**, including holdouts, with no lost settlements or unconfirmed termination/cleanup.
+
+| Model | Duration | Holdout-verified tasks | Requests for help | Raw 100% unattended target |
+| --- | --- | --- | --- | --- |
+| Qwen3 8B | 15 minutes | 10/10 | 0 | Passed |
+| Qwen3 8B | 1 hour | 57/57 | 0 | Passed |
+| Qwen3 8B | 4 hours | 246/247 | 1 | Failed |
+| Qwen3.5 4B | 15 minutes | 13/13 | 0 | Passed |
+| Qwen3.5 4B | 1 hour | 43/46 | 3 | Failed; 4-hour tier not run |
+
+The 8B four-hour run had zero false completions, unconfirmed workers or cleanup failures. Client RSS grew 16,609,280 bytes (about 15.8 MiB). One task asked for help after producing a syntax error; it remains blocked, not successful. The 4B failures repeated incorrect project/ filename prefixes until recovery was exhausted. These are published model-quality limits.
+
+The raw runner requires every task to complete; any request for help fails that strict unattended target. After the 8B help request, a separate assessment was added to evaluate the plan's controller contract: continue until stuck, then ask. Raw reports are retained unchanged. Control qualification requires every full tier, successful coverage of both tasks, unchanged implementation and qualifier, zero false completions/exceptions/uncertain outcomes/cleanup failures, bounded memory, matching task/run records, complete operation settlement and direct native-receipt audits. Its result is controlPassed=true and unattendedTargetPassed=false. An explained blocked task is never counted as success.
+
+These are successive fresh coding tasks with separate disposable-AppContainer holdout checks. They do not qualify one four-hour context, every model or large repositories. Adversarial containment is covered separately by the native regression fixtures.
+
+## Corrections and remaining limits
+
+Qualification exposed real Windows long-path and Node module-resolution failures; both have fixes and regression coverage. A hard-link fixture exposed a broker boundary. Windows file tools and source/runtime/dependency copying now hold directory/file handles, reject links/shared hard links, and protect physical private-data and verifier aliases. Worker-output reads use secure handles too.
+
+Provisioning validates hashed expiring requests and the original unelevated controller token. Project ACL changes and receipts use that user's authority; account metadata is administrator owned. Leases prevent management racing active runs. Readonly token/scope/output tests and packaged review/cancel passed. **No Windows account was created**. Actual same-user/alternate-administrator UAC creation, worker launch and revocation remain user-initiated live validation gates.
+
+Default execution uses the normal unelevated user's authority. Scoped-account setup is optional and recommended in settings; only explicit review and OS approval create an identity. Account separation leaves inherited/public and network access possible. AppContainer is a separate explicit provider with no silent fallback.
+
+Linux account provisioning, account-plus-AppContainer composition, arbitrary executable containment, hard worker disk quotas, complete semantic-loop detection and broad security certification are not claimed. Managed checkpoint storage has its own quota. The distribution is unsigned.
+
+## Rollout and rollback
+
+Promotion checks source/package hashes, full-duration control assessment, cross-model evidence, packaged checks, and the 0.16.0 source/launcher backup before copying. It switches launchers last. Both raw successes and failures plus the separate assessment are copied to docs/qualification-0.17.0.
+
+The old dist-0.16.0 build and source backup recorded in docs/qualification-0.17.0/deployment.json are retained. Existing conversations and user projects are preserved. Existing coding approvals require local review for verifier pins and host/identity binding. Imported tasks cannot acquire execution authority. No existing user inference service was changed; owned temporary test servers were stopped.
+
+Restart using Start-Inferint to load the promoted version. Rollback launcher selection independently of conversation data; restore workspace bytes only through conflict-aware checkpoints.
+
+
+Post-promotion verification: E:/agent/inferint selects 0.17.0. Its package matches all 61 source files and the qualified implementation/archive hashes. That exact executable passed the eleven-request prompt-routing/autonomous fixture. The previous release remains available. Both owned temporary model servers are stopped.

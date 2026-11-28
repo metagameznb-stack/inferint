@@ -1,0 +1,19 @@
+'use strict';
+const {app,BrowserWindow,session,protocol}=require('electron'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {PdfSandbox,SCHEME}=require('../src/chat/pdf-sandbox.cjs'),{ChatAttachments}=require('../src/chat/attachments.cjs'),{Store}=require('../src/core.cjs'),{PDF}=require('../src/chat/pdf-policy.cjs');
+protocol.registerSchemesAsPrivileged([SCHEME]);app.disableHardwareAcceleration();app.on('window-all-closed',()=>{});
+const root=process.env.INFERINT_LARGE_PDF_APP_DIR;if(!root||fs.existsSync(root))throw Error('Choose a fresh INFERINT_LARGE_PDF_APP_DIR');fs.mkdirSync(root,{recursive:true});app.setPath('userData',path.join(root,'electron'));
+app.whenReady().then(async()=>{
+ const source=process.env.INFERINT_LARGE_PDF_SOURCE||path.join(root,'two-gib.pdf');if(!process.env.INFERINT_LARGE_PDF_SOURCE){const small=fs.readFileSync(path.join(__dirname,'fixtures/chat-pdf/spec.pdf')),tail=small.subarray(small.lastIndexOf(Buffer.from('trailer'))),fd=fs.openSync(source,'wx');fs.ftruncateSync(fd,PDF.bytes);fs.writeSync(fd,small,0,small.length,0);fs.writeSync(fd,tail,0,tail.length,PDF.bytes-tail.length);fs.closeSync(fd);}assert.equal(fs.statSync(source).size,PDF.bytes);
+ const store=new Store(path.join(root,'data')),chat=store.newChat('fixture','fixture'),started=Date.now(),rss=process.memoryUsage().rss;let peakHost=rss,peakParser=0,rangeBytes=0,imports=0,extractions=0,stats;
+ const sample=setInterval(()=>{peakHost=Math.max(peakHost,process.memoryUsage().rss);for(const m of app.getAppMetrics())if(m.type==='Tab')peakParser=Math.max(peakParser,(m.memory.workingSetSize||0)*1024);},100);
+ const sandbox=new PdfSandbox({BrowserWindow,session,workingSet:pid=>(app.getAppMetrics().find(m=>m.pid===pid)?.memory.workingSetSize||0)*1024});
+ try{
+  const service=new ChatAttachments({store,extractPDF:async(source,options)=>{extractions++;const result=await sandbox.extract(source,options);stats=result.stats;rangeBytes+=stats.rangeBytes;return result;}}),a=await service.addFile(chat.id,source,{onProgress:()=>imports++});assert.equal(a.bytes,PDF.bytes);assert.ok(imports>=2048);
+  const prepared=await service.prepare(chat.id,'What is PDF_COMPOSER_42 and what must answer.txt contain?',[a.id]);assert.match(prepared.text,/PDF_COMPOSER_42/);assert.match(prepared.text,/Second page/);assert.ok(prepared.text.length<120000);assert.ok(rangeBytes<16*1024**2,'Parser fetched too much of the padded file');
+  chat.messages.push({id:'source-turn',role:'user',content:prepared.text,displayText:prepared.input.text,attachments:prepared.input.attachments,status:'complete'});service.consume(chat.id);const next=service.reuse(chat.id,a.id);await service.prepare(chat.id,'What is on page 2?',[next.id]);assert.equal(extractions,1);assert.equal(service.record(chat.id,next.id).path,service.record(chat.id,a.id).path);
+  assert.ok(peakHost-rss<256*1024**2,'Host memory grew with the 2 GiB input');assert.ok(peakParser<2*1024**3,'Parser working memory exceeded the input size');
+  fs.writeFileSync(path.join(root,'result.json'),JSON.stringify({passed:true,actualFileBytes:a.bytes,streamedImport:true,importChunks:imports,extractions,rangeBytes,hostRssIncreaseBytes:peakHost-rss,peakParserWorkingSetBytes:peakParser,elapsedSeconds:(Date.now()-started)/1000,cachedFollowup:true,noDuplicateOriginal:true,parserReservationBytes:stats.estimate.parserAddressSpaceBytes,qualification:'Sparse padded two-page PDF at exactly 2 GiB; this does not qualify all real-world 2 GiB documents.'},null,2));
+ }finally{clearInterval(sample);sandbox.close();}app.quit();
+}).catch(error=>{fs.writeFileSync(path.join(root,'error.txt'),error.stack);app.exit(1);});
+setTimeout(()=>{fs.writeFileSync(path.join(root,'error.txt'),'Large PDF check timed out');app.exit(1);},300000).unref();

@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Inferint Page Share",
+  "version": "0.39.0",
+  "description": "Share the page you choose with a waiting Inferint research task. Does not access cookies or browsing history.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "background": {"service_worker": "background.js"},
+  "host_permissions": ["http://127.0.0.1/*"],
+  "action": {"default_title": "Share this page with Inferint", "default_popup": "popup.html"},
+  "content_security_policy": {"extension_pages": "script-src 'self'; object-src 'none'; connect-src http://127.0.0.1:*"}
+}

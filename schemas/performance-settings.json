@@ -1,0 +1,89 @@
+[
+  {
+    "id": "gpu_layer_mode",
+    "label": "GPU layer selection",
+    "type": "enum",
+    "scope": "reload",
+    "flag": "--gpu-layers",
+    "observedLabel": "Observed launch flag; runtime allocation unverified",
+    "rangeSource": "Inferint editor policy; runner maximum unreported",
+    "ui": {
+      "group": "placement",
+      "step": 32
+    },
+    "options": [
+      "auto",
+      "all",
+      "custom"
+    ],
+    "optionLabels": {
+      "auto": "Automatic runner placement",
+      "all": "Request all model layers on GPU",
+      "custom": "Custom layer count"
+    }
+  },
+  {
+    "id": "gpu_layers",
+    "label": "Custom GPU layer count",
+    "type": "integer",
+    "scope": "reload",
+    "flag": "--gpu-layers",
+    "observedLabel": "Observed launch flag; runtime allocation unverified",
+    "rangeSource": "Inferint editor policy; runner maximum unreported",
+    "ui": {
+      "group": "placement",
+      "step": 1
+    },
+    "min": 0,
+    "max": 256,
+    "requires": {
+      "setting": "gpu_layer_mode",
+      "value": "custom"
+    }
+  },
+  {
+    "id": "batch_size",
+    "label": "Logical batch size",
+    "type": "integer",
+    "scope": "reload",
+    "flag": "--batch-size",
+    "observedLabel": "Observed launch flag; runtime allocation unverified",
+    "rangeSource": "Inferint editor policy; runner maximum unreported",
+    "ui": {
+      "group": "batching",
+      "step": 1
+    },
+    "min": 1,
+    "max": 65536
+  },
+  {
+    "id": "ubatch_size",
+    "label": "Physical micro-batch size",
+    "type": "integer",
+    "scope": "reload",
+    "flag": "--ubatch-size",
+    "observedLabel": "Observed launch flag; runtime allocation unverified",
+    "rangeSource": "Inferint editor policy; runner maximum unreported",
+    "ui": {
+      "group": "batching",
+      "step": 1
+    },
+    "min": 1,
+    "max": 65536
+  },
+  {
+    "id": "threads_batch",
+    "label": "Prompt-processing CPU threads",
+    "type": "integer",
+    "scope": "reload",
+    "flag": "--threads-batch",
+    "observedLabel": "Observed launch flag; runtime allocation unverified",
+    "rangeSource": "Inferint editor policy; runner maximum unreported",
+    "ui": {
+      "group": "compute",
+      "step": 1
+    },
+    "min": 1,
+    "max": 256
+  }
+]

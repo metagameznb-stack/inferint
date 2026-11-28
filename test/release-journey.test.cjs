@@ -1,0 +1,10 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),{completedTurn}=require('../src/testing/release-journey.cjs');
+const old=[{id:'old-user',role:'user',content:'Original question'},{id:'old-reply',role:'assistant',content:'Saved answer',status:'complete'}],ids=new Set(old.map(m=>m.id)),question='A new follow-up',user={id:'new-user',role:'user',content:question},reply={id:'new-reply',role:'assistant',content:'New answer',status:'complete'},chat=messages=>({id:'conversation',messages});
+test('restart acceptance rejects the saved reply before a follow-up begins',()=>assert.equal(completedTurn(chat(old),question,ids,[]),null));
+test('restart acceptance waits for a final reply rather than a pending user turn',()=>assert.equal(completedTurn(chat([...old,user]),question,ids,[]),null));
+test('restart acceptance follows intervening grounding calls and their results',()=>{const c=chat([...old,user,{id:'call',role:'assistant',status:'complete',tool_calls:[{id:'t'}]},{id:'result',role:'tool',content:'Checked source'},reply]);assert.equal(completedTurn(c,question,ids,[]),c);});
+test('restart acceptance follows message identity when compaction archives earlier turns',()=>{const c=chat([user,reply]);assert.equal(completedTurn(c,question,ids,[]),c);});
+test('restart acceptance waits for host completion even after a reply is saved',()=>assert.equal(completedTurn(chat([user,reply]),question,ids,['conversation']),null));
+test('restart acceptance rejects interrupted replies and reused saved reply identities',()=>{assert.equal(completedTurn(chat([user,{...reply,status:'interrupted'}]),question,ids,[]),null);assert.equal(completedTurn(chat([user,{...reply,id:'old-reply'}]),question,ids,[]),null);});
+test('restart acceptance rejects a tool request without its completed answer',()=>assert.equal(completedTurn(chat([user,{...reply,tool_calls:[{id:'t'}]}]),question,ids,[]),null));

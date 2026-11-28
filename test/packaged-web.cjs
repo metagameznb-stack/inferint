@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict'),{spawn}=require('node:child_process');
+const {Store}=require('../src/core.cjs'),{RuntimeStore}=require('../src/runtime/store.cjs');
+async function run(){
+  const root=process.env.INFERINT_PACKAGED_WEB_DIR,exe=process.env.INFERINT_TEST_EXECUTABLE;if(!root||!exe||fs.existsSync(root))throw Error('Choose a fresh packaged web fixture directory');fs.mkdirSync(root,{recursive:true});let requests=0,evidence;
+  const server=http.createServer((req,res)=>{let body='';req.on('data',d=>body+=d);req.on('end',()=>{try{if(req.url!=='/v1/chat/completions'){res.writeHead(404);return res.end('{}');}const input=JSON.parse(body);requests++;assert.ok(input.tools.some(t=>t.function.name==='cap_web_open'));let delta;if(requests===1)delta={tool_calls:[{index:0,id:'live-public-open',type:'function',function:{name:'cap_web_open',arguments:JSON.stringify({url:'https://www.python.org/about/'})}}]};else{evidence=JSON.parse(input.messages.find(m=>m.role==='tool').content);assert.equal(evidence.status,'ok');assert.equal(evidence.sourceType,'page');assert.ok(evidence.sourceId&&evidence.contentHash&&evidence.anchors.length);assert.match(evidence.text,/Python/i);delta={content:'WEB_OK: read the public Python page.'};}res.writeHead(200,{'Content-Type':'text/event-stream'});res.end('data: '+JSON.stringify({choices:[{delta}]})+'\n\ndata: [DONE]\n\n');}catch(error){res.destroy();console.error(error);process.exitCode=1;}});});
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  try{
+    const store=new Store(path.join(root,'data'));store.state.advancedMode=true;store.state.connections=[{id:'fixture',base:'http://127.0.0.1:'+server.address().port,kind:'generic',models:[{id:'fixture-model'}],context:100000}];store.state.extensions.web=true;store.save();
+    const runtime=new RuntimeStore({root:path.join(store.root,'runtime')});try{const row=runtime.status().features.find(f=>f.id==='web');runtime.configure({feature:'web',enabled:true,provider:'web.public',expectedRevision:row.revision});}finally{runtime.close();}
+    const child=spawn(exe,['--inferint-self-test','--live-chat-test'],{env:{...process.env,INFERINT_DATA_DIR:store.root},windowsHide:true,stdio:'ignore'});let timer;const exit=await new Promise((resolve,reject)=>{timer=setTimeout(()=>{child.kill();reject(Error('Packaged live-web check timed out'));},75000);child.once('exit',resolve);child.once('error',reject);}).finally(()=>clearTimeout(timer));assert.equal(exit,0);
+    const report=JSON.parse(fs.readFileSync(path.join(store.root,'self-test.json')));assert.deepEqual(report.renderErrors,[]);assert.equal(report.liveChat.answer,'WEB_OK: read the public Python page.');assert.equal(requests,2);
+    const result={passed:true,actualPackagedExecutable:true,actualPublicHTTPSAndDNS:true,actualRobotsAndParser:true,actualWebQueueAndCheckpoint:true,modelSimulated:true,publicURL:evidence.url,sourceHash:evidence.contentHash,modelRequests:requests,rendererErrors:report.renderErrors};fs.writeFileSync(path.join(root,'result.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));
+  }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
+}
+run().catch(error=>{console.error(error);process.exitCode=1;});

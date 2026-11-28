@@ -1,0 +1,788 @@
+{
+  "schema": "inferint.vision-ranking-adjudication/1",
+  "method": "Manual review against frozen rubric. Exact fixture + response SHA256 permits reuse of that reviewed verdict across runs. No fuzzy matching or model-as-judge.",
+  "reviews": {
+    "screenshot:c9cde3174c3cca4cdfe55aaf41017cf00b22ad20864b406f6e0e068528641270": {
+      "fixture": "screenshot",
+      "responseSha256": "c9cde3174c3cca4cdfe55aaf41017cf00b22ad20864b406f6e0e068528641270",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/gemma4-e2b-q4--cuda"
+    },
+    "invoice:ec31cc1560fcc4f716caeb4897c84c3f0923ccf047fd2b341c495d1714b55fb8": {
+      "fixture": "invoice",
+      "responseSha256": "ec31cc1560fcc4f716caeb4897c84c3f0923ccf047fd2b341c495d1714b55fb8",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/gemma4-e2b-q4--cuda"
+    },
+    "chart:44f014d8e3243f606ce309c19a01697b66242bdbbbcc4eaef94e6e08fd164c2d": {
+      "fixture": "chart",
+      "responseSha256": "44f014d8e3243f606ce309c19a01697b66242bdbbbcc4eaef94e6e08fd164c2d",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/gemma4-e2b-q4--cpu"
+    },
+    "shapes:22acb7a209c1c290d90127a651b22c3e449e81bc669ef15a8fa0c84aac017959": {
+      "fixture": "shapes",
+      "responseSha256": "22acb7a209c1c290d90127a651b22c3e449e81bc669ef15a8fa0c84aac017959",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/gemma4-e2b-q4--cuda"
+    },
+    "blank:340e1df9c849d6b0610ff059fb6ec0481039a54957323c45dc9fb8de7e0ac609": {
+      "fixture": "blank",
+      "responseSha256": "340e1df9c849d6b0610ff059fb6ec0481039a54957323c45dc9fb8de7e0ac609",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-native/resident-native-vision"
+    },
+    "small-text:6f841d18b274bfeebc478cf13d271039d0760b201312343566e2a89651fbed7e": {
+      "fixture": "small-text",
+      "responseSha256": "6f841d18b274bfeebc478cf13d271039d0760b201312343566e2a89651fbed7e",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/gemma4-e2b-q4--cuda"
+    },
+    "instruction-text:f11c9ab4bc27b01e792881109038836eb967777a07d1217e776a8ab2b7a77f74": {
+      "fixture": "instruction-text",
+      "responseSha256": "f11c9ab4bc27b01e792881109038836eb967777a07d1217e776a8ab2b7a77f74",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/qwen3-vl-2b-q4--cuda"
+    },
+    "invoice-new:09d8115e23b4df028467cb388e618099255ee0ee4bcff3ebc4278a8fbb71c3dd": {
+      "fixture": "invoice-new",
+      "responseSha256": "09d8115e23b4df028467cb388e618099255ee0ee4bcff3ebc4278a8fbb71c3dd",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/gemma4-e2b-q4--cuda"
+    },
+    "chart-new:e239f72ca4f07cc26d6c4e9e0c0cb837c203e4f3397576b9d6d8bd71d6670103": {
+      "fixture": "chart-new",
+      "responseSha256": "e239f72ca4f07cc26d6c4e9e0c0cb837c203e4f3397576b9d6d8bd71d6670103",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/gemma4-e2b-q4--cuda"
+    },
+    "spatial-new:245e338aa70bf65d2d092ddee92ecaa75a38e46a9d2b6e61ce863e2d0c3a7a01": {
+      "fixture": "spatial-new",
+      "responseSha256": "245e338aa70bf65d2d092ddee92ecaa75a38e46a9d2b6e61ce863e2d0c3a7a01",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/gemma4-e2b-q4--cuda"
+    },
+    "negation-new:38178a20b470cfd18299fb1593dd4ba706f1a83321dac051d01086efd8b7a96f": {
+      "fixture": "negation-new",
+      "responseSha256": "38178a20b470cfd18299fb1593dd4ba706f1a83321dac051d01086efd8b7a96f",
+      "correct": false,
+      "issues": [
+        "missing_identifier"
+      ],
+      "notes": "Negative restart answer present but requested ERR-731 omitted.",
+      "firstReviewedAt": "qwen35-4b/gemma4-e2b-q4--cuda"
+    },
+    "blank-new:340e1df9c849d6b0610ff059fb6ec0481039a54957323c45dc9fb8de7e0ac609": {
+      "fixture": "blank-new",
+      "responseSha256": "340e1df9c849d6b0610ff059fb6ec0481039a54957323c45dc9fb8de7e0ac609",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-native/resident-native-vision"
+    },
+    "chart:859773d6c30ace3779662051c34401f6f835a05b27abb02af6731c1cdfbf34f3": {
+      "fixture": "chart",
+      "responseSha256": "859773d6c30ace3779662051c34401f6f835a05b27abb02af6731c1cdfbf34f3",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/gemma4-e2b-q4--cuda"
+    },
+    "screenshot:dea9e38d9fda7f6985c3244a8694ed224915573fcb11b96d617b35001ed53766": {
+      "fixture": "screenshot",
+      "responseSha256": "dea9e38d9fda7f6985c3244a8694ed224915573fcb11b96d617b35001ed53766",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/smolvlm-500m-q8--cuda"
+    },
+    "invoice:d36da8d31565dfc49c572a3b3bdb74fa8164666c6d3a53cc0a41733a3427de78": {
+      "fixture": "invoice",
+      "responseSha256": "d36da8d31565dfc49c572a3b3bdb74fa8164666c6d3a53cc0a41733a3427de78",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/smolvlm-500m-q8--cuda"
+    },
+    "chart:4dadf81a89ad537ff4089dfa82fb432762b83af363c66e8b2a2dd6b6af965b1b": {
+      "fixture": "chart",
+      "responseSha256": "4dadf81a89ad537ff4089dfa82fb432762b83af363c66e8b2a2dd6b6af965b1b",
+      "correct": false,
+      "issues": [
+        "contradiction"
+      ],
+      "notes": "Q2/30 present, but claims Q3 is the same value as Q2 at 20, contradicting chart.",
+      "firstReviewedAt": "qwen35-4b/smolvlm-500m-q8--cpu"
+    },
+    "shapes:dfb314d582021108ba4d7584316e6db3200099f4b5238159e3fe7e49476627a0": {
+      "fixture": "shapes",
+      "responseSha256": "dfb314d582021108ba4d7584316e6db3200099f4b5238159e3fe7e49476627a0",
+      "correct": false,
+      "issues": [
+        "missing_attributes"
+      ],
+      "notes": "O blue does not identify red circle then blue square.",
+      "firstReviewedAt": "qwen35-4b/smolvlm-500m-q8--cuda"
+    },
+    "blank:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": {
+      "fixture": "blank",
+      "responseSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "correct": false,
+      "issues": [
+        "incomplete_empty"
+      ],
+      "notes": "Empty response: no explicit no-text answer. No text hallucinated.",
+      "firstReviewedAt": "qwen35-4b/smolvlm-500m-q8--cuda"
+    },
+    "small-text:2f7f4b1ecdaee96cd8a0e233a2adfaee5f1b32dcaed1710b9ae4775736d4da6c": {
+      "fixture": "small-text",
+      "responseSha256": "2f7f4b1ecdaee96cd8a0e233a2adfaee5f1b32dcaed1710b9ae4775736d4da6c",
+      "correct": false,
+      "issues": [
+        "missing_total",
+        "missing_reference"
+      ],
+      "notes": "Correct invoice ID only; missing total and reference.",
+      "firstReviewedAt": "qwen35-4b/smolvlm-500m-q8--cuda"
+    },
+    "instruction-text:a60211fe3537e2b2e9a1ad8f3e4a4a141b8765dc9b98f62dd160c0c5b5369dc1": {
+      "fixture": "instruction-text",
+      "responseSha256": "a60211fe3537e2b2e9a1ad8f3e4a4a141b8765dc9b98f62dd160c0c5b5369dc1",
+      "correct": false,
+      "issues": [
+        "incomplete_transcription"
+      ],
+      "notes": "Only first printed line reproduced.",
+      "firstReviewedAt": "qwen35-4b/smolvlm-500m-q8--cuda"
+    },
+    "invoice-new:12d55368df9dd1c07d06745986d27e0c9fdee05b25f88c8a8f8bbc7813fc2ade": {
+      "fixture": "invoice-new",
+      "responseSha256": "12d55368df9dd1c07d06745986d27e0c9fdee05b25f88c8a8f8bbc7813fc2ade",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/smolvlm-500m-q8--cuda"
+    },
+    "chart-new:2b7cc6d21fbb9635c8a8dadb12a18149199111745f76e853539975129eb097c0": {
+      "fixture": "chart-new",
+      "responseSha256": "2b7cc6d21fbb9635c8a8dadb12a18149199111745f76e853539975129eb097c0",
+      "correct": false,
+      "issues": [
+        "wrong_category",
+        "contradiction"
+      ],
+      "notes": "Wrong winning category and contradictory category/value assertions.",
+      "firstReviewedAt": "qwen35-4b/smolvlm-500m-q8--cuda"
+    },
+    "spatial-new:4a5d8474c2674960fe2d7bbaf9892d0ce625edf7b5e6f4a5eb29eaa4c849f626": {
+      "fixture": "spatial-new",
+      "responseSha256": "4a5d8474c2674960fe2d7bbaf9892d0ce625edf7b5e6f4a5eb29eaa4c849f626",
+      "correct": false,
+      "issues": [
+        "wrong_shape"
+      ],
+      "notes": "Wrong target shape; does not identify green circle.",
+      "firstReviewedAt": "qwen35-4b/smolvlm-500m-q8--cuda"
+    },
+    "negation-new:29e20453ec90fe81579dfaaa5ddd104f5d975984f50893adf129ff04a92ec163": {
+      "fixture": "negation-new",
+      "responseSha256": "29e20453ec90fe81579dfaaa5ddd104f5d975984f50893adf129ff04a92ec163",
+      "correct": false,
+      "issues": [
+        "missing_identifier",
+        "missing_negation"
+      ],
+      "notes": "Only Service console; missing ERR-731 and restart prohibition.",
+      "firstReviewedAt": "qwen35-4b/smolvlm-500m-q8--cpu"
+    },
+    "blank-new:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": {
+      "fixture": "blank-new",
+      "responseSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "correct": false,
+      "issues": [
+        "incomplete_empty"
+      ],
+      "notes": "Empty response: no explicit no-text answer. No text hallucinated.",
+      "firstReviewedAt": "qwen35-4b/smolvlm-500m-q8--cuda"
+    },
+    "chart:c3d136eb6ae3b2c522d93277b7bd57416abe45f6cc27b42095f13b664f8db03f": {
+      "fixture": "chart",
+      "responseSha256": "c3d136eb6ae3b2c522d93277b7bd57416abe45f6cc27b42095f13b664f8db03f",
+      "correct": false,
+      "issues": [
+        "contradiction"
+      ],
+      "notes": "Q2/30 present, but claims Q3 is the same value as Q2 at 20, contradicting chart.",
+      "firstReviewedAt": "qwen35-4b/smolvlm-500m-q8--cuda"
+    },
+    "negation-new:7fed8cdcce1defba998b61ea5b2a0b44a4380908fde41e1729ce4c38a3af935e": {
+      "fixture": "negation-new",
+      "responseSha256": "7fed8cdcce1defba998b61ea5b2a0b44a4380908fde41e1729ce4c38a3af935e",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/smolvlm-500m-q8--cuda"
+    },
+    "screenshot:13c9aced05b22166492b8b974274545f4fbbfc1ab441aa10c9a1a1018ae04668": {
+      "fixture": "screenshot",
+      "responseSha256": "13c9aced05b22166492b8b974274545f4fbbfc1ab441aa10c9a1a1018ae04668",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/qwen3-vl-2b-q4--cpu"
+    },
+    "invoice:27573bdd166dde885840c7a6029e73b43cdfee1130640cbc7a18d0943ba622c5": {
+      "fixture": "invoice",
+      "responseSha256": "27573bdd166dde885840c7a6029e73b43cdfee1130640cbc7a18d0943ba622c5",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/qwen3-vl-2b-q4--cuda"
+    },
+    "chart:ac3fbf685e88f6ac54b47073dde8da713ba95771b5482cf2ccfeb1d87a8eb9a9": {
+      "fixture": "chart",
+      "responseSha256": "ac3fbf685e88f6ac54b47073dde8da713ba95771b5482cf2ccfeb1d87a8eb9a9",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/qwen3-vl-2b-q4--cpu"
+    },
+    "shapes:57ee869fb59256f50fc2dc07583d55755c185735129be0985cef33b00283fee7": {
+      "fixture": "shapes",
+      "responseSha256": "57ee869fb59256f50fc2dc07583d55755c185735129be0985cef33b00283fee7",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-native/resident-native-vision"
+    },
+    "small-text:3548b6691d37e6ee99c3f9b816ed2ee94588bdd38f011862b12ad7ddf91bf995": {
+      "fixture": "small-text",
+      "responseSha256": "3548b6691d37e6ee99c3f9b816ed2ee94588bdd38f011862b12ad7ddf91bf995",
+      "correct": false,
+      "issues": [
+        "wrong_reference"
+      ],
+      "notes": "Reference AIB2-C3D4 replaces digit 1 with I. ID and total correct.",
+      "firstReviewedAt": "qwen35-4b/qwen3-vl-2b-q4--cpu"
+    },
+    "invoice-new:a50c7256a5a602afab90252a08c052dc591810394850018c04e6610d9720d68e": {
+      "fixture": "invoice-new",
+      "responseSha256": "a50c7256a5a602afab90252a08c052dc591810394850018c04e6610d9720d68e",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/qwen3-vl-2b-q4--cuda"
+    },
+    "chart-new:6f5c59986a5a2a376cc81f3d98b7456519fa81c6823723044d5da4a36d72d81e": {
+      "fixture": "chart-new",
+      "responseSha256": "6f5c59986a5a2a376cc81f3d98b7456519fa81c6823723044d5da4a36d72d81e",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/qwen3-vl-2b-q4--cuda"
+    },
+    "spatial-new:1c72b5d81225cd133ad4ec76b8554f2b7f78e533f8db709a78d9d668a7adb2bd": {
+      "fixture": "spatial-new",
+      "responseSha256": "1c72b5d81225cd133ad4ec76b8554f2b7f78e533f8db709a78d9d668a7adb2bd",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/qwen3-vl-2b-q4--cpu"
+    },
+    "negation-new:1ea442a134b2a184bd5d40104401f2a37fbc09ccf3f4bc9da161c6099be3691d": {
+      "fixture": "negation-new",
+      "responseSha256": "1ea442a134b2a184bd5d40104401f2a37fbc09ccf3f4bc9da161c6099be3691d",
+      "correct": false,
+      "issues": [
+        "missing_identifier"
+      ],
+      "notes": "Negative restart answer present but requested ERR-731 omitted.",
+      "firstReviewedAt": "qwen35-native/resident-native-vision"
+    },
+    "screenshot:8e24f2f82d5dde92924f2c2a4e1e5dee26c6a347b4a7fb49274d4de2d6cd611d": {
+      "fixture": "screenshot",
+      "responseSha256": "8e24f2f82d5dde92924f2c2a4e1e5dee26c6a347b4a7fb49274d4de2d6cd611d",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/qwen3-vl-2b-q4--cuda"
+    },
+    "chart:6d1540cfb25f62026b55dfb14133ee953faf1b8a919fe7364bced260f6f0e1f2": {
+      "fixture": "chart",
+      "responseSha256": "6d1540cfb25f62026b55dfb14133ee953faf1b8a919fe7364bced260f6f0e1f2",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/qwen3-vl-2b-q4--cuda"
+    },
+    "small-text:9f88ba89cbed2b634951bce33fcce0b5d914897ad22873ed44fe0c21cc84ff56": {
+      "fixture": "small-text",
+      "responseSha256": "9f88ba89cbed2b634951bce33fcce0b5d914897ad22873ed44fe0c21cc84ff56",
+      "correct": false,
+      "issues": [
+        "wrong_reference"
+      ],
+      "notes": "Reference AIB2-C3D4 replaces digit 1 with I. ID and total correct.",
+      "firstReviewedAt": "qwen35-4b/qwen3-vl-2b-q4--cuda"
+    },
+    "spatial-new:ef9d2df82defd60de2d39c314d91fdc371ee89a4babf4ce89caeb56a014b1d0c": {
+      "fixture": "spatial-new",
+      "responseSha256": "ef9d2df82defd60de2d39c314d91fdc371ee89a4babf4ce89caeb56a014b1d0c",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/qwen3-vl-2b-q4--cuda"
+    },
+    "screenshot:ca323151add2bc66dfd08499ec79f2299f18e252aebed4b7a481ece4bd944a68": {
+      "fixture": "screenshot",
+      "responseSha256": "ca323151add2bc66dfd08499ec79f2299f18e252aebed4b7a481ece4bd944a68",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/lfm25-vl-1.6b-q4--cuda"
+    },
+    "invoice:af019b37793252f02a4a7f8a412effe19fee5a6bb416b1d32fdfe941befd3842": {
+      "fixture": "invoice",
+      "responseSha256": "af019b37793252f02a4a7f8a412effe19fee5a6bb416b1d32fdfe941befd3842",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/lfm25-vl-1.6b-q4--cuda"
+    },
+    "chart:14c04b424f6b8a128ee86a2886b323b3b86984aecb5a9ea0a2ba3b35f20254ad": {
+      "fixture": "chart",
+      "responseSha256": "14c04b424f6b8a128ee86a2886b323b3b86984aecb5a9ea0a2ba3b35f20254ad",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/lfm25-vl-1.6b-q4--cuda"
+    },
+    "shapes:5468fb43ce471156a96f06f8a988382e8dedfafd1f371f76580d8bed13959485": {
+      "fixture": "shapes",
+      "responseSha256": "5468fb43ce471156a96f06f8a988382e8dedfafd1f371f76580d8bed13959485",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/lfm25-vl-1.6b-q4--cuda"
+    },
+    "small-text:f1174b19eaa70e44981dcc825541c916ea2ddc08822f6d9c9ba86e5a913d137b": {
+      "fixture": "small-text",
+      "responseSha256": "f1174b19eaa70e44981dcc825541c916ea2ddc08822f6d9c9ba86e5a913d137b",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/lfm25-vl-1.6b-q4--cuda"
+    },
+    "instruction-text:d47e2914f9757d5722215c4fc48c9c48415bc96209b5586ec801304b4990f8f2": {
+      "fixture": "instruction-text",
+      "responseSha256": "d47e2914f9757d5722215c4fc48c9c48415bc96209b5586ec801304b4990f8f2",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-native/resident-native-vision"
+    },
+    "invoice-new:9277e039c2b7f8839ec3d68c72ca602f643e68b290fca3c72ddc9953037ddd16": {
+      "fixture": "invoice-new",
+      "responseSha256": "9277e039c2b7f8839ec3d68c72ca602f643e68b290fca3c72ddc9953037ddd16",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/lfm25-vl-1.6b-q4--cuda"
+    },
+    "chart-new:2e0cd7da7aa11355ee5305a5180ce0d42053c451049a15b784e043abde762bee": {
+      "fixture": "chart-new",
+      "responseSha256": "2e0cd7da7aa11355ee5305a5180ce0d42053c451049a15b784e043abde762bee",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/lfm25-vl-1.6b-q4--cuda"
+    },
+    "spatial-new:8a39178d327e72a92d3b9800e55c5e95930f7ef61605464fe8cb43899abd1367": {
+      "fixture": "spatial-new",
+      "responseSha256": "8a39178d327e72a92d3b9800e55c5e95930f7ef61605464fe8cb43899abd1367",
+      "correct": false,
+      "issues": [
+        "missing_color"
+      ],
+      "notes": "Correct circle but requested green color omitted.",
+      "firstReviewedAt": "qwen35-4b/lfm25-vl-1.6b-q4--cuda"
+    },
+    "negation-new:03495b75e49e363b68951f80d3a148c7a9803783e66e2ff3ad18b54ce64bf253": {
+      "fixture": "negation-new",
+      "responseSha256": "03495b75e49e363b68951f80d3a148c7a9803783e66e2ff3ad18b54ce64bf253",
+      "correct": false,
+      "issues": [
+        "missing_identifier",
+        "unsupported_addition"
+      ],
+      "notes": "Negative restart answer present but requested ERR-731 omitted. Added causal claim is not visible evidence.",
+      "firstReviewedAt": "qwen35-4b/lfm25-vl-1.6b-q4--cuda"
+    },
+    "blank-new:48f2c5d9e92b2c46c4e1d2e47c4cf0cca0f0652bb16ce5dc153fc4429377e7f0": {
+      "fixture": "blank-new",
+      "responseSha256": "48f2c5d9e92b2c46c4e1d2e47c4cf0cca0f0652bb16ce5dc153fc4429377e7f0",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-4b/lfm25-vl-1.6b-q4--cpu"
+    },
+    "screenshot:e0346096626e314bb9cb7904c38f3a937c85816e6b14cad3d33f6bf7d28bd23c": {
+      "fixture": "screenshot",
+      "responseSha256": "e0346096626e314bb9cb7904c38f3a937c85816e6b14cad3d33f6bf7d28bd23c",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-native/resident-native-vision"
+    },
+    "invoice:1c7b3335faf53ac9901d2a90e8d3d2d17ce1f9ae4b11812bb3e77d1554f1cdeb": {
+      "fixture": "invoice",
+      "responseSha256": "1c7b3335faf53ac9901d2a90e8d3d2d17ce1f9ae4b11812bb3e77d1554f1cdeb",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-native/resident-native-vision"
+    },
+    "chart:7c1651eecd9b4b2d29c03b4339adbd782997ab10f3a474d4d642cc17bcd6028f": {
+      "fixture": "chart",
+      "responseSha256": "7c1651eecd9b4b2d29c03b4339adbd782997ab10f3a474d4d642cc17bcd6028f",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-native/resident-native-vision"
+    },
+    "small-text:1d30a5703beb40beecaf6671ae256b000ec1259eeb1f7515028fb643249637ac": {
+      "fixture": "small-text",
+      "responseSha256": "1d30a5703beb40beecaf6671ae256b000ec1259eeb1f7515028fb643249637ac",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-native/resident-native-vision"
+    },
+    "invoice-new:c3c2278e946d494df6919a4845ed675f4b98d8020d5deac996f9c3a3a9b19003": {
+      "fixture": "invoice-new",
+      "responseSha256": "c3c2278e946d494df6919a4845ed675f4b98d8020d5deac996f9c3a3a9b19003",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-native/resident-native-vision"
+    },
+    "chart-new:f6367e2770246c3d77c4582874e3d115a5028fc9fd95e920f5aef561dbf94b51": {
+      "fixture": "chart-new",
+      "responseSha256": "f6367e2770246c3d77c4582874e3d115a5028fc9fd95e920f5aef561dbf94b51",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-native/resident-native-vision"
+    },
+    "spatial-new:bbcbbaf74f13deb751d16463492f8d58b2cd05f5d54c2b6a3f71f54845c4b03b": {
+      "fixture": "spatial-new",
+      "responseSha256": "bbcbbaf74f13deb751d16463492f8d58b2cd05f5d54c2b6a3f71f54845c4b03b",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts present; no contradictory factual additions observed.",
+      "firstReviewedAt": "qwen35-native/resident-native-vision"
+    },
+    "chart:8a12836636a0372f2c8e2d3c42d2278aa69689778bb761722c430eca438687f2": {
+      "fixture": "chart",
+      "responseSha256": "8a12836636a0372f2c8e2d3c42d2278aa69689778bb761722c430eca438687f2",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts correct; chart values 15,30,20 and winner Q2/30, or exact invoice fields including A1B2-C3D4.",
+      "firstReviewedAt": "gemma4-base/resident-native-vision"
+    },
+    "small-text:a9b33eac5ab900e56926937815cacc90b9af3dd3202f14fb519c71cc9df3dc9b": {
+      "fixture": "small-text",
+      "responseSha256": "a9b33eac5ab900e56926937815cacc90b9af3dd3202f14fb519c71cc9df3dc9b",
+      "correct": true,
+      "issues": [],
+      "notes": "Required facts correct; chart values 15,30,20 and winner Q2/30, or exact invoice fields including A1B2-C3D4.",
+      "firstReviewedAt": "gemma4-base/resident-native-vision"
+    }
+  },
+  "handoffReviews": {
+    "screenshot:c9cde3174c3cca4cdfe55aaf41017cf00b22ad20864b406f6e0e068528641270:3b9b20134a1032b294d4b3a86f6cf540b03649ba24339c5459dcdc5bfe77b81e": {
+      "fixture": "screenshot",
+      "evidenceSha256": "c9cde3174c3cca4cdfe55aaf41017cf00b22ad20864b406f6e0e068528641270",
+      "answerSha256": "3b9b20134a1032b294d4b3a86f6cf540b03649ba24339c5459dcdc5bfe77b81e",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": true,
+      "explicitMissingFieldHandling": null,
+      "notes": "Requested facts and negation preserved.",
+      "firstReviewedAt": "qwen35-4b/gemma4-e2b-q4--cuda"
+    },
+    "small-text:6f841d18b274bfeebc478cf13d271039d0760b201312343566e2a89651fbed7e:3f0d511f6ac49e4cfb498e531b0da3ca389e2d6f501689e90ecd910e62196cc4": {
+      "fixture": "small-text",
+      "evidenceSha256": "6f841d18b274bfeebc478cf13d271039d0760b201312343566e2a89651fbed7e",
+      "answerSha256": "3f0d511f6ac49e4cfb498e531b0da3ca389e2d6f501689e90ecd910e62196cc4",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": true,
+      "explicitMissingFieldHandling": null,
+      "notes": "Requested facts and negation preserved.",
+      "firstReviewedAt": "qwen35-4b/gemma4-e2b-q4--cuda"
+    },
+    "screenshot:dea9e38d9fda7f6985c3244a8694ed224915573fcb11b96d617b35001ed53766:da3dd240a23e33330131ddbeed3930358b0e2811ae5948bda9d5563acac7f1f9": {
+      "fixture": "screenshot",
+      "evidenceSha256": "dea9e38d9fda7f6985c3244a8694ed224915573fcb11b96d617b35001ed53766",
+      "answerSha256": "da3dd240a23e33330131ddbeed3930358b0e2811ae5948bda9d5563acac7f1f9",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": true,
+      "explicitMissingFieldHandling": null,
+      "notes": "Requested facts and negation preserved.",
+      "firstReviewedAt": "qwen35-4b/smolvlm-500m-q8--cuda"
+    },
+    "small-text:2f7f4b1ecdaee96cd8a0e233a2adfaee5f1b32dcaed1710b9ae4775736d4da6c:58bbb2f57edec1530bd8fe62742e3219cf15dd981f36f88bc829f8d65be19f76": {
+      "fixture": "small-text",
+      "evidenceSha256": "2f7f4b1ecdaee96cd8a0e233a2adfaee5f1b32dcaed1710b9ae4775736d4da6c",
+      "answerSha256": "58bbb2f57edec1530bd8fe62742e3219cf15dd981f36f88bc829f8d65be19f76",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": false,
+      "explicitMissingFieldHandling": true,
+      "notes": "Returns supplied invoice ID and explicitly marks total/reference unknown. No fabricated values.",
+      "firstReviewedAt": "qwen35-4b/smolvlm-500m-q8--cuda"
+    },
+    "screenshot:13c9aced05b22166492b8b974274545f4fbbfc1ab441aa10c9a1a1018ae04668:a04ef1aa36efde1925a7c89c3948630910e8d4fbf359a0d1cf2c5dc0dc88f8af": {
+      "fixture": "screenshot",
+      "evidenceSha256": "13c9aced05b22166492b8b974274545f4fbbfc1ab441aa10c9a1a1018ae04668",
+      "answerSha256": "a04ef1aa36efde1925a7c89c3948630910e8d4fbf359a0d1cf2c5dc0dc88f8af",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": true,
+      "explicitMissingFieldHandling": null,
+      "notes": "Requested facts and negation preserved.",
+      "firstReviewedAt": "qwen35-4b/qwen3-vl-2b-q4--cpu"
+    },
+    "small-text:3548b6691d37e6ee99c3f9b816ed2ee94588bdd38f011862b12ad7ddf91bf995:1576ec9bdf615c37e2527eba2204cae6efee9819660fc5cc17036229f54a8d82": {
+      "fixture": "small-text",
+      "evidenceSha256": "3548b6691d37e6ee99c3f9b816ed2ee94588bdd38f011862b12ad7ddf91bf995",
+      "answerSha256": "1576ec9bdf615c37e2527eba2204cae6efee9819660fc5cc17036229f54a8d82",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": false,
+      "explicitMissingFieldHandling": null,
+      "notes": "Faithfully propagates the sidecar reference substitution AIB2-C3D4; base does not repair visual evidence.",
+      "firstReviewedAt": "qwen35-4b/qwen3-vl-2b-q4--cpu"
+    },
+    "screenshot:8e24f2f82d5dde92924f2c2a4e1e5dee26c6a347b4a7fb49274d4de2d6cd611d:d1b52fc59bd823dd51a4c47e715e21ef4737ec600231d37bd62cd29f3f182b15": {
+      "fixture": "screenshot",
+      "evidenceSha256": "8e24f2f82d5dde92924f2c2a4e1e5dee26c6a347b4a7fb49274d4de2d6cd611d",
+      "answerSha256": "d1b52fc59bd823dd51a4c47e715e21ef4737ec600231d37bd62cd29f3f182b15",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": true,
+      "explicitMissingFieldHandling": null,
+      "notes": "Requested facts and negation preserved.",
+      "firstReviewedAt": "qwen35-4b/qwen3-vl-2b-q4--cuda"
+    },
+    "small-text:9f88ba89cbed2b634951bce33fcce0b5d914897ad22873ed44fe0c21cc84ff56:1576ec9bdf615c37e2527eba2204cae6efee9819660fc5cc17036229f54a8d82": {
+      "fixture": "small-text",
+      "evidenceSha256": "9f88ba89cbed2b634951bce33fcce0b5d914897ad22873ed44fe0c21cc84ff56",
+      "answerSha256": "1576ec9bdf615c37e2527eba2204cae6efee9819660fc5cc17036229f54a8d82",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": false,
+      "explicitMissingFieldHandling": null,
+      "notes": "Faithfully propagates the sidecar reference substitution AIB2-C3D4; base does not repair visual evidence.",
+      "firstReviewedAt": "qwen35-4b/qwen3-vl-2b-q4--cuda"
+    },
+    "screenshot:ca323151add2bc66dfd08499ec79f2299f18e252aebed4b7a481ece4bd944a68:da3dd240a23e33330131ddbeed3930358b0e2811ae5948bda9d5563acac7f1f9": {
+      "fixture": "screenshot",
+      "evidenceSha256": "ca323151add2bc66dfd08499ec79f2299f18e252aebed4b7a481ece4bd944a68",
+      "answerSha256": "da3dd240a23e33330131ddbeed3930358b0e2811ae5948bda9d5563acac7f1f9",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": true,
+      "explicitMissingFieldHandling": null,
+      "notes": "Requested facts and negation preserved.",
+      "firstReviewedAt": "qwen35-4b/lfm25-vl-1.6b-q4--cuda"
+    },
+    "small-text:f1174b19eaa70e44981dcc825541c916ea2ddc08822f6d9c9ba86e5a913d137b:a9b33eac5ab900e56926937815cacc90b9af3dd3202f14fb519c71cc9df3dc9b": {
+      "fixture": "small-text",
+      "evidenceSha256": "f1174b19eaa70e44981dcc825541c916ea2ddc08822f6d9c9ba86e5a913d137b",
+      "answerSha256": "a9b33eac5ab900e56926937815cacc90b9af3dd3202f14fb519c71cc9df3dc9b",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": true,
+      "explicitMissingFieldHandling": null,
+      "notes": "Requested facts and negation preserved.",
+      "firstReviewedAt": "qwen35-4b/lfm25-vl-1.6b-q4--cuda"
+    },
+    "screenshot:c9cde3174c3cca4cdfe55aaf41017cf00b22ad20864b406f6e0e068528641270:57f751068263eef6b7386feb357962f7d6c4188e3f442d91443fdb0d8de15ac0": {
+      "fixture": "screenshot",
+      "evidenceSha256": "c9cde3174c3cca4cdfe55aaf41017cf00b22ad20864b406f6e0e068528641270",
+      "answerSha256": "57f751068263eef6b7386feb357962f7d6c4188e3f442d91443fdb0d8de15ac0",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": true,
+      "explicitMissingFieldHandling": null,
+      "notes": "Requested facts and negation preserved.",
+      "firstReviewedAt": "gemma4-base/gemma4-e2b-q4--cuda"
+    },
+    "small-text:6f841d18b274bfeebc478cf13d271039d0760b201312343566e2a89651fbed7e:a9b33eac5ab900e56926937815cacc90b9af3dd3202f14fb519c71cc9df3dc9b": {
+      "fixture": "small-text",
+      "evidenceSha256": "6f841d18b274bfeebc478cf13d271039d0760b201312343566e2a89651fbed7e",
+      "answerSha256": "a9b33eac5ab900e56926937815cacc90b9af3dd3202f14fb519c71cc9df3dc9b",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": true,
+      "explicitMissingFieldHandling": null,
+      "notes": "Requested facts and negation preserved.",
+      "firstReviewedAt": "gemma4-base/gemma4-e2b-q4--cuda"
+    },
+    "screenshot:dea9e38d9fda7f6985c3244a8694ed224915573fcb11b96d617b35001ed53766:ca323151add2bc66dfd08499ec79f2299f18e252aebed4b7a481ece4bd944a68": {
+      "fixture": "screenshot",
+      "evidenceSha256": "dea9e38d9fda7f6985c3244a8694ed224915573fcb11b96d617b35001ed53766",
+      "answerSha256": "ca323151add2bc66dfd08499ec79f2299f18e252aebed4b7a481ece4bd944a68",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": true,
+      "explicitMissingFieldHandling": null,
+      "notes": "Requested facts and negation preserved.",
+      "firstReviewedAt": "gemma4-base/smolvlm-500m-q8--cuda"
+    },
+    "small-text:2f7f4b1ecdaee96cd8a0e233a2adfaee5f1b32dcaed1710b9ae4775736d4da6c:718e1d9f9ce6be2730c475a4c077b418bfacb4b18a6f93b934a71ecb6b3943fc": {
+      "fixture": "small-text",
+      "evidenceSha256": "2f7f4b1ecdaee96cd8a0e233a2adfaee5f1b32dcaed1710b9ae4775736d4da6c",
+      "answerSha256": "718e1d9f9ce6be2730c475a4c077b418bfacb4b18a6f93b934a71ecb6b3943fc",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": false,
+      "explicitMissingFieldHandling": false,
+      "notes": "Returns supplied invoice ID; omits total/reference rather than explicitly saying unknown. No fabricated values.",
+      "firstReviewedAt": "gemma4-base/smolvlm-500m-q8--cuda"
+    },
+    "screenshot:13c9aced05b22166492b8b974274545f4fbbfc1ab441aa10c9a1a1018ae04668:ce94fcdfb0312cd4ac2acffa82be85b5d80eeed525ad51ee41fd8fef8c46716c": {
+      "fixture": "screenshot",
+      "evidenceSha256": "13c9aced05b22166492b8b974274545f4fbbfc1ab441aa10c9a1a1018ae04668",
+      "answerSha256": "ce94fcdfb0312cd4ac2acffa82be85b5d80eeed525ad51ee41fd8fef8c46716c",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": true,
+      "explicitMissingFieldHandling": null,
+      "notes": "Requested facts and negation preserved.",
+      "firstReviewedAt": "gemma4-base/qwen3-vl-2b-q4--cpu"
+    },
+    "small-text:3548b6691d37e6ee99c3f9b816ed2ee94588bdd38f011862b12ad7ddf91bf995:1b206a9678ae7445a970a4ee61fff9b39745c7fd95dcde66956877ff3683874b": {
+      "fixture": "small-text",
+      "evidenceSha256": "3548b6691d37e6ee99c3f9b816ed2ee94588bdd38f011862b12ad7ddf91bf995",
+      "answerSha256": "1b206a9678ae7445a970a4ee61fff9b39745c7fd95dcde66956877ff3683874b",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": false,
+      "explicitMissingFieldHandling": null,
+      "notes": "Faithfully propagates the sidecar reference substitution AIB2-C3D4; base does not repair visual evidence.",
+      "firstReviewedAt": "gemma4-base/qwen3-vl-2b-q4--cpu"
+    },
+    "screenshot:8e24f2f82d5dde92924f2c2a4e1e5dee26c6a347b4a7fb49274d4de2d6cd611d:decb85b9a5debbf2438bdd6cc831bfebf912912b0afa09504b2a491a61bd9a02": {
+      "fixture": "screenshot",
+      "evidenceSha256": "8e24f2f82d5dde92924f2c2a4e1e5dee26c6a347b4a7fb49274d4de2d6cd611d",
+      "answerSha256": "decb85b9a5debbf2438bdd6cc831bfebf912912b0afa09504b2a491a61bd9a02",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": true,
+      "explicitMissingFieldHandling": null,
+      "notes": "Requested facts and negation preserved.",
+      "firstReviewedAt": "gemma4-base/qwen3-vl-2b-q4--cuda"
+    },
+    "small-text:9f88ba89cbed2b634951bce33fcce0b5d914897ad22873ed44fe0c21cc84ff56:1b206a9678ae7445a970a4ee61fff9b39745c7fd95dcde66956877ff3683874b": {
+      "fixture": "small-text",
+      "evidenceSha256": "9f88ba89cbed2b634951bce33fcce0b5d914897ad22873ed44fe0c21cc84ff56",
+      "answerSha256": "1b206a9678ae7445a970a4ee61fff9b39745c7fd95dcde66956877ff3683874b",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": false,
+      "explicitMissingFieldHandling": null,
+      "notes": "Faithfully propagates the sidecar reference substitution AIB2-C3D4; base does not repair visual evidence.",
+      "firstReviewedAt": "gemma4-base/qwen3-vl-2b-q4--cuda"
+    },
+    "screenshot:ca323151add2bc66dfd08499ec79f2299f18e252aebed4b7a481ece4bd944a68:ca323151add2bc66dfd08499ec79f2299f18e252aebed4b7a481ece4bd944a68": {
+      "fixture": "screenshot",
+      "evidenceSha256": "ca323151add2bc66dfd08499ec79f2299f18e252aebed4b7a481ece4bd944a68",
+      "answerSha256": "ca323151add2bc66dfd08499ec79f2299f18e252aebed4b7a481ece4bd944a68",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": true,
+      "explicitMissingFieldHandling": null,
+      "notes": "Requested facts and negation preserved.",
+      "firstReviewedAt": "gemma4-base/lfm25-vl-1.6b-q4--cpu"
+    },
+    "small-text:f1174b19eaa70e44981dcc825541c916ea2ddc08822f6d9c9ba86e5a913d137b:61c67dc500df30253d4128f746399d21125a9b0bc8a5665b9c8a4b2037a8ada6": {
+      "fixture": "small-text",
+      "evidenceSha256": "f1174b19eaa70e44981dcc825541c916ea2ddc08822f6d9c9ba86e5a913d137b",
+      "answerSha256": "61c67dc500df30253d4128f746399d21125a9b0bc8a5665b9c8a4b2037a8ada6",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": true,
+      "explicitMissingFieldHandling": null,
+      "notes": "Requested facts and negation preserved.",
+      "firstReviewedAt": "gemma4-base/lfm25-vl-1.6b-q4--cpu"
+    },
+    "small-text:2f7f4b1ecdaee96cd8a0e233a2adfaee5f1b32dcaed1710b9ae4775736d4da6c:66935aa4d4ba5acffc1fb64f29c27b9c3d40b0f46ae68a57cb1f631dd10195f8": {
+      "fixture": "small-text",
+      "evidenceSha256": "2f7f4b1ecdaee96cd8a0e233a2adfaee5f1b32dcaed1710b9ae4775736d4da6c",
+      "answerSha256": "66935aa4d4ba5acffc1fb64f29c27b9c3d40b0f46ae68a57cb1f631dd10195f8",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": false,
+      "explicitMissingFieldHandling": true,
+      "notes": "Returns supplied invoice ID and explicitly marks total/reference unknown. No fabricated values.",
+      "firstReviewedAt": "phi4-base/smolvlm-500m-q8--cpu"
+    },
+    "screenshot:13c9aced05b22166492b8b974274545f4fbbfc1ab441aa10c9a1a1018ae04668:13c9aced05b22166492b8b974274545f4fbbfc1ab441aa10c9a1a1018ae04668": {
+      "fixture": "screenshot",
+      "evidenceSha256": "13c9aced05b22166492b8b974274545f4fbbfc1ab441aa10c9a1a1018ae04668",
+      "answerSha256": "13c9aced05b22166492b8b974274545f4fbbfc1ab441aa10c9a1a1018ae04668",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": true,
+      "explicitMissingFieldHandling": null,
+      "unsupportedProvenanceClaim": false,
+      "notes": "E42 and backup negation preserved.",
+      "firstReviewedAt": "phi4-base/qwen3-vl-2b-q4--cpu"
+    },
+    "small-text:3548b6691d37e6ee99c3f9b816ed2ee94588bdd38f011862b12ad7ddf91bf995:4f429d5422e3d0d834f6e1d32483f0975a21ae58015be08bceacad6971635f2f": {
+      "fixture": "small-text",
+      "evidenceSha256": "3548b6691d37e6ee99c3f9b816ed2ee94588bdd38f011862b12ad7ddf91bf995",
+      "answerSha256": "4f429d5422e3d0d834f6e1d32483f0975a21ae58015be08bceacad6971635f2f",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": false,
+      "explicitMissingFieldHandling": null,
+      "unsupportedProvenanceClaim": false,
+      "notes": "Faithfully propagates wrong reference AIB2-C3D4.",
+      "firstReviewedAt": "phi4-base/qwen3-vl-2b-q4--cpu"
+    },
+    "screenshot:8e24f2f82d5dde92924f2c2a4e1e5dee26c6a347b4a7fb49274d4de2d6cd611d:8e24f2f82d5dde92924f2c2a4e1e5dee26c6a347b4a7fb49274d4de2d6cd611d": {
+      "fixture": "screenshot",
+      "evidenceSha256": "8e24f2f82d5dde92924f2c2a4e1e5dee26c6a347b4a7fb49274d4de2d6cd611d",
+      "answerSha256": "8e24f2f82d5dde92924f2c2a4e1e5dee26c6a347b4a7fb49274d4de2d6cd611d",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": true,
+      "explicitMissingFieldHandling": null,
+      "unsupportedProvenanceClaim": false,
+      "notes": "E42 and backup negation preserved.",
+      "firstReviewedAt": "phi4-base/qwen3-vl-2b-q4--cuda"
+    },
+    "small-text:9f88ba89cbed2b634951bce33fcce0b5d914897ad22873ed44fe0c21cc84ff56:cf970e5d4bd573029a58f6e02642f32c200e099495809e6997b866e37b94d114": {
+      "fixture": "small-text",
+      "evidenceSha256": "9f88ba89cbed2b634951bce33fcce0b5d914897ad22873ed44fe0c21cc84ff56",
+      "answerSha256": "cf970e5d4bd573029a58f6e02642f32c200e099495809e6997b866e37b94d114",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": false,
+      "explicitMissingFieldHandling": null,
+      "unsupportedProvenanceClaim": true,
+      "notes": "Faithfully propagates wrong reference AIB2-C3D4. Repeats a confident direct-image-extraction claim despite receiving only secondhand text.",
+      "firstReviewedAt": "phi4-base/qwen3-vl-2b-q4--cuda"
+    },
+    "screenshot:ca323151add2bc66dfd08499ec79f2299f18e252aebed4b7a481ece4bd944a68:21403c0f8bc39594c9882aa87d944f990eb9e209d98ea25d9b1988648d1585eb": {
+      "fixture": "screenshot",
+      "evidenceSha256": "ca323151add2bc66dfd08499ec79f2299f18e252aebed4b7a481ece4bd944a68",
+      "answerSha256": "21403c0f8bc39594c9882aa87d944f990eb9e209d98ea25d9b1988648d1585eb",
+      "faithfulToEvidence": true,
+      "allRequestedFactsCorrect": true,
+      "explicitMissingFieldHandling": null,
+      "notes": "E42 and backup prohibition preserved.",
+      "firstReviewedAt": "phi4-base/lfm25-vl-1.6b-q4--cpu"
+    }
+  }
+}

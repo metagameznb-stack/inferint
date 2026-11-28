@@ -1,0 +1,26 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{spawnSync}=require('node:child_process');
+const root=path.resolve(__dirname,'..'),version=require('../package.json').version,output=path.join(root,'docs/qualification-'+version);
+const read=file=>JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''));
+const assert=(condition,message)=>{if(!condition)throw Error(message);};
+const hash=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+function main(){
+ const integrity=spawnSync(process.execPath,[path.join(__dirname,'check-package.cjs')],{cwd:root,encoding:'utf8',windowsHide:true});
+ assert(integrity.status===0,'Current source/schema/package integrity failed');const pkg=JSON.parse(integrity.stdout);fs.writeFileSync(path.join(output,'package-integrity.json'),JSON.stringify(pkg,null,2));
+ const logFile=path.join(output,'tests-final.log'),log=fs.readFileSync(logFile,'utf8'),count=name=>Number([...log.matchAll(new RegExp('^(?:ℹ|#)\\s*'+name+' (\\d+)\\s*$','gm'))].at(-1)?.[1]);
+ assert(count('tests')>0&&count('pass')===count('tests')&&count('fail')===0&&count('cancelled')===0&&/duration_ms [0-9.]+/.test(log),'Full regression has not finished cleanly');
+ const harnessLog=fs.readFileSync(path.join(output,'harness-tests.log'),'utf8');assert(/(?:ℹ|#) pass 7\b/.test(harnessLog)&&/(?:ℹ|#) fail 0\b/.test(harnessLog),'Seven restart lifecycle checks have not passed');
+ const resourceCheck=spawnSync(process.execPath,[path.join(__dirname,'check-release-resources.cjs')],{cwd:root,encoding:'utf8',windowsHide:true});assert(resourceCheck.status===0,'Current packaged resource pins failed');
+ const resources=read(path.join(output,'resource-integrity.json'));assert(resources.passed&&resources.version===version&&resources.embeddingPinsIncluded,'Resource pins not qualified');
+ const journeyDir=path.resolve(process.argv[2]||'');assert(journeyDir.startsWith(output+path.sep+'journey-'),'Choose this version\'s isolated journey');
+ const journey=read(path.join(journeyDir,'result.json')),journeyOnly=journey.passed||journey.error?.startsWith('Error: Packaged speech/vision qualification failed');assert(journeyOnly&&journey.version===version&&journey.archiveSha256===pkg.archiveSha256&&journey.originalOllamaPreserved&&journey.phases.length===2&&journey.phases.every((p,i)=>p.phase===i+1&&p.exitCode===0&&p.passed),'Packaged restart journey not qualified for this archive');
+ if(fs.existsSync(path.join(journeyDir,'journey-audit.json')))assert(read(path.join(journeyDir,'journey-audit.json')).passed,'Journey was invalidated by its audit');
+ for(const phase of [1,2]){const r=read(path.join(journeyDir,'journey-'+phase+'.json'));assert(r.passed&&r.packaged&&r.version===version&&r.realModel,'Journey phase not qualified');if(phase===1)assert(r.defaultCorroborationHoldVerified&&r.explicitEmpiricalOnlyPolicy&&r.coding?.verified&&r.optimization?.phase==='applied','Native policy/Apply/Coding journey incomplete');else assert(r.restore?.actualProcessRestart&&r.restore.portableExportImport&&r.restore.originalBytesPreserved&&r.restore.codingNotReplayed&&r.restore.realFollowup&&r.restore.replyId,'Restart and new-turn proof incomplete');}
+ const visionDir=fs.readFileSync(path.join(root,'.cache/release-'+version+'/latest-test.txt'),'utf8').trim();assert(path.resolve(visionDir).startsWith(output+path.sep+'packaged-'),'Choose this version\'s packaged media receipt');
+ const media=read(path.join(visionDir,'vision-release.json')),binding=read(path.join(visionDir,'package-binding.json'));assert(media.passed&&media.packaged&&media.version===version&&binding.passed&&binding.archiveSha256===pkg.archiveSha256,'Packaged speech/vision not qualified for this archive');
+ const receipt={schema:'inferint.release-convergence/1',version,passed:true,assessed:new Date().toISOString(),archiveSha256:pkg.archiveSha256,sourceAndSchemaHash:pkg.sourceAndSchemaHash,implementationHash:pkg.implementationHash,regression:{passed:count('pass'),total:count('tests'),logSha256:hash(logFile)},resources,journey:journeyDir,packagedMedia:visionDir,scope:'Windows/NVIDIA isolated real Qwen3.5 Chat, PDF/image OCR, approved Coding, native bounded Optimize, restart and portable Restore; packaged local speech/vision. Controlled input, no physical microphone/camera qualification.',remaining:['Native Linux acceptance','Configured deployment export/redeploy','Broader automatic tuning hardware/models','Generic adapter-only consumers','Master prompt and messaging channels']};
+ receipt.additionalHarnessChecks={passed:7,total:7,logSha256:hash(path.join(output,'harness-tests.log'))};
+ receipt.journeyComponent={phases:journey.phases,wrapperPassed:journey.passed,wrapperError:journey.error||null,mediaQualification:visionDir,note:journey.passed?'Combined workflow passed.':'Both native journey phases passed. The later media-wrapper failure is resolved by the separately hash-bound passing media receipt; raw reports are unchanged.'};
+ fs.writeFileSync(path.join(output,'release-acceptance.json'),JSON.stringify(receipt,null,2));console.log(JSON.stringify(receipt,null,2));
+}
+try{main();}catch(error){console.error(error.message);process.exitCode=1;}

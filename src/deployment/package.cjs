@@ -1,0 +1,19 @@
+'use strict';
+const fs=require('node:fs'),fsp=fs.promises,path=require('node:path'),crypto=require('node:crypto');
+const IO=require('./io.cjs'),C=require('./contract.cjs');
+async function verify(root,{signal,onProgress=()=>{}}={}){const m=C.validate(await IO.json(path.join(root,'deployment.json')));const blobs=new Map(m.files.map(f=>[f.sha256,f]));let done=0;for(const [sha,f]of blobs){signal?.throwIfAborted();const actual=await IO.digest(IO.inside(root,'objects/'+sha),{signal});if(actual.sha256!==sha||actual.bytes!==f.bytes)throw Error('Deployment payload is missing or corrupt');onProgress({phase:'verifying',completed:++done,total:blobs.size});}return m;}
+async function build(inventory,destination,{signal,onProgress=()=>{},allowIncomplete=false,secrets=null,password}={}){
+ if(!inventory.complete&&!allowIncomplete)throw Error('Resolve required deployment dependencies before building');if(!path.isAbsolute(destination))throw Error('Choose an absolute package directory');await IO.ancestors(destination);if(fs.existsSync(destination))throw Error('Choose a new deployment package directory');
+ const stage=destination+'.building-'+crypto.randomUUID();await fsp.mkdir(stage,{recursive:true});const entries=[],objects=new Map();
+ try{
+  const disk=await fsp.statfs(path.dirname(stage));if(disk.bavail*disk.bsize<inventory.totalBytes+512*1024**2)throw Error('Insufficient package staging space');
+  for(const [index,file]of inventory.files.entries()){signal?.throwIfAborted();const stat=await IO.plain(file.source);if(file.mtimeMs!==undefined&&(stat.mtimeMs!==file.mtimeMs||stat.ino!==file.ino))throw Error('Source inventory changed; refresh before export: '+file.target);const a=await IO.digest(file.source,{signal});if(a.bytes!==file.bytes)throw Error('Source inventory changed; refresh before export: '+file.target);if(!objects.has(a.sha256)){await IO.copy(file.source,IO.inside(stage,'objects/'+a.sha256),{signal,expected:a});objects.set(a.sha256,a);}entries.push({target:file.target,component:file.component,...a});onProgress({phase:'packaging',completed:index+1,total:inventory.files.length});}
+  let encryptedSecrets=null;if(secrets&&Object.keys(secrets).length)encryptedSecrets=require('./secrets.cjs').encrypt(secrets,password);
+  const m=C.seal({schema:C.SCHEMA,reader:1,name:inventory.name.slice(0,150),version:require('../../package.json').version,created:new Date().toISOString(),platform:inventory.platform,arch:inventory.arch,publisher:inventory.publisher,components:inventory.components,configuration:inventory.configuration,issues:inventory.issues,secretRefs:inventory.secretRefs,complete:inventory.complete,offline:inventory.offline,privateHistory:inventory.privateHistory,encryptedSecrets,files:entries,totalBytes:entries.reduce((n,f)=>n+f.bytes,0)});C.validate(m);IO.atomic(path.join(stage,'deployment.json'),m);
+  // The bootstrap contains only the Electron host and packaged code; model payloads stay deduplicated.
+  const bootstrap=entries.filter(f=>f.target.startsWith('app/')&&(!f.target.startsWith('app/resources/')||f.target==='app/resources/app.asar'||f.target.startsWith('app/resources/app.asar.unpacked/')));
+  if(bootstrap.some(f=>f.target==='app/Inferint.exe')){for(const f of bootstrap)await IO.copy(IO.inside(stage,'objects/'+f.sha256),IO.inside(stage,'setup/'+f.target.slice(4)),{signal,expected:f});await fsp.writeFile(path.join(stage,'Setup.cmd'),'@echo off\r\nstart "" "%~dp0setup\\Inferint.exe" --inferint-deployment-setup\r\n',{flag:'wx'});}
+  await verify(stage,{signal,onProgress});signal?.throwIfAborted();await fsp.rename(stage,destination);return {packageId:m.id,directory:destination,complete:m.complete,offline:m.offline,totalBytes:m.totalBytes,files:m.files.length};
+ }catch(error){IO.atomic(path.join(stage,'export-error.json'),{phase:'incomplete',code:error.message});throw error;}
+}
+module.exports={build,verify};

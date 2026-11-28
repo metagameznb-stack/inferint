@@ -1,0 +1,4 @@
+'use strict';
+const fs=require('node:fs/promises'),path=require('node:path'),{PlatformAdapter}=require('../src/platform.cjs');
+async function main(){const platform=new PlatformAdapter(),result={captured:new Date().toISOString(),endpoints:[],gpus:await platform.gpuReadings()};for(const port of [8080,8082]){const row={port,base:'http://127.0.0.1:'+port};try{const r=await fetch(row.base+'/v1/models',{signal:AbortSignal.timeout(5000)});row.status=r.status;if(r.ok){row.models=(await r.json()).data;row.process=await platform.processAt(port);}}catch(error){row.error=error.message;}result.endpoints.push(row);}const out=path.resolve(__dirname,'../.cache/vision/resident-inventory.json');await fs.mkdir(path.dirname(out),{recursive:true});await fs.writeFile(out,JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));}
+main().catch(error=>{console.error(error);process.exitCode=1;});

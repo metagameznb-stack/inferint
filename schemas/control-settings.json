@@ -1,0 +1,135 @@
+[
+  {
+    "id": "temperature",
+    "label": "Temperature",
+    "type": "number",
+    "min": 0,
+    "max": 2,
+    "scope": "next-request",
+    "ui": {
+      "group": "generation",
+      "widget": "slider",
+      "step": 0.01
+    }
+  },
+  {
+    "id": "top_p",
+    "label": "Top P",
+    "type": "number",
+    "min": 0.01,
+    "max": 1,
+    "scope": "next-request",
+    "ui": {
+      "group": "generation",
+      "widget": "slider",
+      "step": 0.01
+    }
+  },
+  {
+    "id": "max_tokens",
+    "label": "Output token limit",
+    "type": "integer",
+    "min": 1,
+    "max": 65536,
+    "scope": "next-request",
+    "ui": {
+      "group": "response",
+      "step": 1
+    },
+    "rangeSource": "Inferint editor policy; runner maximum unreported",
+    "defaultModeLabel": "Inferint automatic reply budget",
+    "defaultToggleLabel": "Use Inferint automatic reply budget",
+    "help": "Explicit limit reserves this many tokens before inference. Automatic mode uses up to 4096 tokens, scaled to active context; it does not copy an unlimited runner default."
+  },
+  {
+    "id": "top_k",
+    "label": "Top K (0 = disabled)",
+    "type": "integer",
+    "min": 0,
+    "max": 1000,
+    "scope": "next-request",
+    "ui": {
+      "group": "sampling",
+      "step": 1
+    },
+    "rangeSource": "Inferint editor policy; runner maximum unreported"
+  },
+  {
+    "id": "min_p",
+    "label": "Min P (0 = disabled)",
+    "type": "number",
+    "min": 0,
+    "max": 1,
+    "scope": "next-request",
+    "ui": {
+      "group": "sampling",
+      "step": 0.01
+    },
+    "rangeSource": "Inferint editor policy; runner maximum unreported"
+  },
+  {
+    "id": "repeat_penalty",
+    "label": "Repetition penalty (1 = disabled)",
+    "type": "number",
+    "min": 0,
+    "max": 2,
+    "scope": "next-request",
+    "ui": {
+      "group": "sampling",
+      "step": 0.01
+    },
+    "rangeSource": "Inferint editor policy; runner maximum unreported"
+  },
+  {
+    "id": "repeat_last_n",
+    "label": "Repetition lookback (-1 = context)",
+    "type": "integer",
+    "min": -1,
+    "max": 65536,
+    "scope": "next-request",
+    "ui": {
+      "group": "sampling",
+      "step": 1
+    },
+    "rangeSource": "Inferint editor policy; runner maximum unreported"
+  },
+  {
+    "id": "presence_penalty",
+    "label": "Presence penalty",
+    "type": "number",
+    "min": -2,
+    "max": 2,
+    "scope": "next-request",
+    "ui": {
+      "group": "sampling",
+      "step": 0.01
+    },
+    "rangeSource": "Inferint editor policy; runner maximum unreported"
+  },
+  {
+    "id": "frequency_penalty",
+    "label": "Frequency penalty",
+    "type": "number",
+    "min": -2,
+    "max": 2,
+    "scope": "next-request",
+    "ui": {
+      "group": "sampling",
+      "step": 0.01
+    },
+    "rangeSource": "Inferint editor policy; runner maximum unreported"
+  },
+  {
+    "id": "seed",
+    "label": "Random seed (-1 = random)",
+    "type": "integer",
+    "min": -1,
+    "max": 4294967295,
+    "scope": "next-request",
+    "ui": {
+      "group": "sampling",
+      "step": 1
+    },
+    "rangeSource": "Inferint editor policy; runner maximum unreported"
+  }
+]

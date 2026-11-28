@@ -1,0 +1,75 @@
+{
+  "name": "inferint-local-harness",
+  "version": "0.39.0",
+  "description": "A desktop harness for OpenAI-compatible model servers",
+  "main": "src/main.cjs",
+  "author": "Inferint contributors",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs",
+    "dist": "electron-builder --win nsis --x64",
+    "build:native": "node scripts/build-native.cjs",
+    "prepare:embeddings": "node scripts/prepare-qwen-memory.cjs",
+    "predist": "npm run build:native && npm run prepare:embeddings",
+    "qualify": "node test/qualify-real-model.cjs",
+    "grounding:prepare": "node scripts/prepare-memory-grounding.cjs",
+    "grounding:run": "node scripts/benchmark-memory-grounding.cjs",
+    "grounding:report": "node scripts/report-memory-grounding.cjs"
+  },
+  "build": {
+    "appId": "local.inferint.harness",
+    "productName": "Inferint",
+    "directories": {
+      "output": "dist-0.39.0"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "schemas/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": ".cache/qwen-memory/bundle",
+        "to": "embeddings/qwen3"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true
+    },
+    "electronDownload": {
+      "cache": "E:/agent/inferint/.cache/electron"
+    },
+    "asarUnpack": [
+      "src/native/*.exe",
+      "src/native/*.exe.config"
+    ],
+    "electronDist": "E:/agent/inferint/node_modules/electron/dist",
+    "npmRebuild": false
+  },
+  "devDependencies": {
+    "@tensorflow-models/coco-ssd": "2.2.3",
+    "@tensorflow/tfjs-backend-cpu": "4.22.0",
+    "@tensorflow/tfjs-backend-wasm": "4.22.0",
+    "@tensorflow/tfjs-converter": "4.22.0",
+    "@tensorflow/tfjs-core": "4.22.0",
+    "electron": "45.0.0",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.25.12"
+  },
+  "dependencies": {
+    "@lmstudio/sdk": "2.1.0",
+    "@mozilla/readability": "0.6.0",
+    "linkedom": "0.18.15",
+    "pdfjs-dist": "6.5.438",
+    "yauzl": "^3.4.0",
+    "yazl": "^3.3.1"
+  }
+}

@@ -1,0 +1,5 @@
+# Full-precision reference comparison
+
+Added before observing any LEAF or Granite evaluation scores. Their publisher/conversion FP32 ONNX exports were already downloaded and used only for public setup parity. Evaluate those FP32 artifacts over exactly the same frozen input IDs, batching, corpus and queries after the four primary runs finish. This separates measured FP32 model quality from the chosen INT8 shipping artifacts; it does not change the original four-candidate protocol, corpus, prompts or decision threshold. Qwen Q8 is checked against its publisher's reference example rather than adding an approximately 1.2 GB F16 full evaluation. Keep this asymmetry explicit.
+
+Use names `leaf-fp32` and `granite-fp32`; the full-dimension and fixed LEAF MRL-384 recipes remain unchanged. Record this plan hash in the reference result files. Do not run reference inference concurrently with primary timing runs. Include their actual model-plus-runtime sizes, query/corpus timing and paired uncertainty in the final table.

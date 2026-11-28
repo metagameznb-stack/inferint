@@ -1,0 +1,11 @@
+'use strict';
+const {spawn}=require('node:child_process'),{helperPath}=require('./native-runner.cjs');
+function projectOperation(workspace,operation,detail={}){return new Promise((resolve,reject)=>{
+ const request={controllerPid:process.pid,root:workspace.root,excluded:workspace.dataRoot,operation,protectedFiles:(workspace.config.verificationPins?.files||[]).map(p=>require('node:path').resolve(workspace.root,p.relative)),...detail},body=JSON.stringify(request);if(Buffer.byteLength(body)>16*1024**2)return reject(Error('Project request exceeds 16 MiB'));
+ const child=spawn(helperPath(),['project-files'],{windowsHide:true,shell:false,stdio:['pipe','pipe','pipe']});let bytes=0,stdout=[],stderr='',settled=false,stopping=null,uncertainTimer;
+ const finish=(error,result)=>{if(settled)return;settled=true;clearTimeout(timer);clearTimeout(uncertainTimer);workspace.signal?.removeEventListener('abort',abort);if(error)reject(error);else resolve(result);};
+ const stop=reason=>{if(stopping)return;stopping=reason;child.kill();uncertainTimer=setTimeout(()=>{const error=Error(reason+'; file helper termination is unconfirmed');error.code='UNRESOLVED_TOOL';child.unref();child.stdout.destroy();child.stderr.destroy();finish(error);},5000);};
+ const abort=()=>stop('File operation cancelled');const timer=setTimeout(()=>stop('File operation timed out'),60000);workspace.signal?.addEventListener('abort',abort,{once:true});
+ child.stdout.on('data',data=>{bytes+=data.length;if(bytes>(operation==='snapshot'?48:16)*1024**2){stop('Project response exceeded 16 MiB');return;}stdout.push(data);});child.stderr.on('data',data=>{stderr=(stderr+data.toString('utf8')).slice(-32768);});child.once('error',error=>finish(error));child.once('close',code=>{let result;try{result=JSON.parse(Buffer.concat(stdout).toString('utf8'));}catch{const error=Error(stderr.trim()||stopping||'Invalid file operation receipt');if(operation==='write')error.code='UNRESOLVED_TOOL';return finish(error);}if(code!==0||result.error){const error=Error(result.error||stderr.trim()||'Project operation failed');if(result.mutationStarted||operation==='write'&&stopping)error.code='UNRESOLVED_TOOL';return finish(error);}finish(null,result);});child.stdin.on('error',()=>{});child.stdin.end(body);if(workspace.signal?.aborted)abort();
+ });}
+module.exports={projectOperation};

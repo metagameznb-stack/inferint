@@ -1,0 +1,11 @@
+'use strict';
+(()=>{
+ if(globalThis.__inferintWatchInstalled)return;globalThis.__inferintWatchInstalled=true;
+ let current=null,observer,interval,expiry,scheduled,stableTimer,lastKey='',stableAt=0,sending=false;
+ function clear(){observer?.disconnect();clearInterval(interval);clearTimeout(expiry);clearTimeout(scheduled);clearTimeout(stableTimer);current=null;lastKey='';stableAt=0;sending=false;}
+ async function scan(){if(!current||sending)return;const w=current;if(Date.now()>=w.expires){clear();chrome.runtime.sendMessage({type:'watch-expired',token:w.token}).catch(()=>{});return;}const H=globalThis.InferintWebHelper;if(!H.samePage(location.href,w.url))return;const snapshot=H.pageSnapshot();if(H.readiness(snapshot)!=='ready'){lastKey='';stableAt=0;return;}const key=snapshot.page.title+'\n'+snapshot.page.text;if(key!==lastKey){lastKey=key;stableAt=Date.now();clearTimeout(stableTimer);stableTimer=setTimeout(()=>scan().catch(clear),1100);return;}if(Date.now()-stableAt<1000)return;
+  sending=true;try{const result=await chrome.runtime.sendMessage({type:'watch-candidate',token:w.token,page:{...snapshot.page,retain:false}});if(current!==w)return;if(result?.error||result?.status==='ok'){clear();return;}lastKey='';stableAt=0;}catch{clear();}finally{sending=false;}
+ }
+ chrome.runtime.onMessage.addListener((message,sender,reply)=>{if(sender.id!==chrome.runtime.id)return;if(message.type==='stop-watch'&&current?.token===message.token){clear();reply({stopped:true});return;}if(message.type!=='start-watch')return;clear();const w=message.watch;if(!w||!globalThis.InferintWebHelper.samePage(location.href,w.url)||w.expires<=Date.now()){reply({error:'Watch grant expired or page changed'});return;}current=w;observer=new MutationObserver(()=>{clearTimeout(scheduled);scheduled=setTimeout(()=>scan().catch(clear),600);});observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','style','class','aria-hidden']});interval=setInterval(async()=>{try{const r=await chrome.runtime.sendMessage({type:'watch-check',token:w.token});if(r?.error)return clear();await scan();}catch{clear();}},5000);expiry=setTimeout(()=>scan().catch(clear),Math.min(15*60000,w.expires-Date.now()+1));scan().catch(clear);reply({watching:true});});
+ addEventListener('pagehide',clear,{once:true});
+})();

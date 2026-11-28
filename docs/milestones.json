@@ -1,0 +1,269 @@
+{
+  "updated": "2026-11-28",
+  "currentPreview": "0.38.0",
+  "source": {
+    "file": "reference/universal_local_ai_harness_6_stage_spec.docx",
+    "sha256": "e776b5fd9f96c26dd79d102c91d6cc3ddb7af55ff54cc9fd53e74bd102635195",
+    "workingAcceptance": "DEVELOPMENT_PLAN.md",
+    "originalDocumentReadable": false,
+    "note": "Retained reference DOCX is corrupt; current assessment uses the maintained Markdown plan and implementation evidence."
+  },
+  "platform": {
+    "development": "Windows",
+    "targets": [
+      "Windows",
+      "Linux"
+    ],
+    "linuxReference": "Ubuntu on Strix Halo",
+    "linuxValidated": false,
+    "override": "Owner clarification supersedes Linux-first implementation order"
+  },
+  "stages": [
+    {
+      "id": "S1",
+      "title": "Discovery, read-only dashboard, and chat",
+      "status": "windows_real_llama_validated_native_linux_pending",
+      "dependsOn": [],
+      "acceptanceEvidence": [
+        "STAGE1.md",
+        "../test/environment.test.cjs",
+        "../test/core.test.cjs",
+        "evidence/stage1/windows-real-llama-first-run.json",
+        "evidence/stage1/windows-real-llama-restart.json",
+        "evidence/stage1/qwen-real-capabilities.json"
+      ],
+      "plan": "DEVELOPMENT_PLAN.md"
+    },
+    {
+      "id": "S2",
+      "title": "Bidirectional runner management",
+      "status": "implemented_subset_target_acceptance_pending",
+      "dependsOn": [
+        "S1"
+      ],
+      "acceptanceEvidence": [
+        "RUNNER_CONTROL.md",
+        "RUNNER_ATTACHMENT_ADAPTERS.md",
+        "evidence/optimization-portfolio-2026-11-26/REPORT.md",
+        "../test/runner-adapters.test.cjs",
+        "../test/runner-native-adapters.test.cjs"
+      ],
+      "plan": "DEVELOPMENT_PLAN.md",
+      "remainingGates": [
+        "Full adapter-only consumer migration",
+        "Native Linux ownership/control acceptance",
+        "Version/model-specific behavioral coverage"
+      ],
+      "evidenceScope": "Subset evidence; not full stage acceptance or native Linux qualification"
+    },
+    {
+      "id": "S3",
+      "title": "Baseline tools and capabilities",
+      "status": "implemented_subset_target_acceptance_pending",
+      "dependsOn": [
+        "S2"
+      ],
+      "acceptanceEvidence": [
+        "../test/composer-app.cjs",
+        "../test/coding-attachments-app.cjs",
+        "../test/universal-composer-app.cjs",
+        "../test/large-pdf-app.cjs",
+        "VISION_MODELS.md",
+        "SPEECH_MODELS.md",
+        "qualification-0.36.0/REPORT.md"
+      ],
+      "plan": "DEVELOPMENT_PLAN.md",
+      "remainingGates": [
+        "Broader packaged media/file scenarios and physical hardware qualification",
+        "Generic plugin and executable isolation acceptance",
+        "Native Linux media/tool acceptance"
+      ],
+      "evidenceScope": "Subset evidence; not full stage acceptance or native Linux qualification"
+    },
+    {
+      "id": "S4",
+      "title": "Memory, context, and audit",
+      "status": "implemented_subset_target_acceptance_pending",
+      "dependsOn": [
+        "S3"
+      ],
+      "acceptanceEvidence": [
+        "QWEN_MEMORY.md",
+        "SESSION_STATES.md",
+        "SESSION_BUNDLES.md",
+        "../test/sessions.test.cjs",
+        "../test/memory-grounding.test.cjs"
+      ],
+      "plan": "DEVELOPMENT_PLAN.md",
+      "remainingGates": [
+        "Configurable versioned master prompt",
+        "Native KV beyond qualified llama.cpp conditions",
+        "Cross-platform memory/restore qualification"
+      ],
+      "evidenceScope": "Subset evidence; not full stage acceptance or native Linux qualification"
+    },
+    {
+      "id": "S5",
+      "title": "Model-assisted extensibility",
+      "status": "implemented_subset_target_acceptance_pending",
+      "dependsOn": [
+        "S4"
+      ],
+      "acceptanceEvidence": [
+        "MODEL_CORROBORATION.md",
+        "SCHEDULED_REVIEWS.md",
+        "OBSERVABILITY.md",
+        "specs/2026-11-22-inference-adapter-platform.md"
+      ],
+      "plan": "DEVELOPMENT_PLAN.md",
+      "remainingGates": [
+        "Generated upstream schemas and shared conformance",
+        "General adapter repair workflow",
+        "Model suggestions remain evidence, not authority"
+      ],
+      "evidenceScope": "Subset evidence; not full stage acceptance or native Linux qualification"
+    },
+    {
+      "id": "S6",
+      "title": "Reliability, portability, and release",
+      "status": "implemented_subset_target_acceptance_pending",
+      "dependsOn": [
+        "S5"
+      ],
+      "acceptanceEvidence": [
+        "qualification-0.35.0/deployment.json",
+        "SESSION_BUNDLES.md",
+        "IMPLEMENTATION_PLAN.md",
+        "plans/2026-11-27-release-convergence.md",
+        "qualification-0.36.0/REPORT.md",
+        "qualification-0.36.0/deployment.json"
+      ],
+      "plan": "DEVELOPMENT_PLAN.md",
+      "remainingGates": [
+        "Configured environment export/redeploy",
+        "Native Linux distribution and recovery acceptance",
+        "Uncertain in-flight effects require reconciliation"
+      ],
+      "evidenceScope": "Subset evidence; not full stage acceptance or native Linux qualification"
+    }
+  ],
+  "nextTask": {
+    "id": "S6.configured-deployment-package",
+    "title": "Export the connected configured setup into a reusable destination-aware installer",
+    "status": "in_progress",
+    "plan": "specs/2026-11-27-configured-deployment-installer.md",
+    "scope": "Capture connected runners, models, tools, workflows/skills, settings and dependencies; install and verify one package across employee/client-office PCs, adapting paths and hardware per destination.",
+    "firstSlice": "Implemented Windows inventory, streaming package, setup UI, destination planning, verification and rollback. Deployment now uses inference adapter lifecycle facets; real LM Studio reproduction/restart verified; legacy Strata dependency inventory and fixtures pass. Physical cross-PC, full Strata migration and additional providers remain.",
+    "evidence": "qualification-0.38.0/REPORT.md"
+  },
+  "originalBaselineMapping": {
+    "1": [
+      "S1"
+    ],
+    "2": [
+      "S1",
+      "S2",
+      "S5"
+    ],
+    "3": [
+      "S1"
+    ],
+    "4": [
+      "S1",
+      "S6"
+    ],
+    "5": [
+      "S2"
+    ],
+    "6": [
+      "S1",
+      "S2",
+      "S4",
+      "S6"
+    ],
+    "7": [
+      "S1",
+      "S2",
+      "S3",
+      "S5",
+      "S6"
+    ],
+    "8": [
+      "S3",
+      "S5"
+    ],
+    "9": [
+      "S4",
+      "S6"
+    ],
+    "10": [
+      "S1",
+      "S2",
+      "S4",
+      "S6"
+    ]
+  },
+  "runnerAdapters": {
+    "contract": "harbor.runner-schema/2",
+    "runners": [
+      "strata",
+      "llama.cpp",
+      "lmstudio",
+      "ollama",
+      "halogen",
+      "vllm",
+      "sglang"
+    ],
+    "mode": "modular detection/attachment and native staging; selected native control adapters",
+    "windowsLiveValidated": true,
+    "linuxValidated": false,
+    "evidence": "RUNNER_ATTACHMENT_ADAPTERS.md",
+    "windowsLiveScope": "Selected families and operations; see evidence"
+  },
+  "runnerControl": {
+    "contract": "harbor.runner-control/1",
+    "scope": "Validated subset; unsupported fields remain read-only",
+    "context": "Durable conversation/attachment restore and replay; optional native KV under qualified llama.cpp conditions",
+    "evidence": [
+      "RUNNER_CONTROL.md",
+      "SESSION_STATES.md",
+      "SESSION_BUNDLES.md"
+    ],
+    "nativeLinuxValidated": false
+  },
+  "dashboardWidgets": {
+    "mode": "Deterministic schema-driven modules",
+    "evidence": "MODULAR_DASHBOARD.md"
+  },
+  "release": {
+    "sourceVersion": "0.39.0",
+    "lastDeployedVersion": "0.38.0",
+    "lastDeploymentEvidence": "qualification-0.38.0/deployment.json",
+    "candidateStatus": "web_assistance_local_verified_not_promoted",
+    "plan": "plans/2026-11-27-release-convergence.md",
+    "sourceRegression": {
+      "passed": 938,
+      "total": 938,
+      "evidence": "qualification-0.39.0/tests-full.log",
+      "scope": "Final source including selected-tab watcher, single-use automatic research continuation, context binding and same-origin SPA return. Source/resource integrity and isolated packaged startup passed; real Chrome/Edge installation and protected-site account qualification pending."
+    },
+    "qualificationEvidence": "qualification-0.38.0/REPORT.md",
+    "distributionEvidence": "qualification-0.38.0/distribution.json",
+    "additionalHarnessChecks": 7,
+    "previousRelease": "0.36.0",
+    "productionFirstLaunchPending": true,
+    "candidateEvidence": "qualification-0.39.0/REPORT.md",
+    "candidatePlan": "plans/2026-11-28-web-assistance.md"
+  },
+  "completedTask": {
+    "id": "S6.windows-release-convergence",
+    "status": "complete",
+    "evidence": "qualification-0.36.0/REPORT.md"
+  },
+  "recentFeature": {
+    "id": "web.automatic-assistance",
+    "status": "implemented_candidate_native_browser_acceptance_pending",
+    "evidence": "qualification-0.39.0/REPORT.md",
+    "plan": "plans/2026-11-28-web-assistance.md"
+  }
+}

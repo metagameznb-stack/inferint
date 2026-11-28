@@ -1,0 +1,5 @@
+# Jina setup correction before scoring
+
+The fixed protocol's literal BERT `[CLS] A [SEP] B [SEP]` format does not apply to Jina Tiny's publisher tokenizer. The mandatory pair-encoding parity assertion caught this before any Jina quality scores were computed. Its 60,516-entry vocabulary uses an NFC/lowercase normalizer and a RoBERTa-style postprocessor: `<s> A </s></s> B </s>`, with all token-type IDs zero. Use the publisher tokenizer's postprocessor and padding ID, not BGE/BERT IDs or a handwritten BERT pair template.
+
+The corrected generic builder truncates each separately encoded side to 220 tokens, then calls `Tokenizer.post_process`. For TinyBERT and MiniLM it yields exactly the same IDs/types as the previous manual BERT template; zero padding remains zero. Their completed scores are retained. For Jina, record this addendum hash and require the same public pair-format/parity/ordering checks before scoring. Candidate pool, passage selection, query caps, batching, ranking recipe and quality metrics are unchanged. This is a model-format compatibility correction, not tuning from Jina evaluation results.

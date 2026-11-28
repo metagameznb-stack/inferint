@@ -1,0 +1,9 @@
+# Qwen computation amendment
+
+The initial Qwen full-corpus CPU run processed roughly two passages/second and was stopped before a complete candidate result existed. Its partial logs are preserved; no partial-corpus score is used as a final result. This change is based on computation cost, not query-level model tuning. It changes the original all-CPU measurement plan only for Qwen's full vector-generation scan.
+
+Generate Qwen's complete quality vectors with the same official Q8 GGUF, tokenizer, EOS, prompt, raw spans, batch size, last-token pooling and 1024 output dimensions, using the existing local CUDA build 11960 on the idle RTX 5070 Ti (16 GB). No hosted inference, new model revision, text filtering, new prompt or test-query selection is involved. The proposed payload remains the exercised CPU-only runtime; CUDA DLLs are not counted as shipping requirements.
+
+Then load the same model in the CPU-only runtime with four threads and run all 200 query inputs plus 128 deterministic passage inputs selected at evenly spaced quantiles of the complete length-sorted passage list. Record CPU query p50/p95, representative corpus throughput, sampled backend memory, startup and CPU modules separately from GPU quality execution. Check CPU-vs-GPU cosine on all 328 evaluated vectors, requiring minimum cosine above 0.995. If parity fails, do not describe GPU quality scores as representative of CPU execution; investigate or finish the CPU quality scan.
+
+Qwen CPU corpus throughput is a 128-passage sample; other candidate corpus timings cover all 6,611 passages. Clearly label that distinction. RAM is a sampled CPU backend peak for this probe, not a claim about every larger batching/context configuration. Query timings cover all 200 queries for every model. This preserves a useful local model-quality comparison without spending about an hour on the largest model's CPU corpus scan.

@@ -1,0 +1,121 @@
+'use strict';
+const crypto = require('node:crypto');
+const {hash, validateTask} = require('../tasks/service.cjs');
+const {assertApproved} = require('../execution/policy.cjs');
+const {assertVerification} = require('../execution/verification-integrity.cjs');
+const {validateConfig} = require('../tasks/workspace.cjs');
+const FIELDS = ['id', 'connectionId', 'model', 'messages', 'taskRecord', 'summary', 'lastSystem', 'lastExecutionMode', 'lastCompression'];
+const chatMode = config => config?.mode === 'chat';
+const taskId = chat => chat.taskRecord?.id || chat.id;
+function validateChat(chat, config) {
+  if (!chat || !uuid(chat.id) || typeof chat.connectionId !== 'string' || typeof chat.model !== 'string' || !Array.isArray(chat.messages)) throw Error('Invalid chat execution');
+  if (chat.taskRecord) validateTask(chat.taskRecord);
+  if (!chatMode(config)) return;
+  if (Object.keys(config).some(k => !['mode', 'text', 'trackTask', 'action', 'connectionId', 'model', 'observationOnly','input','sourceTools','requestToken','hostContinuation'].includes(k)) || config.hostContinuation!==undefined&&typeof config.hostContinuation!=='boolean' || config.requestToken!==undefined&&(!uuid(config.requestToken)||config.action!=='send') || config.sourceTools!==undefined&&typeof config.sourceTools!=='boolean' || config.observationOnly!==undefined&&typeof config.observationOnly!=='boolean' || typeof config.trackTask !== 'boolean' || !['send', 'compact'].includes(config.action) || typeof config.text !== 'string' || config.text.length > 500000 || (config.action === 'send' && !config.text.trim()) || config.connectionId !== chat.connectionId || config.model !== chat.model) throw Error('Invalid chat execution configuration');
+  if(config.input!==undefined){if(config.action!=='send'||config.observationOnly)throw Error('Invalid attachment execution mode');require('../chat/attachments.cjs').validateInput(config.input);}
+}
+const MAX = 8 * 1024 ** 2;
+const META = 'chat_id,task_id,epoch,revision,digest,owner,status,mirror_revision,mirror_digest,updated';
+const clone = value => JSON.parse(JSON.stringify(value));
+const owned = chat => Object.fromEntries(FIELDS.filter(k => chat[k] !== undefined).map(k => [k, chat[k]]));
+const fingerprint = (chat, config) => hash({chat: owned(chat), config});
+const uuid = id => typeof id === 'string' && /^[a-f0-9-]{36}$/.test(id);
+function bounded(value) { const text = JSON.stringify(value); if (Buffer.byteLength(text) > MAX) throw Error('Execution checkpoint exceeds 8 MiB; original data preserved'); return text; }
+
+class ExecutionRepository {
+  constructor(runtime) {
+    this.runtime = runtime; this.db = runtime.db; this.views = new Map();
+    this.db.exec(`CREATE TABLE IF NOT EXISTS execution_sessions (
+      chat_id TEXT PRIMARY KEY, task_id TEXT NOT NULL, epoch TEXT NOT NULL, revision INTEGER NOT NULL,
+      digest TEXT NOT NULL, body TEXT NOT NULL, owner TEXT NOT NULL, status TEXT NOT NULL,
+      mirror_revision INTEGER NOT NULL, mirror_digest TEXT NOT NULL, updated INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS execution_archives (id TEXT PRIMARY KEY, chat_id TEXT NOT NULL, body TEXT NOT NULL, created INTEGER NOT NULL);`);
+  }
+  row(chatId) { if (!uuid(chatId)) throw Error('Invalid execution conversation'); return this.db.prepare('SELECT '+META+' FROM execution_sessions WHERE chat_id=?').get(chatId) || null; }
+  meta(row) { if (!row) return null; const {body, ...safe} = row; return safe; }
+  list(input) {const after = input?.after || ''; if (after && !uuid(after)) throw Error('Invalid execution cursor'); return this.db.prepare('SELECT '+META+' FROM execution_sessions WHERE chat_id>? ORDER BY chat_id LIMIT 100').all(after);}
+  aad(row) { return ['execution', row.chat_id, row.epoch, row.revision, row.digest].join(':'); }
+  read(chatId) { if (!uuid(chatId)) throw Error('Invalid execution conversation'); const row = this.db.prepare('SELECT * FROM execution_sessions WHERE chat_id=?').get(chatId); if (!row) throw Error('Runtime checkpoint not found'); const value = this.runtime.queue.open(row.body, this.aad(row)); if (value.chat.id !== row.chat_id || taskId(value.chat) !== row.task_id || fingerprint(value.chat, value.config) !== row.digest) throw Error('Execution checkpoint identity changed'); return {row, value}; }
+  archive(value) { const id = crypto.randomUUID(); bounded(value); this.db.prepare('INSERT INTO execution_archives VALUES (?,?,?,?)').run(id, value.chat.id, this.runtime.queue.seal(value, 'execution-archive:' + id), Date.now()); return id; }
+  acquire({chat, config, expectedRevision}) {
+    this.runtime.queue.assertRecovery(chat?.id);
+    this.runtime.queue.requireKey(); bounded({chat, config}); validateChat(chat, config); if(chatMode(config)&&config.requestToken&&chat.messages.some(m=>m.id===config.requestToken))throw Error('This spoken request is already recorded; review its saved reply instead of replaying it');if (!chatMode(config)) {validateTask(chat.taskRecord); validateConfig(config, {dataRoot: require('node:path').dirname(this.runtime.root)}); assertApproved(config); assertVerification(config);}
+    if (!chatMode(config) && (!uuid(chat.id) || !uuid(chat.taskRecord.id) || config.chatId !== chat.id || !['planned', 'needs_review'].includes(chat.taskRecord.status) || chat.taskRecord.pending)) throw Error('Review the task and its approved workspace before runtime execution');
+    return this.runtime.transaction(() => {
+      const previous = this.row(chat.id);
+      if (previous?.owner === 'runtime' || (previous?.revision ?? 0) !== expectedRevision) throw Error('Execution ownership changed; recover or refresh the checkpoint');
+      if (previous) {
+        const old = this.read(chat.id).value, prior = old.chat.taskRecord;
+        if (prior && chat.taskRecord && prior.id === chat.taskRecord.id) {
+          for (const field of ['rounds', 'actions', 'recoveries']) if (chat.taskRecord.usage[field] < prior.usage[field]) throw Error('A stale checkpoint cannot reset task budgets');
+          if (chat.taskRecord.progress.generation < prior.progress.generation) throw Error('A stale checkpoint cannot reset task progress');
+          if (prior.pending && !chat.taskRecord.pending) {
+            try {
+              const run = new (require('../execution/run-journal.cjs').RunJournal)(require('node:path').dirname(this.runtime.root)).read(prior.executionRunId);
+              const begun = run.events.find(event => event.type === 'operation_started' && event.detail?.callId === prior.pending.callId);
+              const settled = run.events.find(event => event.type === 'operation_settled' && event.detail?.operationId === begun?.detail?.id);
+              if (run.taskId !== prior.id || run.chatId !== chat.id || run.pending || !begun || settled?.detail?.source !== 'user') throw Error();
+            } catch {throw Error('Reconcile the previous runtime tool outcome before continuing');}
+          }
+        }
+        this.archive(old);
+      }
+      const value = clone({chat, config}); delete value.chat.runtimeExecution;
+      const row = {chat_id: chat.id, task_id: taskId(chat), epoch: crypto.randomUUID(), revision: 1, digest: fingerprint(chat, config), owner: 'runtime', status: 'starting', mirror_revision: 1, mirror_digest: fingerprint(chat, config), updated: Date.now()};
+      this.db.prepare('INSERT OR REPLACE INTO execution_sessions(chat_id,task_id,epoch,revision,digest,body,owner,status,mirror_revision,mirror_digest,updated) VALUES (?,?,?,?,?,?,?,?,?,?,?)').run(row.chat_id, row.task_id, row.epoch, row.revision, row.digest, this.runtime.queue.seal(value, this.aad(row)), row.owner, row.status, row.mirror_revision, row.mirror_digest, row.updated);
+      this.runtime.event(null, 'execution.acquired', {chatId: chat.id, epoch: row.epoch}); return this.meta(row);
+    });
+  }
+  write(chatId, epoch, expectedRevision, value, status) {
+    bounded(value); validateChat(value.chat, value.config); if (!chatMode(value.config)) validateTask(value.chat.taskRecord);
+    return this.runtime.transaction(() => {
+      const row = this.row(chatId);
+      if (!row || row.owner !== 'runtime' || row.epoch !== epoch || row.revision !== expectedRevision || value.chat.id !== chatId || taskId(value.chat) !== row.task_id) throw Error('Execution writer is stale');
+      const previous = this.read(chatId).value; if (hash(previous.config) !== hash(value.config)) throw Error('Execution configuration is immutable');
+      const next = {...row, revision: row.revision + 1, digest: fingerprint(value.chat, value.config), status, updated: Date.now()};
+      this.db.prepare('UPDATE execution_sessions SET revision=?,digest=?,body=?,status=?,updated=? WHERE chat_id=?').run(next.revision, next.digest, this.runtime.queue.seal(value, this.aad(next)), next.status, next.updated, chatId);
+      return this.meta(next);
+    });
+  }
+  recover() {
+    const results = [];
+    for (const row of this.db.prepare("SELECT "+META+" FROM execution_sessions WHERE owner='runtime'").all()) {
+      if (!this.runtime.queue.key) {results.push({...this.meta(row), recoveryError: 'Protected checkpoint key is unavailable'}); continue;}
+      const {value} = this.read(row.chat_id);
+      for (const message of value.chat.messages) if (message.status === 'writing') {message.status = 'interrupted'; message.error = 'Runtime execution was interrupted';}
+      const task = value.chat.taskRecord;
+      if (task && (!chatMode(value.config) || value.config.trackTask) && ['active', 'recovering', 'planned'].includes(task.status)) {task.status = 'interrupted'; task.reason = task.pending ? 'Runtime restarted with an unresolved operation. Reconcile its outcome before continuing.' : 'Runtime execution was interrupted. Review the checkpoint before resuming.';}
+      results.push(this.write(row.chat_id, row.epoch, row.revision, value, 'interrupted'));
+    }
+    return results;
+  }
+  signature(meta) { this.runtime.queue.requireKey(); return crypto.createHmac('sha256', this.runtime.queue.key).update(JSON.stringify([meta.chat_id, meta.epoch, meta.revision, meta.digest])).digest('hex'); }
+  verify(input) { if (!input || !uuid(input.chatId) || !uuid(input.epoch) || !Number.isSafeInteger(input.revision) || input.revision < 1 || typeof input.digest !== 'string' || !/^[a-f0-9]{64}$/.test(input.digest)) throw Error('Invalid checkpoint receipt'); const expected = this.signature({chat_id: input.chatId, epoch: input.epoch, revision: input.revision, digest: input.digest}); if (typeof input.proof !== 'string' || !/^[a-f0-9]{64}$/.test(input.proof) || !crypto.timingSafeEqual(Buffer.from(input.proof), Buffer.from(expected))) throw Error('Projection receipt does not match a runtime checkpoint'); }
+  openView(chatId) {
+    for (const [id, view] of this.views) if (view.expires < Date.now()) this.views.delete(id);
+    if (this.views.size >= 4) throw Error('Runtime checkpoint transfer is busy');
+    const {row, value} = this.read(chatId), bytes = Buffer.from(bounded(value)), ticket = crypto.randomUUID(), meta = this.meta(row);
+    this.views.set(ticket, {bytes, expires: Date.now() + 15000}); return {ticket, bytes: bytes.length, meta, proof: this.signature(meta)};
+  }
+  chunk({ticket, offset}) { const view = this.views.get(ticket); if (!view || view.expires < Date.now() || !Number.isSafeInteger(offset) || offset < 0 || offset >= view.bytes.length) throw Error('Checkpoint transfer expired or invalid'); return {data: view.bytes.subarray(offset, offset + 32768).toString('base64')}; }
+  closeView(ticket) { this.views.delete(ticket); return {closed: true}; }
+  mirrorAck(input) {
+    this.verify(input);
+    return this.runtime.transaction(() => {
+      const row = this.row(input.chatId);
+      if (!row || row.epoch !== input.epoch || row.revision < input.revision) throw Error('Checkpoint changed during projection');
+      if (row.mirror_revision <= input.revision) this.db.prepare('UPDATE execution_sessions SET mirror_revision=?,mirror_digest=? WHERE chat_id=?').run(input.revision, input.digest, input.chatId);
+      return this.meta(this.row(input.chatId));
+    });
+  }
+  validProjection(input) {this.verify(input); const row = this.row(input.chatId); if (!row || row.epoch !== input.epoch || row.revision < input.revision) throw Error('Projection belongs to another execution'); return {valid: true};}
+  release(input) {
+    this.verify(input);
+    return this.runtime.transaction(() => {
+      const row = this.row(input.chatId);
+      if (!row || row.epoch !== input.epoch || row.revision !== input.revision || row.digest !== input.digest || row.mirror_revision !== row.revision || row.mirror_digest !== row.digest || ['starting', 'running'].includes(row.status)) throw Error('Runtime ownership cannot be handed off before the final durable projection');
+      this.db.prepare("UPDATE execution_sessions SET owner='host' WHERE chat_id=?").run(input.chatId); this.runtime.event(null, 'execution.released', {chatId: input.chatId, epoch: input.epoch}); return this.meta(this.row(input.chatId));
+    });
+  }
+}
+module.exports = {ExecutionRepository, owned, fingerprint, FIELDS, MAX, chatMode};

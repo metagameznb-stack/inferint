@@ -1,0 +1,9 @@
+'use strict';
+// The timed model acceptance predates only the final microphone-off label check.
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict'),asar=require('@electron/asar');
+const root=path.resolve(__dirname,'..'),version=require('../package.json').version,stage=path.join(root,'.cache/release-'+version),output=path.join(root,'docs/qualification-'+version),before=path.join(stage,'before-status-refinement.asar'),after=path.join(root,'dist-'+version,'win-unpacked/resources/app.asar');
+const hash=b=>crypto.createHash('sha256').update(b).digest('hex'),changed=[];
+for(const name of asar.listPackage(before).map(p=>p.replaceAll('\\','/')).filter(p=>p.startsWith('/src/'))){const relative=name.slice(1),internal=path.normalize(relative),file=asar.statFile(before,internal);if(file.files)continue;assert.ok(fs.existsSync(path.join(root,relative)),relative+' was removed');if(file.unpacked){assert.equal(file.integrity?.algorithm,'SHA256');assert.equal(file.integrity.hash,hash(asar.extractFile(after,internal)));continue;}if(hash(asar.extractFile(before,internal))!==hash(asar.extractFile(after,internal)))changed.push(relative);}
+assert.deepEqual(changed.sort(),['src/renderer/speech-panel.js','src/testing/cowork-release.cjs']);
+const baseline=hash(fs.readFileSync(before)),expected='fb68ee9286365cd4dc30574b224ee4f6653353946f7fd005be2d954dc17474d2';assert.equal(baseline,expected);
+const result={passed:true,baselineArchiveSha256:baseline,finalArchiveSha256:hash(fs.readFileSync(after)),changedFiles:changed,unchangedModelRuntime:true,note:'Timed model/idle acceptance ran on the baseline. Final packaged Co-work acceptance covers the microphone-off status and its added assertion.'};fs.writeFileSync(path.join(output,'runtime-continuity.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));

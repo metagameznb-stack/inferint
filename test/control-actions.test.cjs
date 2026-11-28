@@ -1,0 +1,3 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),actions=require('../src/renderer/control-actions.js');
+test('reload and load include a copy of staged YaRN flags in review',()=>{const draft={rope_scaling:'yarn',rope_scale:2};for(const action of ['apply','reload','load']){const request=actions.preview(action,draft);assert.deepEqual(request,{action,patch:draft});assert.notEqual(request.patch,draft);}});
+test('invalid drafts cannot reload and unload cannot silently discard a draft',()=>{assert.throws(()=>actions.preview('reload',{rope_scale:NaN},1),/Correct/);assert.throws(()=>actions.preview('unload',{rope_scale:2}),/Apply or discard/);assert.deepEqual(actions.preview('reload',{}),{action:'reload',patch:{}});});

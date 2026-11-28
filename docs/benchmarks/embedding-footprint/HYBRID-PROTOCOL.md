@@ -1,0 +1,7 @@
+# Follow-up quality experiment
+
+This exploratory follow-up reuses the already measured 200-query test set. It is not an independent held-out confirmation and must not revise the original model/quantization selection protocol or results.
+
+Before running, fix this recipe: SQLite FTS5 `unicode61` BM25 over each selected document's original title/text, the first 20 distinct Unicode word/identifier query terms joined with OR, top 40 BM25 documents, top 40 dense documents, equal-weight reciprocal rank fusion with constant 60, and a document ID tie break. Dense document scores are maximum cosine over the existing passage embeddings. Use the same query content cap of 220 WordPiece tokens in both branches. Evaluate BGE IQ4_XS and Q8_0, plus the shared BM25 baseline. No weight or parameter sweep, reranking model, new model inference or test-query tuning.
+
+Report nDCG@10, Recall@10, per-domain outcomes, and 5,000 paired bootstrap resamples stratified by dataset versus each dense baseline. This tests a document-level ranking recipe, not Inferint's full application: its current implementation fuses source spans, also sorts lexical candidates by term-match count, limits query characters, and returns at most eight excerpts. No change to shipping retrieval is authorized by an exploratory gain alone; future adoption needs a separate development/held-out evaluation of project-memory notes and the real excerpt/citation path.

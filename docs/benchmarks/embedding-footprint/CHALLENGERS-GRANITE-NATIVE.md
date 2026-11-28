@@ -1,0 +1,7 @@
+# Supplemental native Granite Q8 check
+
+Added after observing Granite INT8's full evaluation result (74.85) to assess deployment overhead, not to tune the query recipe. The public Apache-declared `mradermacher/granite-embedding-small-english-r2-GGUF` Q8_0 artifact is approximately 52.45 MB and can potentially reuse the existing CPU llama.cpp runtime. Record its independent revision/hash and converter provenance. Do not attribute any difference solely to bit width.
+
+Use exactly `granite-int8-inputs.json`, the same source spans/query IDs, no query prefix, CLS pooling, 384 dimensions and four CPU threads/four inputs per request. Check native tokenizer parity with the publisher tokenizer and minimum cosine above 0.99 against the existing Granite FP32 ONNX export on the eight public setup strings, plus the same public relevance ordering and batch parity checks. Score the full corpus on CPU only after the six primary/reference runs finish; record this supplemental plan hash. Do not change candidate prompts, source selection, thresholds or ranking rules from its test scores.
+
+If compatible, report exact CPU payload size, query timing, indexing throughput and RAM alongside the ONNX variants. This additional conversion is exploratory on the already observed test set. It is not fresh held-out confirmation. Direct app-provider compatibility, tokenizer edge cases and product grounding/deletion/permission acceptance remain separate from benchmark scoring.

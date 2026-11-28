@@ -1,0 +1,59 @@
+# Source repository only. Local profiles, backups, logs, models, installers and
+# release directories stay on this machine, including newly named root folders.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/package.json
+!/package-lock.json
+!/Start-Inferint*.ps1
+!/Start-Inferint.cmd
+!/Start-Harbor*.ps1
+!/Start-Harbor.cmd
+!/src/
+!/test/
+!/scripts/
+!/schemas/
+!/docs/
+!/resources/
+
+# Documentation reports are source; raw qualification profiles/evidence are not.
+/docs/**
+!/docs/**/
+!/docs/**/*.md
+!/docs/milestones.json
+!/docs/reference/*.docx
+
+# Generated dependencies, native binaries and downloaded model weights.
+node_modules/
+__pycache__/
+*.pyc
+*.exe
+*.dll
+*.pdb
+*.node
+*.onnx
+*.gguf
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.zip
+*.7z
+*.tar
+*.gz
+*.log
+
+# Credentials and local databases are never source assets.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite*
+*.db
+*.db-*
+.DS_Store
+Thumbs.db

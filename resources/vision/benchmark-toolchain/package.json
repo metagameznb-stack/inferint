@@ -1,0 +1,9 @@
+{
+  "name": "inferint-vision-engineering-tools",
+  "private": true,
+  "dependencies": {
+    "sharp": "0.35.5",
+    "tesseract.js": "7.0.0",
+    "tesseract6": "npm:tesseract.js@6.0.1"
+  }
+}

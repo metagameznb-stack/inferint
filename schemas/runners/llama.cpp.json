@@ -1,0 +1,453 @@
+{
+  "contractVersion": "harbor.runner-schema/2",
+  "id": "llama.cpp/read-only-v1",
+  "runner": "llama.cpp",
+  "revision": 1,
+  "researched": "2026-10-29",
+  "sources": [
+    "https://github.com/ggml-org/llama.cpp/blob/b11960/tools/server/README.md"
+  ],
+  "versionPolicy": {
+    "selection": "Runner-specific response fingerprints plus field/type checks; never port-only",
+    "compatibility": "Schema skeleton; exact installed builds and successful fields are recorded in live validation evidence",
+    "unknownVersion": "Read-only structural probing; no editing authority"
+  },
+  "settings": [
+    {
+      "id": "context.per_slot",
+      "label": "Context per slot",
+      "type": "integer",
+      "unit": "tokens",
+      "readSource": "properties.default_generation_settings.n_ctx",
+      "provenance": "runtime",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "runner.parallel",
+      "label": "Request slots",
+      "type": "integer",
+      "unit": null,
+      "readSource": "properties.total_slots",
+      "provenance": "runtime",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "runner.build",
+      "label": "Engine build",
+      "type": "string",
+      "unit": null,
+      "readSource": "properties.build_info",
+      "provenance": "runtime",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "model.path",
+      "label": "Model path",
+      "type": "string",
+      "unit": null,
+      "readSource": "properties.model_path",
+      "provenance": "runtime",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "capability.vision",
+      "label": "Vision input",
+      "type": "boolean",
+      "unit": null,
+      "readSource": "properties.modalities.vision",
+      "provenance": "runtime",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    }
+  ],
+  "unknownPolicy": "No inferred defaults, implicit process ownership or inferred active values. Raw unmapped fields remain evidence.",
+  "validation": {
+    "installedBuild": "b11960 / 8642541b2",
+    "result": "Real inference + read-only metadata + environment approval/dashboard passed on Windows",
+    "evidence": "docs/evidence/four-runners/llama.cpp.json",
+    "scope": "Schema skeleton only; no settings mutation or native Linux validation"
+  },
+  "control": {
+    "contract": "harbor.runner-control/1",
+    "authorization": "Explicit scoped approval, independent of discovery",
+    "scope": "Verified local process restart",
+    "actions": [
+      "reload"
+    ],
+    "settings": [
+      {
+        "id": "context_tokens",
+        "label": "Total context tokens",
+        "type": "integer",
+        "min": 1024,
+        "max": 65536,
+        "scope": "reload",
+        "rangeSource": "Conservative Inferint editor policy, not the runner maximum",
+        "resourceEstimate": {
+          "bytes": null,
+          "confidence": "unknown"
+        },
+        "ui": {
+          "group": "capacity",
+          "widget": "slider",
+          "step": 512
+        }
+      },
+      {
+        "id": "parallel",
+        "label": "Concurrent slots",
+        "type": "integer",
+        "min": 1,
+        "max": 8,
+        "scope": "reload",
+        "rangeSource": "Conservative Inferint editor policy, not the runner maximum",
+        "resourceEstimate": {
+          "bytes": null,
+          "confidence": "unknown"
+        },
+        "ui": {
+          "group": "capacity",
+          "widget": "slider",
+          "step": 1
+        }
+      },
+      {
+        "id": "threads",
+        "label": "CPU threads",
+        "type": "integer",
+        "min": 1,
+        "max": 256,
+        "scope": "reload",
+        "rangeSource": "Conservative Inferint editor policy, not the runner maximum",
+        "resourceEstimate": {
+          "bytes": null,
+          "confidence": "unknown"
+        },
+        "ui": {
+          "group": "compute",
+          "widget": "slider",
+          "step": 1
+        }
+      },
+      {
+        "id": "kv_format",
+        "label": "KV compression (keys + values)",
+        "type": "enum",
+        "options": [
+          "f16",
+          "q8_0",
+          "q4_0"
+        ],
+        "optionLabels": {
+          "f16": "Off \u2014 F16",
+          "q8_0": "Balanced \u2014 Q8",
+          "q4_0": "Lower memory \u2014 Q4"
+        },
+        "scope": "reload",
+        "observedLabel": "Launch request",
+        "ui": {
+          "group": "cache",
+          "widget": "choice"
+        }
+      },
+      {
+        "id": "kv_gpu_offload",
+        "label": "KV cache on GPU",
+        "type": "boolean",
+        "scope": "reload",
+        "observedLabel": "Launch request",
+        "ui": {
+          "group": "cache",
+          "widget": "toggle"
+        }
+      },
+      {
+        "id": "flash_attention",
+        "label": "Flash Attention",
+        "type": "boolean",
+        "scope": "reload",
+        "observedLabel": "Launch request",
+        "ui": {
+          "group": "compute",
+          "widget": "toggle"
+        }
+      },
+      {
+        "id": "rope_scaling",
+        "label": "RoPE scaling method",
+        "type": "enum",
+        "scope": "reload",
+        "flag": "--rope-scaling",
+        "observedLabel": "Observed launch flag; runtime scaling unverified",
+        "ui": {
+          "group": "extension",
+          "step": 0.1
+        },
+        "rangeSource": "Inferint tuning range; runner maximum unreported",
+        "options": [
+          "none",
+          "linear",
+          "yarn"
+        ],
+        "optionLabels": {
+          "none": "None",
+          "linear": "Linear (unverified for this profile)",
+          "yarn": "YaRN (conditional support)"
+        },
+        "unknownLabel": "No explicit scaling flag"
+      },
+      {
+        "id": "rope_scale",
+        "label": "Context extension factor",
+        "type": "number",
+        "scope": "reload",
+        "flag": "--rope-scale",
+        "observedLabel": "Observed launch flag; runtime scaling unverified",
+        "ui": {
+          "group": "extension",
+          "step": 0.1
+        },
+        "rangeSource": "Inferint tuning range; runner maximum unreported",
+        "min": 1,
+        "max": 4,
+        "requires": {
+          "setting": "rope_scaling",
+          "value": "yarn"
+        }
+      },
+      {
+        "id": "yarn_orig_ctx",
+        "label": "YaRN original context (0 = model training context)",
+        "type": "integer",
+        "scope": "reload",
+        "flag": "--yarn-orig-ctx",
+        "observedLabel": "Observed launch flag; runtime scaling unverified",
+        "ui": {
+          "group": "extension",
+          "step": 1
+        },
+        "rangeSource": "Inferint tuning range; runner maximum unreported",
+        "min": 0,
+        "max": 262144,
+        "requires": {
+          "setting": "rope_scaling",
+          "value": "yarn"
+        }
+      },
+      {
+        "id": "yarn_ext_factor",
+        "label": "YaRN extrapolation mix (-1 = runner-selected)",
+        "type": "number",
+        "scope": "reload",
+        "flag": "--yarn-ext-factor",
+        "observedLabel": "Observed launch flag; runtime scaling unverified",
+        "ui": {
+          "group": "extension-advanced",
+          "step": 0.1
+        },
+        "rangeSource": "Inferint tuning range; runner maximum unreported",
+        "min": -1,
+        "max": 16,
+        "requires": {
+          "setting": "rope_scaling",
+          "value": "yarn"
+        }
+      },
+      {
+        "id": "yarn_attn_factor",
+        "label": "YaRN attention magnitude (-1 = runner-selected)",
+        "type": "number",
+        "scope": "reload",
+        "flag": "--yarn-attn-factor",
+        "observedLabel": "Observed launch flag; runtime scaling unverified",
+        "ui": {
+          "group": "extension-advanced",
+          "step": 0.1
+        },
+        "rangeSource": "Inferint tuning range; runner maximum unreported",
+        "min": -1,
+        "max": 16,
+        "requires": {
+          "setting": "rope_scaling",
+          "value": "yarn"
+        }
+      },
+      {
+        "id": "yarn_beta_slow",
+        "label": "YaRN slow correction (-1 = runner-selected)",
+        "type": "number",
+        "scope": "reload",
+        "flag": "--yarn-beta-slow",
+        "observedLabel": "Observed launch flag; runtime scaling unverified",
+        "ui": {
+          "group": "extension-advanced",
+          "step": 0.1
+        },
+        "rangeSource": "Inferint tuning range; runner maximum unreported",
+        "min": -1,
+        "max": 256,
+        "requires": {
+          "setting": "rope_scaling",
+          "value": "yarn"
+        }
+      },
+      {
+        "id": "yarn_beta_fast",
+        "label": "YaRN fast correction (-1 = runner-selected)",
+        "type": "number",
+        "scope": "reload",
+        "flag": "--yarn-beta-fast",
+        "observedLabel": "Observed launch flag; runtime scaling unverified",
+        "ui": {
+          "group": "extension-advanced",
+          "step": 0.1
+        },
+        "rangeSource": "Inferint tuning range; runner maximum unreported",
+        "min": -1,
+        "max": 256,
+        "requires": {
+          "setting": "rope_scaling",
+          "value": "yarn"
+        }
+      },
+      {
+        "id": "gpu_layer_mode",
+        "label": "GPU layer selection",
+        "type": "enum",
+        "scope": "reload",
+        "flag": "--gpu-layers",
+        "observedLabel": "Observed launch flag; runtime allocation unverified",
+        "rangeSource": "Inferint editor policy; runner maximum unreported",
+        "ui": {
+          "group": "placement",
+          "step": 32
+        },
+        "options": [
+          "auto",
+          "all",
+          "custom"
+        ],
+        "optionLabels": {
+          "auto": "Automatic runner placement",
+          "all": "Request all model layers on GPU",
+          "custom": "Custom layer count"
+        }
+      },
+      {
+        "id": "gpu_layers",
+        "label": "Custom GPU layer count",
+        "type": "integer",
+        "scope": "reload",
+        "flag": "--gpu-layers",
+        "observedLabel": "Observed launch flag; runtime allocation unverified",
+        "rangeSource": "Inferint editor policy; runner maximum unreported",
+        "ui": {
+          "group": "placement",
+          "step": 1
+        },
+        "min": 0,
+        "max": 256,
+        "requires": {
+          "setting": "gpu_layer_mode",
+          "value": "custom"
+        }
+      },
+      {
+        "id": "batch_size",
+        "label": "Logical batch size",
+        "type": "integer",
+        "scope": "reload",
+        "flag": "--batch-size",
+        "observedLabel": "Observed launch flag; runtime allocation unverified",
+        "rangeSource": "Inferint editor policy; runner maximum unreported",
+        "ui": {
+          "group": "batching",
+          "step": 1
+        },
+        "min": 1,
+        "max": 65536
+      },
+      {
+        "id": "ubatch_size",
+        "label": "Physical micro-batch size",
+        "type": "integer",
+        "scope": "reload",
+        "flag": "--ubatch-size",
+        "observedLabel": "Observed launch flag; runtime allocation unverified",
+        "rangeSource": "Inferint editor policy; runner maximum unreported",
+        "ui": {
+          "group": "batching",
+          "step": 1
+        },
+        "min": 1,
+        "max": 65536
+      },
+      {
+        "id": "threads_batch",
+        "label": "Prompt-processing CPU threads",
+        "type": "integer",
+        "scope": "reload",
+        "flag": "--threads-batch",
+        "observedLabel": "Observed launch flag; runtime allocation unverified",
+        "rangeSource": "Inferint editor policy; runner maximum unreported",
+        "ui": {
+          "group": "compute",
+          "step": 1
+        },
+        "min": 1,
+        "max": 256
+      },
+      {
+        "id": "session_cache_enabled",
+        "label": "Native conversation state storage",
+        "type": "boolean",
+        "scope": "reload",
+        "observedLabel": "Observed --slot-save-path matches Inferint private state directory",
+        "ui": {
+          "group": "cache"
+        }
+      }
+    ],
+    "requestSettings": "../control-settings.json",
+    "contextPolicy": "Durable conversation checkpoint; replay history, rebuild KV; no automatic tool replay"
+  }
+}

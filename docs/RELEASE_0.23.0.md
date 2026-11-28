@@ -1,0 +1,11 @@
+# Inferint 0.23.0 — web research preview
+
+Adds the Web research panel and native search/open/read/follow/research tools through the shared durable runtime. Public HTTPS pages are read with bounded requests, inert parsing, source IDs, hashes, offsets and evidence coverage. Search uses a configured Brave API key or SearXNG instance, or explicit no-key browser assistance. Search previews remain distinct from page evidence.
+
+Reddit, protected pages and pages that require JavaScript can pause for the user's regular browser. An optional manually installed Chrome/Edge active-tab helper or pasted text supplies the requested evidence, followed by explicit once-only continuation in the original conversation. No browser session cookies are imported and challenge pages do not become article evidence. Shared text is session-only unless the user explicitly retains it encrypted. See [setup and use](WEB_RESEARCH.md).
+
+The release qualification directory records the exact regression count, source hashes and package integrity. Checks include the actual packaged executable reading a real public HTTPS page, real coding/checker and cancellation checks, plus source and packaged assistance/resume using simulated challenge pages and model responses. Sixty synthetic article layouts exercise extraction; they are not sixty live-site tests. Production Reddit/Cloudflare login and actual Chrome/Edge extension installation were not qualified. Site access and loaded-comment coverage remain dependent on the user's browser and the website.
+
+This is the first delivered web slice. The five capability families remain in progress; memory, vision, speech and remote/channel work are not implied complete. Shared-runtime M0 and broader web M1 acceptance remain open.
+
+Launchers select the 0.23.0 executable after deployment. The installer preserves the prior 0.22.1 distribution and backs up the full desktop-data profile before startup. Conversations, connection settings and credentials retain their established locations and Windows identity. Runtime schema 5 creates a checked migration backup. Downgrading requires preserving and reconciling later data; restoring the older backup would discard newer work. See qualification-0.23.0/deployment.json for the actual installation receipt.

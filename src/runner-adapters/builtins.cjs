@@ -1,0 +1,46 @@
+'use strict';
+
+// Detection and read-only attachment only. Existing schemas and control drivers stay separate.
+module.exports=({valid,reading,at,standardAttachment})=>{
+ const schema=kind=>require('../../schemas/runners/'+kind+'.json');
+ const observed=(definition,root,prefix,overrides={})=>({rows:definition.settings.map(d=>reading(d,Object.hasOwn(overrides,d.id)?overrides[d.id]:at(root,d.readSource),prefix+' → '+d.readSource)),models:[]});
+ return [
+  {id:'strata',priority:100,schema:schema('strata'),probes:[{key:'status',route:'/v1/status'}],
+   detect:d=>d.status?.service==='strata',fingerprint:'/v1/status.service=strata',
+   version:d=>d.status?.engine,versionSource:'/v1/status.engine',
+   project:(native,common)=>observed(schema('strata'),{status:common.status},'/v1/status',common.status?.loaded===false?{'context.active':null}:{}),
+   attach:(list,d)=>standardAttachment(list,d,{modelContext:()=>d.status?.context?.native,context:()=>d.status?.context?.native})},
+  {id:'llama.cpp',priority:10,schema:schema('llama.cpp'),probes:[{key:'props',route:'/props'},{key:'slots',route:'/slots'}],
+   detect:d=>!!(d.props?.default_generation_settings||d.props?.build_info),fingerprint:'/props generation/build fields',
+   version:d=>d.props?.build_info,versionSource:'/props.build_info',
+   project:(native,common)=>observed(schema('llama.cpp'),{properties:common.props},'/props'),
+   attach:(list,d)=>standardAttachment(list,d,{modelContext:m=>m.meta?.n_ctx,loaded:true,context:()=>d.props?.default_generation_settings?.n_ctx})},
+  {id:'ollama',priority:80,schema:schema('ollama'),probes:[{key:'native.version',route:'/api/version'},{key:'native.tags',route:'/api/tags'},{key:'native.running',route:'/api/ps'}],
+   detect:d=>typeof d.native.version?.version==='string'&&Array.isArray(d.native.tags?.models),fingerprint:'/api/version version + /api/tags models',
+   version:d=>d.native.version?.version,versionSource:'/api/version',
+   hydrate:async(d,optional)=>{d.native.shows={};await Promise.all((d.native.tags.models||[]).slice(0,8).map(async m=>{const id=m.name||m.model;d.native.shows[id]=await optional('/api/show',{model:id});}));},
+   project:native=>{
+    const rows=[],models=[],add=(id,value,source,scope)=>rows.push(reading(schema('ollama').settings.find(d=>d.id===id),value,source,scope));
+    add('runner.version',native.version?.version,'GET /api/version.version');
+    const running=Array.isArray(native.running?.models)?native.running.models:null;
+    for(const m of native.tags?.models||[]){const id=m.name||m.model,loaded=running?.find(x=>(x.name||x.model)===id),show=native.shows?.[id]||{},scope={model:id},arch=show.details?.family||show.model_info?.['general.architecture'];
+     add('model.loaded',running?!!loaded:null,'GET /api/ps.models membership',scope);add('context.active',loaded?.context_length,'GET /api/ps.models[].context_length',scope);add('memory.vram',loaded?.size_vram,'GET /api/ps.models[].size_vram',scope);add('memory.loaded',loaded?.size,'GET /api/ps.models[].size',scope);add('model.quantization',show.details?.quantization_level||m.details?.quantization_level,'POST /api/show.details.quantization_level (read-only)',scope);add('model.architecture',arch,'POST /api/show.details.family (read-only)',scope);add('context.model_limit',arch?show.model_info?.[arch+'.context_length']:null,'POST /api/show.model_info (model metadata)',scope);add('model.capabilities',show.capabilities??m.capabilities,'POST /api/show.capabilities',scope);add('model.parameters',show.parameters,'POST /api/show.parameters (configured, not active)',scope);
+     models.push({id,loaded:running?!!loaded:null,context:valid(loaded?.context_length,'integer')?loaded.context_length:null});
+    }
+    return {rows,models};
+   }},
+  {id:'lmstudio',priority:90,schema:schema('lmstudio'),probes:[{key:'native.lmModels',route:'/api/v1/models'}],
+   detect:d=>Array.isArray(d.native.lmModels?.models)&&d.native.lmModels.models.some(m=>typeof m.key==='string'&&typeof m.type==='string'&&Array.isArray(m.loaded_instances)),fingerprint:'/api/v1/models typed model/instance records',
+   project:native=>{
+    const rows=[],models=[],add=(id,value,source,scope)=>rows.push(reading(schema('lmstudio').settings.find(d=>d.id===id),value,source,scope));
+    for(const m of native.lmModels?.models||[]){if(m.type!=='llm')continue;const instances=Array.isArray(m.loaded_instances)?m.loaded_instances:null;const scopes=instances?.length?instances:[null];for(const inst of scopes){const scope={model:m.key,instance:inst?.id||null},cfg=inst?.config||{};
+     add('model.loaded',instances?!!inst:null,'GET /api/v1/models.loaded_instances',scope);
+     for(const [id,key]of [['context.active','context_length'],['runner.parallel','parallel'],['compute.batch','eval_batch_size'],['compute.flash_attention','flash_attention'],['cache.gpu_offload','offload_kv_cache_to_gpu']])add(id,cfg[key],'GET /api/v1/models.loaded_instances[].config.'+key,scope);
+     add('model.quantization',m.quantization?.name,'GET /api/v1/models.quantization.name',scope);add('context.model_limit',m.max_context_length,'GET /api/v1/models.max_context_length (metadata)',scope);add('capability.vision',m.capabilities?.vision,'GET /api/v1/models.capabilities.vision',scope);add('capability.tools',m.capabilities?.trained_for_tool_use,'GET /api/v1/models.capabilities.trained_for_tool_use',scope);
+     models.push({id:inst?.id||m.key,key:m.key,loaded:instances?!!inst:null,context:valid(cfg.context_length,'integer')?cfg.context_length:null});
+    }}
+    return {rows,models};
+   },
+   attach:(list,d)=>standardAttachment(list,d,{filter:m=>d.adapter.models.some(n=>n.id===m.id||n.key===m.id)})}
+ ].map(adapter=>({...adapter,...(['llama.cpp','ollama','lmstudio','strata'].includes(adapter.id)?{deployment:()=>require('../deployment/adapters/'+adapter.id+'.cjs')}:{ }),staging:{revision:1,scopes:['request','startup','environment','model'],sources:adapter.schema.sources,settings:[]}}));
+};

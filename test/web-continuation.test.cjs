@@ -1,0 +1,16 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),{WebContinuation,assertOriginalTurn}=require('../src/web/continuation.cjs'),H=require('../src/web/browser-helper/common.js');
+test('automatic resume validates the original user turn and the exact browser-blocked coding task',()=>{
+ const job={id:'j',turnId:'turn'},chat={id:'c',messages:[{role:'user',id:'turn'},{role:'user',id:'internal',hostContinuation:true}],webWait:{jobId:'j'}};assertOriginalTurn(chat,job);chat.messages.push({role:'user',id:'new'});assert.throws(()=>assertOriginalTurn(chat,job),/changed/);
+ const coding={lastExecutionMode:'autonomous',taskRecord:{id:'turn',status:'blocked',blocker:{reason:'Browser assistance requested'}}};assertOriginalTurn(coding,job);coding.taskRecord.blocker.reason='Command approval needed';assert.throws(()=>assertOriginalTurn(coding,job),/coding task changed/);
+});
+test('coordinator waits while busy, resumes once through durable claim and pauses stale requests',async t=>{
+ let busy=true,resumed=0,paused=0;const job={id:'j',chatId:'c',automatic:{state:'ready',grantId:'g'},resumeReady:true,pending:[],sequence:4},controls={feature:()=>({effective:true,provider:'web.public'}),refresh:async()=>{},snapshot:{web:{jobs:[job]}},client:{call:async()=>{paused++;}}};const scheduler=new WebContinuation({controls,store:{state:{chats:[{id:'c'}]}},busy:()=>busy,resume:async()=>{resumed++;job.resumeReady=false;}});t.after(()=>scheduler.close());await scheduler.pump();assert.equal(resumed,0);busy=false;await scheduler.pump();await scheduler.pump();assert.equal(resumed,1);job.resumeReady=true;scheduler.resume=async()=>{throw Error('Original turn changed');};await scheduler.pump();assert.equal(paused,1);
+});
+test('page readiness rejects verification/login/loading but accepts an article discussing security',()=>{
+ assert.equal(H.readiness({page:{title:'Just a moment...',text:'Verify you are human'}}),'challenge');assert.equal(H.readiness({login:true,page:{text:'Sign in'}}),'login');assert.equal(H.readiness({page:{text:'x'}}),'loading');assert.equal(H.readiness({page:{title:'How Cloudflare works',text:'This article discusses verification. '.repeat(20)}}),'ready');assert.ok(H.samePage('https://example.org/a/?x=1#part','https://example.org/a?x=1'));assert.equal(H.samePage('https://example.org/a?x=2','https://example.org/a?x=1'),false);assert.equal(H.samePage('http://example.org/a','https://example.org/a'),false);
+});
+
+test('automatic continuation cannot send browser evidence to a changed model, endpoint or account',()=>{
+ const chat={connectionId:'c',model:'m',messages:[{role:'user',id:'turn'}],webWait:{jobId:'j'}},connection={id:'c',base:'http://127.0.0.1:1234'},store={state:{connections:[connection]}},route={connectionId:'c',model:'m',base:connection.base,mode:'chat',credentialHash:require('node:crypto').createHash('sha256').update('').digest('hex')},job={id:'j',turnId:'turn',automatic:{route}};assertOriginalTurn(chat,job,store);chat.model='other';assert.throws(()=>assertOriginalTurn(chat,job,store),/model, connection or account/);chat.model='m';connection.secret='different account';assert.throws(()=>assertOriginalTurn(chat,job,store),/model, connection or account/);
+});

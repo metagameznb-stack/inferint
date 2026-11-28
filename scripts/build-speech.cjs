@@ -1,0 +1,6 @@
+'use strict';
+const path=require('node:path'),{execFileSync}=require('node:child_process');
+if(process.platform!=='win32')throw Error('The speech worker must be built on Windows');
+execFileSync(path.join(process.env.SystemRoot||'C:\\Windows','Microsoft.NET/Framework64/v4.0.30319/csc.exe'),['/nologo','/platform:x64','/target:exe','/out:'+path.resolve(__dirname,'../src/native/InferintSpeech.exe'),'/reference:System.Web.Extensions.dll',path.resolve(__dirname,'../src/native/SpeechHost.cs'),path.resolve(__dirname,'../src/native/SpeechParent.cs')],{stdio:'inherit',windowsHide:true});
+execFileSync(path.join(process.env.SystemRoot||'C:\\Windows','Microsoft.NET/Framework64/v4.0.30319/csc.exe'),['/nologo','/platform:x64','/target:exe','/out:'+path.resolve(__dirname,'../src/native/InferintMagpie.exe'),'/reference:System.Web.Extensions.dll',path.resolve(__dirname,'../src/native/MagpieHost.cs'),path.resolve(__dirname,'../src/native/SpeechParent.cs')],{stdio:'inherit',windowsHide:true});
+execFileSync(path.join(process.env.SystemRoot||'C:\\Windows','Microsoft.NET/Framework64/v4.0.30319/csc.exe'),['/nologo','/platform:x64','/target:exe','/out:'+path.resolve(__dirname,'../src/native/InferintSpeechSupervisor.exe'),'/reference:System.Web.Extensions.dll',path.resolve(__dirname,'../src/native/SpeechSupervisor.cs')],{stdio:'inherit',windowsHide:true});

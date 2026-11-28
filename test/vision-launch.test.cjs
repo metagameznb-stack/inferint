@@ -1,0 +1,8 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
+const {cpuArguments,defaultProfile,target}=require('../src/vision/launch.cjs');
+const pair={model:path.resolve('model.gguf'),projector:path.resolve('projector.gguf')};
+test('CPU vision disables text, projector, KV and operation offload explicitly',()=>{const args=cpuArguments(pair);for(const flag of ['--no-mmproj-offload','--no-kv-offload','--no-op-offload'])assert.ok(args.includes(flag));for(const [flag,value]of [['--device','none'],['--gpu-layers','0'],['--fit','off'],['--parallel','1']])assert.equal(args[args.indexOf(flag)+1],value);assert.ok(!args.includes('-hf'));assert.equal(args[args.indexOf('--mmproj')+1],pair.projector);});
+test('vision launch rejects missing projector and unbounded CPU or image budgets',()=>{for(const patch of [{projector:null},{projector:pair.model},{threads:64},{context:262144},{imageTokens:65536},{model:'https://example.com/model.gguf'}])assert.throws(()=>cpuArguments({...pair,...patch}),/Vision|Select/);});
+test('vision cannot silently default to CUDA or an unqualified small model',()=>{assert.throws(()=>defaultProfile([{id:'gpu',compute:'cuda',probed:true,qualified:true},{id:'tiny',compute:'cpu',probed:true,qualified:false}]),/No qualified CPU/);assert.equal(defaultProfile([{id:'cpu',compute:'cpu',probed:true,qualified:true}]),'cpu');});
+test('Linux and Windows vision use separate target manifests',()=>{target({target:{platform:'linux',arch:'x64'}},'linux','x64');assert.throws(()=>target({target:{platform:'win32',arch:'x64'}},'linux','x64'),/Stage native/);assert.throws(()=>target({},'linux','x64'),/Stage native/);});

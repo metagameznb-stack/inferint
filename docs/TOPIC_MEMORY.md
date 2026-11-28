@@ -1,0 +1,25 @@
+> Latest source increment: [local semantic retrieval](TOPIC_MEMORY_SEMANTIC.md) adds Qwen setup, resumable vector generations and hybrid search. General paragraph/section chunking, exact identifier matching and bounded reference context now apply to keyword and hybrid retrieval. The lexical increment below is retained as its original delivery record, including its earlier fixed-window recipe. M2 and broad grounding/scale qualification remain open; installed 0.23.0 is unchanged.
+
+# Topic memory — source preview
+
+This increment adds local Memory Spaces with keyword retrieval. It is available in the development source; the packaged 0.23.0 installation and normal launchers are unchanged. M2 remains in progress. Embeddings, semantic/hybrid retrieval and the memory quality benchmarks are not delivered by this increment.
+
+Run `Start-Inferint-Source.ps1` for the development app. That launcher uses `workspace-data`, independently of the packaged app's `desktop-data`. In **Memory**, enable topic memory and create a named space. Add a note, review and import a UTF-8 `.txt`/`.md`/`.markdown` file, or explicitly save an available page from Web research. Reading a page does not save it to memory. A saved page is an independent copy: deleting its research job does not delete the memory source.
+
+Open a conversation, check its permitted spaces, then click **Save conversation selection**. Searches and the model's read-only `cap_memory_search` / `cap_memory_read` tools use only those spaces. No selection means no retrieval. A conversation can select at most eight spaces. The built-in tools are available in the normal Prompt and in coding, including coding with network denied; the configured inference connection still supplies generation.
+
+**Search memory** previews keyword matches without a model. Asking the connected model to use the saved sources returns excerpts with source IDs, revision, hash and character offsets. A generated `inferint-memory://source/...` citation becomes **Read saved source** in the conversation. Sources remain untrusted evidence. Matching a word does not establish a fact, and keyword search can miss paraphrases, contradictions or related material. Excerpts used by chat go to the selected inference server and may remain in its transcript.
+
+**Inspect sources** provides text inspection, revision replacement and forgetting. Replacing the current source with a revised note retains its original revision for inspection while excluding it from new searches. There is no automatic resurrection of older revisions when a current revision is forgotten. Reimporting identical current text within the same space is deduplicated. Corrections to structured facts, time-aware reasoning and adjudicating conflicts remain future work.
+
+**Export readable sources** writes a user-selected JSON file containing source text and provenance. It deliberately excludes grants, credentials, encryption keys and conversation selection. The resulting file is readable private content; automatic package reimport, encrypted portable exports and key recovery are not implemented here.
+
+**Forget source/space** removes it from fresh retrieval and invalidates the in-memory index and earlier queued evidence revisions. The receipt explains remaining copies: encrypted SQLite history/backups, exports, excerpts already in conversations and durable tool replies may remain. This is not secure erasure of all historical bytes. Disabling memory blocks searches/imports, closes its indexes and preserves stored sources; local inspection, export and forgetting remain available.
+
+Storage uses the existing OS-protected runtime key. Space labels/descriptions, selections, source text/provenance and chunk contents are encrypted in persistent SQLite. The FTS5 index exists only in an in-memory SQLite database and is rebuilt from encrypted sources on demand. There is no persistent plaintext search index, downloaded embedding model, cloud embedding fallback or automatic source watcher. OS paging/crash dumps and the user's selected exported file are outside this encrypted database claim.
+
+Preview bounds: 32 spaces, 200 source revisions per space, 256 KiB per file/page/text source, 8 MiB source text per space, 32 MiB source text across the installation and 5,000 chunks across all spaces. Notes in the editor are limited to 16,000 characters. Chunk windows use 1,600 UTF-16 code units with 160 overlap; they are not embedding-token windows. Counts include retained source revisions. These are enforced budgets, not a qualified scale/latency claim or a hard disk quota on derived data/backups.
+
+Runtime schema 6 adds memory tables. Opening an older supported runtime first creates a checked SQLite migration backup; existing installation identity and tables are preserved. Older executables may reject schema 6. Keep the backup and reconcile later data before any downgrade; this source increment does not replace the installed executable or migrate its profile.
+
+Qualification and remaining work are recorded in [the implementation increment](specs/2026-11-15-capabilities/memory-increment.md).

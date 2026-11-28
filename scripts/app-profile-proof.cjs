@@ -1,0 +1,3 @@
+'use strict';
+const fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path'),state=JSON.parse(fs.readFileSync(path.resolve(process.argv[2]||'desktop-data/state.json'),'utf8')),hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+console.log(JSON.stringify({conversations:state.chats.length,conversationHistoryHash:hash(state.chats.map(c=>({id:c.id,title:c.title,messages:c.messages,summary:c.summary}))),runnerSettingsHash:hash({profiles:state.profiles.map(p=>({id:p.id,command:p.command,args:p.args})),approvedProcess:state.environment?.approved?.process})}));

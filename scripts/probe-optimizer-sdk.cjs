@@ -1,0 +1,19 @@
+'use strict';
+const {execFile}=require('node:child_process'),fs=require('node:fs');
+const {LMStudioClient}=require('@lmstudio/sdk'),{PlatformAdapter,parseWindowsArgs,redactArgs}=require('../src/platform.cjs');
+const cli='E:/agent/runner-lab/lmstudio-home/bin/lms.exe',platform=new PlatformAdapter();
+const run=args=>new Promise((resolve,reject)=>execFile(cli,args,{windowsHide:true,timeout:120000,maxBuffer:1024**2},(e,out)=>e?reject(e):resolve(String(out))));
+async function main(){let started=false,loaded=false;try{
+ const status=JSON.parse(await run(['server','status','--json']));if(status.running)throw Error('Isolated lab server already running; inspect manually before probing');
+ await run(['daemon','up']);started=true;await run(['server','start','--port','19123','--bind','127.0.0.1']);
+ const client=new LMStudioClient({baseUrl:'ws://127.0.0.1:19123'});if((await client.llm.listLoaded()).length)throw Error('Lab contains a loaded model; refusing to evict it');
+ const loadConfig={contextLength:4096,gpu:{ratio:1},autoFit:false,maxParallelPredictions:1,evalBatchSize:512,physicalBatchSize:256,flashAttention:true,contextCheckpoints:0,...(process.argv.includes('--draft')?{speculativeDraftSimple:true,speculativeDraftModel:require('node:path').resolve('.cache/optimization-matrix/models/qwen35-08b.gguf'),speculativeDraftMaxTokens:3}:{})},physical=require('../src/optimization/watchdog.cjs').inspect(await platform.sample(),{}),C=require('../src/optimization/constraints.cjs');for(const p of physical.pools)if(C.poolBudget(p,C.policy({})).usableBytes<(p.kind==='vram'?8:16)*1024**3)throw Error('Probe requires protected load headroom');
+ const model=await client.llm.load('qwen35-08b',{identifier:'inferint-sdk-probe',config:loadConfig,signal:AbortSignal.timeout(180000)});loaded=true;
+ const info=await model.getModelInfo(),config=await model.getLoadConfig(),estimate=await client.llm.estimateResourcesUsage(model.modelKey,config),owner=await platform.processAt(19123),backends=await platform.backendProcesses(owner.pid.value);
+ const args=await platform.powershell('Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -in @('+backends.map(p=>p.pid).join(',')+') } | Select-Object ProcessId,ExecutablePath,CommandLine | ConvertTo-Json -Compress');
+ const prediction=await model.complete('Return the number 43.',{maxTokens:32,temperature:0});
+ const backend=JSON.parse(args);backend.arguments=redactArgs(parseWindowsArgs(backend.CommandLine)).slice(1);delete backend.CommandLine;
+ if(process.argv.includes('--expect-unmapped')){const S=require('../src/runner-settings.cjs');if(config.speculativeDraftSimple!==true||S.readFlag(backend.arguments,['--spec-type']).value!==null||S.readFlag(backend.arguments,['--model-draft','-md']).value!==null||prediction.stats.totalDraftTokensCount>0)throw Error('Native speculative capability changed; requalify the adapter');}
+ const S=require('../src/runner-settings.cjs'),result={info,config,estimate,backendProcesses:backends,backend,prediction:{text:prediction.content,stats:prediction.stats}};fs.writeFileSync('.cache/portfolio-sdk-probe.json',JSON.stringify(result,null,2));console.log(JSON.stringify({info,configKeys:Object.keys(config),estimate,backendProcesses:backends,speculation:{sdkSimple:config.speculativeDraftSimple,sdkMtp:config.speculativeDraftMtp,nativeType:S.readFlag(backend.arguments,['--spec-type']).value,draftFlag:!!S.readFlag(backend.arguments,['--model-draft','-md']).value,flagNames:backend.arguments.filter(a=>a.startsWith('--spec')||a.startsWith('--draft'))},stats:prediction.stats}));await model.unload();loaded=false;
+ }finally{if(loaded)await run(['unload','inferint-sdk-probe']).catch(()=>{});if(started){await run(['server','stop']).catch(()=>{});await run(['daemon','down']).catch(e=>console.error('Daemon cleanup requires attention: '+e.message));}}}
+main().then(()=>process.exit(0),e=>{console.error(e.stack);process.exit(1);});

@@ -1,0 +1,278 @@
+{
+  "contractVersion": "harbor.runner-schema/2",
+  "id": "lmstudio/read-only-v1",
+  "runner": "lmstudio",
+  "revision": 1,
+  "researched": "2026-10-29",
+  "sources": [
+    "https://lmstudio.ai/docs/developer/rest/list",
+    "https://lmstudio.ai/docs/developer/rest/load",
+    "https://lmstudio.ai/docs/developer/core/headless"
+  ],
+  "versionPolicy": {
+    "selection": "Runner-specific response fingerprints plus field/type checks; never port-only",
+    "compatibility": "Schema skeleton; exact installed builds and successful fields are recorded in live validation evidence",
+    "unknownVersion": "Read-only structural probing; no editing authority"
+  },
+  "settings": [
+    {
+      "id": "model.loaded",
+      "label": "Loaded instance",
+      "type": "boolean",
+      "unit": null,
+      "readSource": "models[].loaded_instances membership",
+      "provenance": "runtime",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "context.active",
+      "label": "Configured instance context",
+      "type": "integer",
+      "unit": "tokens",
+      "readSource": "loaded_instances[].config.context_length",
+      "provenance": "configuration",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown; loaded-instance configuration does not independently verify backend execution",
+      "editable": false
+    },
+    {
+      "id": "runner.parallel",
+      "label": "Parallel predictions",
+      "type": "integer",
+      "unit": null,
+      "readSource": "loaded_instances[].config.parallel",
+      "provenance": "configuration",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown; loaded-instance configuration does not independently verify backend execution",
+      "editable": false
+    },
+    {
+      "id": "compute.batch",
+      "label": "Evaluation batch size",
+      "type": "integer",
+      "unit": null,
+      "readSource": "loaded_instances[].config.eval_batch_size",
+      "provenance": "configuration",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown; loaded-instance configuration does not independently verify backend execution",
+      "editable": false
+    },
+    {
+      "id": "compute.flash_attention",
+      "label": "Flash attention",
+      "type": "boolean",
+      "unit": null,
+      "readSource": "loaded_instances[].config.flash_attention",
+      "provenance": "configuration",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown; loaded-instance configuration does not independently verify backend execution",
+      "editable": false
+    },
+    {
+      "id": "cache.gpu_offload",
+      "label": "KV GPU offload configured",
+      "type": "boolean",
+      "unit": null,
+      "readSource": "loaded_instances[].config.offload_kv_cache_to_gpu",
+      "provenance": "configuration",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown; loaded-instance configuration does not independently verify backend execution",
+      "editable": false
+    },
+    {
+      "id": "model.quantization",
+      "label": "Model quantization",
+      "type": "string",
+      "unit": null,
+      "readSource": "models[].quantization.name",
+      "provenance": "model-metadata",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "context.model_limit",
+      "label": "Maximum model context metadata",
+      "type": "integer",
+      "unit": "tokens",
+      "readSource": "models[].max_context_length",
+      "provenance": "model-metadata",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "capability.vision",
+      "label": "Vision input declared",
+      "type": "boolean",
+      "unit": null,
+      "readSource": "models[].capabilities.vision",
+      "provenance": "model-metadata",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    },
+    {
+      "id": "capability.tools",
+      "label": "Trained for tool use",
+      "type": "boolean",
+      "unit": null,
+      "readSource": "models[].capabilities.trained_for_tool_use",
+      "provenance": "model-metadata",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown",
+      "editable": false
+    }
+  ],
+  "unknownPolicy": "No inferred defaults, implicit process ownership or inferred active values. Raw unmapped fields remain evidence.",
+  "validation": {
+    "installedBuild": "llmster 0.0.25+1 / runtime 2.41.0 CPU",
+    "result": "Real inference + read-only metadata + environment approval/dashboard passed on Windows",
+    "evidence": "docs/evidence/four-runners/lmstudio.json",
+    "scope": "Schema skeleton only; no settings mutation or native Linux validation"
+  },
+  "control": {
+    "contract": "harbor.runner-control/1",
+    "authorization": "Explicit scoped approval, independent of discovery",
+    "scope": "LM Studio model instance unload/load; daemon stays running",
+    "actions": [
+      "reload",
+      "unload",
+      "load"
+    ],
+    "settings": [
+      {
+        "id": "context_tokens",
+        "label": "Instance context tokens",
+        "type": "integer",
+        "min": 512,
+        "max": 65536,
+        "scope": "reload",
+        "rangeSource": "Conservative Inferint editor policy, not the runner maximum",
+        "resourceEstimate": {
+          "bytes": null,
+          "confidence": "unknown"
+        },
+        "ui": {
+          "group": "capacity",
+          "widget": "slider",
+          "step": 512
+        }
+      },
+      {
+        "id": "eval_batch_size",
+        "label": "Evaluation batch size",
+        "type": "integer",
+        "min": 32,
+        "max": 4096,
+        "scope": "reload",
+        "rangeSource": "Conservative Inferint editor policy, not the runner maximum",
+        "resourceEstimate": {
+          "bytes": null,
+          "confidence": "unknown"
+        },
+        "ui": {
+          "group": "compute",
+          "widget": "slider",
+          "step": 32
+        }
+      },
+      {
+        "id": "flash_attention",
+        "label": "Flash attention",
+        "type": "boolean",
+        "scope": "reload",
+        "rangeSource": "Conservative Inferint editor policy, not the runner maximum",
+        "resourceEstimate": {
+          "bytes": null,
+          "confidence": "unknown"
+        },
+        "ui": {
+          "group": "compute",
+          "widget": "toggle",
+          "step": 0.01
+        }
+      },
+      {
+        "id": "offload_kv_cache_to_gpu",
+        "label": "KV GPU offload",
+        "type": "boolean",
+        "scope": "reload",
+        "rangeSource": "Conservative Inferint editor policy, not the runner maximum",
+        "resourceEstimate": {
+          "bytes": null,
+          "confidence": "unknown"
+        },
+        "ui": {
+          "group": "cache",
+          "widget": "toggle",
+          "step": 0.01
+        }
+      }
+    ],
+    "requestSettings": "../control-settings.json",
+    "contextPolicy": "Durable conversation checkpoint; replay history, rebuild KV; no automatic tool replay"
+  }
+}

@@ -1,0 +1,52 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{spawnSync}=require('node:child_process');
+const {Journal,journal,within}=require('../src/observability/journal.cjs'),{Collector,allocation}=require('../src/observability/collector.cjs');
+function root(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'inferint-diagnostics-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));return dir;}
+test('durable append survives another process, supports cursors, and detects damaged evidence',t=>{
+ const dir=root(t),j=new Journal(dir),a=j.append('test.started',{value:1});assert.ok(a);
+ const child=spawnSync(process.execPath,['-e',"require(process.argv[1]).journal(process.argv[2]).append('test.finished',{value:2})",path.resolve('src/observability/journal.cjs'),dir],{windowsHide:true,encoding:'utf8'});assert.equal(child.status,0,child.stderr);
+ const rows=j.events({after:a.seq});assert.equal(rows.length,1);assert.equal(rows[0].kind,'test.finished');assert.equal(j.evidence([a.id])[0].detail.value,1);
+ j.db(db=>db.prepare('UPDATE events SET record=? WHERE id=?').run('{}',a.id),{write:true});assert.throws(()=>j.evidence([a.id]),/unavailable/);assert.equal(j.health().healthy,false);
+});
+test('diagnostic metadata excludes credentials, prompts, tool arguments and free-form exception text',t=>{
+ const dir=root(t),j=new Journal(dir),r=j.append('test.private',{apiKey:'TOP_SECRET',authorization:'Bearer TOP_SECRET',messages:[{content:'PRIVATE_PROMPT'}],query:'PRIVATE_QUERY',args:{token:'TOP_SECRET'},error:'REMOTE_ECHO_PRIVATE',output:12345678,tokens:[1234,5678],vector:[.1,.2],wallMs:12,promptTokens:42,model:'local-model',configuration:{kv_format:'f16'}});
+ const serialized=JSON.stringify(j.evidence([r.id]));for(const secret of ['TOP_SECRET','PRIVATE_PROMPT','PRIVATE_QUERY','REMOTE_ECHO_PRIVATE'])assert.ok(!serialized.includes(secret));assert.ok(serialized.includes('"promptTokens":42'));assert.ok(serialized.includes('f16'));
+ const detail=j.evidence([r.id])[0].detail;assert.equal(detail.output.omitted,true);assert.equal(detail.tokens.omitted,true);assert.equal(detail.vector.omitted,true);
+});
+test('capacity exhaustion preserves evidence and makes the storage gap persistent',t=>{
+ const dir=root(t),j=new Journal(dir),r=j.append('test.preserved',{value:1});assert.ok(r);const tiny=new Journal(dir,{maxBytes:1});assert.equal(tiny.append('test.full'),null);assert.equal(new Journal(dir).health().healthy,false);assert.ok(fs.statSync(j.file).size>0);
+});
+test('model spans use real server usage and elapsed time without retaining model content',async t=>{
+ const dir=root(t),{observedComplete}=require('../src/observability/model.cjs');let body;
+ const complete=observedComplete(async(c,k,m,o)=>{body={c,k,m,o};o.onDelta({text:'PRIVATE_REPLY'});return {content:'PRIVATE_REPLY',usage:{prompt_tokens:17,completion_tokens:5},tool_calls:[]};});
+ await within(dir,{chatId:'chat-1'},()=>complete({model:'fixture',kind:'llama.cpp',version:'b11960'},'TOP_SECRET',[{role:'user',content:'PRIVATE_PROMPT'}],{maxTokens:32}));
+ const rows=journal(dir).events();assert.deepEqual(rows.map(r=>r.kind),['model.request.started','model.request.completed']);assert.equal(rows[1].detail.completionTokens,5);assert.equal(rows[1].detail.tokenCountSource,'server-usage');assert.ok(rows[1].detail.ttftMs>=0);assert.equal(rows[0].correlationId,rows[1].correlationId);assert.ok(!JSON.stringify(rows).includes('PRIVATE'));assert.equal(body.k,'TOP_SECRET');
+});
+test('failed/cancelled requests leave a durable failed span and never invent token counts',async t=>{
+ const dir=root(t),{observedComplete}=require('../src/observability/model.cjs'),c=new AbortController();c.abort();
+ await assert.rejects(within(dir,{chatId:'chat'},()=>observedComplete(async()=>{throw Error('PRIVATE_REMOTE_ERROR');})({model:'m'},'k',[],{signal:c.signal})),/PRIVATE_REMOTE_ERROR/);
+ const rows=journal(dir).events();assert.equal(rows[1].kind,'model.request.failed');assert.equal(rows[1].detail.code,'cancelled');assert.ok(!JSON.stringify(rows).includes('PRIVATE_REMOTE_ERROR'));
+});
+test('engine allocation parsing is typed and arbitrary output never becomes retained content',t=>{
+ const dir=root(t),c=new Collector(dir);assert.equal(allocation('llama_kv_cache: CUDA0 KV buffer size = 1024.50 MiB').bytes,1074266112);assert.equal(allocation('PRIVATE_PROMPT'),null);
+ const stream=c.stream({profileId:'runner'},'stderr');stream.write(Buffer.from('llama_memory_recurrent: CUDA0 RS buffer size = 96.00 '));stream.write(Buffer.from('MiB\nPRIVATE_PROMPT Bearer SECRET\n'));stream.end();
+ const rows=c.journal.events();assert.equal(rows[0].kind,'engine.allocation.reported');assert.equal(rows[0].confidence,'reported');assert.equal(rows[0].detail.bytes,96*1024**2);assert.equal(rows[1].kind,'engine.output.observed');assert.ok(!JSON.stringify(rows).includes('PRIVATE_PROMPT'));
+});
+test('detached engine log cursors resume after restart without duplicating complete lines',t=>{
+ const dir=root(t),folder=path.join(dir,'runner-control');fs.mkdirSync(folder);const file=path.join(folder,'process-fixture.log');fs.writeFileSync(file,'llama_kv_cache: CUDA0 KV buffer size = 64.00 MiB\npartial');
+ const c=new Collector(dir);c.controlLogs();assert.equal(c.journal.events().length,1);new Collector(dir).controlLogs();assert.equal(c.journal.events().length,1);
+ fs.appendFileSync(file,' line\n');new Collector(dir).controlLogs();assert.equal(c.journal.events().length,2);
+ fs.writeFileSync(file,'llama_kv_cache: CUDA0 KV buffer size = 32.00 MiB\n');new Collector(dir).controlLogs();assert.equal(c.journal.events({kind:'engine.allocation.reported'}).length,2);
+});
+test('Store audit and already committed runtime events enter the same durable activity ledger',t=>{
+ const dir=root(t),{Store}=require('../src/core.cjs'),{RuntimeStore}=require('../src/runtime/store.cjs'),store=new Store(dir);store.audit('fixture.action',{tokens:10});
+ const runtime=new RuntimeStore({root:path.join(dir,'runtime')});runtime.event(null,'fixture.committed',{count:3});const c=new Collector(dir);c.runtime();c.runtime();
+ assert.equal(c.journal.events({kind:'fixture.action'}).length,1);assert.equal(c.journal.events({kind:'runtime.fixture.committed'}).length,1);runtime.close();
+});
+test('embedding observations preserve the transport exactly and exclude token arrays, text and vectors',async t=>{
+ const dir=root(t),{embeddingClass}=require('../src/observability/embeddings.cjs');let actual;
+ class Original {constructor(profile){this.profile=profile;}async call(route,body,signal){actual={route,body,signal};return{data:[{embedding:[.1,.2]}]};}}
+ const Wrapped=embeddingClass(Original,dir),p=new Wrapped({model:'embedding-fixture',modelArtifact:{sha256:'a'.repeat(64)},runtime:{sha256:'b'.repeat(64)}}),body={input:[[101,202,303]],privateText:'PRIVATE_TEXT'};
+ const value=await p.call('/v1/embeddings',body);assert.equal(actual.body,body);assert.equal(actual.route,'/v1/embeddings');assert.deepEqual(value.data[0].embedding,[.1,.2]);
+ const rows=journal(dir).events();assert.equal(rows[0].detail.inputTokens,3);assert.equal(rows[1].detail.vectorCount,1);assert.ok(!JSON.stringify(rows).includes('PRIVATE_TEXT'));assert.equal(rows[0].detail.input,undefined);assert.equal(rows[1].detail.data,undefined);assert.equal(rows[1].detail.embedding,undefined);
+});

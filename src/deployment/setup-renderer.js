@@ -1,0 +1,10 @@
+'use strict';
+const el=id=>document.getElementById(id),call=async(method,value)=>{try{return await window.deployment.call(method,value);}catch(e){el('status').textContent=e.message;throw e;}};
+let reviewed=false;const enable=()=>{el('install').disabled=!reviewed||!el('trust').checked;};
+call('information').then(info=>{el('information').textContent=info.name+' · '+info.version+' · '+(info.bytes/1024**3).toFixed(2)+' GiB · '+(info.offline?'Offline package':'Includes shared services');el('destination').value=info.destination;el('components').textContent=info.components.map(c=>c.label+' ('+c.provider+')').join('\n');});
+el('choose').onclick=async()=>{const r=await call('choose');el('destination').value=r.destination;reviewed=false;enable();};
+el('preview').onclick=async()=>{el('status').textContent='Checking integrity, available memory, hardware and ports…';const p=await call('preview');el('plan').textContent=JSON.stringify({adaptations:p.adaptations,accountsToProvision:p.accounts,blockers:p.blockers},null,2);reviewed=!p.blockers.length;enable();el('status').textContent=reviewed?'Ready to install after your review.':'Resolve the listed blockers before installing.';};
+el('trust').onchange=enable;
+el('install').onclick=async()=>{await call('install',{trusted:el('trust').checked,password:el('password').value});el('password').value='';reviewed=false;enable();};
+el('cancel').onclick=()=>call('cancel');el('rollback').onclick=async()=>{el('status').textContent=JSON.stringify(await call('rollback'),null,2);};el('launch').onclick=()=>call('launch');
+setInterval(async()=>{try{const s=await window.deployment.call('status');if(s.phase!=='idle'&&s.phase!=='review')el('status').textContent=JSON.stringify(s,null,2);el('launch').disabled=s.phase!=='complete'&&s.phase!=='rolled-back';}catch{}},750);

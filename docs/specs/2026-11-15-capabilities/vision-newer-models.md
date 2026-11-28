@@ -1,0 +1,24 @@
+# Newer portable vision candidates
+
+Checked 2026-11-18 against publisher model cards and actual GGUF inventories. Platform portability here means a model/format has a native runtime path on Windows and Linux; it does not mean an executable, GPU backend or package is interchangeable across operating systems. [Implementation](vision-increment.md), [measured coexistence](../../qualification-vision-resident/README.md).
+
+The [subsequent 12-case ranking](../../qualification-vision-ranking/README.md) adds Gemma execution, explicit CPU/CUDA lanes and three resident architectures. The seven-case measurements below remain historical evidence; use the new ranking for the current comparison. Gemma has subsequently been adopted as the on-demand secondary profile: resident vision is preferred automatically, with explicit Gemma/custom overrides. See [current usage](../../VISION_MODELS.md).
+
+| Candidate | Portable path | Decision for this increment |
+| --- | --- | --- |
+| LFM2.5-VL-1.6B | Publisher GGUF for llama.cpp, plus publisher ONNX variant | Downloaded pinned Q4 + Q8 projector, executed on CPU alongside the resident LLM, and included as an explicit experimental profile |
+| Qwen3.5-0.8B / 2B | Native vision-language models; compatible GGUF conversions with separate projectors are available | Newer compact challengers; no new Qwen3.5 visual benchmark or default promotion in this increment |
+| Gemma 4 E2B | Google model card plus current ggml-org GGUF inventory with separate Q8/BF16 projectors | Pinned Q4_0 model plus Q8 projector downloaded and executed on Windows CPU/CUDA; see subsequent ranking |
+| Qwen3.8-27B | Publisher's newer native image/video-capable model | Confirmed newer family, but much larger than the small sidecars; not loaded or made a default |
+
+**LFM2.5-VL** is a refreshed model aimed at local/edge use. Its publisher provides [GGUF](https://huggingface.co/LiquidAI/LFM2.5-VL-1.6B-GGUF) and [describes GGUF/ONNX deployment options](https://huggingface.co/LiquidAI/LFM2.5-VL-1.6B). The checked GGUF snapshot is `36fc16bc95133424921bcc3da009e83b2f23ffb5`. Its model and projector were independently pinned. It uses the publisher's LFM license, not the same Apache license metadata as the two original candidates; retain the exact license before distribution.
+
+In this machine's seven-image coexistence run, LFM read the problematic `A1B2-C3D4` identifier correctly and answered the basic shape/chart/blank tasks. It also produced excessive invoice text and had image-dependent first-text times of roughly 4.6–35.9 seconds. It is not a universal CPU latency improvement and is not automatically substituted for Qwen or OCR. One correct identifier does not establish general OCR superiority.
+
+**Qwen3.5** has smaller vision-language variants. The publisher explicitly frames the [0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) and [2B](https://huggingface.co/Qwen/Qwen3.5-2B) variants around prototyping, fine-tuning and research/development. The earlier ggml-org 0.8B conversion snapshot lacked a projector; this recheck found separate F16/BF16 projectors in [Unsloth's 0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/tree/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0) and [2B](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/tree/f6d5376be1edb4d416d56da11e5397a961aca8ae) conversion inventories. That resolves artifact availability for a future probe; it does not certify a mixed pair or quality. The resident Qwen3.5-4B was used for text load, not substituted as the sidecar VLM.
+
+**Gemma 4 E2B** is a current alternative with image input and an on-device focus. Its [Google model card](https://huggingface.co/google/gemma-4-E2B-it) distinguishes approximately 2.3B effective parameters from 5.1B including embeddings. Do not budget it as a 2B-weight model. The [checked ggml-org GGUF snapshot](https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF/tree/2a8538c2e2d4687953a86c422c7c623cfd022880) includes separate multimodal projectors. The subsequent benchmark uses that repository's Q4_0 model and Q8_0 projector, not Google's separate QAT variant. Exact artifact hashes and shared-workload results are recorded in the ranking; Linux execution and application promotion remain separate work.
+
+**Qwen3.8-27B** is a newer [publisher-described native vision-language model](https://huggingface.co/Qwen/Qwen3.8-27B). Its availability is not a reason to allocate another large GPU model beside the user's resident LLM. No capacity or latency claim is made for that lane.
+
+The practical source architecture remains CPU OCR plus explicit, replaceable CPU description profiles. Linux can use the same model data where its native adapter supports the architecture; `.dll`/`.so` binaries, ownership/supervision and package acceptance remain platform-specific. GPU acceleration and broad language/accuracy support require separate evidence.

@@ -1,0 +1,9 @@
+{
+  "schema": "inferint.vision-benchmark-bases/1",
+  "scope": "Selected resident models for benchmark-only coexistence tests; does not change application defaults",
+  "profiles": [
+    {"id":"qwen35-4b","name":"Qwen3.5-4B","architecture":"Hybrid GatedDeltaNet and attention","parameters":"4B","source":"saved-approved-runner"},
+    {"id":"gemma4-e2b","name":"Gemma 4 E2B","architecture":"Local/global attention with per-layer embeddings","parameters":"5.1B total, 2.3B effective","visionProfile":"gemma4-e2b-q4","port":18083},
+    {"id":"phi4-mini","name":"Phi-4-mini-instruct","architecture":"Dense transformer with grouped-query attention","parameters":"3.8B","port":18084,"repo":"lmstudio-community/Phi-4-mini-instruct-GGUF","revision":"009f2b81869a0afd6b9aae23d29fa7b7ee2dcac9","license":"MIT","model":{"file":"Phi-4-mini-instruct-Q4_K_M.gguf","bytes":2491874400,"sha256":"3c4d3cbdf3006d81444f6c7a5a56eb93d8e0f0e2ba5963b8ab62f9fd42604233"}}
+  ]
+}
