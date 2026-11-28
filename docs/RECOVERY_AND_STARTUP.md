@@ -205,7 +205,16 @@ again and rechecks the grant before spawning. A port already occupied is left
 alone: Inferint can use its existing connection normally but does not acquire
 process ownership from that fact. This also prevents blindly starting a second
 large model when an orphaned server survived a harness crash.
-Unknown resource feasibility also blocks automatic launch/recovery. Inspect the
+Unknown resource feasibility normally blocks automatic launch/recovery. A narrow
+cold-start exception reuses the conservative native optimization envelope for a
+previously observed, unchanged llama.cpp b11960 dense Qwen3.5 recipe: one slot,
+explicit context of 2,048–16,384 tokens, bounded batch and thread settings, no
+draft model or multimodal projector, and mapped arguments only. Setup pins the
+model, runtime dependencies and hardware fingerprints; startup checks them again
+and samples current memory and temperature. This is an **estimated startup
+admission**, not measured workload qualification. Changed fingerprints, unmapped
+settings and insufficient headroom hold startup for review. Other unknown cases
+remain blocked. Inspect the
 resource report and use the separately reviewed manual start path when needed;
 startup never treats missing memory evidence as proof that a model will fit.
 

@@ -88,7 +88,38 @@ function createLifecycle({
   }
 
   handle('lifecycle-status', () => service.status());
-  handle('lifecycle-prepare', (p) => service.prepare(p));
+  handle('lifecycle-prepare', async (p) => {
+    const review = service.prepare(p);
+    if (p.enabled && p.runnerProfileId) {
+      const profile = store.state.profiles.find(
+        (row) => row.id === p.runnerProfileId,
+      );
+      const admission = await require('./startup-admission.cjs').admit(
+        resources,
+        profile,
+        store.state.connections.find((c) => c.base === profile.base) || {},
+      );
+      if (!admission.allowed)
+        throw Error(
+          'Automatic server startup is not admitted: ' + admission.reason,
+        );
+      const pending = service.previews.get(review.token);
+      if (!pending)
+        throw Error('Startup preview changed during resource checks');
+      pending.plan.startupEvidence = {
+        method: admission.method,
+        artifactFingerprint: admission.artifactFingerprint || null,
+        engineFingerprint: admission.engineFingerprint || null,
+        hardwareFingerprint: admission.hardwareFingerprint || null,
+      };
+      review.effects.push(
+        admission.confidence === 'estimated'
+          ? 'Server startup uses the bounded native memory estimate; this is not full workload qualification.'
+          : 'Server startup passes the shared resource solver.',
+      );
+    }
+    return review;
+  });
   handle('lifecycle-apply', async ({ token }) => {
     const preview = service.previews.get(token);
     if (!preview) throw Error('Startup preview expired');
@@ -136,16 +167,37 @@ function createLifecycle({
       store.audit('lifecycle.runner.already_listening', { id: profile.id });
       return; // Do not kill, adopt or duplicate an existing server.
     }
-    const admission = await resources.evaluateProfile(
+    const admission = await require('./startup-admission.cjs').admit(
+      resources,
       profile,
       store.state.connections.find((c) => c.base === profile.base) || {},
-      [],
-      { fresh: true },
     );
-    if (admission.feasibility !== 'feasible')
+    if (!admission.allowed)
       throw Error(
         'Automatic runner launch paused: resource feasibility is unknown. Review resources and start manually.',
       );
+    if (admission.method === 'bounded-native-portfolio-startup/1') {
+      const expected = service.policy()?.startupEvidence;
+      if (
+        !expected ||
+        [
+          'method',
+          'artifactFingerprint',
+          'engineFingerprint',
+          'hardwareFingerprint',
+        ].some((k) => expected[k] !== admission[k])
+      )
+        throw Error(
+          'Automatic server startup evidence changed. Review startup setup again.',
+        );
+    }
+    store.audit('lifecycle.runner.admitted', {
+      id: profile.id,
+      method: admission.method,
+      confidence: admission.confidence || 'shared-solver',
+      artifactFingerprint: admission.artifactFingerprint || null,
+      engineFingerprint: admission.engineFingerprint || null,
+    });
     if (
       !(await require('../deployment/providers.cjs').portFree(
         Number(new URL(profile.base).port),

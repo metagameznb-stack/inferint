@@ -65,7 +65,7 @@ The app-level startup gate remains separate from every model/tool execution gate
 | App/profile/native bytes change | Fresh setup review required |
 | Startup task registration fails | New policy stays disabled and error is visible |
 | Selected runner port occupied | Preserve existing process; no automatic ownership transfer |
-| Resources infeasible or unknown | Automatic server startup/recovery held; explicit manual review remains separate |
+| Resources infeasible or unknown | Held unless the unchanged mapped native recipe passes the separately pinned, conservative cold-start envelope; this remains an estimate |
 | Shutdown while resource preflight awaits | Final closed/quitting/ownership/transaction checks prevent a late launch |
 
 Pause is monitor/startup scope. It does not cancel current tools or stop a running
@@ -84,7 +84,7 @@ unrelated formatter rewrite is intentionally avoided.
 
 ## Verification plan and outcome
 
-Final backend regression: 956 checks. Dedicated real-main/preload/renderer/runtime
+Final backend regression: 961 checks. Dedicated real-main/preload/renderer/runtime
 fixture proves interrupted projection, restored/rebuilt/interrupted reporting,
 effect and delivery gates, stale review rejection, no replay, explicit continuation
 and setup/Tray/pause/close/disable behavior. It simulates model output and prevents

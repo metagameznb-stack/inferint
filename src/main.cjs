@@ -1483,16 +1483,31 @@ function validateProfile(p) {
 // 7. Own only the process trees started here. Crash retry is bounded and rechecks
 // resources and the listening port; an existing foreign listener is never killed.
 async function preflightAutomaticRunner(profile) {
-  const admission = await resourcePlanner.evaluateProfile(
+  const admission = await require('./lifecycle/startup-admission.cjs').admit(
+    resourcePlanner,
     profile,
     store.state.connections.find((c) => c.base === profile.base) || {},
-    [],
-    { fresh: true },
   );
-  if (admission.feasibility !== 'feasible')
+  if (!admission.allowed)
     throw Error(
       'Automatic runner recovery paused: resource feasibility is unknown. Review resources and start manually.',
     );
+  if (admission.method === 'bounded-native-portfolio-startup/1') {
+    const policy = lifecycleDesktop?.service.policy(),
+      expected = policy?.runner?.id === profile.id && policy.startupEvidence;
+    if (
+      !expected ||
+      [
+        'method',
+        'artifactFingerprint',
+        'engineFingerprint',
+        'hardwareFingerprint',
+      ].some((k) => expected[k] !== admission[k])
+    )
+      throw Error(
+        'Automatic runner recovery requires a current startup review for this native envelope.',
+      );
+  }
   if (
     !(await require('./deployment/providers.cjs').portFree(
       Number(new URL(profile.base).port),

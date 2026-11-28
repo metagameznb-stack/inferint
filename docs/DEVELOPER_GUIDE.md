@@ -141,6 +141,38 @@ validate the candidate's acceptance evidence, update the intended launcher/short
 and preserve rollback. Do not change production startup policy while qualifying
 a candidate in an isolated profile.
 
+For the 0.40 recovery qualification, use
+`node scripts/qualify-startup-release.cjs --prepare <completed-journey-directory>`
+to open the real packaged startup confirmation in an isolated profile. When
+desktop automation is unavailable, `--prepare-backend` installs the same scoped
+test policy through the backend service and records that the native confirmation
+was **not** verified. Neither option configures production startup.
+
+Run `--crash <startup-lab-directory>` to test actual packaged process termination,
+native monitor restart, fresh real-runner launch, retained streaming output and
+either preservation of a surviving runner or one admitted replacement after it
+exits with the parent. The recorded outcome identifies which path actually ran.
+The script uses a private loopback debugging
+port only in the marked lab; production launchers never receive that option.
+
+After convergence acceptance and verified ZIP creation, run
+`powershell -File scripts/promote-convergence-release.ps1 -PrepareOnly`. This
+backs up every production data file and the launchers, verifies all copied bytes
+and prepares promotion without switching versions. With the lab still running,
+`--arm-boot <startup-lab-directory>` registers a temporary verification task and
+pins the verifier/promoter scripts. It **does not restart Windows**.
+
+Save other work, restart Windows normally, then sign into the same account.
+After a 45-second task delay, the verifier checks that Windows boot time changed,
+the actual app and selected runner are ready, saved interrupted output remains,
+and no conversation was replayed. Success removes the lab tasks/processes,
+restores the notification shortcut, then runs the guarded promoter. A changed
+package, failed check, open production app or changed production data holds
+promotion. Read `startup-acceptance.json`, the lab's `boot-result.json` and
+`promotion.log`; only `deployment.json` proves launcher promotion occurred.
+`--cleanup <startup-lab-directory>` disables and removes the lab setup if the
+reboot is cancelled. It preserves the diagnostic files.
+
 ## 8. Add an inference adapter
 
 Start with the registry and [adapter contract](RUNNER_ATTACHMENT_ADAPTERS.md).

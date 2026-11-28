@@ -2,13 +2,16 @@
 
 // 1. Policy storage. This file owns startup permission, never chat/tool authority.
 const fs = require('node:fs');
+// Electron's patched fs treats app.asar as a virtual directory. Approval pins
+// must hash the actual archive bytes, just as the independent native monitor does.
+const rawFs = process.versions.electron ? require('original-fs') : fs;
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawn, execFile } = require('node:child_process');
 const { atomic } = require('../core.cjs');
 const { notificationProfileArg } = require('../tasks/attention.cjs');
 const digest = (file) =>
-  crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  crypto.createHash('sha256').update(rawFs.readFileSync(file)).digest('hex');
 const fingerprint = (value) =>
   crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const psQuote = (value) => "'" + value.replaceAll("'", "''") + "'";

@@ -117,6 +117,7 @@ app when supervision is enabled without sign-in startup.
 | --- | --- |
 | Setup UI | [`renderer/lifecycle-panel.js`](../src/renderer/lifecycle-panel.js): select, preview, invalidate edits, apply and status |
 | Host adapter | [`lifecycle/desktop.cjs`](../src/lifecycle/desktop.cjs): native confirmation, notification-area controls, heartbeat and independent related-server checks |
+| Cold resource admission | [`lifecycle/startup-admission.cjs`](../src/lifecycle/startup-admission.cjs): shared solver first, narrowly mapped native envelope when calibration is absent, fresh memory/thermal checks and explicit estimated confidence |
 | Policy | [`lifecycle/service.cjs`](../src/lifecycle/service.cjs): numbered storage/grant/status/review/task/heartbeat/runner sections |
 | Native monitor | [`native/LifecycleSupervisor.cs`](../src/native/LifecycleSupervisor.cs): numbered JSON, process identity, hash/admission, lock and bounded-recovery sections |
 | Build | [`scripts/build-supervisor.cjs`](../scripts/build-supervisor.cjs): compile the checked-in C# source using Windows .NET Framework |

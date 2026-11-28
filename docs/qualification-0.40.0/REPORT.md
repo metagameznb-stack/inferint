@@ -15,7 +15,11 @@ The normal production launcher remains 0.38.0; rollback 0.36.0 is retained.
   model-free restart, file pins, process identity/heartbeat, bounded retry, Pause/
   Resume and notification-area controls.
 - Related runner selection is a separate complete-profile/executable grant with
-  fresh feasible-resource, port and late-shutdown/transaction checks.
+  fresh resource, port and late-shutdown/transaction checks. A narrow mapped
+  cold-start path keeps its confidence explicitly estimated and pins the model,
+  runtime dependencies and hardware; other unknown cases stay blocked.
+- Packaged startup approval hashes actual archive bytes using Electron's
+  `original-fs`, matching the independent native monitor's hash.
 - Clean session-end notification holds launch during teardown without unpausing
   the policy and records a fresh allowance for a subsequent session.
 - README, user/feature/recovery/developer manuals, documentation index and annotated
@@ -25,23 +29,44 @@ The normal production launcher remains 0.38.0; rollback 0.36.0 is retained.
 
 | Check | Result and scope |
 | --- | --- |
-| Final backend regression | **956 passed, 0 failed, 0 skipped**; 236.3 seconds in the maintained Windows environment |
-| Focused recovery/lifecycle | **16 passed** before the complete final run; additional queue/execution coverage is included in the full suite |
+| Final backend regression | **961 passed, 0 failed, 0 skipped**; 219.8 seconds in the maintained Windows environment |
+| Focused lifecycle | **15 passed**, including cold-start resource/thermal checks and changed/unmapped recipe rejection; queue/execution coverage is included in the full suite |
 | Actual recovery app fixture | Main/preload/renderer plus real protected checkpoint/queue; saved partial reply retained, report checked, two blockers separately reviewed, stale discard rejected, zero model requests before review, exactly one after explicit continuation |
 | Actual startup UI | Explicit setup prompt opens locally, reviewed apply, real notification-area controls, close keeps app alive, pause/resume/disable; model simulated and monitor relaunch mocked to avoid restarting the test harness |
 | Native monitor fixture | Real compiled monitor and disposable app; initial start plus two retries, exhaustion, changed-app rejection, reapproval, pause, simulated session-end hold and fresh allowance |
 | Windows task integration | Temporary current-user logon task registered, XML/principal inspected for interactive/unelevated operation and removed by the fixture |
 | Web continuation regression | Automatic and manual actual-app/utility-process flows pass; pairing rejection, original-job continuation and duplicate prevention remain intact; site/model/Chrome transport simulated |
-| Source/schema integrity | **280 source files and 8 schema files** match the final archive; no mismatches |
+| Source/schema integrity | **281 source files and 8 schema files** match the final archive; no mismatches |
 | Resource integrity | **519 files, 7,183,388,297 bytes**, including embedding pins; no mismatches and relocatable manifests verified |
 | Actual packaged smoke | Fresh isolated profile, successful exit, 12 views and functioning bridge; no renderer errors |
+| Final real-model packaged journey | Both phases pass on this archive: Chat with text/PDF/image OCR, bounded native Optimize and Apply, verified Coding, actual process restart, portable Restore, retained original bytes, no Coding replay and a real follow-up answer |
+| Final packaged speech/vision | Passed on this archive; controlled inputs, not physical microphone/camera qualification |
+| Distribution | ZIP64, **611 files / 6,294,916,054 bytes**; every entry hash verified; configured user data excluded |
+| Actual packaged crashes | Two verified main-process terminations; native monitor restarts the exact package, cold-starts the selected real model, retains an interrupted streaming reply and recovery report, and leaves the saved conversation unchanged without automatic replay |
+| Related-runner lifetime | The runner exited with the crashed app on this Windows path; the restarted app admitted and launched one ready replacement. Surviving-listener preservation remains separately covered by the focused lifecycle test, not claimed as this run's observed outcome |
+| Production preparation | Every production data/backup file hash matched; launchers retained at 0.38.0. A real premature-promotion invocation was rejected without changing either launcher |
 | Visual review | Painted recovery and startup dialogs inspected; checkbox alignment, wrapping and recovery-note layout refined and fixture rechecked |
 
-The final backend run precedes only the last checkbox/layout refinement. That
-presentation change received its own final actual-app/visual checks; no backend
-behavior was altered afterward. Native qualification is bound to the final rebuilt
-helper; source/resource and packaged startup checks are repeated for the final
-candidate. Earlier passing runs and the discovered/fixed failures remain local.
+The final backend run includes the cold-start and packaged-archive fixes. An
+earlier restricted-shell run could not exercise native AppContainer, symlink,
+process identity and SQLite/PDF fixtures; its failures are retained separately in
+`tests-sandbox-limited.log`. The normal Windows run above is complete, with no
+skips. Native qualification is repeated against the final rebuilt helper.
+
+The real packaged startup journey exposed two gaps that source-only tests missed:
+an uncalibrated cold runner could never satisfy the full feasibility gate, and
+Electron's patched `fs` could not hash `app.asar` as a normal file. Both are fixed.
+The bounded estimate remains labelled estimated; it does not fabricate measured
+resource coverage. The desktop-control tool could not complete a native dialog
+inspection. A backend-installed disposable test policy is explicitly labelled as
+such and does not count as a passed native confirmation.
+
+The complete crash lab passed using that explicit backend test setup. Its ordinary
+chat connection was discovered and approved in the isolated profile. The previous
+native process-control grant was correctly rejected after process replacement;
+ordinary chat used the existing bounded generation defaults. Neither an old
+control grant nor a source-machine environment approval was silently transferred.
+Actual Windows reboot/sign-in is the remaining release gate.
 
 ## Final archive identity
 
@@ -50,23 +75,26 @@ candidate. Earlier passing runs and the discovered/fixed failures remain local.
 SHA-256:
 
 ```text
-3023886c2184c8374fd2fedc02b970ee044d131218d3509ac404e18cb8b82fcb
+0b5d94e5db99237d27cf4eb6bf964c6f8cd5f67244c791c0f34d12d5a48413d1
 ```
 
 Source implementation hash:
 
 ```text
-111270ff2ad9d0feaf2c5cbfd909f9c5c855a22106ad86e8a4b123d67fc42abc
+b2681080813b6d5a794023363e12c72a5e817f62ace4a9ae598fa9c24a6c142b
 ```
 
 Source plus schema hash:
 
 ```text
-bcddc7a5bcf32eca6e60fd7f98c39d93d5f4e1d2eda0c4904767024e8d8692ae
+69b994ffd47faffdb828cb68db50595d6b1b18934e87b78dd67f4b4344e2d98d
 ```
 
 These hashes are package/code evidence, not a signature or independent security
 certification. The executable remains an unsigned preview.
+
+Distribution: `dist-0.40.0/Inferint-0.40.0-win-x64.zip`.
+SHA-256: `148a34c460741ae2db11f77ddaf7d9af93e583d7d2ad2b6805795c31b5708bff`.
 
 ## Important limits
 
@@ -86,11 +114,13 @@ certification. The executable remains an unsigned preview.
    native deployment, optimization and model modalities retain their individual
    support/evidence limits.
 7. **No production startup enabled by tests.** Every app/native fixture uses a
-   fresh isolated profile; temporary test tasks are removed. Production data,
+   fresh isolated profile. Completed fixtures remove their temporary tasks; the
+   explicit reboot lab remains registered until its verification or cleanup. Production data,
    launcher and recovery policy are not migrated or configured by this candidate.
-8. **No documentation claim of an installer promotion.** The Windows unpacked
-   candidate is built. Distribution/installer acceptance and production promotion
-   are separate actions.
+8. **Promotion still requires actual reboot proof.** The exact Windows unpacked
+   candidate and verified ZIP64 distribution are built. Production launchers remain
+   0.38.0 until crash, cold-runner and actual reboot/sign-in checks pass. No NSIS
+   installer qualification is implied by a verified ZIP distribution.
 
 ## Local evidence and source control
 
