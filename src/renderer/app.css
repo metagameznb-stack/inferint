@@ -76,3 +76,12 @@ body[data-onboarding=true]>.sidebar,body[data-onboarding=true]>main{display:none
 .composer-tools label{display:inline-flex;align-items:center;gap:6px;font-size:12px}.composer-tools input[type=checkbox]{width:auto;min-width:0;margin:0;padding:0}#composer-camera-preview-slot video{width:min(100%,360px);max-height:200px;object-fit:contain}#composer-visual-controls{margin:0 0 8px;font-size:12px}
 
 #deployment-dialog{max-width:850px;max-height:85vh;overflow:auto;color:inherit;background:#182333}#deployment-dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:30vh;overflow:auto}#deployment-dialog button{margin:5px}#deployment-dialog input[type=text]{min-width:320px}
+
+/* Recovery/setup dialogs: keep option controls beside their labels and allow
+   long evidence/paths to wrap without hiding the review actions. */
+.lifecycle-dialog .check{flex-direction:row;gap:10px;align-items:center}
+.lifecycle-dialog .check input[type=checkbox]{width:auto;flex:none;margin:0}
+.lifecycle-dialog pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.lifecycle-dialog button{margin:4px 6px 0 0}
+.recovery-dialog textarea{display:block;width:100%;box-sizing:border-box;min-height:5rem}
+.recovery-dialog section>button{margin-top:8px}

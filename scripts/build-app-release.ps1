@@ -16,6 +16,8 @@ if(Test-Path -LiteralPath ('dist-'+$releaseVersion+'/win-unpacked/Inferint.exe')
  if(Test-Path -LiteralPath ($previousArchive+'.unpacked')){Copy-Item -LiteralPath ($previousArchive+'.unpacked') -Destination ($archiveBackup+'.unpacked') -Recurse}
 }
 New-Item -ItemType Directory -Force -Path $env:TEMP,$qualification | Out-Null
+& node.exe scripts/build-supervisor.cjs
+if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 & node.exe scripts/prepare-app-release.cjs
 if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 $releaseConfig=Get-Content -LiteralPath $configFile -Raw | ConvertFrom-Json

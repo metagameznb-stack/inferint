@@ -1,0 +1,52 @@
+# Documentation map
+
+## Start here
+
+1. [Repository README](../README.md): purpose, status, setup and reading order.
+2. [User guide](USER_GUIDE.md): section-by-section everyday workflows.
+3. [Feature reference](FEATURES.md): coverage, limits and detailed feature links.
+4. [Recovery and startup](RECOVERY_AND_STARTUP.md): crash review and automatic availability.
+5. [Code walkthrough](CODE_WALKTHROUGH.md): architecture and annotated reading path.
+6. [Developer guide](DEVELOPER_GUIDE.md): source setup, checks, build and extension.
+
+## Feature-specific manuals
+
+| Topic | Documents |
+| --- | --- |
+| Discovery and connections | [Stage 1](STAGE1.md), [backend compatibility](BACKEND_COMPATIBILITY.md), [adapter contracts](RUNNER_ATTACHMENT_ADAPTERS.md) |
+| Native runner configuration | [Settings](RUNNER_SETTINGS.md), [control](RUNNER_CONTROL.md), [dashboard](RUNNER_DASHBOARD.md), [modular widgets](MODULAR_DASHBOARD.md), [setting help](SETTING_HELP.md) |
+| Context and inference performance | [Context/memory](CONTEXT_MEMORY.md), [generation](GENERATION_PERFORMANCE.md), [YaRN](YARN_COMPATIBILITY.md), [hardware feasibility](HARDWARE_OPTIMIZATION.md) |
+| Logs, learning and measurements | [Observability](OBSERVABILITY.md), [logging](LOGGING.md), [scheduled reviews](SCHEDULED_REVIEWS.md), [model corroboration](MODEL_CORROBORATION.md) |
+| Prompt, files and coding | [Composer](PROMPT_CODING_FLOW.md), [task records](TASK_CONTROLLER.md), [autonomous coding](AUTONOMOUS_CODING.md) |
+| Conversation durability | [States](SESSION_STATES.md), [bundles](SESSION_BUNDLES.md), [recovery/startup](RECOVERY_AND_STARTUP.md) |
+| Speech and vision | [Speech](SPEECH_MODELS.md), [voice conversation](CONVERSATIONAL_VOICE.md), [vision](VISION_MODELS.md), [visual voice](VISUAL_VOICE.md) |
+| Shared observation/action | [Co-work](COWORK.md), [long video](LONG_VIDEO.md), [motion](MOTION_VIDEO.md) |
+| Memory and retrieval | [Memory Spaces](TOPIC_MEMORY.md), [semantic retrieval](TOPIC_MEMORY_SEMANTIC.md), [Qwen](QWEN_MEMORY.md), [answer grounding](ANSWER_GROUNDING.md) |
+| Browser research | [Web research and helper setup](WEB_RESEARCH.md) |
+| Moving a setup | [Configured deployment](CONFIGURED_DEPLOYMENT.md) |
+| Trust and privacy | [Security](SECURITY.md), [0.35.0 audit scope](SECURITY_AUDIT_0.35.0.md) |
+
+## Status, design decisions and evidence
+
+[Execution status](EXECUTION_STATUS.md) records recent implementation and release
+history. [Development plan](DEVELOPMENT_PLAN.md) and [milestones](milestones.json)
+record remaining acceptance work. The `plans/`, `specs/` and `decisions/`
+directories retain requirements, implementation plans and architectural choices.
+They describe intent; they are not evidence that every planned feature shipped.
+
+`qualification-*/REPORT.md` records release-specific checks and limitations.
+Benchmark protocols and results under `benchmarks/` and `evidence/` are bounded
+experiments, not universal performance guarantees. Raw receipts, local profiles,
+screenshots, databases and large logs remain local and are intentionally excluded
+from the source repository. A link to one of those raw files may only resolve in
+the original working directory; the Markdown report is the portable summary.
+
+## How to resolve an apparent contradiction
+
+Some detailed manuals retain their original delivery heading and installed
+version. An old paragraph saying “not yet implemented” may describe that release.
+Use this order: current source behavior and qualified evidence, current feature
+reference, latest execution status, then the original historical delivery note.
+An unverified new change does not override a previously qualified limitation.
+If a guide and actual controls disagree, report the exact version, operation and
+visible result; do not bypass a guard on the strength of documentation alone.

@@ -2,12 +2,17 @@
 
 2026-11-28 current status: production is **0.38.0**, with configured deployment
 and native backend reproduction within the [documented coverage](CONFIGURED_DEPLOYMENT.md).
-The **0.39.0 candidate** adds selected-page browser watching and automatic
-continuation of the original research conversation. Full regression, focused
-checks, app fixtures and candidate integrity/startup pass; live browser/site
-qualification remains open. See [current evidence](qualification-0.39.0/REPORT.md)
-and [research/design](plans/2026-11-28-web-assistance.md). The dated entries below
-retain their original historical scope; use the current tracker for release state.
+The **0.40.0 candidate** completes recovery reporting/reconciliation and adds
+opt-in Windows after-sign-in supervision with separately approved runner startup.
+956 backend checks, real desktop/runtime recovery/startup UI, native process/task,
+web-regression and candidate integrity/startup checks pass. Complete user/feature/
+developer documentation and annotated core flows are included. See
+[current evidence](qualification-0.40.0/REPORT.md),
+[design](plans/2026-11-28-crash-recovery.md) and [the user guide](USER_GUIDE.md).
+Pre-sign-in headless service, real reboot/power-cut and native Linux acceptance
+remain open. Selected-page browser continuation from 0.39.0 is retained; live
+browser/site qualification remains open. Dated entries below retain their
+historical scope; use the current tracker for release state.
 
 2026-11-27 configured-deployment implementation: the separate **0.37.0 candidate** now includes a Windows export/setup flow, local llama.cpp and owned Ollama providers, streamed/hash-verified payloads, destination planning, fresh identities and credentials, native verification, restart, retry and rollback. [Usage and current limits](CONFIGURED_DEPLOYMENT.md); [qualification evidence](qualification-0.37.0/deployment-qualification.json). The 0.36.0 production launcher is retained. Full cross-PC and additional-provider acceptance remains open.
 

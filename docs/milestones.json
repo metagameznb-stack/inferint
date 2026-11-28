@@ -236,24 +236,24 @@
     "evidence": "MODULAR_DASHBOARD.md"
   },
   "release": {
-    "sourceVersion": "0.39.0",
+    "sourceVersion": "0.40.0",
     "lastDeployedVersion": "0.38.0",
     "lastDeploymentEvidence": "qualification-0.38.0/deployment.json",
-    "candidateStatus": "web_assistance_local_verified_not_promoted",
+    "candidateStatus": "recovery_and_user_session_supervision_local_verified_not_promoted",
     "plan": "plans/2026-11-27-release-convergence.md",
     "sourceRegression": {
-      "passed": 938,
-      "total": 938,
-      "evidence": "qualification-0.39.0/tests-full.log",
-      "scope": "Final source including selected-tab watcher, single-use automatic research continuation, context binding and same-origin SPA return. Source/resource integrity and isolated packaged startup passed; real Chrome/Edge installation and protected-site account qualification pending."
+      "passed": 956,
+      "total": 956,
+      "evidence": "qualification-0.40.0/tests-full-final.log",
+      "scope": "Final backend suite. Dedicated recovery/startup UI and real native monitor/task fixtures pass, including a simulated session-end hold; final presentation refinements separately rechecked. Source/schema/resource integrity and packaged startup pass. Actual reboot, pre-sign-in service, power-cut and Linux acceptance remain open."
     },
     "qualificationEvidence": "qualification-0.38.0/REPORT.md",
     "distributionEvidence": "qualification-0.38.0/distribution.json",
     "additionalHarnessChecks": 7,
     "previousRelease": "0.36.0",
     "productionFirstLaunchPending": true,
-    "candidateEvidence": "qualification-0.39.0/REPORT.md",
-    "candidatePlan": "plans/2026-11-28-web-assistance.md"
+    "candidateEvidence": "qualification-0.40.0/REPORT.md",
+    "candidatePlan": "plans/2026-11-28-crash-recovery.md"
   },
   "completedTask": {
     "id": "S6.windows-release-convergence",
@@ -261,9 +261,20 @@
     "evidence": "qualification-0.36.0/REPORT.md"
   },
   "recentFeature": {
-    "id": "web.automatic-assistance",
-    "status": "implemented_candidate_native_browser_acceptance_pending",
-    "evidence": "qualification-0.39.0/REPORT.md",
-    "plan": "plans/2026-11-28-web-assistance.md"
+    "id": "recovery.reporting_and_user_session_supervision",
+    "status": "implemented_candidate_windows_local_verified_not_promoted",
+    "evidence": "qualification-0.40.0/REPORT.md",
+    "plan": "plans/2026-11-28-crash-recovery.md"
+  },
+  "recoveryAndAvailability": {
+    "report": "restored_context_interrupted_and_authoritative_blockers",
+    "uncertainEffects": "owner_evidence_required_no_replay",
+    "startup": "opt_in_windows_current_user_after_sign_in",
+    "relatedServer": "separately_pinned_managed_profile_fresh_feasible_resources_and_free_port",
+    "preSignInService": false,
+    "realRebootQualified": false,
+    "nativeLinuxQualified": false,
+    "productionSettingsChanged": false,
+    "documentation": "DOCUMENTATION_MAP.md"
   }
 }

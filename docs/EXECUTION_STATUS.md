@@ -1,3 +1,27 @@
+# Recovery and availability candidate: 0.40.0
+
+2026-11-28: completed per-conversation restored/context/interrupted reporting,
+authoritative continuation gates and explicit effect/delivery reconciliation.
+Added opt-in model-free Windows user-session supervision, current-user sign-in
+startup, file pins, bounded retries, pause/resume/Tray controls and separately
+approved runner startup with fresh feasible-resource and port checks. Clean
+Windows session-end notifications hold relaunch without replaying work.
+
+Final backend regression: **956/956**. Actual desktop/runtime recovery/startup UI,
+native disposable-process/task integration and automatic/manual web regression
+pass. Final archive matches 280 source and eight schema files; 519 resource pins
+verify. Isolated packaged startup passes. Documentation now includes a complete
+README, user/feature/recovery manuals, developer instructions, documentation index
+and annotated core flow. Final presentation refinements received fresh UI checks.
+
+This is after-sign-in supervision, not a pre-sign-in headless service. Real reboot,
+power-cut, native Linux and broader server/model qualification remain open.
+Production remains 0.38.0 and rollback 0.36.0. The stopped 0.39.0 generated build
+was superseded for space with archive/native/evidence preserved locally.
+[Qualification](qualification-0.40.0/REPORT.md),
+[plan](plans/2026-11-28-crash-recovery.md),
+[user guide](USER_GUIDE.md), [recovery/startup](RECOVERY_AND_STARTUP.md).
+
 # Browser assistance candidate: 0.39.0
 
 2026-11-28: implemented selected-tab watching and automatic continuation of the

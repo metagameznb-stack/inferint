@@ -9,18 +9,21 @@ local evidence files are not uploaded.
 
 ## Snapshot status
 
-The initial source snapshot uses package version 0.39.0. The local production
-release is 0.38.0; the browser assistance candidate is 0.39.0. Crash recovery
-reporting and reconciliation changes are in progress: focused backend checks pass,
-but the new full application recovery test has not passed. This snapshot is not a
-new qualified release. See [execution status](EXECUTION_STATUS.md).
+The source candidate is 0.40.0; the local production release remains 0.38.0.
+Crash recovery reporting/reconciliation and opt-in Windows user-session supervision
+are implemented. The final backend suite passes 956 checks, with separate actual
+desktop/runtime, native-supervisor/task and packaged-startup checks. Real reboot,
+pre-sign-in headless service, power-cut and native Linux acceptance remain open.
+See [qualification](qualification-0.40.0/REPORT.md),
+[execution status](EXECUTION_STATUS.md), [the user guide](USER_GUIDE.md) and
+[the full developer instructions](DEVELOPER_GUIDE.md).
 
 ## Development
 
 Use Windows with Node.js and npm for the currently qualified development workflow.
 Run `npm ci`, then `npm test`. Native workers must be compiled from the included
 C# sources using the scripts under `scripts/`; the Windows .NET Framework compiler
-is required. `npm run build:native` builds the protected worker. Optional speech,
+is required. `npm run build:native` builds the protected worker and restart monitor. Optional speech,
 vision and deployment workflows have their own preparation/build scripts and model
 requirements; see their corresponding documentation.
 

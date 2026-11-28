@@ -1,5 +1,16 @@
 # Conversation states — Inferint 0.12.0
 
+## Current recovery integration — 0.40.0 candidate
+
+The original saved-state contract below remains the foundation. The new
+[Recovery and startup guide](RECOVERY_AND_STARTUP.md) explains the unified report,
+retained-data counts, context rebuilding/reuse evidence, interrupted output and
+required reconciliation before continuing. Startup supervision restarts the app,
+not an interrupted model/tool action. It is an opt-in current-user Windows sign-in
+workflow; it is not a pre-sign-in system service. See the
+[feature reference](FEATURES.md) for current scope and
+[qualification](qualification-0.40.0/REPORT.md) for evidence.
+
 ## Using saved states
 
 The chat toolbar has **Save state** and **Saved states**. Save state creates a named, immutable conversation checkpoint. The optional native-state checkbox is enabled only when the mapped runner, local process authority and storage configuration are available. Native caching requires a reviewed restart to enable **Native conversation state storage** in runner controls. A changed runner process can be re-authorized from the dashboard.

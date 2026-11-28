@@ -1,77 +1,153 @@
-> Installed update: **Inferint 0.24.0** includes [resident-first vision with on-demand Gemma](docs/VISION_MODELS.md), [local speech](docs/SPEECH_MODELS.md), and opt-in topic memory. Use `Start-Inferint.cmd` or `Start-Inferint.ps1`. [Release notes and validation](docs/RELEASE_0.24.0.md).
+# Inferint
 
-# Inferint — desktop harness preview
+Inferint is a desktop workspace for using and managing local or remote AI models.
+It connects to an inference server, keeps your conversations and sources together,
+routes speech and images through suitable services, and helps you review, optimize
+and recover work.
 
-> Source snapshot: see [checkout instructions and current qualification limits](docs/SOURCE_CHECKOUT.md).
-> The historical installed-release notes below predate the current source snapshot;
-> [execution status](docs/EXECUTION_STATUS.md) tracks later work.
+**Source candidate: 0.40.0. Existing local production release: 0.38.0.** This
+repository contains source, tests and documentation. It does not include model
+weights, generated executables, installers, credentials or private conversations.
+The candidate does not update an existing installation merely by being committed.
+See [release status](docs/EXECUTION_STATUS.md) and
+[qualification](docs/qualification-0.40.0/REPORT.md).
 
-## Development direction
+## Start reading here
 
-The six-stage [development plan](docs/DEVELOPMENT_PLAN.md) is the forward roadmap. Development remains on Windows; Windows and Linux are product targets with shared code, OS adapters, and separate packages. Inferint 0.6.0 implements the Stage 1 Windows workflow. Real loaded llama.cpp on Windows is validated; native Linux acceptance remains pending; see [Stage 1 evidence and limits](docs/STAGE1.md).
+| You want to… | Read |
+| --- | --- |
+| Use Inferint without reading code | [User guide](docs/USER_GUIDE.md) |
+| See what each feature supports and where its limits are | [Feature reference](docs/FEATURES.md) |
+| Recover a crash, arrange automatic restart, or launch a related server | [Recovery and startup](docs/RECOVERY_AND_STARTUP.md) |
+| Understand the code section by section | [Code walkthrough](docs/CODE_WALKTHROUGH.md) |
+| Build, test or extend the project | [Developer guide](docs/DEVELOPER_GUIDE.md) |
+| Find every component manual, plan and evidence report | [Documentation map](docs/DOCUMENTATION_MAP.md) |
 
-Inferint is an independent desktop harness for local or remote OpenAI-compatible Chat Completions servers. It runs alongside a model runner; it can run optional, bounded local vision, speech and embedding workers alongside the resident chat runner. Inferint is the project and application name.
+## What you can do
 
-## Run on this PC
+- **Connect and discover:** inspect a bounded local environment or explicitly add
+  a compatible HTTPS/loopback endpoint. Native adapters distinguish server/model
+  facts from unsupported or unknown capabilities.
+- **Use one conversation:** type, attach supported text/code/PDF/Office/image/audio
+  files, dictate, talk, read answers aloud, or select supported visual inputs.
+  Auto, Chat and Coding choose the execution workflow.
+- **Work with media:** reuse configured resident/local/custom speech and vision
+  services; inspect OCR, descriptions, selected windows/cameras and sampled video.
+- **Keep knowledge:** create Memory Spaces, import selected sources and use scoped
+  keyword or local semantic/hybrid retrieval with attributed evidence.
+- **Research the web:** use built-in research without a required paid search API
+  key; hand blocked pages to the user and continue through a scoped browser helper
+  or explicit manual share/resume.
+- **Run bounded coding tasks:** define acceptance criteria, approve a workspace
+  and fixed command recipes, review results and require verification evidence.
+- **Manage and optimize:** separately authorize owned runner controls, inspect
+  hardware/resource evidence, stage settings and run admitted measured trials.
+- **Recover clearly:** retain partial output, distinguish restored data from
+  rebuilt context, and reconcile uncertain tool effects before continuing.
+- **Stay available:** optionally use a model-free Windows user-session supervisor,
+  sign-in startup, bounded retries and a separately reviewed managed runner.
+- **Move a configured setup:** export supported local components/settings/assets
+  into a verified Windows deployment package with destination planning and rollback.
 
-Double-click `Start-Inferint.cmd` (or run `Start-Inferint.ps1`) for the packaged desktop app with your stable `desktop-data` folder. `Start-Inferint-Source.ps1` retains the development launcher. The current local Windows app is `dist-0.24.0/win-unpacked/Inferint.exe`; the previous 0.23.0 build is retained. Choose E: as its installation location on this machine. Source, caches, test workspaces, and build output are in this E: project.
+These are scoped capabilities, not a promise that every model, server flag,
+website, document or hardware combination is fully supported.
+[Coverage details](docs/FEATURES.md) state the important differences.
 
-Click **Discover environment** on first launch to inspect common **loopback-only** ports (8080, 8000, 1234, 5000, 11434, 3000, 8082). Discovery requires an accessible `/v1/models`; first-run key-protected discovery is not yet supported. Review and confirm the captured evidence to open Prompt and Dashboard. Manual port retry supports other loopback ports. Advanced preview features preserve the earlier settings, connections and tools. Generic API support is best effort: compatibility in the wild varies. API subpaths such as `/api/v1` are supported. Remote endpoints require HTTPS.
+## Use the existing installation
 
-## What works
+On the original development PC, **Start-Inferint.cmd** launches the qualified
+production build with its persistent data folder. **Start-Inferint-Source.ps1**
+is a separate development launcher. In a fresh GitHub checkout, packaged launchers
+will not work until their referenced release exists.
 
-- Desktop chat with streaming, multiple conversations, stop, transcript export, and bounded tool loops.
-- Strata and llama.cpp detection, model lists, and optional runner properties/health/slot readings.
-- General HTTPS/loopback OpenAI-compatible Chat Completions connections, including API keys protected using OS encryption when available.
-- Persistent interrupted outputs, atomic state snapshots, archives before conversation compaction, and JSONL action records.
-- Independent OS CPU/RAM and supported GPU/VRAM/driver readings, evidence sources, timestamps and unavailable/stale states.
-- Explicit launch profiles for executable runners: start, stop, restart, and up to four automatic crash retries with exponential backoff. Only process trees launched by Inferint are managed. Saved recovery profiles are considered only in explicit advanced mode when the matching approved environment is offline.
-- File creation in the output folder, and reuse of this PC's existing web MCP connector. Capabilities are enabled explicitly.
+Start your model server, choose **Discover environment**, review the detected
+endpoint/model and confirm it. Then open **Prompt**. Use **Connections** for an
+explicit endpoint or authentication setup. Remote endpoints require HTTPS.
+Discovery is read-only; management needs additional permission.
 
-## Important preview limits
+For automatic availability in 0.40.0, open **Managed runners → Configure automatic
+startup**, or ask in Auto mode: **Set up Inferint as a service**. Review and confirm
+the form. It configures a current-user supervisor **after Windows sign-in**.
+It does not install a pre-sign-in system service. Closing a supervised window
+keeps the app available in the notification area; Pause/Resume and Quit are explicit.
 
-- Runner properties are displayed as reported. The API does **not** expose every command-line flag; there is no promise to retrieve every setting from every runner.
-- Launch profiles currently edit an executable and JSON argument list. Runner-specific forms, schema discovery, safe configuration-file editing, and change/restart rollback are planned.
-- Discovery scans a documented small set of localhost ports, not all ports, networks, processes, or authenticated endpoints.
-- Additional model installers and an extensible, signed third-party capability catalog are design work, not implemented features. The web capability currently reuses `E:/Strata-app/tools/web_search_local.py` and its Python environment.
-- Compaction is lossy, uses conservative estimated token counts, and needs further long-context testing. Archives retain the source. Very large individual prompts are not silently truncated.
-- Recovery supervises an owned runner **process** and restores saved state on next launch. A model that stays alive but hangs is reported by refresh errors, not automatically killed. Recovery of Inferint itself after a crash, Windows service supervision, auto-launch on login, and power-failure guarantees require additional implementation.
-- This is an unsigned development preview, not an independently audited or production-hardened release. See `docs/SECURITY.md`.
+## Develop from source
 
-## Development
+Windows x64 is the currently qualified native development target. Use Node.js with
+built-in SQLite support, npm and the Windows .NET Framework C# compiler.
 
-`npm test` runs backend tests with Node's built-in test runner. `npm start` launches the desktop app. `npm run dist` builds the Windows installer. Set `INFERINT_DATA_DIR` to place durable state explicitly; otherwise packaged builds use a `inferint-data` directory beside the executable, falling back to the OS app-data folder if that is not writable.
+```powershell
+npm ci
+npm run build:native
+$env:INFERINT_DATA_DIR = Join-Path (Get-Location) '.cache/my-development-profile'
+npm start
+```
 
-Runtime data contains private chat transcripts and audit metadata. Output and archives live beneath that folder. API keys are excluded from renderer snapshots and action logs; runner stdout/stderr is a separate local diagnostic artifact and can contain whatever the runner prints.
+Use a separate development profile. Optional speech, vision, desktop-observation
+and embedding features need their documented native builds and pinned resources.
+They are not downloaded or installed merely by cloning this repository.
+See [the complete development instructions](docs/DEVELOPER_GUIDE.md).
 
-## 0.2.0 update
+```powershell
+npm test
+```
 
-The runner-schema milestone is now implemented for curated Strata and llama.cpp settings, including typed controls, provenance, review/confirmation, owned-process verification, archival apply, verified rollback, and interrupted-transaction reconciliation. See `docs/RUNNER_SETTINGS.md` for the supported fields and limits. The schema does not infer settings the runner does not report, and resource bytes remain unknown where there is insufficient model geometry.
+The complete suite includes native process/permission checks. Application and
+native supervisor qualification also have explicit fixture entry points; see
+[the qualification report](docs/qualification-0.40.0/REPORT.md). A passing fixture
+does not qualify every third-party model or replace physical-machine/reboot tests.
 
-## 0.3.1 dashboard update
+## Important distinctions
 
-Runner settings are now grouped into readable cards on the baseline Dashboard with runtime/default/launch/unknown provenance. See [Runner dashboard](docs/RUNNER_DASHBOARD.md).
+**A connection is not ownership.** Inferint does not stop, restart or adopt a
+foreign server merely because its endpoint responds.
 
-## 0.4.0 runner adapters
+**Staging is not applying.** Definitions and proposed values do not prove a server
+honors them. Applying requires the mapped control path, authority and checks.
 
-Four documented read-only schema skeletons now cover Strata, llama.cpp, LM Studio and Ollama, selected by native API fingerprints. All four passed real Windows inference/data checks. See [validation and limitations](docs/FOUR_RUNNER_VALIDATION.md).
+**Restoring data is not replaying actions.** Saved conversation/tool results are
+retained. Unknown external effects remain paused for review. A restored KV file is
+not proof of actual cache reuse.
 
-## 0.5.0 synchronized controls
+**A size limit is not a resource guarantee.** PDFs have a 2 GiB admission ceiling,
+plus independent page/text/time/disk/memory budgets. Files are not all sent whole
+to the model. Coverage must be checked.
 
-Dashboard runner controls now support explicit scoped authorization, request overrides, supported setting changes, checkpointed model reload/process restart, conflict detection and rollback. See [control scope, validation and limits](docs/RUNNER_CONTROL.md).
+**A desktop supervisor is not a pre-sign-in service.** The current Windows
+mechanism starts in the signed-in user's session. Native Linux service/media/
+deployment acceptance and a separate headless pre-sign-in architecture remain open.
 
-## 0.5.1 prompt framing
+**Optimization is measured and bounded.** Current empirical coverage is narrower
+than server attachment support; dense/MoE and speculative methods cannot be assumed
+equivalent. Logs suggest candidates but do not establish universal best settings.
 
-Casual chat no longer receives an unconditional hardware snapshot; relevant technical questions get clearly labelled logical-thread data. See [prompt framing evidence](docs/PROMPT_FRAMING.md).
+## Data, privacy and portability
 
-## 0.6.0 modular controls
+Runtime data includes private transcripts, attachments, knowledge, logs and
+protected keys. Source control excludes local profiles, caches, backups, downloaded
+models, generated binaries and release directories. Qualification Markdown reports
+are retained; raw databases, screenshots and local receipts are not uploaded.
 
-Supported settings now use shared slider/toggle modules with exact-value inputs and staged changes. See [modular dashboard](docs/MODULAR_DASHBOARD.md).
+Back up the complete data folder while the app is closed. Use **Export setup…**
+for moving a configured deployment and portable session bundles for supported
+conversation transfers. Keys, process ownership, execution approval and startup
+grants are account/machine-specific; they are not blindly reproduced on another PC.
 
-Context and memory dashboard: see [context controls and assessment limits](docs/CONTEXT_MEMORY.md).
+Selected export assets and knowledge can be plaintext package content. Protect
+packages as you would the source data. Remote model providers, websites and
+connectors have their own data handling and account requirements.
+Read [security](docs/SECURITY.md), [logging](docs/LOGGING.md) and
+[deployment](docs/CONFIGURED_DEPLOYMENT.md).
 
-[YaRN controls and per-setting compatibility](docs/YARN_COMPATIBILITY.md).
+## Project status and license
 
-[Generation, output budgets and performance controls](docs/GENERATION_PERFORMANCE.md).
+This remains an unsigned desktop preview with explicitly bounded qualification.
+The versioned [execution status](docs/EXECUTION_STATUS.md),
+[development plan](docs/DEVELOPMENT_PLAN.md) and
+[milestones](docs/milestones.json) distinguish implemented work from remaining
+acceptance. Historical feature delivery documents are indexed in the
+[documentation map](docs/DOCUMENTATION_MAP.md).
 
-[Setting names, support badges and explanatory tooltips](docs/SETTING_HELP.md).
+The project package is **UNLICENSED**. This private source snapshot grants no
+public redistribution license. Third-party dependencies and model assets retain
+their respective licenses and notices.

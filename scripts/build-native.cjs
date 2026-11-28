@@ -1,4 +1,6 @@
 'use strict';
+// Build the independent, model-free restart monitor alongside the tool worker.
+require('./build-supervisor.cjs');
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
 if(process.platform!=='win32')throw Error('Build Windows native workers on Windows; no placeholder binary is permitted');
 const root=path.resolve(__dirname,'..'),compiler=path.join(process.env.SystemRoot||'C:\\Windows','Microsoft.NET','Framework64','v4.0.30319','csc.exe');
