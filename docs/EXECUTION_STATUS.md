@@ -1,3 +1,19 @@
+# Strata and Ollama upstream catalogs: 0.45.0 source candidate
+
+2026-11-29: extended the shared importer with inert OpenAPI YAML and selected
+settings tables, plus multiple catalogs per adapter. Strata now has 83 scoped
+startup definitions; Ollama has 19 scoped request/model definitions from pinned
+upstream sources. Existing native control permissions and algorithms are unchanged.
+
+1,018 backend checks passed (zero failed/skipped, 221.7 seconds), plus 113 focused
+checks and an actual source-app staging/reload journey against metadata-only
+fixtures. Version drift invalidated a prior review. All four new artifacts
+reproduce exactly; no model was loaded or inference/mutation request sent.
+Production remains 0.40.0; no package promotion or reboot.
+[Guide](ADAPTER_MAINTENANCE.md), [qualification](qualification-0.45.0/REPORT.md).
+
+---
+
 # Shared inference adapters: 0.44.0 source candidate
 
 2026-11-29: implemented pinned upstream setting imports and migrated core shared

@@ -1,0 +1,71 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "ollama",
+  "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/openapi.yaml",
+  "revision": "d0e848237e61ea0b4c2a66f825752103abb12b63",
+  "sha256": "d8e08be41dd858c933c32bef5ee8d0c5faf7d7462069a49b368731cfbceaab03",
+  "format": "openapi-yaml",
+  "pointer": "#/components/schemas/ModelOptions",
+  "scope": "request",
+  "settings": [
+    {
+      "scope": "request",
+      "key": "min_p",
+      "type": "number",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/openapi.yaml",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "num_ctx",
+      "type": "integer",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/openapi.yaml",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "num_predict",
+      "type": "integer",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/openapi.yaml",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "seed",
+      "type": "integer",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/openapi.yaml",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "stop",
+      "type": "json",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/openapi.yaml",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "temperature",
+      "type": "number",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/openapi.yaml",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "top_k",
+      "type": "integer",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/openapi.yaml",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "top_p",
+      "type": "number",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/openapi.yaml",
+      "imported": true
+    }
+  ],
+  "unresolved": [
+    "stop"
+  ]
+}

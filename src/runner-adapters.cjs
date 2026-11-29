@@ -20,13 +20,13 @@ function createRegistry(packages=[]){
   const priority=definition.priority??50;if(!Number.isSafeInteger(priority)||priority<0||priority>1000)throw Error('Invalid detection priority');
   const ports=definition.ports??[];if(!Array.isArray(ports)||ports.length>16||ports.some(p=>!Number.isSafeInteger(p)||p<1||p>65535))throw Error('Invalid adapter discovery ports');
   for(const method of ['project','attach','hydrate','version','runtime','control'])if(definition[method]!==undefined&&typeof definition[method]!=='function')throw Error('Invalid adapter '+method);
-  let catalog=null;if(definition.catalog){catalog=require('./runner-settings-import.cjs').validate(definition.catalog);if(catalog.runner!==definition.id)throw Error('Imported catalog runner mismatch');}
+  if(definition.catalogs!==undefined&&(!Array.isArray(definition.catalogs)||!definition.catalogs.length||definition.catalogs.length>8))throw Error('Use one to eight upstream catalogs');const catalogs=[...(definition.catalog?[definition.catalog]:[]),...(definition.catalogs||[])].map(c=>require('./runner-settings-import.cjs').validate(c));if(catalogs.length>8||catalogs.some(c=>c.runner!==definition.id))throw Error('Imported catalog runner mismatch or count exceeds limit');const catalog=catalogs[0]||null;
   if(definition.profile){const p=definition.profile;if(!p||typeof p!=='object'||!Array.isArray(p.settings)||['matches','configFile','validateConfig','reported','resources','modelFromConfig'].some(k=>p[k]!==undefined&&typeof p[k]!=='function'))throw Error('Invalid native profile mapping');}
   if(definition.deployment!==undefined&&typeof definition.deployment!=='function'&&(!definition.deployment||typeof definition.deployment!=='object'))throw Error('Invalid deployment adapter');
   if(definition.staging!==undefined&&typeof definition.staging!=='function')require('./runner-settings-staging.cjs').schema(definition.staging);
   const probes=definition.probes.map(p=>{if(!p||typeof p.key!=='string'||!/^(?:native\.)?[a-z][A-Za-z0-9]*$/.test(p.key)||p.key.split('.').some(k=>['constructor','prototype','__proto__'].includes(k))||['kind','adapter','native'].includes(p.key))throw Error('Invalid adapter probe key');if(p.when!==undefined&&typeof p.when!=='function')throw Error('Invalid adapter probe condition');return {key:p.key,route:route(p.route),...(p.when?{when:p.when}:{})};});
   const claimed=new Map([...definitions.values()].flatMap(d=>d.probes.map(p=>[p.key,p.route])));for(const p of probes){if(claimed.has(p.key)&&claimed.get(p.key)!==p.route)throw Error('Conflicting adapter probe key');claimed.set(p.key,p.route);}
-  const entry={...definition,...(catalog?{catalog,staging:definition.staging??{revision:1,scopes:[...new Set(catalog.settings.map(s=>s.scope))],settings:[],sources:[catalog.source]}}:{}),priority,probes,ports:[...ports]};definitions.set(entry.id,entry);if(entry.schema)CATALOG[entry.id]=entry.schema;
+  const entry={...definition,...(catalog?{catalog,catalogs,staging:definition.staging??{revision:1,scopes:[...new Set(catalogs.flatMap(c=>c.settings.map(s=>s.scope)))],settings:[],sources:catalogs.map(c=>c.source)}}:{}),priority,probes,ports:[...ports]};definitions.set(entry.id,entry);if(entry.schema)CATALOG[entry.id]=entry.schema;
   return ()=>{if(definitions.get(entry.id)===entry){definitions.delete(entry.id);delete CATALOG[entry.id];}};
  }
  for(const packageValue of packages){const entries=typeof packageValue==='function'?packageValue(helpers):packageValue;for(const entry of Array.isArray(entries)?entries:[entries])register(entry);}
@@ -67,7 +67,15 @@ function createRegistry(packages=[]){
   return {...found,...attach(Array.isArray(list?.data)?list.data:null,found)};
  }
  function ports(){return [...new Set([...DEFAULT_PORTS,...[...definitions.values()].flatMap(d=>d.ports)])];}
- function settings(kind,connection){const d=definitions.get(kind);if(!d?.staging)return null;const spec=require('./runner-settings-staging.cjs').schema(d.staging,connection);if(!d.catalog)return spec;const imported=require('./runner-settings-import.cjs').validate(d.catalog),overrides=new Set(spec.settings.map(s=>s.scope+':'+s.key));return require('./runner-settings-staging.cjs').schema({...spec,scopes:[...new Set([...spec.scopes,...imported.settings.map(s=>s.scope)])],settings:[...imported.settings.filter(s=>!overrides.has(s.scope+':'+s.key)),...spec.settings],upstream:{source:imported.source,revision:imported.revision,sha256:imported.sha256,format:imported.format}},connection);}
+ function settings(kind,connection){
+  const d=definitions.get(kind);if(!d?.staging)return null;
+  const staging=require('./runner-settings-staging.cjs'),spec=staging.schema(d.staging,connection);if(!d.catalog)return spec;
+  const catalogs=(d.catalogs||[d.catalog]).map(c=>require('./runner-settings-import.cjs').validate(c));
+  const overrides=new Set(spec.settings.map(s=>s.scope+':'+s.key)),merged=new Map();
+  for(const catalog of catalogs)for(const def of catalog.settings){const key=def.scope+':'+def.key;if(overrides.has(key))continue;const previous=merged.get(key);if(previous){const semantic=x=>JSON.stringify(Object.fromEntries(Object.entries(x).filter(([k])=>!['source','imported'].includes(k)).sort(([a],[b])=>a<b?-1:a>b?1:0)));if(semantic(previous)!==semantic(def))throw Error('Conflicting upstream setting requires an explicit override: '+key);}else merged.set(key,def);}
+  const sources=catalogs.map(c=>({source:c.source,revision:c.revision,sha256:c.sha256,format:c.format,pointer:c.pointer}));
+  return staging.schema({...spec,scopes:[...new Set([...spec.scopes,...[...merged.values()].map(s=>s.scope)])],settings:[...merged.values(),...spec.settings],upstream:sources[0],upstreams:sources},connection);
+ }
  function stageSettings(kind,native,connection){const spec=settings(kind,connection);if(!spec)throw Error('No native settings staging adapter for this runner');return require('./runner-settings-staging.cjs').prepare(spec,native,connection);}
  function runtime(connection={},scope={}){
   const model=scope.model??connection.model,common={contextSemantics:'per-model',slots:1,sampling:['temperature','top_p'],kvFormats:['f16'],modelLimit:connection.models?.find(m=>m.id===model)?.metadata?.n_ctx_train??null,tokenizer:null,slotRequest:null,nativeSlotProtocol:null,modelAliases:[],targetModel:model,kvControl:false,toolTemplateMeasurement:false,toolOverheadUnmeasured:false};

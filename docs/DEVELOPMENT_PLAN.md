@@ -1,5 +1,12 @@
 # Inferint development plan
 
+2026-11-29 Strata/Ollama increment: the 0.45.0 source candidate adds pinned
+Strata flag/config and Ollama request/model catalogs to the shared adapter system.
+Validation and staging coverage expand; existing native control authority does
+not change. Production remains 0.40.0. See the
+[qualification](qualification-0.45.0/REPORT.md) and
+[maintenance guide](ADAPTER_MAINTENANCE.md).
+
 2026-11-29 adapter-maintenance increment: the 0.44.0 source candidate imports
 pinned upstream setting catalogs and migrates core shared server consumers to
 adapter-owned contracts. Native protocol/qualification and resident media/embedding

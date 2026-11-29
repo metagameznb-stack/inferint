@@ -237,25 +237,25 @@
     "evidence": "MODULAR_DASHBOARD.md"
   },
   "release": {
-    "sourceVersion": "0.44.0",
+    "sourceVersion": "0.45.0",
     "lastDeployedVersion": "0.40.0",
     "lastDeploymentEvidence": "qualification-0.40.0/deployment.json",
-    "candidateStatus": "shared_adapter_consumers_source_verified_not_promoted",
+    "candidateStatus": "strata_ollama_upstream_catalogs_source_verified_not_promoted",
     "plan": "plans/2026-11-27-release-convergence.md",
     "sourceRegression": {
-      "passed": 1014,
-      "total": 1014,
-      "sourceVersion": "0.44.0",
-      "evidence": "qualification-0.44.0/tests-final.log",
-      "scope": "Complete Windows backend regression: zero failed/skipped, 225.4 seconds. Final focused checks: 156 passed, including 11 new importer/consumer cases. Source-app discovery/chat/coding/voice journey passed with simulated services. Two pinned catalogs reproduce exactly. Native controls remain explicitly mapped; production unchanged."
+      "passed": 1018,
+      "total": 1018,
+      "sourceVersion": "0.45.0",
+      "evidence": "qualification-0.45.0/tests-final.log",
+      "scope": "Complete Windows backend regression: zero failed/skipped, 221.7 seconds. Focused checks: 113 passed. Actual source-app Strata/Ollama staging, version-drift rejection and draft reload passed against metadata-only fixtures; zero inference/mutation requests. Four pinned catalog artifacts reproduce exactly. Native control authority and production unchanged."
     },
     "qualificationEvidence": "qualification-0.40.0/REPORT.md",
     "distributionEvidence": "qualification-0.40.0/distribution.json",
     "additionalHarnessChecks": 7,
     "previousRelease": "0.38.0",
     "productionFirstLaunchPending": true,
-    "candidateEvidence": "qualification-0.44.0/REPORT.md",
-    "candidatePlan": "plans/2026-11-29-adapter-maintenance.md"
+    "candidateEvidence": "qualification-0.45.0/REPORT.md",
+    "candidatePlan": "ADAPTER_MAINTENANCE.md"
   },
   "completedTask": {
     "id": "S6.windows-release-convergence",
@@ -263,10 +263,10 @@
     "evidence": "qualification-0.36.0/REPORT.md"
   },
   "recentFeature": {
-    "id": "adapters.upstream_catalogs_shared_consumers",
+    "id": "adapters.strata_ollama_catalogs",
     "status": "source_verified_not_promoted",
     "plan": "ADAPTER_MAINTENANCE.md",
-    "evidence": "qualification-0.44.0/REPORT.md"
+    "evidence": "qualification-0.45.0/REPORT.md"
   },
   "recoveryAndAvailability": {
     "report": "restored_context_interrupted_and_authoritative_blockers",

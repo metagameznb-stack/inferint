@@ -6,7 +6,7 @@ module.exports=({valid,reading,at,standardAttachment})=>{
  const schema=kind=>require('../../schemas/runners/'+kind+'.json');
  const observed=(definition,root,prefix,overrides={})=>({rows:definition.settings.map(d=>reading(d,Object.hasOwn(overrides,d.id)?overrides[d.id]:at(root,d.readSource),prefix+' → '+d.readSource)),models:[]});
  return [
-  {id:'strata',runtime:native.strata,profile:profiles.strata,priority:100,schema:schema('strata'),probes:[{key:'status',route:'/v1/status'}],
+  {id:'strata',catalogs:[require('../../schemas/generated/strata.json'),require('../../schemas/generated/strata-config.json')],runtime:native.strata,profile:profiles.strata,priority:100,schema:schema('strata'),probes:[{key:'status',route:'/v1/status'}],
    detect:d=>d.status?.service==='strata',fingerprint:'/v1/status.service=strata',
    version:d=>d.status?.engine,versionSource:'/v1/status.engine',
    project:(native,common)=>observed(schema('strata'),{status:common.status},'/v1/status',common.status?.loaded===false?{'context.active':null}:{}),
@@ -16,7 +16,7 @@ module.exports=({valid,reading,at,standardAttachment})=>{
    version:d=>d.props?.build_info,versionSource:'/props.build_info',
    project:(native,common)=>observed(schema('llama.cpp'),{properties:common.props},'/props'),
    attach:(list,d)=>standardAttachment(list,d,{modelContext:m=>m.meta?.n_ctx,loaded:true,context:()=>d.props?.default_generation_settings?.n_ctx})},
-  {id:'ollama',runtime:native.ollama,priority:80,schema:schema('ollama'),probes:[{key:'native.version',route:'/api/version'},{key:'native.tags',route:'/api/tags'},{key:'native.running',route:'/api/ps'}],
+  {id:'ollama',catalogs:[require('../../schemas/generated/ollama.json'),require('../../schemas/generated/ollama-model.json')],runtime:native.ollama,priority:80,schema:schema('ollama'),probes:[{key:'native.version',route:'/api/version'},{key:'native.tags',route:'/api/tags'},{key:'native.running',route:'/api/ps'}],
    detect:d=>typeof d.native.version?.version==='string'&&Array.isArray(d.native.tags?.models),fingerprint:'/api/version version + /api/tags models',
    version:d=>d.native.version?.version,versionSource:'/api/version',
    hydrate:async(d,optional)=>{d.native.shows={};await Promise.all((d.native.tags.models||[]).slice(0,8).map(async m=>{const id=m.name||m.model;d.native.shows[id]=await optional('/api/show',{model:id});}));},

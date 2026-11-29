@@ -1,6 +1,6 @@
 # Server detection and attachment adapters
 
-**0.44.0 source update:** generated upstream catalogs and shared core consumer
+**0.45.0 source update:** generated upstream catalogs and shared core consumer
 contracts extend this registry. Native control dispatch, tokenizer/context,
 generation, aliases, profile/dashboard and selected deployment orchestration now
 use descriptors. Protocol algorithms and authorization remain native and explicit.

@@ -194,6 +194,8 @@ test("checked-in upstream catalogs are pinned and merge into existing adapter st
   for (const [kind, minimum] of [
     ["llama.cpp", 400],
     ["halogen", 10],
+    ["strata", 40],
+    ["ollama", 8],
   ]) {
     const catalog = I.validate(
       require("../schemas/generated/" + kind + ".json"),
@@ -213,6 +215,147 @@ test("checked-in upstream catalogs are pinned and merge into existing adapter st
       }),
     /mismatch/,
   );
+});
+test("YAML request schemas import as data and reject executable tags, duplicate keys and cyclic aliases", () => {
+  const bytes = Buffer.from(
+    "openapi: 3.1.0\ncomponents:\n  schemas:\n    Options:\n      type: object\n      properties:\n        count:\n          type: integer\n        stop:\n          oneOf:\n            - type: string\n            - type: array\n",
+  );
+  const value = I.importSettings(
+    bytes,
+    options(bytes, {
+      format: "openapi-yaml",
+      pointer: "#/components/schemas/Options",
+    }),
+  );
+  assert.equal(value.settings.find((s) => s.key === "count").type, "integer");
+  assert.equal(value.settings.find((s) => s.key === "stop").type, "json");
+  assert.deepEqual(value.unresolved, ["stop"]);
+  for (const input of [
+    'properties: !!js/function "function(){return 1}"',
+    "properties: {}\nproperties: {}",
+    "properties: &loop\n  again: *loop",
+  ]) {
+    const bad = Buffer.from(input);
+    assert.throws(() =>
+      I.importSettings(bad, options(bad, { format: "openapi-yaml" })),
+    );
+  }
+});
+test("settings tables use explicit headings and declared types without treating examples as defaults", () => {
+  const bytes = Buffer.from(
+    "## Outside\n| Key | Type | Default |\n| --- | --- | --- |\n| `wrong` | integer | 999 |\n## Settings\n| Parameter | Description | Value Type | Example Usage |\n| --- | --- | --- | --- |\n| temperature | randomness | float | PARAMETER temperature 0.8 |\n| `host`, `port` | native options | unknown | none |\n## Later\n| Key | Type |\n| --- | --- |\n| `later` | boolean |\n",
+  );
+  const value = I.importSettings(
+    bytes,
+    options(bytes, {
+      format: "settings-table",
+      scope: "model",
+      pointer: "Settings",
+    }),
+  );
+  assert.deepEqual(
+    value.settings.map((s) => s.key),
+    ["host", "port", "temperature"],
+  );
+  assert.equal(
+    value.settings.find((s) => s.key === "temperature").type,
+    "number",
+  );
+  assert.equal(
+    value.settings.some((s) => Object.hasOwn(s, "documentedDefault")),
+    false,
+  );
+  assert.throws(
+    () =>
+      I.importSettings(
+        bytes,
+        options(bytes, { format: "settings-table", pointer: "Missing" }),
+      ),
+    /No settings/,
+  );
+});
+test("multiple imported catalogs compose by scope, detect conflicts and preserve explicit overrides", () => {
+  const bytes = Buffer.from(
+    '{"properties":{"workers":{"type":"integer","maximum":8}}}',
+  );
+  const request = I.importSettings(bytes, options(bytes)),
+    model = I.importSettings(bytes, options(bytes, { scope: "model" }));
+  const make = (extra) =>
+    adapters.createRegistry([
+      {
+        id: "future-core",
+        probes: [],
+        detect: () => false,
+        catalogs: [request, model],
+        ...extra,
+      },
+    ]);
+  assert.equal(make().settings("future-core").settings.length, 2);
+  assert.equal(make().settings("future-core").upstreams.length, 2);
+  const conflicting = {
+    ...request,
+    settings: request.settings.map((s) => ({ ...s, max: 16 })),
+  };
+  assert.throws(
+    () => make({ catalogs: [request, conflicting] }).settings("future-core"),
+    /Conflicting upstream setting/,
+  );
+  const manual = make({
+    catalogs: [request, conflicting],
+    staging: {
+      revision: 1,
+      scopes: ["request"],
+      settings: [
+        { scope: "request", key: "workers", type: "integer", min: 1, max: 4 },
+      ],
+    },
+  }).settings("future-core");
+  assert.equal(manual.settings.length, 1);
+  assert.equal(manual.settings[0].max, 4);
+  assert.throws(() => make({ catalogs: [] }), /one to eight/);
+  assert.throws(
+    () => make({ catalogs: [{ ...request, runner: "different" }] }),
+    /mismatch/,
+  );
+});
+test("Strata and Ollama imported definitions stage through native adapters without changing apply authority", () => {
+  const strata = adapters.stageSettings("strata", {
+    startup: {
+      "--kv": "k8v4",
+      reasoning_budget_tokens: 2048,
+      api_key: "fixture-private-value",
+    },
+    environment: { STRATA_UNMAPPED_FUTURE: "1" },
+  });
+  for (const key of ["--kv", "reasoning_budget_tokens", "api_key"])
+    assert.equal(
+      strata.settings.find((s) => s.key === key).support,
+      "documented",
+    );
+  assert.equal(
+    strata.settings.find((s) => s.key === "STRATA_UNMAPPED_FUTURE").support,
+    "unverified",
+  );
+  assert.equal(strata.applyAvailable, false);
+  const ollama = adapters.stageSettings("ollama", {
+    request: { temperature: 0.3, num_ctx: 8192, stop: ["END"] },
+    model: { seed: 42, repeat_penalty: 1.1 },
+  });
+  assert.ok(ollama.settings.every((s) => s.support === "documented"));
+  assert.equal(ollama.applyAvailable, false);
+  assert.equal(adapters.settings("strata").settings.length, 83);
+  assert.equal(adapters.settings("ollama").settings.length, 19);
+  assert.throws(
+    () =>
+      adapters.stageSettings("ollama", { request: { temperature: "wrong" } }),
+    /Invalid number/,
+  );
+  assert.throws(
+    () => adapters.stageSettings("ollama", { model: { seed: 0.5 } }),
+    /Invalid integer/,
+  );
+  assert.equal(adapters.runtime({ kind: "strata" }).nativeSlotProtocol, null);
+  assert.equal(adapters.runtime({ kind: "ollama" }).nativeSlotProtocol, null);
 });
 test("developer importer writes a new file reproducibly and refuses to overwrite an existing catalog", (t) => {
   const root = fs.mkdtempSync(

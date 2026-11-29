@@ -1,6 +1,6 @@
 {
   "name": "inferint-local-harness",
-  "version": "0.44.0",
+  "version": "0.45.0",
   "description": "A desktop harness for OpenAI-compatible model servers",
   "main": "src/main.cjs",
   "author": "Inferint contributors",
@@ -68,6 +68,7 @@
   "dependencies": {
     "@lmstudio/sdk": "2.1.0",
     "@mozilla/readability": "0.6.0",
+    "js-yaml": "4.3.2",
     "linkedom": "0.18.15",
     "pdfjs-dist": "6.5.438",
     "yauzl": "^3.4.0",

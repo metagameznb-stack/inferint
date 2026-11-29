@@ -1,0 +1,265 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "strata",
+  "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+  "revision": "8db8753d55850a1e36cf61db19faf8f08fa90f30",
+  "sha256": "334ca4a90b5b939c0dfdfed325c1d004c461b2bf5643d34383f581e239dd324a",
+  "format": "settings-table",
+  "pointer": "Config keys (`strata-<model>.json`, outside `\"args\"`)",
+  "scope": "startup",
+  "settings": [
+    {
+      "scope": "startup",
+      "key": "aliases",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "allowed_hosts",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "answer_room",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "anthropic_thinking",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "api_key",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "api_keys",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "api_monitor",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "codex_compaction_cache",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "codex_thread_titles",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "cors_origins",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "effort_position",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "engine_ready_s",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "engine_silence_s",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "env_to_user",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "fit_max_tokens",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "host",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "inkling_budget_cap",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "inkling_image_max_mp",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "inkling_thinking_budget",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "lazy_load",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "mcp",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "mcp_servers",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "parallel",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "prevent_sleep",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "reasoning_budget_tokens",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "reasoning_close_retry",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "reasoning_effort",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "reasoning_loop_recovery",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "repeat_stop_tokens",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "return_progress",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "sampling",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "slot_save_path",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "tool_call_recovery",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "tool_markup_retry",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "trusted_origins",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "undeclared_tool_calls",
+      "type": "json",
+      "source": "https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md",
+      "imported": true
+    }
+  ],
+  "unresolved": []
+}

@@ -32,7 +32,13 @@ function validate(value) {
     !/^[a-z][a-z0-9.-]{0,63}$/.test(value.runner) ||
     !REV.test(value.revision) ||
     !SHA.test(value.sha256) ||
-    !["json-schema", "openapi", "cli-table"].includes(value.format) ||
+    ![
+      "json-schema",
+      "openapi",
+      "openapi-yaml",
+      "cli-table",
+      "settings-table",
+    ].includes(value.format) ||
     !["request", "startup", "environment", "model"].includes(value.scope)
   )
     throw Error("Invalid imported settings provenance");
@@ -136,8 +142,72 @@ function importSettings(
         for (const [, key] of line.matchAll(/\benv:\s*([A-Z][A-Z0-9_]+)/g))
           add({ scope: "environment", key, type: "string" });
     }
-  } else if (["json-schema", "openapi"].includes(format)) {
-    const root = JSON.parse(input);
+  } else if (format === "settings-table") {
+    let typeColumn = -1,
+      inTable = false,
+      selected = !pointer,
+      sectionDepth = 0;
+    for (const line of input.split(/\r?\n/)) {
+      const heading = /^(#{1,6})\s+(.+?)\s*$/.exec(line);
+      if (heading && pointer) {
+        if (heading[2] === pointer) {
+          selected = true;
+          sectionDepth = heading[1].length;
+        } else if (selected && heading[1].length <= sectionDepth) {
+          selected = false;
+        }
+        inTable = false;
+      }
+      if (!selected) continue;
+      if (!/^\s*\|/.test(line)) {
+        inTable = false;
+        continue;
+      }
+      const cells = line
+        .split(/(?<!\\)\|/)
+        .slice(1, -1)
+        .map((v) => v.trim());
+      if (/^(?:key|parameter|field|setting|variable)$/i.test(cells[0] || "")) {
+        inTable = true;
+        typeColumn = cells.findIndex((v) =>
+          /^(?:value type|data type|type)$/i.test(v),
+        );
+        continue;
+      }
+      if (!inTable || /^:?-+/.test(cells[0] || "")) continue;
+      const first = cells[0] || "",
+        keys = [...first.matchAll(/`([A-Za-z_][A-Za-z0-9_]*)`/g)].map(
+          (m) => m[1],
+        );
+      if (!keys.length && /^[A-Za-z_][A-Za-z0-9_]*$/.test(first))
+        keys.push(first);
+      const declared = (cells[typeColumn] || "")
+        .replace(/`/g, "")
+        .trim()
+        .toLowerCase();
+      const type =
+        scope === "environment"
+          ? "string"
+          : {
+              int: "integer",
+              integer: "integer",
+              float: "number",
+              number: "number",
+              bool: "boolean",
+              boolean: "boolean",
+              string: "string",
+              array: "array",
+              object: "object",
+            }[declared] || "json";
+      for (const key of keys) add({ scope, key, type });
+    }
+  } else if (["json-schema", "openapi", "openapi-yaml"].includes(format)) {
+    // JSON_SCHEMA disables custom executable types and timestamp conversion.
+    // Structure/alias depth and node limits below also apply to parsed YAML.
+    const yaml = format === "openapi-yaml" ? require("js-yaml") : null;
+    const root = yaml
+      ? yaml.load(input, { schema: yaml.JSON_SCHEMA, json: false })
+      : JSON.parse(input);
     let nodes = 0;
     function inspect(value, depth = 0) {
       if (++nodes > 200000 || depth > 64)

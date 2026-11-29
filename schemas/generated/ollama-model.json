@@ -1,0 +1,90 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "ollama",
+  "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/modelfile.mdx",
+  "revision": "d0e848237e61ea0b4c2a66f825752103abb12b63",
+  "sha256": "ffc9a0e50ceb51054e721bdabba3fa063cd86f851060d5c5bcfb344911962128",
+  "format": "settings-table",
+  "pointer": "Valid Parameters and Values",
+  "scope": "model",
+  "settings": [
+    {
+      "scope": "model",
+      "key": "draft_num_predict",
+      "type": "integer",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/modelfile.mdx",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "min_p",
+      "type": "number",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/modelfile.mdx",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "num_ctx",
+      "type": "integer",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/modelfile.mdx",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "num_predict",
+      "type": "integer",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/modelfile.mdx",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "repeat_last_n",
+      "type": "integer",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/modelfile.mdx",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "repeat_penalty",
+      "type": "number",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/modelfile.mdx",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "seed",
+      "type": "integer",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/modelfile.mdx",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "stop",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/modelfile.mdx",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "temperature",
+      "type": "number",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/modelfile.mdx",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "top_k",
+      "type": "integer",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/modelfile.mdx",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "top_p",
+      "type": "number",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/modelfile.mdx",
+      "imported": true
+    }
+  ],
+  "unresolved": []
+}
