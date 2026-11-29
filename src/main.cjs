@@ -2538,6 +2538,11 @@ async function main() {
   github = new GitHub({ store });
   backupDestination = require('./backup/desktop.cjs').register({
     store, github, handle, dialog, window: () => win, emit,
+    capabilities: () => capabilities,
+    busy: () => quitting || controllers.size > 0 || !!executionBridge?.running() ||
+      !!runnerControl?.locks.size || restarting.size > 0 || !!optimizer?.active || !!baseline?.controller,
+    shell,
+    onRestored: () => { resourcePlanner.snapshots.clear(); resourcePlanner.last.clear(); },
   });
   capabilities = new Capabilities({
     store,

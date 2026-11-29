@@ -1,75 +1,171 @@
-# Private GitHub backup repository
+# Private GitHub setup backups
 
-Repository setup is implemented in the **0.41.0 source candidate**. The installed
-production release remains 0.40.0. This increment selects a destination; it does
-not upload or restore setup snapshots, conversations, files or model weights.
+**0.42.0 source candidate. Installed production remains 0.40.0.** This feature
+saves a small, versioned setup profile to a private GitHub repository and verifies
+the uploaded bytes. It is an incremental alternative to moving a full deployment
+archive. It does not yet recreate an installed environment on another PC.
 
-## Set up the destination
+## Choose a private repository
 
-After an environment is approved, Inferint offers **Set up private repository**
-and **Not now**. The offer does not block chat. Choosing Not now is remembered;
-open **Backup repository…** in the sidebar whenever you want to return.
+After environment approval, Inferint offers **Set up private repository** and
+**Not now**. The offer does not block chat. Not now is remembered. Open
+**Backup and restore…** in the sidebar to return later.
 
-1. Sign in through the existing Git Credential Manager browser flow and select
-   your GitHub account. Signing into the Codex sidebar does not automatically
-   connect that account inside Inferint.
-2. Choose **Create a private repository**, normally named `inferint-backup`, or
+1. Sign in using Git Credential Manager's browser flow and select your account.
+   The account connected in Codex's sidebar is separate from Inferint's connection.
+2. Choose **Create a private repository**, normally `inferint-backup`, or select
    **Use an existing private repository** and enter `owner/repository`.
-3. Select **Review repository setup**, inspect the repository/account in the
-   native confirmation, then confirm or cancel.
-4. Inferint checks the exact repository identity, private visibility, active
-   status and GitHub's reported write permission before saving the destination.
+3. Select **Review repository setup** and confirm the exact destination in the
+   native confirmation. Cancel makes no creation request.
+4. Inferint verifies the repository identity, private visibility, active status
+   and GitHub's reported write permission before saving the destination locally.
 
-New repositories are created in the selected user's personal account. An existing
-organization repository can be selected when the account has access. Creation
-always requests private visibility; there is no public-backup option. Existing
-repositories are never converted, overwritten or deleted by setup.
+Creation always requests private visibility in the selected user's account. An
+existing organization repository can be used when the account has access. Setup
+does not convert, overwrite or delete existing repositories. A selected repository
+alone is not a backup: the interface says **No backup has been uploaded yet**.
 
-## Understand the result
+## What goes into a snapshot
 
-The result says **No backup has been uploaded yet**. A private destination alone
-does not establish that any data is protected. Only account/repository metadata
-and its verification time are saved locally. GitHub tokens remain outside the
-saved setup and renderer status; sign-in uses the existing credential integration.
+| Data | Saved | Restored behavior |
+| --- | --- | --- |
+| Resource safety policy | Reserve fraction, RAM/GPU floors, observation age and growth allowance | Applied while Inferint is idle; platform safety floors remain enforced |
+| Connection references, optional | Endpoint, server kind and model identifiers | New reference JSON file for review; connections are not created automatically |
+| Generation presets, optional | Recognized numeric generation overrides, such as temperature and output limit | New JSON file for review; live server settings are not changed |
+| Selected registered instruction-only skills | Name, description and instructions | New manifest and readable `SKILL.md` files; inactive until reviewed and imported |
+| Snapshot metadata | Name, ID, app version, time and checksums | Records which snapshot was recovered |
 
-Repository privacy can change later. The recorded result is a last-checked fact,
-not continuous monitoring. The future upload path must recheck repository identity,
-visibility and actual upload authorization before sending any snapshot.
+Skills are selected individually, with none selected by default. HTTP/MCP
+connectors and executable tools are not exported. An unreadable capability is
+reported as omitted; a selected skill that changes or disappears invalidates
+the review. Endpoint URLs containing embedded credentials or query strings are
+rejected rather than exported. Unsupported generation fields are excluded.
 
-If creation times out, inspect GitHub before retrying: the repository might exist
-even though Inferint could not confirm the response. Select it through the
-existing-repository path. Setup does not automatically repeat creation or invent
-a different repository name. If the name already exists, choose the existing
-private repository or use a new name.
+Conversations, attachments, memory databases, credentials, native KV state,
+permissions, server launch commands, machine approval records, model weights and
+installed applications are outside this snapshot type. Text inside a selected
+skill can contain private information: inspect the full preview before upload.
+Private-repository access grants access to this readable JSON; it is not a
+separately encrypted personal-state backup.
 
-Public/internal, archived, disabled, mismatched or non-writable repositories are
-rejected. Account changes and expired reviews require a fresh review. Cancelling
-the native confirmation makes no creation request.
+## Save and verify a backup
 
-## Next backup increments
+1. Open **Backup and restore…** after selecting the destination.
+2. Give the backup a name, choose whether to include connection references and
+   generation presets, and select any instruction-only skills.
+3. Select **Review new backup**. Read the complete JSON and destination shown in
+   the preview. Nothing has been sent to GitHub at this point.
+4. Select **Upload reviewed backup…** and confirm in the native dialog.
+5. Wait for **Uploaded and read back successfully**. Only this result establishes
+   a verified upload of the exact reviewed bytes.
 
-The planned online path is a small versioned setup profile, pinned downloads for
-reproducible app/server/model components, and optional encrypted personal-state
-snapshots with a portable recovery key. Upload, retention, restore and an actual
-restore-verification result remain to be implemented. The existing full offline
-[configured export](CONFIGURED_DEPLOYMENT.md) remains available.
+Each snapshot is a new file under
+`inferint-backups/v1/snapshots/<timestamp>-<uuid>.json` on the repository's default
+branch. Inferint never supplies an existing-file SHA to overwrite a snapshot and
+does not delete old snapshots. Snapshot files are at most 512 KiB, with at most
+32 skills, 128 connection references and 128 generation presets. Each reference
+can list at most 256 model identifiers. The current repository limit is 200
+snapshots; choose another private repository when full. The list shows the latest
+50 and the total count. There is no automatic retention or scheduled backup yet.
 
-## Implementation and verification
+Reviews expire after five minutes. Changing the account, destination, captured
+settings or selected skill contents requires another review. Changing selection
+in the form discards the visible review.
 
-- [`backup/destination.cjs`](../src/backup/destination.cjs) owns local metadata,
-  expiring account-bound reviews, deferral and setup transactions.
-- [`backup/desktop.cjs`](../src/backup/desktop.cjs) joins the native confirmation to
-  the existing sender-checked IPC boundary.
-- [`repositories/github.cjs`](../src/repositories/github.cjs) limits the new write
-  operation to private repository creation and performs a separate metadata read.
-- [`renderer/backup-panel.js`](../src/renderer/backup-panel.js) owns the optional
-  offer, account selection, repository form and explicit No backup yet result.
-- [`backup-destination.test.cjs`](../test/backup-destination.test.cjs) checks privacy,
-  mutation boundaries, cancellation, account races, ambiguous outcomes and save failures.
-- [`backup-app.cjs`](../test/backup-app.cjs) exercises the real main/preload/renderer
-  with fixture GitHub responses and native confirmation choices. No actual GitHub
-  repository is created by that fixture.
+## Handle interrupted or uncertain uploads
 
-The API follows GitHub's documented authenticated-user repository creation
-endpoint, explicitly supplying `private: true` rather than relying on its default.
-[GitHub REST documentation](https://docs.github.com/en/rest/repos/repos#create-a-repository-for-the-authenticated-user).
+Before sending a snapshot, Inferint durably records a pending-upload identity and
+checksum. A timeout, app crash or failed response does not trigger an automatic
+upload retry. Inferint first attempts a read-only reconciliation of that exact file.
+
+If it cannot establish the result, the upload remains **unverified**, including
+after an app restart. Use **Verify pending upload** to read and check the file
+without writing it again. An earlier verified backup remains historical evidence;
+it does not mean the pending snapshot was saved.
+
+If the file is missing or access cannot be recovered, inspect GitHub, then use
+**Clear unverified attempt…**. Confirmation clears only the local warning; it
+does not remove remote data. A new backup may then be reviewed. Resolve the pending
+attempt before changing repositories. Reconnect its account if account selection
+changed. Missing data is never presented as a verified backup.
+
+If repository creation itself times out, inspect GitHub before creating again:
+the repository might exist. Select it through the existing-repository option.
+
+## Restore a saved setup
+
+1. On the destination PC, run Inferint and connect the GitHub account that can
+   access the same private repository. Select it as the backup destination.
+2. Select **Refresh saved backups**, then **Review restore** beside a snapshot.
+3. Inspect the complete snapshot, current resource policy and exact effects.
+   The snapshot is fetched and validated now; this preview changes no settings.
+4. Finish active chats, tool tasks and optimization. Select **Restore reviewed
+   setup…**, then confirm. Cancel leaves resource settings unchanged.
+5. Inferint verifies and writes the recovered files into a new local folder,
+   applies the reviewed resource policy, saves the completion record and clears
+   cached resource assessments. Use **Open recovered files** to inspect the result.
+
+Recovery folders live under the Inferint data folder at
+`backup-restores/<restore-id>/`. They contain the original snapshot, previous
+resource policy, connection references, generation presets, selected skill
+manifests and `SKILL.md` files, a README, and a restore report. Every recovered
+file has a recorded SHA-256 checksum. Paths are generated locally; snapshot text
+cannot choose paths or overwrite existing files. Linked recovery folders are
+rejected. No server is launched and no conversation or tool action is replayed.
+
+The interface distinguishes **resource settings applied** from **files saved for
+review**. It does not claim that inactive skills or reference files were activated.
+Reinspect hardware resources before using a recovered tuning preset on another PC.
+
+If local persistence fails, the previous in-memory policy is retained and the
+restore is not marked complete. Recovered files may remain for inspection, along
+with `before-resource-policy.json`. A `.pending` folder indicates incomplete local
+file staging. A folder alone does not prove that resource settings were applied;
+check the recorded last-restore status.
+
+## Privacy, integrity and access
+
+Repository identity, account and private visibility are rechecked before each
+snapshot data request and after readback. Public/internal, archived, disabled,
+recreated or non-writable repositories are rejected. Actual Contents API access
+is required in addition to reported write permission. A protected branch or
+insufficient token permission can still prevent upload.
+
+Repository owners can change visibility concurrently or later. Privacy checks
+and verified-upload timestamps describe what was checked then, not continuous
+protection. Anyone able to write to the repository can supply new instructions;
+checksums establish integrity, not trust in their author. Review recovered content
+before using it. Credentials stay in the existing credential integration and are
+not included in snapshot previews or status.
+
+The client uses fixed GitHub API routes, does not follow redirects or download
+URLs, bounds response sizes, validates the snapshot schema, checks its SHA-256
+payload checksum and Git blob identity, and compares upload readback with the
+exact reviewed byte checksum. Malformed, oversized and incompatible data fail
+without applying resource settings.
+
+## What remains on the roadmap
+
+Pinned component/model downloads, automatic installation, applying reviewed
+server profiles, activating reviewed skills, encrypted personal-state backups,
+portable recovery keys, scheduled backups and retention remain separate work.
+For a full current deployment package, use the existing
+[configured offline export](CONFIGURED_DEPLOYMENT.md).
+
+## Implementation and evidence
+
+- `src/backup/destination.cjs`: optional onboarding, repository identity and local destination metadata.
+- `src/backup/profile.cjs`: typed capture, bounded validation and snapshot checksums.
+- `src/backup/github-transport.cjs`: fixed-namespace append-only writes and immutable blob reads.
+- `src/backup/snapshots.cjs`: account-bound reviews, pending-write reconciliation and local restore transaction.
+- `src/backup/desktop.cjs`: sender-checked actions and native confirmations.
+- `src/renderer/backup-panel.js` and `backup-snapshots.js`: setup, selection, complete previews and honest status.
+- `test/backup-snapshots.test.cjs`: transfer/restore, negative cases, interrupted writes and persistence failures.
+- `test/backup-app.cjs`: actual source main/preload/renderer journey with simulated GitHub transport and native choices; no actual repository or user upload.
+
+See [0.42 qualification](qualification-0.42.0/REPORT.md). The implementation follows
+GitHub's [repository creation](https://docs.github.com/en/rest/repos/repos#create-a-repository-for-the-authenticated-user),
+[file contents](https://docs.github.com/en/rest/repos/contents#create-or-update-file-contents)
+and [Git blob](https://docs.github.com/en/rest/git/blobs#get-a-blob) APIs. The
+512-KiB and 200-snapshot budgets are Inferint's limits, below GitHub's documented
+file/directory limits.

@@ -1,3 +1,23 @@
+# Private setup snapshots: 0.42.0 source candidate
+
+2026-11-29: added reviewed, append-only GitHub setup snapshots with exact remote
+readback and a restore transaction. Resource safety settings are applied while
+idle; selected instruction-only skills, generation presets and connection
+references are recovered as inactive review files. Interrupted uploads retain a
+durable unverified record and can be reconciled without another write. Native
+confirmation, fresh private-repository checks and bounded schema/checksum
+validation protect upload and restore.
+
+989 backend checks passed with zero failures or skips. Actual source
+main/preload/renderer upload/list/restore and cancellation passed
+against simulated GitHub. No actual user data was uploaded. Production remains
+0.40.0; no package was built or promoted and no reboot occurred. Full configured
+installation via GitHub, pinned model/component downloads, encrypted personal
+state, scheduling and retention remain future work.
+[Scope and instructions](GITHUB_BACKUP.md), [qualification](qualification-0.42.0/REPORT.md).
+
+---
+
 # Private backup repository setup: 0.41.0 source candidate
 
 2026-11-29: added an optional post-environment offer to create or select a private

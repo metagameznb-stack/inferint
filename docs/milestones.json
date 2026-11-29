@@ -153,8 +153,8 @@
     "status": "in_progress",
     "plan": "GITHUB_BACKUP.md",
     "scope": "Small versioned configuration/skill profiles, pinned component/model downloads and optional encrypted personal-state snapshots. Keep complete offline export available.",
-    "firstSlice": "0.41.0 source candidate prompts for private repository creation/selection or deferral, verifies metadata and saves only the destination. Snapshot upload, retention and restore remain open.",
-    "evidence": "qualification-0.41.0/REPORT.md"
+    "firstSlice": "0.42.0 source candidate implements small typed setup snapshots, append-only private GitHub upload, exact readback, pending-write reconciliation and idle-only resource-policy restore. Selected skills, references and presets are recovered as inactive review files. Pinned installs, encryption, scheduling and retention remain open.",
+    "evidence": "qualification-0.42.0/REPORT.md"
   },
   "originalBaselineMapping": {
     "1": [
@@ -236,23 +236,23 @@
     "evidence": "MODULAR_DASHBOARD.md"
   },
   "release": {
-    "sourceVersion": "0.41.0",
+    "sourceVersion": "0.42.0",
     "lastDeployedVersion": "0.40.0",
     "lastDeploymentEvidence": "qualification-0.40.0/deployment.json",
-    "candidateStatus": "private_backup_repository_setup_source_verified_not_promoted",
+    "candidateStatus": "private_setup_snapshot_upload_restore_source_verified_not_promoted",
     "plan": "plans/2026-11-27-release-convergence.md",
     "sourceRegression": {
-      "passed": 973,
-      "total": 973,
-      "evidence": "qualification-0.41.0/tests-final.log",
-      "scope": "Complete Windows backend regression with nine new private-backup destination tests. Actual main/preload/renderer source fixture passes with simulated GitHub transport and native confirmation choices. No real repository creation, remote snapshot transfer or 0.41 installer qualification is claimed."
+      "passed": 989,
+      "total": 989,
+      "evidence": "qualification-0.42.0/tests-final.log",
+      "scope": "Complete Windows backend regression passed with zero failures or skips (232.9 seconds), including 16 new snapshot tests. Focused backup/destination regression passed 25 checks. Actual source main/preload/renderer upload/list/restore and cancellation passed with simulated GitHub transport and native choices. Zero real user uploads; no installer qualification."
     },
     "qualificationEvidence": "qualification-0.40.0/REPORT.md",
     "distributionEvidence": "qualification-0.40.0/distribution.json",
     "additionalHarnessChecks": 7,
     "previousRelease": "0.38.0",
     "productionFirstLaunchPending": true,
-    "candidateEvidence": "qualification-0.41.0/REPORT.md",
+    "candidateEvidence": "qualification-0.42.0/REPORT.md",
     "candidatePlan": "GITHUB_BACKUP.md"
   },
   "completedTask": {
@@ -261,9 +261,9 @@
     "evidence": "qualification-0.36.0/REPORT.md"
   },
   "recentFeature": {
-    "id": "backup.private_repository_setup",
+    "id": "backup.private_setup_snapshots",
     "status": "source_verified_not_promoted",
-    "evidence": "qualification-0.41.0/REPORT.md",
+    "evidence": "qualification-0.42.0/REPORT.md",
     "plan": "GITHUB_BACKUP.md"
   },
   "recoveryAndAvailability": {

@@ -90,7 +90,11 @@
         result.textContent =
           "Selected repository: " +
           current.destination.fullName +
-          ". No backup has been uploaded yet.";
+          (current.lastBackup
+            ? ". Last verified upload: " +
+              new Date(current.lastBackup.verifiedAt).toLocaleString() +
+              "."
+            : ". No backup has been uploaded yet.");
         if (!current.accountMatches)
           result.textContent +=
             " Reconnect its GitHub account before using this destination.";
@@ -153,6 +157,7 @@
             if (!dialog.open) return;
             await refresh();
             accountLine();
+            await snapshots.refresh(current);
             accounts.replaceChildren();
             error.textContent = "";
           },
@@ -189,15 +194,20 @@
           });
           if (!dialog.open || applied.cancelled) return;
           current = applied;
-        mode.value = 'existing';
-        existing.value = current.destination.fullName;
-        updateFields();
+          mode.value = "existing";
+          existing.value = current.destination.fullName;
+          updateFields();
           prompt.hidden = true;
           accountLine();
           result.textContent =
             "Private repository verified: " +
             current.destination.fullName +
-            ". No backup has been uploaded yet.";
+            (current.lastBackup
+              ? ". Last verified upload: " +
+                new Date(current.lastBackup.verifiedAt).toLocaleString() +
+                "."
+              : ". No backup has been uploaded yet.");
+          await snapshots.refresh(current);
         } finally {
           fields
             .querySelectorAll("input,select")
@@ -207,6 +217,14 @@
       error,
     );
     save.id = "backup-repository-review";
+    const snapshots = window.InferintBackupSnapshots(
+      dialog,
+      error,
+      async () => {
+        await refresh();
+        accountLine();
+      },
+    );
     button(
       dialog,
       "Not now",
@@ -230,6 +248,7 @@
       if (dialog.open) {
         accountLine();
         connect.disabled = !current.available;
+        await snapshots.refresh(current);
       }
     } catch (failure) {
       error.textContent = failure.message;
@@ -237,12 +256,12 @@
   }
   const sidebar = document.querySelector(".sidebar-bottom");
   if (sidebar) {
-    const controls = element('div');
-    controls.className = 'backup-repository-controls';
+    const controls = element("div");
+    controls.className = "backup-repository-controls";
     sidebar.before(controls);
     button(
       controls,
-      "Backup repository…",
+      "Backup and restore…",
       async () => {
         await refresh();
         await open();

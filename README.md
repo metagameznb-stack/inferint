@@ -12,9 +12,11 @@ Committing source does not update an existing installation.
 See [release status](docs/EXECUTION_STATUS.md) and
 [qualification](docs/qualification-0.40.0/REPORT.md).
 
-The **0.41.0 source candidate** adds an optional prompt to create or select a
-private GitHub backup repository. It configures the destination only; remote
-snapshot upload and restore are not delivered yet. [Setup and scope](docs/GITHUB_BACKUP.md).
+The **0.42.0 source candidate** adds reviewed setup snapshots in a private GitHub
+repository, exact upload readback and restore. Resource safety settings are applied;
+selected skills, connection references and generation presets are recovered as
+inactive review files. This is a small setup profile, with model weights and
+personal data excluded. [Setup and scope](docs/GITHUB_BACKUP.md).
 
 ## Start reading here
 

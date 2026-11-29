@@ -287,6 +287,15 @@ moving conversation records and supported attachments; it is not a full setup.
 
 Details: [configured deployment](CONFIGURED_DEPLOYMENT.md), [session bundles](SESSION_BUNDLES.md).
 
+The 0.42.0 source candidate also offers **Backup and restore…** in the sidebar.
+Choose a private GitHub repository, review the complete small setup profile, then
+confirm upload. Inferint reads it back before saying it is verified. To recover,
+refresh saved backups, review one, and confirm restore while Inferint is idle.
+Resource safety settings are applied; selected skills, connection references and
+generation presets are saved as review files, with skills inactive. Model weights,
+programs, conversations and credentials are excluded. This source feature is not
+yet in the installed 0.40.0 release. See [GitHub backups](GITHUB_BACKUP.md).
+
 ## 13. Find help and understand a failure
 
 Read the visible error before changing settings. Stop the affected operation,

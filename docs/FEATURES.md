@@ -201,10 +201,12 @@ must not be inferred from an unsigned local preview build.
 Details: [configured deployment](CONFIGURED_DEPLOYMENT.md),
 [source setup](SOURCE_CHECKOUT.md), [release status](EXECUTION_STATUS.md).
 
-The 0.41.0 source candidate additionally offers private GitHub backup-repository
-setup: create private, select an existing private destination, or defer. It checks
-identity/privacy/reported write permission and states **No backup yet**. Snapshot
-upload, encrypted personal-state transfer and remote restore remain open.
+The 0.42.0 source candidate adds private GitHub setup snapshots, complete upload
+and restore previews, exact remote readback, interrupted-upload verification and
+idle-only resource-policy restore. Selected instruction-only skills, connection
+references and generation presets are recovered as inactive review files.
+Model downloads/installation, encrypted personal-state transfer, scheduled backups
+and retention remain open. Installed production is still 0.40.0.
 [Setup and exact scope](GITHUB_BACKUP.md).
 
 ## 12. Traceability

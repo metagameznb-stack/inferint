@@ -24,7 +24,7 @@
 | Memory and retrieval | [Memory Spaces](TOPIC_MEMORY.md), [semantic retrieval](TOPIC_MEMORY_SEMANTIC.md), [Qwen](QWEN_MEMORY.md), [answer grounding](ANSWER_GROUNDING.md) |
 | Browser research | [Web research and helper setup](WEB_RESEARCH.md) |
 | Moving a setup | [Configured deployment](CONFIGURED_DEPLOYMENT.md) |
-| Private remote backup destination (0.41.0 source candidate) | [GitHub repository setup](GITHUB_BACKUP.md) |
+| Private setup snapshots and restore (0.42.0 source candidate) | [GitHub backups](GITHUB_BACKUP.md) |
 | Trust and privacy | [Security](SECURITY.md), [0.35.0 audit scope](SECURITY_AUDIT_0.35.0.md) |
 
 ## Status, design decisions and evidence
