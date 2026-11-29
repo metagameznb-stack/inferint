@@ -1,3 +1,21 @@
+# Private backup repository setup: 0.41.0 source candidate
+
+2026-11-29: added an optional post-environment offer to create or select a private
+GitHub backup repository, or defer. Existing browser sign-in is reused; native
+confirmation and fresh identity/privacy/reported-write-permission checks precede
+local destination storage. Public/internal/archived/read-only destinations are
+rejected. The UI states No backup yet; no local data is uploaded.
+
+973 backend checks passed, plus an actual source-app main/preload/renderer journey
+with simulated GitHub responses and native choices. The offer, deferral, public
+rejection, cancellation, private selection and visible sidebar control pass. No
+actual repository was created. Production remains 0.40.0; source candidate 0.41.0
+is not packaged or promoted. Remote snapshot upload, encryption/retention and
+verified restore remain the next increment.
+[Setup and scope](GITHUB_BACKUP.md), [qualification](qualification-0.41.0/REPORT.md).
+
+---
+
 # Production update: 0.40.0
 
 2026-11-29: actual Windows reboot/sign-in acceptance passed. The native supervisor

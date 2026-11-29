@@ -148,13 +148,13 @@
     }
   ],
   "nextTask": {
-    "id": "S6.configured-deployment-package",
-    "title": "Export the connected configured setup into a reusable destination-aware installer",
+    "id": "S6.github-backup-restore",
+    "title": "Private GitHub-backed setup backup and verified restore",
     "status": "in_progress",
-    "plan": "specs/2026-11-27-configured-deployment-installer.md",
-    "scope": "Capture connected runners, models, tools, workflows/skills, settings and dependencies; install and verify one package across employee/client-office PCs, adapting paths and hardware per destination.",
-    "firstSlice": "Implemented Windows inventory, streaming package, setup UI, destination planning, verification and rollback. Deployment now uses inference adapter lifecycle facets; real LM Studio reproduction/restart verified; legacy Strata dependency inventory and fixtures pass. Physical cross-PC, full Strata migration and additional providers remain.",
-    "evidence": "qualification-0.38.0/REPORT.md"
+    "plan": "GITHUB_BACKUP.md",
+    "scope": "Small versioned configuration/skill profiles, pinned component/model downloads and optional encrypted personal-state snapshots. Keep complete offline export available.",
+    "firstSlice": "0.41.0 source candidate prompts for private repository creation/selection or deferral, verifies metadata and saves only the destination. Snapshot upload, retention and restore remain open.",
+    "evidence": "qualification-0.41.0/REPORT.md"
   },
   "originalBaselineMapping": {
     "1": [
@@ -236,24 +236,24 @@
     "evidence": "MODULAR_DASHBOARD.md"
   },
   "release": {
-    "sourceVersion": "0.40.0",
+    "sourceVersion": "0.41.0",
     "lastDeployedVersion": "0.40.0",
     "lastDeploymentEvidence": "qualification-0.40.0/deployment.json",
-    "candidateStatus": "windows_crash_and_reboot_qualified_promoted",
+    "candidateStatus": "private_backup_repository_setup_source_verified_not_promoted",
     "plan": "plans/2026-11-27-release-convergence.md",
     "sourceRegression": {
-      "passed": 964,
-      "total": 964,
-      "evidence": "qualification-0.40.0/tests-final.log",
-      "scope": "Full Windows backend suite including strict CIM/ISO timestamp checks. Actual packaged crashes and Windows reboot/sign-in verify app/model startup, retained interrupted output and no automatic replay. Package/resources/ZIP and all production backup bytes verified; launchers and notification shortcut promoted. Native confirmation automation, power cut, pre-sign-in service, Linux and broader server/model coverage retain their stated limits."
+      "passed": 973,
+      "total": 973,
+      "evidence": "qualification-0.41.0/tests-final.log",
+      "scope": "Complete Windows backend regression with nine new private-backup destination tests. Actual main/preload/renderer source fixture passes with simulated GitHub transport and native confirmation choices. No real repository creation, remote snapshot transfer or 0.41 installer qualification is claimed."
     },
     "qualificationEvidence": "qualification-0.40.0/REPORT.md",
     "distributionEvidence": "qualification-0.40.0/distribution.json",
     "additionalHarnessChecks": 7,
     "previousRelease": "0.38.0",
     "productionFirstLaunchPending": true,
-    "candidateEvidence": "qualification-0.40.0/REPORT.md",
-    "candidatePlan": "plans/2026-11-28-crash-recovery.md"
+    "candidateEvidence": "qualification-0.41.0/REPORT.md",
+    "candidatePlan": "GITHUB_BACKUP.md"
   },
   "completedTask": {
     "id": "S6.windows-release-convergence",
@@ -261,10 +261,10 @@
     "evidence": "qualification-0.36.0/REPORT.md"
   },
   "recentFeature": {
-    "id": "recovery.reporting_and_user_session_supervision",
-    "status": "windows_crash_and_reboot_qualified_promoted",
-    "evidence": "qualification-0.40.0/REPORT.md",
-    "plan": "plans/2026-11-28-crash-recovery.md"
+    "id": "backup.private_repository_setup",
+    "status": "source_verified_not_promoted",
+    "evidence": "qualification-0.41.0/REPORT.md",
+    "plan": "GITHUB_BACKUP.md"
   },
   "recoveryAndAvailability": {
     "report": "restored_context_interrupted_and_authoritative_blockers",

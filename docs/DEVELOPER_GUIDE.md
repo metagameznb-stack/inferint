@@ -189,6 +189,13 @@ Never infer a native capability merely from `/v1/models`.
 
 ## 9. Maintain documentation and evidence
 
+Private backup-destination setup is documented in [GITHUB_BACKUP.md](GITHUB_BACKUP.md).
+Its GitHub write boundary permits only explicit private repository creation; the
+review is tied to the selected account and local state. Do not make destination
+selection imply an uploaded snapshot, or reuse metadata checks as proof that an
+upload/restore operation succeeded. The real app fixture uses simulated GitHub
+transport and native confirmation responses and creates no remote repository.
+
 For every user-visible change, update the user workflow, feature limits, relevant
 component manual, code comments and qualification summary. Update release/milestone
 status from actual results, not from planned work. Keep raw profiles/logs/databases/

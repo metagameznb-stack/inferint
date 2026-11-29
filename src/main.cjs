@@ -173,7 +173,8 @@ try {
 let capabilities,
   capabilityJob = null,
   repositories,
-  github;
+  github,
+  backupDestination;
 let notificationStatus = { available: false },
   taskAttention,
   taskReplies,
@@ -424,6 +425,7 @@ function snapshot() {
     capabilityRuntime: capabilityControls?.snapshot || null,
     capabilities: capabilities?.summary() || [],
     github: github?.status() || null,
+    backupDestination: backupDestination?.status() || null,
     taskRepositories: repositories?.summary() || {},
     notificationStatus,
     taskAttention: taskAttention?.list() || [],
@@ -2534,6 +2536,9 @@ async function main() {
     protectedPaths: [app.getAppPath(), app.getPath('exe')],
   });
   github = new GitHub({ store });
+  backupDestination = require('./backup/desktop.cjs').register({
+    store, github, handle, dialog, window: () => win, emit,
+  });
   capabilities = new Capabilities({
     store,
     secureStorage: safeStorage,

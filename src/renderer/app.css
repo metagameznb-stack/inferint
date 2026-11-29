@@ -85,3 +85,6 @@ body[data-onboarding=true]>.sidebar,body[data-onboarding=true]>main{display:none
 .lifecycle-dialog button{margin:4px 6px 0 0}
 .recovery-dialog textarea{display:block;width:100%;box-sizing:border-box;min-height:5rem}
 .recovery-dialog section>button{margin-top:8px}
+.backup-repository-controls{padding:8px 0}.backup-repository-controls>button{width:100%;text-align:left;font-size:12px}
+#backup-repository-prompt{margin:12px 24px;padding:14px 18px;flex-shrink:0}#backup-repository-prompt p{margin:6px 0;font-size:12px}#backup-repository-prompt button,#backup-repository-dialog button{margin:4px 8px 4px 0}
+.sidebar nav{min-height:120px;overflow-y:auto}.sidebar>#history{min-height:0}.backup-repository-controls{flex-shrink:0}.sidebar-bottom{flex-shrink:0;flex-wrap:wrap}

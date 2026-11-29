@@ -10,7 +10,40 @@ class GitHub {
  status(){return {available:!!this.git&&!!this.credentialHelper,account:this.store.state.githubConnection||null,busy:this.active};}
  async connect(){if(this.active)throw Error('GitHub sign-in is already running');if(!this.credentialHelper)throw Error('Git Credential Manager is required for browser sign-in');this.active=true;this.authAbort=new AbortController();try{const r=await this.run(this.credentialHelper,['github','login','--url','https://github.com','--browser'],{cwd:this.store.root,timeout:180000,maxBytes:65536,signal:this.authAbort.signal});if(r.code!==0)throw Error('GitHub browser sign-in did not complete');const list=await this.run(this.credentialHelper,['github','list','--url','https://github.com','--no-ui'],{cwd:this.store.root,maxBytes:65536});if(list.code!==0)throw Error('GitHub account list could not be read');const accounts=[...new Set(list.stdout.toString('utf8').split(/\r?\n/).map(s=>s.trim()).filter(loginOK))];if(!accounts.length)throw Error('No signed-in GitHub account was returned');return {accounts};}finally{this.active=false;this.authAbort=null;}}
  async credential(login){if(!loginOK(login)||!this.credentialHelper)throw Error('Choose a signed-in GitHub account');const r=await this.run(this.credentialHelper,['get','--no-ui'],{cwd:this.store.root,input:'protocol=https\nhost=github.com\nusername='+login+'\n\n',env:{GCM_INTERACTIVE:'never'},maxBytes:32768});if(r.code!==0)throw Error('GitHub credentials are unavailable. Connect again.');const fields=Object.fromEntries(r.stdout.toString('utf8').split(/\r?\n/).filter(s=>s.includes('=')).map(s=>[s.slice(0,s.indexOf('=')),s.slice(s.indexOf('=')+1)]));if(typeof fields.password!=='string'||!fields.password||fields.password.length>8192||/[\r\n]/.test(fields.password))throw Error('No usable GitHub credential returned');return fields.password;}
- async request(route,token){if(!/^\/user(?:\?|\/repos\?|$)|^\/repos\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(route))throw Error('Unsupported GitHub operation');let response;try{response=await this.fetcher('https://api.github.com'+route,{headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10','User-Agent':'Inferint-local-harness'},redirect:'error',signal:AbortSignal.timeout(20000)});}catch{throw Error('GitHub could not be reached');}if(!response.ok)throw Error('GitHub request failed (HTTP '+response.status+'). Reconnect or review repository access.');const body=await response.text();if(Buffer.byteLength(body)>4*1024**2)throw Error('GitHub response exceeds limits');try{return JSON.parse(body);}catch{throw Error('GitHub returned an invalid response');}}
+ async request(route,token,{method='GET',body}={}){
+  const read=method==='GET'&&body===undefined&&/^(?:\/user|\/user\/repos\?per_page=50&sort=pushed&page=\d+|\/repos\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)$/.test(route);
+  const create=method==='POST'&&route==='/user/repos'&&body?.private===true&&body.auto_init===true&&repositoryOK(body.name)&&Object.keys(body).every(k=>['name','private','auto_init','description'].includes(k));
+  if(!read&&!create)throw Error('Unsupported GitHub operation');
+  let response;
+  try{response=await this.fetcher('https://api.github.com'+route,{method,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10','User-Agent':'Inferint-local-harness',...(create?{'Content-Type':'application/json'}:{})},...(create?{body:JSON.stringify(body)}:{}),redirect:'error',signal:AbortSignal.timeout(20000)});}
+  catch{throw Error(create?'Repository creation could not be confirmed. Check GitHub before trying again; an existing repository can be selected instead.':'GitHub could not be reached');}
+  if(!response.ok)throw Error('GitHub request failed (HTTP '+response.status+'). Reconnect or review repository access.');
+  const text=await response.text();if(Buffer.byteLength(text)>4*1024**2)throw Error('GitHub response exceeds limits');
+  try{return JSON.parse(text);}catch{throw Error('GitHub returned an invalid response');}
+ }
+ // Backup destinations have a stricter contract than source-code repositories:
+ // a fresh API read must prove exact identity, private visibility and write access.
+ async privateRepository(fullName){
+  const selected=repoName(fullName),epoch=this.epoch,login=this.store.state.githubConnection?.login;
+  const data=await this.request('/repos/'+selected,await this.auth());
+  if(epoch!==this.epoch||login!==this.store.state.githubConnection?.login)throw Error('GitHub connection changed');
+  if(repoName(data.full_name).toLowerCase()!==selected.toLowerCase()||!Number.isSafeInteger(data.id)||data.id<=0)throw Error('Backup repository identity could not be verified');
+  if(data.private!==true||data.visibility&&data.visibility!=='private')throw Error('Backups require a private GitHub repository');
+  if(data.archived||data.disabled||data.permissions?.push!==true)throw Error('Choose an active private repository with write access');
+  return {id:data.id,fullName:data.full_name,url:'https://github.com/'+data.full_name,private:true};
+ }
+ async createPrivateRepository(name){
+  if(!repositoryOK(name))throw Error('Choose a valid repository name');
+  const epoch=this.epoch,login=this.store.state.githubConnection?.login,token=await this.auth();
+  if(epoch!==this.epoch||login!==this.store.state.githubConnection?.login)throw Error('GitHub connection changed before repository creation');
+  const selected=repoName(login+'/'+name);
+  const result=await this.request('/user/repos',token,{method:'POST',body:{name,private:true,auto_init:true,description:'Private Inferint backup repository'}});
+  if(epoch!==this.epoch||login!==this.store.state.githubConnection?.login)throw Error('GitHub connection changed during creation. Check GitHub for the repository before retrying.');
+  if(result.private!==true||repoName(result.full_name).toLowerCase()!==selected.toLowerCase())throw Error('GitHub did not confirm the expected private repository. Inspect it on GitHub.');
+  const verified=await this.privateRepository(selected);
+  if(result.id!==verified.id)throw Error('Created repository identity changed. Inspect GitHub before selecting a destination.');
+  return verified;
+ }
  async select(login){const epoch=++this.epoch,token=await this.credential(login),user=await this.request('/user',token);if(epoch!==this.epoch)throw Error('GitHub connection changed');if(!loginOK(user.login)||user.login.toLowerCase()!==login.toLowerCase())throw Error('GitHub account does not match the selected identity');this.token=token;const before=this.store.state.githubConnection;this.store.state.githubConnection={login:user.login,checked:new Date().toISOString()};try{this.store.save();}catch(e){this.store.state.githubConnection=before;this.token=null;throw e;}return this.status();}
  cancel(){this.authAbort?.abort();return {cancelled:true};}
  disconnect(){this.cancel();this.epoch++;this.token=null;const previous=this.store.state.githubConnection;delete this.store.state.githubConnection;try{this.store.save();}catch(e){this.store.state.githubConnection=previous;throw e;}return this.status();}
@@ -23,4 +56,4 @@ class GitHub {
   if(result.code!==0)throw Error('Clone did not complete. Inspect the destination before retrying; no files were removed.');return {root:target,repository:access.fullName};
  }
 }
-module.exports={GitHub,repoName,loginOK};
+module.exports={GitHub,repoName,loginOK,repositoryOK};

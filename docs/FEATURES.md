@@ -201,6 +201,12 @@ must not be inferred from an unsigned local preview build.
 Details: [configured deployment](CONFIGURED_DEPLOYMENT.md),
 [source setup](SOURCE_CHECKOUT.md), [release status](EXECUTION_STATUS.md).
 
+The 0.41.0 source candidate additionally offers private GitHub backup-repository
+setup: create private, select an existing private destination, or defer. It checks
+identity/privacy/reported write permission and states **No backup yet**. Snapshot
+upload, encrypted personal-state transfer and remote restore remain open.
+[Setup and exact scope](GITHUB_BACKUP.md).
+
 ## 12. Traceability
 
 Use [the documentation map](DOCUMENTATION_MAP.md) to find every feature's maintained
