@@ -50,7 +50,7 @@
       ],
       "plan": "DEVELOPMENT_PLAN.md",
       "remainingGates": [
-        "Full adapter-only consumer migration",
+        "Role-specific media/embedding consumers and remaining native protocol acceptance",
         "Native Linux ownership/control acceptance",
         "Version/model-specific behavioral coverage"
       ],
@@ -117,7 +117,7 @@
       ],
       "plan": "DEVELOPMENT_PLAN.md",
       "remainingGates": [
-        "Generated upstream schemas and shared conformance",
+        "Additional upstream catalogs and native/role-specific conformance",
         "General adapter repair workflow",
         "Model suggestions remain evidence, not authority"
       ],
@@ -218,7 +218,8 @@
     "windowsLiveValidated": true,
     "linuxValidated": false,
     "evidence": "RUNNER_ATTACHMENT_ADAPTERS.md",
-    "windowsLiveScope": "Selected families and operations; see evidence"
+    "windowsLiveScope": "Selected families and operations; see evidence",
+    "sharedConsumers": "Core runtime/control/profile consumers migrated; native algorithms and role-specific media/embedding exceptions retained"
   },
   "runnerControl": {
     "contract": "harbor.runner-control/1",
@@ -236,25 +237,25 @@
     "evidence": "MODULAR_DASHBOARD.md"
   },
   "release": {
-    "sourceVersion": "0.43.0",
+    "sourceVersion": "0.44.0",
     "lastDeployedVersion": "0.40.0",
     "lastDeploymentEvidence": "qualification-0.40.0/deployment.json",
-    "candidateStatus": "editable_master_prompt_source_verified_not_promoted",
+    "candidateStatus": "shared_adapter_consumers_source_verified_not_promoted",
     "plan": "plans/2026-11-27-release-convergence.md",
     "sourceRegression": {
-      "passed": 1003,
-      "total": 1003,
-      "sourceVersion": "0.43.0",
-      "evidence": "qualification-0.43.0/tests-final.log",
-      "scope": "Complete Windows backend regression passed with zero failures or skips (226.3 seconds), including 14 new prompt/backup/deployment cases. Focused checks: 74 passed. Two actual source-app journeys passed with simulated inference/speech/GitHub, including chat/coding/voice request routing, rollback and backup restore. CRLF normalization corrected. No production promotion or real user upload."
+      "passed": 1014,
+      "total": 1014,
+      "sourceVersion": "0.44.0",
+      "evidence": "qualification-0.44.0/tests-final.log",
+      "scope": "Complete Windows backend regression: zero failed/skipped, 225.4 seconds. Final focused checks: 156 passed, including 11 new importer/consumer cases. Source-app discovery/chat/coding/voice journey passed with simulated services. Two pinned catalogs reproduce exactly. Native controls remain explicitly mapped; production unchanged."
     },
     "qualificationEvidence": "qualification-0.40.0/REPORT.md",
     "distributionEvidence": "qualification-0.40.0/distribution.json",
     "additionalHarnessChecks": 7,
     "previousRelease": "0.38.0",
     "productionFirstLaunchPending": true,
-    "candidateEvidence": "qualification-0.43.0/REPORT.md",
-    "candidatePlan": "MASTER_PROMPT.md"
+    "candidateEvidence": "qualification-0.44.0/REPORT.md",
+    "candidatePlan": "plans/2026-11-29-adapter-maintenance.md"
   },
   "completedTask": {
     "id": "S6.windows-release-convergence",
@@ -262,10 +263,10 @@
     "evidence": "qualification-0.36.0/REPORT.md"
   },
   "recentFeature": {
-    "id": "memory.editable_master_prompt",
+    "id": "adapters.upstream_catalogs_shared_consumers",
     "status": "source_verified_not_promoted",
-    "evidence": "qualification-0.43.0/REPORT.md",
-    "plan": "MASTER_PROMPT.md"
+    "plan": "ADAPTER_MAINTENANCE.md",
+    "evidence": "qualification-0.44.0/REPORT.md"
   },
   "recoveryAndAvailability": {
     "report": "restored_context_interrupted_and_authoritative_blockers",

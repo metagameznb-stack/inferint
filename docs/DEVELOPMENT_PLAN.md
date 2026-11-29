@@ -1,5 +1,11 @@
 # Inferint development plan
 
+2026-11-29 adapter-maintenance increment: the 0.44.0 source candidate imports
+pinned upstream setting catalogs and migrates core shared server consumers to
+adapter-owned contracts. Native protocol/qualification and resident media/embedding
+exceptions remain explicit. Production is still 0.40.0. See the
+[architecture and outcome](plans/2026-11-29-adapter-maintenance.md).
+
 2026-11-29 source increment: the 0.43.0 candidate implements an editable global
 master prompt with history, rollback and backup/deployment portability. Backend
 and simulated-service source-app checks now cover the feature; production remains

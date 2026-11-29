@@ -43,18 +43,19 @@ class ResourceService {
       cpu: val(hardware.cpu), logicalCPUs: val(hardware.logicalCPUs), ramTotalBytes: val(telemetry.ramTotalBytes), gpus: telemetry.gpus?.map(g => ({id: g.id, vendor: g.vendor, name: val(g.name), total: val(g.memoryTotalBytes), driver: val(g.driver)}))});
     const args = captured.recipe?.args || profile?.args || (env?.endpoint?.base === base ? env.process?.arguments?.value : []) || [];
     let file = captured.artifactPath || S.readFlag(args, ['--model', '-m', '--native']).value;
-    if (!file && profile && S.kindOf(profile, connection) === 'strata') {
-      try {const config = JSON.parse(fs.readFileSync(S.configPath(profile), 'utf8').replace(/^\uFEFF/, '')); file = S.readFlag(config.args || [], ['--native', '--model', '-m']).value;} catch {}
+    if (!file && profile && require('../runner-adapters.cjs').profile(S.kindOf(profile,connection))?.modelFromConfig) {
+      try {const config = JSON.parse(fs.readFileSync(S.configPath(profile), 'utf8').replace(/^\uFEFF/, '')); file = require('../runner-adapters.cjs').profile(S.kindOf(profile,connection)).modelFromConfig(config);} catch {}
     }
     let artifact; try {artifact = {...await this.artifact(file),observedPath:file};} catch (e) {artifact = {fingerprint: null, fields: {}, reason: e.message};}
-    const fields = artifact.fields || connection.native?.shows?.[model]?.model_info || {};
+    const runtime=require('../runner-adapters.cjs').runtime(connection,{model,binding});
+    const fields = artifact.fields || runtime.modelFields || {};
     const g = constraints.geometry(fields);
     const kind = binding?.kind || profile && S.kindOf(profile, connection) || connection.kind || 'openai-compatible';
     const defs = definitions || (binding ? control.view(base, model).settings : []);
     const engine = this.resolver.resolve({kind, version: captured.version || connection.version, captured, definitions: defs, manageable: !!binding});
     let executable = null; try {if (captured.recipe?.command) executable = await this.artifact(captured.recipe.command);} catch {}
     engine.reportedFingerprint = engine.fingerprint; engine.executableSha256 = executable?.fingerprint || null;
-    let dependencies=null;try{if(captured.recipe&&this.calibration.dependencies&&(kind!=='llama.cpp'||/^b11960(?:-|$)/.test(engine.version||'')))dependencies=await this.calibration.dependencies(captured.recipe);}catch{}
+    let dependencies=null;try{if(captured.recipe&&this.calibration.dependencies&&require('../runner-adapters.cjs').runtime({kind,version:engine.version}).dependencyCalibration!==false)dependencies=await this.calibration.dependencies(captured.recipe);}catch{}
     engine.dependencyFingerprint=dependencies;
     engine.fingerprint = constraints.hash({reported: engine.reportedFingerprint, executable: engine.executableSha256,...(dependencies?{dependencies}:{})});
     const pools = [{id: 'ram', kind: 'ram', totalBytes: val(telemetry.ramTotalBytes), availableBytes: val(telemetry.ramAvailableBytes), source: telemetry.ramAvailableBytes?.source || 'OS memory probe'}];
@@ -66,7 +67,7 @@ class ResourceService {
     }
     const current = {...captured.values, ...(binding?.overrides || {})};
     if (!gpus.length && current.gpu_layers === 0 && current.kv_gpu_offload === false) topology = 'cpu-only';
-    if (!current.parallel && kind === 'llama.cpp' && connection.props?.total_slots) current.parallel = connection.props.total_slots;
+    if (!current.parallel && runtime.contextSemantics === 'total') current.parallel = runtime.slots;
     if (!current.context_tokens && captured.context) current.context_tokens = engine.contextSemantics === 'total' && current.parallel ? captured.context * current.parallel : captured.context;
     const sourceObservations = {cpu: observation(val(hardware.cpu), hardware.cpu?.source || 'OS inventory', hardware.at),
       isa: observation(val(hardware.avx2), hardware.avx2?.source || 'OS inventory', hardware.at),
@@ -194,23 +195,7 @@ class ResourceService {
       if (d.configured != null) declared[key] = d.configured;
       definitions.push({id: key, type: d.type === 'enum' ? 'enum' : 'integer', min: d.validRange?.min, max: d.validRange?.max, options: d.validRange?.options, available: true, scope: 'reload'});
     }
-    if (kind === 'llama.cpp') {
-      values.kv_format = values.kv_key_type && values.kv_key_type === values.kv_value_type ? values.kv_key_type : null;
-      const gpu = S.readFlag(profile.args || [], ['--gpu-layers', '--n-gpu-layers', '-ngl']).value;
-      values.gpu_layer_mode = gpu === 'all' ? 'all' : gpu !== null ? 'custom' : null; values.gpu_layers = gpu !== null && Number.isFinite(Number(gpu)) ? Number(gpu) : null;
-      declared.gpu_layer_mode = values.gpu_layer_mode; declared.gpu_layers = values.gpu_layers;
-      for (const [key, flags] of [['batch_size', ['--batch-size','-b']], ['ubatch_size', ['--ubatch-size','-ub']], ['threads_batch', ['--threads-batch','-tb']]]) {
-        const raw = S.readFlag(profile.args || [], flags).value;
-        if (raw !== null) declared[key] = Number(raw);
-        definitions.push({...require('../../schemas/performance-settings.json').find(d => d.id === key), available: true});
-      }
-      const offload = (profile.args || []).filter(arg => ['--kv-offload','-kvo','--no-kv-offload','-nkvo'].includes(arg)).at(-1);
-      if (offload) declared.kv_gpu_offload = ['--kv-offload','-kvo'].includes(offload);
-      const flash = S.readFlag(profile.args || [], ['--flash-attn','-fa']).value;
-      if (flash === 'on' || flash === 'off') declared.flash_attention = flash === 'on';
-      if (declared.kv_key_type && declared.kv_key_type === declared.kv_value_type) declared.kv_format = declared.kv_key_type;
-      definitions.push({id:'gpu_layer_mode',type:'enum',options:['custom','all','auto'],available:true,scope:'reload'}, {id:'gpu_layers',type:'integer',min:0,max:256,available:true,scope:'reload'}, {id:'kv_gpu_offload',type:'boolean',available:true,scope:'reload'}, {id:'flash_attention',type:'boolean',available:true,scope:'reload'}, {id:'kv_format',type:'enum',options:['f16','q8_0','q4_0'],available:true,scope:'reload'});
-    }
+    require('../runner-adapters.cjs').profile(kind)?.resources?.(profile,{values,declared,definitions});
     const proposed = {...Object.fromEntries(Object.entries(declared).filter(([, value]) => value != null)), ...Object.fromEntries(changes.filter(c => legacyKeys[c.id]).map(c => [legacyKeys[c.id], c.to]))};
     const snapshot = await this.collect({base: profile.base, model: connection.models?.[0]?.id || 'profile-not-yet-loaded', profile, captured: {values, model: connection.models?.[0]?.id, version: connection.version, context: connection.context}, definitions, fresh});
     const result = this.evaluateSnapshot(snapshot, proposed, {manual: true});

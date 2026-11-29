@@ -26,6 +26,7 @@
 | Moving a setup | [Configured deployment](CONFIGURED_DEPLOYMENT.md) |
 | Private setup snapshots and restore (0.42.0 source candidate) | [GitHub backups](GITHUB_BACKUP.md) |
 | Editable standing instructions and history (0.43.0 source candidate) | [Master prompt](MASTER_PROMPT.md) |
+| Upstream catalogs and shared core adapter consumers (0.44.0 source candidate) | [Adapter maintenance](ADAPTER_MAINTENANCE.md) |
 | Trust and privacy | [Security](SECURITY.md), [0.35.0 audit scope](SECURITY_AUDIT_0.35.0.md) |
 
 ## Status, design decisions and evidence

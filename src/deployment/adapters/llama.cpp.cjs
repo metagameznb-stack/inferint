@@ -1,3 +1,3 @@
 'use strict';
 const native=require('./native.cjs');
-module.exports={id:'llama.cpp',executables:['llama-server.exe'],capture:ctx=>native.capture({...ctx,kind:'llama.cpp'}),plan:native.plan,verify:native.verify};
+module.exports={id:'llama.cpp',cpuFallback:true,discover:async(c,{platform,state})=>{let p=await platform.processAt(Number(new URL(c.base).port));if(!p.executable?.value&&state.environment?.approved?.endpoint.base===c.base)p=state.environment.approved.process;if(p.executable?.value&&Array.isArray(p.arguments?.value)&&!p.arguments.value.some(v=>/\[REDACTED\]/.test(v)))return {id:'attached-'+c.id,name:c.kind,runnerKind:c.kind,base:c.base,command:p.executable.value,args:p.arguments.value,environment:{},recover:true,desiredRunning:true};return null;},executables:['llama-server.exe'],capture:ctx=>native.capture({...ctx,kind:'llama.cpp'}),plan:native.plan,verify:native.verify};

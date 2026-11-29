@@ -1,3 +1,21 @@
+# Shared inference adapters: 0.44.0 source candidate
+
+2026-11-29: implemented pinned upstream setting imports and migrated core shared
+consumers to adapter runtime/control/profile contracts. Tokenization, generation,
+context/model facts, aliases, control selection, profile/dashboard and selected
+resource/deployment dispatch now use the registry. Existing native algorithms,
+authorization, resource admission and version gates remain explicit.
+
+1,014 backend checks passed (zero failed/skipped, 225.4 seconds), plus 156 final
+focused checks and an actual source-app chat/coding/voice journey using simulated
+services. Generated llama.cpp (489 names) and Halogen (12 environment names)
+catalogs reproduce exactly and remain stage-only. Production remains 0.40.0;
+no package promotion, model launch or reboot.
+[Plan](plans/2026-11-29-adapter-maintenance.md), [guide](ADAPTER_MAINTENANCE.md),
+[qualification](qualification-0.44.0/REPORT.md).
+
+---
+
 # Editable master prompt: 0.43.0 source candidate
 
 2026-11-29: implemented a global standing-instruction editor, effective-base

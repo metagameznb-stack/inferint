@@ -1912,7 +1912,7 @@ async function main() {
   contextManager = new ContextService({
     store,
     request: async (c, route, body) => {
-      if (!['/apply-template', '/tokenize', '/detokenize'].includes(route))
+      if (!require('./runner-adapters.cjs').runtime(c).tokenizer?.routes.includes(route))
         throw new Error('Unsupported tokenizer operation');
       const key = keyFor(c),
         response = await fetch(c.base + route, {
@@ -1981,7 +1981,7 @@ async function main() {
         })(),
         compression: policyFor(store, chat.id),
       };
-      if (native && c.kind === 'llama.cpp') {
+      if (native && require('./runner-adapters.cjs').runtime(c).nativeSlotFamily === 'llama.cpp.slot') {
         const binding = runnerControl.binding(c.base, chat.model);
         if (!binding)
           throw new Error(
@@ -2063,7 +2063,7 @@ async function main() {
       if (
         !binding ||
         ['unloaded', 'recovery-required'].includes(binding.status) ||
-        binding.kind !== 'llama.cpp'
+        require('./runner-adapters.cjs').runtime({kind:binding.kind}).nativeSlotFamily !== 'llama.cpp.slot'
       )
         throw Error(
           'Enable scoped controls on a loaded local llama.cpp model first',
@@ -2164,9 +2164,9 @@ async function main() {
           messages.some(
             (m) =>
               Array.isArray(m.content) ||
-              (c.kind !== 'llama.cpp' && (m.tool_calls || m.tool_call_id)),
+              (!require('./runner-adapters.cjs').runtime(c).toolTemplateMeasurement && (m.tool_calls || m.tool_call_id)),
           ) ||
-          (c.kind === 'ollama' && definitions.length);
+          (require('./runner-adapters.cjs').runtime(c).toolOverheadUnmeasured && definitions.length);
         if (unsupported) shrinkAllowed = false;
         const e = unsupported
           ? {

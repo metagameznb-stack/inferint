@@ -1,5 +1,12 @@
 # Server detection and attachment adapters
 
+**0.44.0 source update:** generated upstream catalogs and shared core consumer
+contracts extend this registry. Native control dispatch, tokenizer/context,
+generation, aliases, profile/dashboard and selected deployment orchestration now
+use descriptors. Protocol algorithms and authorization remain native and explicit.
+See [adapter maintenance](ADAPTER_MAINTENANCE.md) and the
+[execution plan](plans/2026-11-29-adapter-maintenance.md). Production remains 0.40.0.
+
 Implemented scope: read-only inference-server detection, native metadata projection, model attachment and adapter-owned native settings drafts. The staging extension saves proposals for review through the existing configuration IPC channels and runner control panel. Inference protocols and live lifecycle/application controls retain their existing implementations. Existing default discovery ports are preserved; adapters can add their own. This implements detection/attachment and native draft staging from the broader [adapter proposal](specs/2026-11-22-inference-adapter-platform.md).
 
 ## Execution plan and boundary

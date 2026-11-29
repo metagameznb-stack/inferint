@@ -21,7 +21,7 @@ class Capture {
   const sourceProfiles=[...(state.profiles||[])];
   // Previously attached local llama.cpp processes can be captured without claiming ownership.
   for(const c of state.connections||[])if(local(c.base)&&!sourceProfiles.some(p=>p.base===c.base)&&options.bindings?.[c.id]?.mode!=='remote'){
-   const deployment=require('./registry.cjs').get(c.kind);if(deployment?.discover&&this.platform){const profile=await deployment.discover(c,{platform:this.platform,state,options});if(profile)sourceProfiles.push(profile);}else if(c.kind==='llama.cpp'&&this.platform){let p=await this.platform.processAt(Number(new URL(c.base).port));if(!p.executable?.value&&state.environment?.approved?.endpoint.base===c.base)p=state.environment.approved.process;if(p.executable?.value&&Array.isArray(p.arguments?.value)&&!p.arguments.value.some(v=>/\[REDACTED\]/.test(v)))sourceProfiles.push({id:'attached-'+c.id,name:c.kind,runnerKind:c.kind,base:c.base,command:p.executable.value,args:p.arguments.value,environment:{},recover:true,desiredRunning:true});}
+   const deployment=require('./registry.cjs').get(c.kind);if(deployment?.discover&&this.platform){const profile=await deployment.discover(c,{platform:this.platform,state,options});if(profile)sourceProfiles.push(profile);}
   }
   const profiles=[],connections=[],generation={};
   for(const p of sourceProfiles){const conn=(state.connections||[]).find(c=>c.base===p.base),override=options.bindings?.[conn?.id||p.id];if(override?.mode==='remote')continue;const kind=['auto','unknown',undefined].includes(p.runnerKind)?conn?.kind:p.runnerKind,id='runner-'+p.id.replace(/[^a-zA-Z0-9_.-]/g,'_');

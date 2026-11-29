@@ -1,0 +1,97 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "halogen",
+  "source": "https://github.com/peonist-ai/halogen-flash-server/blob/8cc4b8e0a0ef4269f18f8a47dd1ed28aa0cf5b6c/docs/configuration.md",
+  "revision": "8cc4b8e0a0ef4269f18f8a47dd1ed28aa0cf5b6c",
+  "sha256": "5e1ad4dfb7ca1384cc6d5e9cd074e7869709d4c64123b323e7af379af2b135c0",
+  "format": "cli-table",
+  "pointer": "",
+  "scope": "environment",
+  "settings": [
+    {
+      "scope": "environment",
+      "key": "HALOGEN_API_PORT",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/8cc4b8e0a0ef4269f18f8a47dd1ed28aa0cf5b6c/docs/configuration.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_BIND",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/8cc4b8e0a0ef4269f18f8a47dd1ed28aa0cf5b6c/docs/configuration.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_CK_OVERLAY",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/8cc4b8e0a0ef4269f18f8a47dd1ed28aa0cf5b6c/docs/configuration.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_CTX",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/8cc4b8e0a0ef4269f18f8a47dd1ed28aa0cf5b6c/docs/configuration.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_DOWNLOAD",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/8cc4b8e0a0ef4269f18f8a47dd1ed28aa0cf5b6c/docs/configuration.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_KV_POOL_POSITIONS",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/8cc4b8e0a0ef4269f18f8a47dd1ed28aa0cf5b6c/docs/configuration.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_KV_SLOTS",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/8cc4b8e0a0ef4269f18f8a47dd1ed28aa0cf5b6c/docs/configuration.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_MATMUL_TUNING_FILE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/8cc4b8e0a0ef4269f18f8a47dd1ed28aa0cf5b6c/docs/configuration.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_MAX_TOK",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/8cc4b8e0a0ef4269f18f8a47dd1ed28aa0cf5b6c/docs/configuration.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_MODEL_ID",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/8cc4b8e0a0ef4269f18f8a47dd1ed28aa0cf5b6c/docs/configuration.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_PORT",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/8cc4b8e0a0ef4269f18f8a47dd1ed28aa0cf5b6c/docs/configuration.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_PROMPT_CACHE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/8cc4b8e0a0ef4269f18f8a47dd1ed28aa0cf5b6c/docs/configuration.md",
+      "imported": true
+    }
+  ],
+  "unresolved": []
+}

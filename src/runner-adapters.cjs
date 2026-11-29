@@ -19,12 +19,14 @@ function createRegistry(packages=[]){
   if(definitions.has(definition.id))throw Error('Duplicate detection adapter: '+definition.id);
   const priority=definition.priority??50;if(!Number.isSafeInteger(priority)||priority<0||priority>1000)throw Error('Invalid detection priority');
   const ports=definition.ports??[];if(!Array.isArray(ports)||ports.length>16||ports.some(p=>!Number.isSafeInteger(p)||p<1||p>65535))throw Error('Invalid adapter discovery ports');
-  for(const method of ['project','attach','hydrate','version'])if(definition[method]!==undefined&&typeof definition[method]!=='function')throw Error('Invalid adapter '+method);
+  for(const method of ['project','attach','hydrate','version','runtime','control'])if(definition[method]!==undefined&&typeof definition[method]!=='function')throw Error('Invalid adapter '+method);
+  let catalog=null;if(definition.catalog){catalog=require('./runner-settings-import.cjs').validate(definition.catalog);if(catalog.runner!==definition.id)throw Error('Imported catalog runner mismatch');}
+  if(definition.profile){const p=definition.profile;if(!p||typeof p!=='object'||!Array.isArray(p.settings)||['matches','configFile','validateConfig','reported','resources','modelFromConfig'].some(k=>p[k]!==undefined&&typeof p[k]!=='function'))throw Error('Invalid native profile mapping');}
   if(definition.deployment!==undefined&&typeof definition.deployment!=='function'&&(!definition.deployment||typeof definition.deployment!=='object'))throw Error('Invalid deployment adapter');
   if(definition.staging!==undefined&&typeof definition.staging!=='function')require('./runner-settings-staging.cjs').schema(definition.staging);
   const probes=definition.probes.map(p=>{if(!p||typeof p.key!=='string'||!/^(?:native\.)?[a-z][A-Za-z0-9]*$/.test(p.key)||p.key.split('.').some(k=>['constructor','prototype','__proto__'].includes(k))||['kind','adapter','native'].includes(p.key))throw Error('Invalid adapter probe key');if(p.when!==undefined&&typeof p.when!=='function')throw Error('Invalid adapter probe condition');return {key:p.key,route:route(p.route),...(p.when?{when:p.when}:{})};});
   const claimed=new Map([...definitions.values()].flatMap(d=>d.probes.map(p=>[p.key,p.route])));for(const p of probes){if(claimed.has(p.key)&&claimed.get(p.key)!==p.route)throw Error('Conflicting adapter probe key');claimed.set(p.key,p.route);}
-  const entry={...definition,priority,probes,ports:[...ports]};definitions.set(entry.id,entry);if(entry.schema)CATALOG[entry.id]=entry.schema;
+  const entry={...definition,...(catalog?{catalog,staging:definition.staging??{revision:1,scopes:[...new Set(catalog.settings.map(s=>s.scope))],settings:[],sources:[catalog.source]}}:{}),priority,probes,ports:[...ports]};definitions.set(entry.id,entry);if(entry.schema)CATALOG[entry.id]=entry.schema;
   return ()=>{if(definitions.get(entry.id)===entry){definitions.delete(entry.id);delete CATALOG[entry.id];}};
  }
  for(const packageValue of packages){const entries=typeof packageValue==='function'?packageValue(helpers):packageValue;for(const entry of Array.isArray(entries)?entries:[entries])register(entry);}
@@ -65,10 +67,25 @@ function createRegistry(packages=[]){
   return {...found,...attach(Array.isArray(list?.data)?list.data:null,found)};
  }
  function ports(){return [...new Set([...DEFAULT_PORTS,...[...definitions.values()].flatMap(d=>d.ports)])];}
- function settings(kind,connection){const spec=definitions.get(kind)?.staging;return spec?require('./runner-settings-staging.cjs').schema(spec,connection):null;}
- function stageSettings(kind,native,connection){const spec=definitions.get(kind)?.staging;if(!spec)throw Error('No native settings staging adapter for this runner');return require('./runner-settings-staging.cjs').prepare(spec,native,connection);}
+ function settings(kind,connection){const d=definitions.get(kind);if(!d?.staging)return null;const spec=require('./runner-settings-staging.cjs').schema(d.staging,connection);if(!d.catalog)return spec;const imported=require('./runner-settings-import.cjs').validate(d.catalog),overrides=new Set(spec.settings.map(s=>s.scope+':'+s.key));return require('./runner-settings-staging.cjs').schema({...spec,scopes:[...new Set([...spec.scopes,...imported.settings.map(s=>s.scope)])],settings:[...imported.settings.filter(s=>!overrides.has(s.scope+':'+s.key)),...spec.settings],upstream:{source:imported.source,revision:imported.revision,sha256:imported.sha256,format:imported.format}},connection);}
+ function stageSettings(kind,native,connection){const spec=settings(kind,connection);if(!spec)throw Error('No native settings staging adapter for this runner');return require('./runner-settings-staging.cjs').prepare(spec,native,connection);}
+ function runtime(connection={},scope={}){
+  const model=scope.model??connection.model,common={contextSemantics:'per-model',slots:1,sampling:['temperature','top_p'],kvFormats:['f16'],modelLimit:connection.models?.find(m=>m.id===model)?.metadata?.n_ctx_train??null,tokenizer:null,slotRequest:null,nativeSlotProtocol:null,modelAliases:[],targetModel:model,kvControl:false,toolTemplateMeasurement:false,toolOverheadUnmeasured:false};
+  const value=definitions.get(connection.kind)?.runtime?.(connection,{...scope,model})||{};
+  if(value&&typeof value.then==='function'){Promise.resolve(value).catch(()=>{});throw Error('Adapter runtime contract must be synchronous');}
+  if(typeof value!=='object'||Array.isArray(value))throw Error('Invalid adapter runtime contract');
+  const result={...common,...value};if(!Number.isSafeInteger(result.modelLimit)||result.modelLimit<1)result.modelLimit=null;if(!Number.isSafeInteger(result.slots)||result.slots<1)result.slots=1;
+  if(!['total','per-model'].includes(result.contextSemantics)||!Array.isArray(result.sampling)||result.sampling.some(k=>typeof k!=='string')||!Array.isArray(result.kvFormats)||result.kvFormats.some(k=>typeof k!=='string'))throw Error('Invalid adapter runtime facts');
+  if(result.tokenizer){for(const method of ['encode','decode','measure'])if(result.tokenizer[method]!==undefined&&typeof result.tokenizer[method]!=='function')throw Error('Invalid adapter tokenizer');if(!Array.isArray(result.tokenizer.routes))throw Error('Declare tokenizer routes');result.tokenizer.routes.forEach(route);}
+  if(result.slotRequest&&(!/^[a-z][a-z0-9_]{0,63}$/.test(result.slotRequest.field)||!/^[a-z][a-z0-9_]{0,63}$/.test(result.slotRequest.cacheField)||result.slotRequest.field===result.slotRequest.cacheField||[result.slotRequest.field,result.slotRequest.cacheField].some(k=>['model','messages','stream','tools','max_tokens','constructor','prototype'].includes(k))))throw Error('Invalid adapter native slot fields');
+  return result;
+ }
+ function controls(context){const result={};for(const d of definitions.values())if(d.control){const value=d.control(context);if(value&&typeof value.then==='function'){Promise.resolve(value).catch(()=>{});throw Error('Native control factory must be synchronous');}if(!value||!Array.isArray(value.defs)||!Array.isArray(value.actions)||typeof value.scope!=='string'||!['authorize','read','execute','verify','restore'].every(k=>typeof value[k]==='function'))throw Error('Invalid native control adapter');result[d.id]=value;}return result;}
  function deployment(kind){const hook=definitions.get(kind)?.deployment;if(!hook)return null;return typeof hook==='function'?hook():hook;}
- return {CATALOG,register,project,probe,attach,inspect,ports,settings,stageSettings,deployment};
+ function profile(kind){return definitions.get(kind)?.profile||null;}
+ function profileKind(p,c){const matches=[...definitions.values()].filter(d=>d.profile?.matches?.(p,c)===true);matches.sort((a,b)=>b.priority-a.priority);return matches.length&&(!matches[1]||matches[0].priority!==matches[1].priority)?matches[0].id:'unknown';}
+ function profileDefinitions(){return Object.fromEntries([...definitions.values()].filter(d=>d.profile).map(d=>[d.id,d.profile.settings]));}
+ return {CATALOG,register,project,probe,attach,inspect,ports,settings,stageSettings,deployment,runtime,controls,profile,profileKind,profileDefinitions};
 }
 function loadRegistry(directory=path.join(__dirname,'runner-adapters')){
  // These modules are shipped application code, not downloaded plugins or endpoint-provided code.

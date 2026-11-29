@@ -61,4 +61,4 @@ class NativeSettingsStaging {
   return draft;
  }
 }
-module.exports={schema,prepare,NativeSettingsStaging};
+module.exports={json,schema,prepare,NativeSettingsStaging};

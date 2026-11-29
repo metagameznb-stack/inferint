@@ -1,0 +1,3436 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "llama.cpp",
+  "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+  "revision": "8642541b255bfb5dc39cd351a178be09013a55d6",
+  "sha256": "8fd5abde2fb52de3b30f30a170631d4c0d92febecc8da44d0541e48b132b35c6",
+  "format": "cli-table",
+  "pointer": "",
+  "scope": "startup",
+  "settings": [
+    {
+      "scope": "environment",
+      "key": "HF_TOKEN",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_API_KEY",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_AGENT",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_ALIAS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_API_KEY_FILE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_API_PREFIX",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_BACKEND_SAMPLING",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_BATCH",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CACHE_IDLE_SLOTS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CACHE_PROMPT",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CACHE_RAM",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CACHE_REUSE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CACHE_TYPE_K",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CACHE_TYPE_V",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CHAT_TEMPLATE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CHAT_TEMPLATE_FILE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CHAT_TEMPLATE_KWARGS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CHECKPOINT_MIN_SPACING_NT",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CONNECT",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CONNECT_CODE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CONTEXT_SHIFT",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CONT_BATCHING",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CORS_CREDENTIALS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CORS_HEADERS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CORS_METHODS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CORS_ORIGINS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CPU_MOE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CTX_CHECKPOINTS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_CTX_SIZE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_DEFRAG_THOLD",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_DEVICE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_DOCKER_REPO",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_DRAFT_MAX",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_DRAFT_MIN",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_EMBEDDINGS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_ENDPOINT_METRICS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_ENDPOINT_PROPS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_ENDPOINT_SLOTS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_FIT",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_FIT_CTX",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_FIT_TARGET",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_FLASH_ATTN",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_FREQUENCY_PENALTY",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_HF_FILE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_HF_REPO",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_HOST",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_IMAGE_MAX_TOKENS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_IMAGE_MIN_TOKENS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_JINJA",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_KV_OFFLOAD",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_KV_UNIFIED",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_KV_UNIFIED_PER_SLOT",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_LAZY_MODE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_LOAD_MODE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_LOG_COLORS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_LOG_FILE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_LOG_JSONL",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_LOG_PREFIX",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_LOG_TIMESTAMPS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_LOG_VERBOSITY",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_MAIN_GPU",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_MCP_SERVERS_CONFIG",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_MCP_SERVERS_JSON",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_MIN_P",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_MMPROJ",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_MMPROJ_AUTO",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_MMPROJ_OFFLOAD",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_MMPROJ_URL",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_MODEL",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_MODELS_AUTOLOAD",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_MODELS_DIR",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_MODELS_MAX",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_MODELS_MEMORY_MARGIN",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_MODELS_PRESET",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_MODEL_URL",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_MOE_CACHE_MIB",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_MTMD_BATCH_MAX_TOKENS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_NO_HOST",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_NUMA",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_N_CPU_FFN",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_N_CPU_MOE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_N_GPU_LAYERS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_N_GPU_LAYERS_DRAFT",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_N_PARALLEL",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_N_PREDICT",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_OFFLINE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_OVERRIDE_TENSOR",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_PERF",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_POOLING",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_PORT",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_PREFILL_ASSISTANT",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_PRESENCE_PENALTY",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_REASONING",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_REASONING_EFFORT",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_REASONING_PRESERVE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_REPACK",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_REPEAT_PENALTY",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_RERANKING",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_REUSE_PORT",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_ROPE_FREQ_BASE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_ROPE_FREQ_SCALE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_ROPE_SCALE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_ROPE_SCALING_TYPE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_RPC",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SKIP_CHAT_PARSING",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SLOT_SAVE_PATH",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SPEC_DRAFT_BACKEND_SAMPLING",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SPEC_DRAFT_CACHE_TYPE_K",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SPEC_DRAFT_CACHE_TYPE_V",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SPEC_DRAFT_CPU_MOE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SPEC_DRAFT_HF_REPO",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SPEC_DRAFT_MODEL",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SPEC_DRAFT_N_CPU_MOE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SPEC_DRAFT_N_MAX",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SPEC_DRAFT_N_MIN",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SPEC_DRAFT_N_UBATCH",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SPEC_DRAFT_P_MIN",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SPEC_DRAFT_P_SPLIT",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SPEC_DRAFT_SAMPLING",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SPEC_SYNTH_LEN",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SPEC_SYNTH_RATES",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SPEC_TYPE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SPLIT_MODE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SSE_PING_INTERVAL",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SSL_CERT_FILE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SSL_KEY_FILE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_STATIC_PATH",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_SWA_FULL",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_TAGS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_TEMPERATURE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_TENSOR_SPLIT",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_THINK",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_THINK_BUDGET",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_THINK_BUDGET_MESSAGE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_THREADS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_THREADS_HTTP",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_TIMEOUT",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_TOOLS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_TOOLS_RUNTIME",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_TOP_K",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_TOP_P",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_UBATCH",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_UI",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_UI_CONFIG",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_UI_CONFIG_FILE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_UI_MCP_PROXY",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_VIDEO_FFMPEG_DIR",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_VIDEO_FPS",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_VIDEO_TIMESTAMP_INTERVAL",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_YARN_ATTN_FACTOR",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_YARN_BETA_FAST",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_YARN_BETA_SLOW",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_YARN_EXT_FACTOR",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_YARN_ORIG_CTX",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "MTMD_BACKEND_DEVICE",
+      "type": "string",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--adaptive-decay",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--adaptive-target",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--agent",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--alias",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--api-key",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--api-key-file",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--api-prefix",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--backend-sampling",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--batch-size",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cache-idle-slots",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cache-list",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cache-prompt",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cache-ram",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cache-reuse",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cache-type-k",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cache-type-k-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cache-type-v",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cache-type-v-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--chat-template",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--chat-template-file",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--chat-template-kwargs",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--check-tensors",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--checkpoint-min-step",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--completion-bash",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--connect",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--connect-code",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cont-batching",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--context-shift",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--control-vector",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--control-vector-layer-range",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--control-vector-scaled",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cors-credentials",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cors-headers",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cors-methods",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cors-origins",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cpu-mask",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cpu-mask-batch",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cpu-mask-batch-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cpu-mask-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cpu-moe",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cpu-moe-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cpu-range",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cpu-range-batch",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cpu-range-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cpu-strict",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cpu-strict-batch",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cpu-strict-batch-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--cpu-strict-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--ctx-checkpoints",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--ctx-size",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--defrag-thold",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--device",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--device-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--docker-repo",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--draft-max",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--draft-min",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--draft-n",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--draft-n-min",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--draft-p-min",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--draft-p-split",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--dry-allowed-length",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--dry-base",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--dry-multiplier",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--dry-penalty-last-n",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--dry-sequence-breaker",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--dynatemp-exp",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--dynatemp-range",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--embd-gemma-default",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--embd-normalize",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--embedding",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--embeddings",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--escape",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--fim-qwen-1",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--fim-qwen-14b-spec",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--fim-qwen-30b-default",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--fim-qwen-3b-default",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--fim-qwen-7b-default",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--fim-qwen-7b-spec",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--fit",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--fit-ctx",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--fit-target",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--flash-attn",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--frequency-penalty",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--gpt-oss-120b-default",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--gpt-oss-20b-default",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--gpu-layers",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--gpu-layers-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--grammar",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--grammar-file",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--help",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--hf-file",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--hf-repo",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--hf-repo-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--hf-token",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--host",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--ignore-eos",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--image-max-tokens",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--image-min-tokens",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--jinja",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--json-schema",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--json-schema-file",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--keep",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--kv-offload",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--kv-unified",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--kv-unified-per-slot",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--lazy-mode",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--list-devices",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--load-mode",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--log-colors",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--log-disable",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--log-file",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--log-jsonl",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--log-prefix",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--log-prompts-dir",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--log-timestamps",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--log-verbose",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--log-verbosity",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--logit-bias",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--lookup-cache-dynamic",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--lookup-cache-static",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--lora",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--lora-init-without-apply",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--lora-scaled",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--main-gpu",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--mcp-servers-config",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--mcp-servers-json",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--media-path",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--metrics",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--min-p",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--mirostat",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--mirostat-ent",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--mirostat-lr",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--mmproj",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--mmproj-auto",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--mmproj-device",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--mmproj-offload",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--mmproj-url",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--model",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--model-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--model-url",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--models-autoload",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--models-dir",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--models-max",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--models-memory-margin",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--models-preset",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--moe-cache-mib",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--mtmd-batch-max-tokens",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--n-cpu-ffn",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--n-cpu-moe",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--n-cpu-moe-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--n-gpu-layers",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--n-gpu-layers-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--n-predict",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-agent",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-cache-idle-slots",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-cache-prompt",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-cont-batching",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-context-shift",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-cors-credentials",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-escape",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-host",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-jinja",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-kv-offload",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-kv-unified",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-log-jsonl",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-log-prefix",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-log-timestamps",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-mmproj",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-mmproj-auto",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-mmproj-offload",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-models-autoload",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-op-offload",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-perf",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-prefill-assistant",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-reasoning-preserve",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-repack",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-skip-chat-parsing",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-slots",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-spec-draft-backend-sampling",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-ui",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-ui-mcp-proxy",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-warmup",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-webui",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-webui-mcp-proxy",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--numa",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--offline",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--op-offload",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--override-kv",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--override-tensor",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--override-tensor-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--parallel",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--path",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--perf",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--poll",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--poll-batch",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--poll-batch-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--poll-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--pooling",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--port",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--predict",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--prefill-assistant",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--presence-penalty",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--prio",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--prio-batch",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--prio-batch-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--prio-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--props",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--reasoning",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--reasoning-budget",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--reasoning-budget-message",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--reasoning-effort",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--reasoning-format",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--reasoning-preserve",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--repack",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--repeat-last-n",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--repeat-penalty",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--rerank",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--reranking",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--reuse-port",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--reverse-prompt",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--rope-freq-base",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--rope-freq-scale",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--rope-scale",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--rope-scaling",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--rpc",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--sampler-seq",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--samplers",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--sampling-seq",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--seed",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--skip-chat-parsing",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--sleep-idle-seconds",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--slot-prompt-similarity",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--slot-save-path",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--slots",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-default",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-backend-sampling",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-cpu-mask",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-cpu-mask-batch",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-cpu-moe",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-cpu-range",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-cpu-strict",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-cpu-strict-batch",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-device",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-hf",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-model",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-n-cpu-moe",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-n-max",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-n-min",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-n-ubatch",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-ncmoe",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-ngl",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-override-tensor",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-p-min",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-p-split",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-poll",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-poll-batch",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-prio",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-prio-batch",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-sampling",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-threads",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-threads-batch",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-type-k",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-draft-type-v",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-ngram-map-k-min-hits",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-ngram-map-k-size-m",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-ngram-map-k-size-n",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-ngram-map-k4v-min-hits",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-ngram-map-k4v-size-m",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-ngram-map-k4v-size-n",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-ngram-min-hits",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-ngram-mod-n-match",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-ngram-mod-n-max",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-ngram-mod-n-min",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-ngram-simple-min-hits",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-ngram-simple-size-m",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-ngram-simple-size-n",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-ngram-size-m",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-ngram-size-n",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-synth-len",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-synth-rates",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spec-type",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--special",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--split-mode",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--spm-infill",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--sse-ping-interval",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--ssl-cert-file",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--ssl-key-file",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--swa-checkpoints",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--swa-full",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--tags",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--temp",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--temperature",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--tensor-split",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--threads",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--threads-batch",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--threads-batch-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--threads-draft",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--threads-http",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--timeout",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--tools",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--tools-runtime",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--top-k",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--top-n-sigma",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--top-nsigma",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--top-p",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--typical",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--typical-p",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--ubatch-size",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--ui",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--ui-config",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--ui-config-file",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--ui-mcp-proxy",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--usage",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--verbose",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--verbosity",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--version",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--video-ffmpeg-dir",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--video-fps",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--video-timestamp-interval",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--vision-gemma-12b-default",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--vision-gemma-4b-default",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--warmup",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--webui",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--webui-config",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--webui-config-file",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--webui-mcp-proxy",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--xtc-probability",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--xtc-threshold",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--yarn-attn-factor",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--yarn-beta-fast",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--yarn-beta-slow",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--yarn-ext-factor",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--yarn-orig-ctx",
+      "type": "json",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+      "imported": true
+    }
+  ],
+  "unresolved": []
+}

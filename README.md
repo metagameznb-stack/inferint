@@ -12,7 +12,10 @@ Committing source does not update an existing installation.
 See [release status](docs/EXECUTION_STATUS.md) and
 [qualification](docs/qualification-0.40.0/REPORT.md).
 
-The **0.43.0 source candidate** adds an [editable master prompt](docs/MASTER_PROMPT.md)
+The **0.44.0 source candidate** adds [upstream setting imports and shared inference
+adapter contracts](docs/ADAPTER_MAINTENANCE.md), reducing central server-specific
+dispatch while preserving native control and verification gates. It retains the
+[editable master prompt](docs/MASTER_PROMPT.md)
 with version history and rollback. Active instructions travel in private GitHub
 setup snapshots; full offline deployment carries the history. Backend and actual
 source-app checks cover the editor, routing and restore flows using simulated

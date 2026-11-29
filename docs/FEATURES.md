@@ -28,6 +28,11 @@ Halogen, vLLM and SGLang definitions, with a generic compatible connection path.
 Adapters supply fingerprints, native facts and staging declarations. Discovery
 uses bounded loopback inspection; explicit remote connections require HTTPS.
 
+The 0.44.0 source candidate adds pinned upstream catalog import and shared core
+runtime/control/profile consumers. Shipped generated catalogs include 489 llama.cpp
+and 12 Halogen startup/environment names. These are stage-only definitions; native
+write/readback coverage is unchanged. See [adapter maintenance](ADAPTER_MAINTENANCE.md).
+
 | Family | Attachment/staging | Native management/deployment scope |
 | --- | --- | --- |
 | llama.cpp | Mapped native discovery and curated settings | Owned launch/restart, selected native controls, qualified text/native-state conditions, Windows deployment provider |
