@@ -17,16 +17,20 @@ function object(value, keys) {
     throw Error("Unexpected master prompt fields");
 }
 function text(value) {
+  // Normalize Windows line endings before rejecting control characters. A pasted
+  // or imported CRLF prompt is ordinary text, not an invalid control sequence.
+  const normalized =
+    typeof value === "string" ? value.replace(/\r\n?/g, "\n") : value;
   if (
     typeof value !== "string" ||
     value.length > MAX_TEXT ||
     Buffer.byteLength(value) > 65536 ||
-    /[\x00-\x08\x0b-\x1f\x7f]/.test(value)
+    /[\x00-\x08\x0b-\x1f\x7f]/.test(normalized)
   )
     throw Error(
       "Use at most 16,000 characters of plain text for standing instructions",
     );
-  return value.replace(/\r\n?/g, "\n");
+  return normalized;
 }
 function validate(value) {
   object(value, ["schema", "activeVersion", "versions"]);

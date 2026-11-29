@@ -125,8 +125,9 @@ quality, scale and grounding remain workload-dependent. Retrieved documents are
 evidence and cannot grant tools or override host policy. A configurable versioned
 master prompt is now editable in the **0.43.0 source candidate**, with history,
 rollback and deployment/backup portability. Built-in defaults remain underneath.
-This source increment is untested at the owner's request; production remains
-0.40.0. See [Master prompt](MASTER_PROMPT.md).
+Backend and actual source-app checks cover editing, routing and restore using
+simulated services. Production remains 0.40.0; no packaged or live-model acceptance
+is implied. See [Master prompt](MASTER_PROMPT.md).
 
 Details: [memory](TOPIC_MEMORY.md), [semantic retrieval](TOPIC_MEMORY_SEMANTIC.md),
 [answer grounding](ANSWER_GROUNDING.md).

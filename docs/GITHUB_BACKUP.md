@@ -1,9 +1,9 @@
 # Private GitHub setup backups
 
 **Current source candidate: 0.43.0. Installed production remains 0.40.0.** The
-0.42.0 backup flow is extended with master-prompt portability in 0.43.0. Tests
-were skipped for that extension; [its scope](MASTER_PROMPT.md) is not qualified by
-the earlier 0.42 results. This feature
+0.42.0 backup flow is extended with master-prompt portability in 0.43.0. Backend
+and actual source-app checks exercise that extension with simulated GitHub
+responses. See [its scope](MASTER_PROMPT.md). This feature
 saves a small, versioned setup profile to a private GitHub repository and verifies
 the uploaded bytes. It is an incremental alternative to moving a full deployment
 archive. It does not yet recreate an installed environment on another PC.

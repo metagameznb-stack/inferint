@@ -1,9 +1,11 @@
-# Inferint 0.43.0 source change: editable master prompt
+# Inferint 0.43.0 source qualification: editable master prompt
 
-Date: 2026-11-29. Tests, live-model requests and application walkthroughs were
-**not run**, at the owner's request. This source change is not a qualified release.
-Production remains 0.40.0; no installer was built or promoted and no reboot was
-performed. No production prompt/profile was edited and no backup was uploaded.
+Date: 2026-11-29. **1,003 backend checks passed, zero failed or skipped**, in
+226.3 seconds. Both actual source Electron journeys passed using simulated
+inference/speech and GitHub services. Production remains 0.40.0; no installer was
+built or promoted and no reboot was performed. No production prompt/profile was
+edited and no actual GitHub backup was uploaded. This is source qualification,
+not packaged-release or live-model acceptance.
 
 ## Implemented scope
 
@@ -23,16 +25,37 @@ version alongside the policy transaction and retains previous settings on a fail
 save. Legacy format 1 leaves the prompt unchanged. Offline configured deployment
 carries validated history and preserves prompt prose during endpoint/path rebinding.
 
-## Review and verification scope
+## Verification
 
-Source integration and schema/backward-compatibility paths were reviewed. Syntax
-checks and Git whitespace validation are the only automated checks intended for
-this increment. No behavior, UI layout, real model adherence, cache reuse,
-restart, cross-PC installation or live GitHub transfer is claimed as verified.
+| Check | Result |
+| --- | --- |
+| Complete Windows backend regression | **1,003 passed, 0 failed, 0 skipped**, 226.3 seconds; `tests-final.log` |
+| Focused prompt/session/backup/deployment checks | **74 passed**, 0 failed or skipped; `focused-final.log` |
+| New behavioral coverage | Nine direct master-prompt cases, three prompt-backup cases and two deployment cases |
+| Actual editor journey | Main/preload/renderer, separate profile; draft preview, explicit save, history loading without activation, rollback, reset, active-work rejection and durable history passed |
+| Actual outgoing requests | Six loopback model requests; saved instructions observed in chat, coding and conversational-voice requests; reset removed custom instructions |
+| Coding execution | Simulated model supplied tool calls; actual approved local command verified the fixture output |
+| Checkpoints | Active prompt text/version recorded; drift warns without changing the global prompt |
+| Backup app journey | Simulated GitHub upload/readback/list/restore; cancellation preserved current instructions; completed restore appended a version and retained history |
+| Local restore/deployment | Format-1 compatibility, format-2 active-only capture, stale prompt rejection, failed-save rollback, full-history preservation during endpoint rebinding, built-in defaults and five isolated installation fixtures passed |
+| Visual review | Editor/effective-prompt screenshot inspected; interface remained within the scrollable dialog |
+| Production | Settings hash and launcher unchanged; no promotion or reboot |
 
-The previous 989-test result belongs to 0.42.0, not this candidate. The existing
-backup UI fixture's expected snapshot schema was updated to format 2 but was not
-executed. No new test suite was added or run.
+The initial implementation skipped tests at the owner's request. Testing was
+subsequently authorized and found a real Windows CRLF input bug: control-character
+validation ran before normalization. Normalization now precedes that check, with
+direct regression coverage. Deployment fixtures still used placeholder prompt
+strings; they now exercise the versioned setting and assert actual preserved text.
+The backup fixture now checks the new completion wording and prompt restore.
+
+The source-app evidence is local under `.cache/master-prompt-app-*` and
+`.cache/master-backup-app-*`, with logs in this qualification folder. Raw evidence
+is excluded from source control. Expected busy-save/public-repository rejections
+are recorded. Capability/speech-stop messages can report unavailable during app
+fixture teardown; these journeys do not qualify the speech hardware lifecycle.
+
+No real model adherence, live native KV reuse, reboot, physical cross-PC installation,
+personal-account GitHub/GCM access or packaged 0.43 installer is claimed as verified.
 
 ## Limits
 

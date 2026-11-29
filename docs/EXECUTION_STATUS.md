@@ -7,9 +7,12 @@ the active setting. Saved states record prompt identity; prompt changes invalida
 native routes and context/resource assessment caches. GitHub snapshot format 2
 carries the active instructions; offline deployment carries the validated history.
 
-Tests and app walkthroughs were skipped at the owner's request. Syntax/source
-checks alone do not qualify behavior. The prior 989 passing checks belong to
-0.42.0. Production remains 0.40.0, with no installer promotion or reboot.
+After the initial implementation, the owner authorized testing. **1,003 backend
+checks passed, zero failed or skipped** (226.3 seconds). Direct prompt,
+saved-state, backup and deployment checks pass, as do actual source-app editor,
+chat/coding/voice routing and GitHub-restore journeys using simulated services.
+Testing caught and corrected rejection of Windows CRLF line endings before
+normalization. Production remains 0.40.0, with no installer promotion or reboot.
 [Guide](MASTER_PROMPT.md), [source-change record](qualification-0.43.0/REPORT.md).
 
 ---

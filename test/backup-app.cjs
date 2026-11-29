@@ -276,6 +276,15 @@ app
             1,
             "A completed setup retried repository creation",
           );
+          const setMaster = async (text) => {
+            const current = await call("master-prompt-status");
+            const preview = await call("master-prompt-prepare", {
+              expectedRevision: current.revision,
+              text,
+            });
+            return call("master-prompt-apply", { token: preview.token });
+          };
+          await setMaster("BACKED_UP_OWNER_INSTRUCTIONS");
           await js('document.getElementById("backup-new-review").click()');
           await wait(
             () => js('!!document.getElementById("backup-reviewed-action")'),
@@ -318,6 +327,7 @@ app
             "verified",
           );
           const originalPolicy = await call("resource-policy");
+          await setMaster("LOCAL_NEWER_OWNER_INSTRUCTIONS");
           await call("resource-policy", {
             policy: { ...originalPolicy, reserveFraction: 0.35 },
           });
@@ -353,12 +363,16 @@ app
             "cancel restore finished",
           );
           assert.equal((await call("resource-policy")).reserveFraction, 0.35);
+          assert.equal(
+            (await call("master-prompt-status")).text,
+            "LOCAL_NEWER_OWNER_INSTRUCTIONS",
+          );
           nativeResponse = 1;
           await js('document.getElementById("backup-reviewed-action").click()');
           await wait(
             () =>
               js(
-                'document.getElementById("backup-snapshots").textContent.includes("Resource settings restored")',
+                'document.getElementById("backup-snapshots").textContent.includes("Reviewed settings restored")',
               ),
             "completed restore",
           );
@@ -376,6 +390,15 @@ app
             1,
           );
           assert.equal(durable.state.connections.length, 1);
+          assert.equal(
+            durable.state.masterPrompt.versions.at(-1).text,
+            "BACKED_UP_OWNER_INSTRUCTIONS",
+          );
+          assert.equal(durable.state.masterPrompt.versions.length, 3);
+          assert.equal(
+            durable.state.backupSnapshots.lastRestore.masterPromptApplied,
+            true,
+          );
           assert.equal(uploads, 1);
           assert.equal(posts, 1);
           await js(
@@ -421,6 +444,7 @@ app
                 savedSnapshotListed: true,
                 restoreCancelledWithoutChanges: true,
                 resourcePolicyRestored: true,
+                masterPromptRestoredAsNewVersion: true,
                 referencesSavedForReview: true,
                 durableBackupAndRestoreMetadata: true,
                 actualUploads: 0,

@@ -1,8 +1,9 @@
 # Inferint development plan
 
 2026-11-29 source increment: the 0.43.0 candidate implements an editable global
-master prompt with history, rollback and backup/deployment portability. Tests
-were skipped at the owner's request; production remains 0.40.0. This supersedes
+master prompt with history, rollback and backup/deployment portability. Backend
+and simulated-service source-app checks now cover the feature; production remains
+0.40.0. This supersedes
 the older statements below that the configurable prompt is unimplemented, without
 claiming acceptance. See [the guide](MASTER_PROMPT.md).
 

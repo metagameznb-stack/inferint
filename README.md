@@ -14,8 +14,9 @@ See [release status](docs/EXECUTION_STATUS.md) and
 
 The **0.43.0 source candidate** adds an [editable master prompt](docs/MASTER_PROMPT.md)
 with version history and rollback. Active instructions travel in private GitHub
-setup snapshots; full offline deployment carries the history. Tests were skipped
-for this increment at the owner's request; it is not a qualified production release.
+setup snapshots; full offline deployment carries the history. Backend and actual
+source-app checks cover the editor, routing and restore flows using simulated
+inference/GitHub services. It is not a packaged production release.
 The [GitHub setup backup](docs/GITHUB_BACKUP.md) flow retains reviewed uploads,
 exact readback and restore, with model weights and personal data excluded.
 

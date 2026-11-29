@@ -14,6 +14,7 @@ const {
   GitHubTransport,
 } = require("../src/backup/github-transport.cjs");
 const P = require("../src/backup/profile.cjs");
+const Master = require("../src/master-prompt.cjs");
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "inferint-setup-backup-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -517,4 +518,95 @@ test("clearing an uncertain upload requires confirmation and refuses a changed p
   release({ response: 1 });
   await assert.rejects(clearing, /pending upload changed/);
   assert.ok(f.service.status().pendingUpload);
+});
+test("format 2 backs up only the active master prompt and restores it as a new local version", async (t) => {
+  const f = fixture(t);
+  f.store.state.masterPrompt = Master.append(null, {
+    text: "PRIVATE_OLD_VERSION",
+  });
+  f.store.state.masterPrompt = Master.append(f.store.state.masterPrompt, {
+    text: "ACTIVE_TEAM_INSTRUCTIONS",
+  });
+  const p = f.prepare();
+  assert.equal(p.snapshot.schema, "inferint.setup-snapshot/2");
+  assert.equal(
+    p.snapshot.payload.masterPrompt.text,
+    "ACTIVE_TEAM_INSTRUCTIONS",
+  );
+  assert.ok(!P.encode(p.snapshot).includes(Buffer.from("PRIVATE_OLD_VERSION")));
+  await f.service.upload(p.token);
+  f.store.state.masterPrompt = Master.append(f.store.state.masterPrompt, {
+    text: "LOCAL_NEWER_INSTRUCTIONS",
+  });
+  f.store.save();
+  const previous = structuredClone(f.store.state.masterPrompt),
+    entry = (await f.service.list()).entries[0],
+    preview = await f.service.prepareRestore(entry);
+  assert.equal(preview.beforeMasterPrompt.text, "LOCAL_NEWER_INSTRUCTIONS");
+  const result = await f.service.restore(preview.token);
+  assert.equal(
+    Master.current(f.store.state.masterPrompt).text,
+    "ACTIVE_TEAM_INSTRUCTIONS",
+  );
+  assert.equal(f.store.state.masterPrompt.versions.length, 4);
+  assert.equal(result.lastRestore.masterPromptApplied, true);
+  const folder = await f.service.restoredFolder();
+  assert.deepEqual(
+    JSON.parse(fs.readFileSync(path.join(folder, "before-master-prompt.json"))),
+    previous,
+  );
+});
+test("legacy format 1 restores resource settings without replacing current standing instructions", async (t) => {
+  const f = fixture(t),
+    data = f.prepare().snapshot.payload;
+  delete data.masterPrompt;
+  const legacy = P.create(data, { name: "Legacy setup" }),
+    bytes = P.encode(legacy),
+    sha = blobHash(bytes);
+  assert.equal(legacy.schema, "inferint.setup-snapshot/1");
+  f.blobs.set(sha, bytes);
+  f.files.set(legacy.id, {
+    name: legacy.id + ".json",
+    path: PREFIX + "/" + legacy.id + ".json",
+    type: "file",
+    sha,
+    size: bytes.length,
+  });
+  f.store.state.masterPrompt = Master.append(null, {
+    text: "Keep current owner instructions",
+  });
+  const before = JSON.stringify(f.store.state.masterPrompt),
+    preview = await f.service.prepareRestore(
+      (await f.service.list()).entries[0],
+    );
+  const result = await f.service.restore(preview.token);
+  assert.equal(result.lastRestore.masterPromptApplied, false);
+  assert.equal(JSON.stringify(f.store.state.masterPrompt), before);
+});
+test("master prompt drift and failed persistence cannot partially commit a setup restore", async (t) => {
+  const f = fixture(t);
+  f.store.state.masterPrompt = Master.append(null, {
+    text: "Backed up instructions",
+  });
+  await f.service.upload(f.prepare().token);
+  const entry = (await f.service.list()).entries[0];
+  let preview = await f.service.prepareRestore(entry);
+  f.store.state.masterPrompt = Master.append(f.store.state.masterPrompt, {
+    text: "Keep this local version",
+  });
+  await assert.rejects(
+    f.service.restore(preview.token),
+    /Standing instructions changed/,
+  );
+  preview = await f.service.prepareRestore(entry);
+  const previous = structuredClone(f.store.state.masterPrompt);
+  f.store.save = () => {
+    throw Error("fixture disk full");
+  };
+  await assert.rejects(
+    f.service.restore(preview.token),
+    /settings were not applied/,
+  );
+  assert.deepEqual(f.store.state.masterPrompt, previous);
+  assert.equal(f.service.status().lastRestore, null);
 });
