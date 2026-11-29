@@ -1,5 +1,8 @@
 param([switch]$PrepareOnly)
 $ErrorActionPreference='Stop'
+# A Node child can inherit another PowerShell edition's module search path.
+# Load the current host's installed utility module explicitly for Get-FileHash.
+Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1') -Force -ErrorAction Stop
 $releaseRoot=(Resolve-Path -LiteralPath (Split-Path -Parent $PSScriptRoot)).Path
 Set-Location -LiteralPath $releaseRoot
 $version=(Get-Content package.json -Raw | ConvertFrom-Json).version

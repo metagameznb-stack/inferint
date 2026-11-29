@@ -25,6 +25,23 @@ const read = (file) =>
 const hash = (file) =>
   crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 const quote = (value) => "'" + value.replaceAll("'", "''") + "'";
+// Windows PowerShell 5 serializes CIM DateTime as /Date(epochMilliseconds)/;
+// explicit ToString('o') returns ISO instead. Compare actual epoch values and
+// reject missing/unreadable timestamps rather than treating NaN as an old boot.
+function windowsTimestamp(value) {
+  if (typeof value !== "string") throw Error("Windows timestamp is missing");
+  const ms = /^\/Date\((-?\d+)(?:[+-]\d{4})?\)\/$/.exec(value);
+  const time = ms
+    ? Number(ms[1])
+    : /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,7})?(?:Z|[+-]\d{2}:\d{2})$/.test(
+          value,
+        )
+      ? Date.parse(value)
+      : NaN;
+  if (!Number.isSafeInteger(time) || Math.abs(time) > 8640000000000000)
+    throw Error("Unreadable Windows timestamp: " + value);
+  return time;
+}
 async function ps(code) {
   return platform.powershell("$ErrorActionPreference='Stop'\n" + code);
 }
@@ -774,7 +791,10 @@ async function verify(plan) {
     crash: plan.crash,
     setup: plan.setup,
     beforeBoot: plan.beforeBoot,
+    verificationScriptSha256: hash(__filename),
+    verificationRevision: plan.verifierRevision || 0,
   };
+  let api;
   try {
     assert.equal(
       hash(__filename),
@@ -798,7 +818,7 @@ async function verify(plan) {
       "No real Windows reboot observed; sign-out alone is insufficient",
     );
     result.actualBootChanged = true;
-    const api = await client(plan);
+    api = await client(plan);
     await ready(plan);
     result.app = await appIdentity(plan);
     result.runner = plan.bootRunner = await runnerIdentity(plan);
@@ -809,7 +829,8 @@ async function verify(plan) {
     );
     save(plan);
     assert.ok(
-      Date.parse(result.runner.startedAt) >= Date.parse(result.afterBoot),
+      windowsTimestamp(result.runner.startedAt) >=
+        windowsTimestamp(result.afterBoot),
       "Runner predates this boot",
     );
     const status = await api.call("lifecycle-status");
@@ -835,6 +856,8 @@ async function verify(plan) {
     result.passed = true;
   } catch (error) {
     result.error = error.stack;
+  } finally {
+    api?.close();
   }
   result.ended = new Date().toISOString();
   atomic(path.join(plan.dir, "boot-result.json"), result);
@@ -957,7 +980,9 @@ async function main() {
     "Use --prepare <genuine journey directory>, --crash <lab>, --arm-boot <lab>, --verify-boot <lab>, or --cleanup <lab>",
   );
 }
-main().catch((error) => {
-  console.error(error.stack);
-  process.exitCode = 1;
-});
+module.exports = { windowsTimestamp };
+if (require.main === module)
+  main().catch((error) => {
+    console.error(error.stack);
+    process.exitCode = 1;
+  });

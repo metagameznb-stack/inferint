@@ -6,7 +6,8 @@ Finish the existing recovery increment: explain retained/rebuilt/interrupted sta
 require reconciliation of unknown actions, and connect it to opt-in automatic
 availability and separately approved related-server startup. Add a complete current
 README, a readable feature/user reference and a section-annotated implementation
-walkthrough. Existing production is 0.38.0; this work produces candidate 0.40.0.
+walkthrough. This increment began on production 0.38.0. Version 0.40.0 was promoted
+on 2026-11-29 after real Windows reboot/sign-in acceptance.
 
 ## Accepted architecture
 
@@ -84,7 +85,7 @@ unrelated formatter rewrite is intentionally avoided.
 
 ## Verification plan and outcome
 
-Final backend regression: 961 checks. Dedicated real-main/preload/renderer/runtime
+Final backend regression: 964 checks. Dedicated real-main/preload/renderer/runtime
 fixture proves interrupted projection, restored/rebuilt/interrupted reporting,
 effect and delivery gates, stale review rejection, no replay, explicit continuation
 and setup/Tray/pause/close/disable behavior. It simulates model output and prevents
@@ -95,8 +96,9 @@ registration/removal, including a simulated clean-session marker transition.
 Automatic/manual web-continuation fixtures remain passing. Candidate source/schema
 and pinned resources are hash checked and the actual packaged app is smoke tested.
 The [qualification report](../qualification-0.40.0/REPORT.md) records final hashes
-and what remains unqualified. Real reboot, power cut, physical cross-PC operation,
-pre-sign-in service, Linux and broad server/model coverage are not inferred.
+and what remains unqualified. Actual packaged crashes and real Windows reboot/sign-in
+passed. Power cut, physical cross-PC operation, pre-sign-in service, Linux and broad
+server/model coverage are not inferred.
 
 ## Release handling
 

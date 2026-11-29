@@ -1,7 +1,7 @@
 # Crash recovery and automatic startup
 
-Applies to the 0.40.0 source candidate. Automatic setup is opt-in. The existing
-production launchers remain on 0.38.0 until a separate release promotion.
+Applies to 0.40.0. Automatic setup is opt-in. Production launchers now select
+0.40.0 after real Windows reboot/sign-in acceptance; earlier releases are retained.
 
 ## 1. The recovery promise
 
@@ -165,9 +165,10 @@ normal crash allowance. Restarting the monitor alone preserves its retry record.
 A Windows session-end notification holds relaunch for thirty seconds and records
 a fresh allowance for the next sign-in; it does not unpause a paused policy. If
 shutdown is cancelled, the hold expires and normal monitoring continues. The
-fixture verifies this marker/hold transition, not a physical reboot or power cut.
+fixture verifies this marker/hold transition. A separate packaged 0.40.0 journey
+also passed an actual Windows reboot and subsequent sign-in with the real model.
 The Windows task also requests up to two monitor restarts if the monitor fails;
-actual OS restart/reboot behavior still needs deployment-specific acceptance.
+repeat acceptance on other deployments. Power-cut recovery remains unqualified.
 
 Reinstallation, a changed source file or a new packaged version changes approval
 pins. Reopen Inferint manually and review setup for the new version. Resume alone
@@ -274,6 +275,9 @@ The native supervisor fixture uses real disposable Windows processes. It proves
 initial launch, two retries, retry exhaustion, changed-app rejection, reapproval,
 Pause, and temporary current-user task registration/inspection/removal. It does
 simulate the clean-session-end hold and a later allowance, but does not perform
-a whole-machine reboot or power cut. The existing protected-runtime
-tests also cover process crashes and checkpoint ownership. See the
+a whole-machine reboot or power cut. The separate packaged journey performed a
+real Windows reboot/sign-in, verified app and model startup, retained interrupted
+output without replay, and removed its temporary tasks. Its setup policy was
+installed through the test backend; native confirmation automation was inconclusive.
+The existing protected-runtime tests also cover process crashes and checkpoint ownership. See the
 [0.40.0 qualification report](qualification-0.40.0/REPORT.md) for final results.

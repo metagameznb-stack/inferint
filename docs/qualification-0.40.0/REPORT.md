@@ -1,7 +1,9 @@
-# Inferint 0.40.0 candidate qualification
+# Inferint 0.40.0 qualification and deployment
 
-Date: 2026-11-28. This is a Windows x64 candidate, not a production promotion.
-The normal production launcher remains 0.38.0; rollback 0.36.0 is retained.
+Candidate qualification: 2026-11-28. Actual reboot/sign-in acceptance and production
+promotion: 2026-11-29. The normal production launchers select 0.40.0; releases
+0.38.0 and 0.36.0 are retained. The first production app launch remains pending.
+See [the deployment record](DEPLOYMENT.md).
 
 ## Changes qualified
 
@@ -29,7 +31,7 @@ The normal production launcher remains 0.38.0; rollback 0.36.0 is retained.
 
 | Check | Result and scope |
 | --- | --- |
-| Final backend regression | **961 passed, 0 failed, 0 skipped**; 219.8 seconds in the maintained Windows environment |
+| Final backend regression | **964 passed, 0 failed, 0 skipped**; 197.6 seconds in the maintained Windows environment, including the three Windows timestamp regression checks |
 | Focused lifecycle | **15 passed**, including cold-start resource/thermal checks and changed/unmapped recipe rejection; queue/execution coverage is included in the full suite |
 | Actual recovery app fixture | Main/preload/renderer plus real protected checkpoint/queue; saved partial reply retained, report checked, two blockers separately reviewed, stale discard rejected, zero model requests before review, exactly one after explicit continuation |
 | Actual startup UI | Explicit setup prompt opens locally, reviewed apply, real notification-area controls, close keeps app alive, pause/resume/disable; model simulated and monitor relaunch mocked to avoid restarting the test harness |
@@ -45,6 +47,8 @@ The normal production launcher remains 0.38.0; rollback 0.36.0 is retained.
 | Actual packaged crashes | Two verified main-process terminations; native monitor restarts the exact package, cold-starts the selected real model, retains an interrupted streaming reply and recovery report, and leaves the saved conversation unchanged without automatic replay |
 | Related-runner lifetime | The runner exited with the crashed app on this Windows path; the restarted app admitted and launched one ready replacement. Surviving-listener preservation remains separately covered by the focused lifecycle test, not claimed as this run's observed outcome |
 | Production preparation | Every production data/backup file hash matched; launchers retained at 0.38.0. A real premature-promotion invocation was rejected without changing either launcher |
+| Actual reboot/sign-in | Windows boot time changed; the actual packaged app and its selected real model started after sign-in, retained interrupted output/reporting, and left the conversation unchanged without automatic replay; temporary tasks/processes cleaned up |
+| Production promotion | Both launchers and the owned notification shortcut now target 0.40.0; all 139 data/backup files verified, production state unchanged, older releases retained |
 | Visual review | Painted recovery and startup dialogs inspected; checkbox alignment, wrapping and recovery-note layout refined and fixture rechecked |
 
 The final backend run includes the cold-start and packaged-archive fixes. An
@@ -66,7 +70,14 @@ chat connection was discovered and approved in the isolated profile. The previou
 native process-control grant was correctly rejected after process replacement;
 ordinary chat used the existing bounded generation defaults. Neither an old
 control grant nor a source-machine environment approval was silently transferred.
-Actual Windows reboot/sign-in is the remaining release gate.
+Actual Windows reboot/sign-in passed. The first verifier run held promotion
+because PowerShell CIM timestamps use `/Date(epochMilliseconds)/`; the corrected
+strict parser handles that form and ISO timestamps, with three regression checks.
+The original failed receipt and script pin are retained beside the passing receipt.
+An inherited PowerShell module-path issue then held promotion before any launcher
+change; explicitly importing the current host's installed utility module resolved
+hash-command availability. Both holds preserved production. The guarded promoter
+then completed against the unchanged qualified archive and verified backup.
 
 ## Final archive identity
 
@@ -100,9 +111,9 @@ SHA-256: `148a34c460741ae2db11f77ddaf7d9af93e583d7d2ad2b6805795c31b5708bff`.
 
 1. **After sign-in, not pre-sign-in.** No headless Windows system service or native
    Linux service was added. The desktop/current-account contract is explicit.
-2. **No real reboot or power cut was performed.** The native test exercises the
-   clean-session marker transition and real task registration/process launch, not
-   an entire Windows boot. Deployment-specific acceptance remains necessary.
+2. **Real reboot/sign-in passed; power cut remains unqualified.** The packaged
+   journey qualifies the tested Windows/current-user/model setup. Repeat acceptance
+   on another deployment; it is not evidence of pre-sign-in operation.
 3. **No generic KV guarantee.** Native state remains restricted to existing
    qualified llama.cpp conditions. The portable fallback rebuilds from saved data.
 4. **No replay or external rollback.** Owner assertions record inspected evidence;
@@ -114,17 +125,16 @@ SHA-256: `148a34c460741ae2db11f77ddaf7d9af93e583d7d2ad2b6805795c31b5708bff`.
    native deployment, optimization and model modalities retain their individual
    support/evidence limits.
 7. **No production startup enabled by tests.** Every app/native fixture uses a
-   fresh isolated profile. Completed fixtures remove their temporary tasks; the
-   explicit reboot lab remains registered until its verification or cleanup. Production data,
-   launcher and recovery policy are not migrated or configured by this candidate.
-8. **Promotion still requires actual reboot proof.** The exact Windows unpacked
-   candidate and verified ZIP64 distribution are built. Production launchers remain
-   0.38.0 until crash, cold-runner and actual reboot/sign-in checks pass. No NSIS
-   installer qualification is implied by a verified ZIP distribution.
+   fresh isolated profile. All qualification tasks have been removed. Production
+   data and startup policy are unchanged; the launchers/notification shortcut were
+   separately promoted after acceptance.
+8. **ZIP64 distribution, not NSIS acceptance.** Every entry in the release ZIP is
+   verified. That does not qualify a separate NSIS installer or physical cross-PC
+   configured deployment.
 
 ## Local evidence and source control
 
-Raw `tests-full-final.log`, recovery/native/web result JSON, source/resource
+Raw `tests-final.log`, retained preboot logs, recovery/native/web result JSON, source/resource
 integrity JSON, packaged-smoke receipt and painted dialog images are retained in
 this local qualification directory. Native/application fixture profiles remain
 under `.cache`. They can include machine paths and private diagnostic state and
@@ -135,7 +145,7 @@ The older 0.39.0 unpromoted generated build was superseded for space only after
 verifying it stopped and preserving its archive/native files/configuration and
 receipt. Its archive hash is
 `876e329d63edccf17ea73f9a625ebf4ad8b04954724a42441418d91bd523f82c`.
-Production 0.38.0 and rollback 0.36.0 remain intact.
+Previous production 0.38.0 and rollback 0.36.0 remain intact.
 
 See [the implementation plan](../plans/2026-11-28-crash-recovery.md),
 [recovery/startup instructions](../RECOVERY_AND_STARTUP.md) and

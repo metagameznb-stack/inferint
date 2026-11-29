@@ -5,10 +5,10 @@ It connects to an inference server, keeps your conversations and sources togethe
 routes speech and images through suitable services, and helps you review, optimize
 and recover work.
 
-**Source candidate: 0.40.0. Existing local production release: 0.38.0.** This
+**Local production release: 0.40.0. Previous releases 0.38.0 and 0.36.0 are retained.** This
 repository contains source, tests and documentation. It does not include model
 weights, generated executables, installers, credentials or private conversations.
-The candidate does not update an existing installation merely by being committed.
+Committing source does not update an existing installation.
 See [release status](docs/EXECUTION_STATUS.md) and
 [qualification](docs/qualification-0.40.0/REPORT.md).
 

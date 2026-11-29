@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-28",
-  "currentPreview": "0.38.0",
+  "updated": "2026-11-29",
+  "currentPreview": "0.40.0",
   "source": {
     "file": "reference/universal_local_ai_harness_6_stage_spec.docx",
     "sha256": "e776b5fd9f96c26dd79d102c91d6cc3ddb7af55ff54cc9fd53e74bd102635195",
@@ -237,20 +237,20 @@
   },
   "release": {
     "sourceVersion": "0.40.0",
-    "lastDeployedVersion": "0.38.0",
-    "lastDeploymentEvidence": "qualification-0.38.0/deployment.json",
-    "candidateStatus": "recovery_and_user_session_supervision_local_verified_not_promoted",
+    "lastDeployedVersion": "0.40.0",
+    "lastDeploymentEvidence": "qualification-0.40.0/deployment.json",
+    "candidateStatus": "windows_crash_and_reboot_qualified_promoted",
     "plan": "plans/2026-11-27-release-convergence.md",
     "sourceRegression": {
-      "passed": 961,
-      "total": 961,
+      "passed": 964,
+      "total": 964,
       "evidence": "qualification-0.40.0/tests-final.log",
-      "scope": "Final backend suite includes cold-start admission and packaged archive hashing fixes. Actual recovery UI fixture, real native monitor/task checks, source/schema/resources, real packaged Chat/PDF/image/Coding/Optimize/Restore and packaged speech/vision pass. Real reboot/sign-in remains the promotion gate; pre-sign-in service, power-cut and Linux acceptance remain open."
+      "scope": "Full Windows backend suite including strict CIM/ISO timestamp checks. Actual packaged crashes and Windows reboot/sign-in verify app/model startup, retained interrupted output and no automatic replay. Package/resources/ZIP and all production backup bytes verified; launchers and notification shortcut promoted. Native confirmation automation, power cut, pre-sign-in service, Linux and broader server/model coverage retain their stated limits."
     },
-    "qualificationEvidence": "qualification-0.38.0/REPORT.md",
-    "distributionEvidence": "qualification-0.38.0/distribution.json",
+    "qualificationEvidence": "qualification-0.40.0/REPORT.md",
+    "distributionEvidence": "qualification-0.40.0/distribution.json",
     "additionalHarnessChecks": 7,
-    "previousRelease": "0.36.0",
+    "previousRelease": "0.38.0",
     "productionFirstLaunchPending": true,
     "candidateEvidence": "qualification-0.40.0/REPORT.md",
     "candidatePlan": "plans/2026-11-28-crash-recovery.md"
@@ -262,7 +262,7 @@
   },
   "recentFeature": {
     "id": "recovery.reporting_and_user_session_supervision",
-    "status": "implemented_candidate_windows_local_verified_not_promoted",
+    "status": "windows_crash_and_reboot_qualified_promoted",
     "evidence": "qualification-0.40.0/REPORT.md",
     "plan": "plans/2026-11-28-crash-recovery.md"
   },
@@ -272,7 +272,7 @@
     "startup": "opt_in_windows_current_user_after_sign_in",
     "relatedServer": "separately_pinned_managed_profile_fresh_resource_admission_and_free_port",
     "preSignInService": false,
-    "realRebootQualified": false,
+    "realRebootQualified": true,
     "nativeLinuxQualified": false,
     "productionSettingsChanged": false,
     "documentation": "DOCUMENTATION_MAP.md"

@@ -1,6 +1,6 @@
 # Feature reference and coverage
 
-This is the current feature map for the 0.40.0 source candidate. It separates
+This is the current feature map for the 0.40.0 release. It separates
 implemented behavior from limitations. Older release documents are historical
 delivery records; their introductory version numbers are not the current support
 matrix. Start with the [user guide](USER_GUIDE.md), then use the detailed links here.

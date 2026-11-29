@@ -1,3 +1,24 @@
+# Production update: 0.40.0
+
+2026-11-29: actual Windows reboot/sign-in acceptance passed. The native supervisor
+started the packaged app and selected real model; interrupted output and recovery
+reporting survived, with no automatic conversation replay. Temporary qualification
+tasks were removed. Both workspace launchers and the owned notification shortcut
+now target 0.40.0. All 139 production backup files match; production data is
+unchanged and 0.38.0 plus 0.36.0 remain available. First production app launch
+is pending. Full regression: **964/964**, no failures or skips. The exact ZIP64
+distribution verifies all 611 entries.
+
+The verifier needed strict Windows CIM timestamp parsing, and the promoter needed
+an explicit native utility-module import. Both initial holds preserved production;
+original failed receipts are retained. Native confirmation automation remains
+unverified; startup uses the current-user after-sign-in mechanism. Power-cut,
+pre-sign-in service, native Linux and broad server/model coverage are not implied.
+[Deployment record](qualification-0.40.0/DEPLOYMENT.md),
+[qualification and scope](qualification-0.40.0/REPORT.md).
+
+---
+
 # Recovery and availability candidate: 0.40.0
 
 2026-11-28: completed per-conversation restored/context/interrupted reporting,

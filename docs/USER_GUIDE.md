@@ -1,7 +1,7 @@
 # Inferint user guide
 
-This guide describes the 0.40.0 source candidate. A source version and an installed
-version can differ: the existing production launcher still selects 0.38.0. See
+This guide describes 0.40.0. The development PC's production launcher selects
+0.40.0 after actual Windows reboot/sign-in acceptance. Other installations can differ. See
 [release status](EXECUTION_STATUS.md) before expecting a new control in an older app.
 
 ## 1. What Inferint does
