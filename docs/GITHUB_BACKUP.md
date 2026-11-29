@@ -1,6 +1,9 @@
 # Private GitHub setup backups
 
-**0.42.0 source candidate. Installed production remains 0.40.0.** This feature
+**Current source candidate: 0.43.0. Installed production remains 0.40.0.** The
+0.42.0 backup flow is extended with master-prompt portability in 0.43.0. Tests
+were skipped for that extension; [its scope](MASTER_PROMPT.md) is not qualified by
+the earlier 0.42 results. This feature
 saves a small, versioned setup profile to a private GitHub repository and verifies
 the uploaded bytes. It is an incremental alternative to moving a full deployment
 archive. It does not yet recreate an installed environment on another PC.
@@ -30,6 +33,7 @@ alone is not a backup: the interface says **No backup has been uploaded yet**.
 | Data | Saved | Restored behavior |
 | --- | --- | --- |
 | Resource safety policy | Reserve fraction, RAM/GPU floors, observation age and growth allowance | Applied while Inferint is idle; platform safety floors remain enforced |
+| Master prompt | Active standing instructions and checksum, not local version history | Appended as a new active version while idle; existing local history retained |
 | Connection references, optional | Endpoint, server kind and model identifiers | New reference JSON file for review; connections are not created automatically |
 | Generation presets, optional | Recognized numeric generation overrides, such as temperature and output limit | New JSON file for review; live server settings are not changed |
 | Selected registered instruction-only skills | Name, description and instructions | New manifest and readable `SKILL.md` files; inactive until reviewed and imported |
@@ -44,7 +48,7 @@ rejected rather than exported. Unsupported generation fields are excluded.
 Conversations, attachments, memory databases, credentials, native KV state,
 permissions, server launch commands, machine approval records, model weights and
 installed applications are outside this snapshot type. Text inside a selected
-skill can contain private information: inspect the full preview before upload.
+skill or master prompt can contain private information: inspect the full preview before upload.
 Private-repository access grants access to this readable JSON; it is not a
 separately encrypted personal-state backup.
 
@@ -102,7 +106,7 @@ the repository might exist. Select it through the existing-repository option.
 4. Finish active chats, tool tasks and optimization. Select **Restore reviewed
    setup…**, then confirm. Cancel leaves resource settings unchanged.
 5. Inferint verifies and writes the recovered files into a new local folder,
-   applies the reviewed resource policy, saves the completion record and clears
+   applies the reviewed resource policy and master prompt when present, saves the completion record and clears
    cached resource assessments. Use **Open recovered files** to inspect the result.
 
 Recovery folders live under the Inferint data folder at
@@ -113,11 +117,17 @@ file has a recorded SHA-256 checksum. Paths are generated locally; snapshot text
 cannot choose paths or overwrite existing files. Linked recovery folders are
 rejected. No server is launched and no conversation or tool action is replayed.
 
-The interface distinguishes **resource settings applied** from **files saved for
+New format-2 snapshots include the active master prompt. This reader also accepts
+older format-1 snapshots, leaving current instructions unchanged. Version 0.42
+cannot read format 2. GitHub restore appends a prompt version; the full local
+history travels only in configured offline deployment. Recovery folders include
+`before-master-prompt.json` when restoring instructions.
+
+The interface distinguishes **settings applied** from **files saved for
 review**. It does not claim that inactive skills or reference files were activated.
 Reinspect hardware resources before using a recovered tuning preset on another PC.
 
-If local persistence fails, the previous in-memory policy is retained and the
+If local persistence fails, the previous in-memory policy and master prompt are retained and the
 restore is not marked complete. Recovered files may remain for inspection, along
 with `before-resource-policy.json`. A `.pending` folder indicates incomplete local
 file staging. A folder alone does not prove that resource settings were applied;

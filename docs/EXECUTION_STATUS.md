@@ -1,3 +1,19 @@
+# Editable master prompt: 0.43.0 source candidate
+
+2026-11-29: implemented a global standing-instruction editor, effective-base
+preview, version notes/history, rollback through a new version, and reset to
+built-in defaults. The central chat/coding/conversational-voice prompt path uses
+the active setting. Saved states record prompt identity; prompt changes invalidate
+native routes and context/resource assessment caches. GitHub snapshot format 2
+carries the active instructions; offline deployment carries the validated history.
+
+Tests and app walkthroughs were skipped at the owner's request. Syntax/source
+checks alone do not qualify behavior. The prior 989 passing checks belong to
+0.42.0. Production remains 0.40.0, with no installer promotion or reboot.
+[Guide](MASTER_PROMPT.md), [source-change record](qualification-0.43.0/REPORT.md).
+
+---
+
 # Private setup snapshots: 0.42.0 source candidate
 
 2026-11-29: added reviewed, append-only GitHub setup snapshots with exact remote

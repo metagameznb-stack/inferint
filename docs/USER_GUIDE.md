@@ -296,6 +296,13 @@ generation presets are saved as review files, with skills inactive. Model weight
 programs, conversations and credentials are excluded. This source feature is not
 yet in the installed 0.40.0 release. See [GitHub backups](GITHUB_BACKUP.md).
 
+The 0.43.0 source candidate adds **Master prompt…** in the sidebar. Write standing
+instructions, inspect **Effective base prompt**, then **Save new version**. To roll
+back, load a history entry into the editor and save it as a new version. Loading
+alone changes nothing. The active text travels in GitHub setup backups; configured
+offline deployment carries its history. Tests were skipped for this source change;
+it is not yet in the installed release. See [Master prompt](MASTER_PROMPT.md).
+
 ## 13. Find help and understand a failure
 
 Read the visible error before changing settings. Stop the affected operation,

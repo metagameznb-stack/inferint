@@ -6,6 +6,7 @@ const { normalizeBase } = require("../core.cjs");
 const { policy } = require("../optimization/constraints.cjs");
 const manifest = require("../capabilities/manifest.cjs");
 const settings = require("../../schemas/control-settings.json");
+const Master = require("../master-prompt.cjs");
 const MAX_BYTES = 512 * 1024;
 const ID =
   /^\d{8}T\d{9}Z-[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
@@ -66,7 +67,13 @@ function endpoint(value) {
   return normalizeBase(value);
 }
 function payload(value) {
-  object(value, ["resourcePolicy", "connections", "presets", "skills"]);
+  object(value, [
+    "resourcePolicy",
+    "connections",
+    "presets",
+    "skills",
+    "masterPrompt",
+  ]);
   const connections = array(value.connections, 128).map((c) => {
     object(c, ["base", "kind", "models"]);
     return {
@@ -102,6 +109,9 @@ function payload(value) {
     connections,
     presets,
     skills,
+    ...(Object.hasOwn(value, "masterPrompt")
+      ? { masterPrompt: Master.validatePortable(value.masterPrompt) }
+      : {}),
   };
 }
 function skillsAvailable(capabilities) {
@@ -144,6 +154,7 @@ function capture(store, capabilities, options) {
   });
   return payload({
     resourcePolicy: policy(store.state.resourcePolicy || {}),
+    masterPrompt: Master.portable(store.state.masterPrompt),
     connections: options.includeReferences
       ? (store.state.connections || []).map((c) => ({
           base: c.base,
@@ -177,7 +188,9 @@ function create(
 ) {
   const clean = payload(data);
   const result = {
-    schema: "inferint.setup-snapshot/1",
+    schema: Object.hasOwn(clean, "masterPrompt")
+      ? "inferint.setup-snapshot/2"
+      : "inferint.setup-snapshot/1",
     id:
       new Date(now).toISOString().replace(/[-:.]/g, "") +
       "-" +
@@ -202,7 +215,9 @@ function validate(value) {
     "sha256",
   ]);
   if (
-    value.schema !== "inferint.setup-snapshot/1" ||
+    !["inferint.setup-snapshot/1", "inferint.setup-snapshot/2"].includes(
+      value.schema,
+    ) ||
     !ID.test(value.id) ||
     !/^\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?$/.test(value.appVersion)
   )
@@ -215,6 +230,11 @@ function validate(value) {
   )
     throw Error("Invalid snapshot creation time");
   const clean = payload(value.payload);
+  if (
+    (value.schema === "inferint.setup-snapshot/2") !==
+    Object.hasOwn(clean, "masterPrompt")
+  )
+    throw Error("Master prompt does not match the snapshot format");
   if (value.sha256 !== hash(clean))
     throw Error("Setup snapshot checksum mismatch");
   return {

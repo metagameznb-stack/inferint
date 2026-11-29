@@ -123,8 +123,10 @@ No space selection means no retrieval. Reading a source is not permission to sav
 it. Different embedding configurations need compatible generations. Retrieval
 quality, scale and grounding remain workload-dependent. Retrieved documents are
 evidence and cannot grant tools or override host policy. A configurable versioned
-master-prompt/SOUL.md editor remains outside this increment; the base prompt is
-currently defined in `src/prompts.cjs`.
+master prompt is now editable in the **0.43.0 source candidate**, with history,
+rollback and deployment/backup portability. Built-in defaults remain underneath.
+This source increment is untested at the owner's request; production remains
+0.40.0. See [Master prompt](MASTER_PROMPT.md).
 
 Details: [memory](TOPIC_MEMORY.md), [semantic retrieval](TOPIC_MEMORY_SEMANTIC.md),
 [answer grounding](ANSWER_GROUNDING.md).

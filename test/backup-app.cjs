@@ -284,7 +284,7 @@ app
           assert.equal(uploads, 0);
           assert.ok(
             await js(
-              'document.querySelector("#backup-snapshots textarea").value.includes("inferint.setup-snapshot/1")',
+              'document.querySelector("#backup-snapshots textarea").value.includes("inferint.setup-snapshot/2")',
             ),
           );
           await js(

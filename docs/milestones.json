@@ -96,7 +96,7 @@
       ],
       "plan": "DEVELOPMENT_PLAN.md",
       "remainingGates": [
-        "Configurable versioned master prompt",
+        "Master prompt source integration acceptance (tests deferred by owner)",
         "Native KV beyond qualified llama.cpp conditions",
         "Cross-platform memory/restore qualification"
       ],
@@ -236,24 +236,25 @@
     "evidence": "MODULAR_DASHBOARD.md"
   },
   "release": {
-    "sourceVersion": "0.42.0",
+    "sourceVersion": "0.43.0",
     "lastDeployedVersion": "0.40.0",
     "lastDeploymentEvidence": "qualification-0.40.0/deployment.json",
-    "candidateStatus": "private_setup_snapshot_upload_restore_source_verified_not_promoted",
+    "candidateStatus": "editable_master_prompt_source_implemented_tests_skipped_not_promoted",
     "plan": "plans/2026-11-27-release-convergence.md",
     "sourceRegression": {
       "passed": 989,
       "total": 989,
       "evidence": "qualification-0.42.0/tests-final.log",
-      "scope": "Complete Windows backend regression passed with zero failures or skips (232.9 seconds), including 16 new snapshot tests. Focused backup/destination regression passed 25 checks. Actual source main/preload/renderer upload/list/restore and cancellation passed with simulated GitHub transport and native choices. Zero real user uploads; no installer qualification."
+      "scope": "Previous source baseline: 989 backend checks passed for 0.42.0. This does not qualify the 0.43.0 master-prompt changes; tests and app walkthroughs were skipped at the owner request.",
+      "sourceVersion": "0.42.0"
     },
     "qualificationEvidence": "qualification-0.40.0/REPORT.md",
     "distributionEvidence": "qualification-0.40.0/distribution.json",
     "additionalHarnessChecks": 7,
     "previousRelease": "0.38.0",
     "productionFirstLaunchPending": true,
-    "candidateEvidence": "qualification-0.42.0/REPORT.md",
-    "candidatePlan": "GITHUB_BACKUP.md"
+    "candidateEvidence": "qualification-0.43.0/REPORT.md",
+    "candidatePlan": "MASTER_PROMPT.md"
   },
   "completedTask": {
     "id": "S6.windows-release-convergence",
@@ -261,10 +262,10 @@
     "evidence": "qualification-0.36.0/REPORT.md"
   },
   "recentFeature": {
-    "id": "backup.private_setup_snapshots",
-    "status": "source_verified_not_promoted",
-    "evidence": "qualification-0.42.0/REPORT.md",
-    "plan": "GITHUB_BACKUP.md"
+    "id": "memory.editable_master_prompt",
+    "status": "source_implemented_tests_skipped_not_promoted",
+    "evidence": "qualification-0.43.0/REPORT.md",
+    "plan": "MASTER_PROMPT.md"
   },
   "recoveryAndAvailability": {
     "report": "restored_context_interrupted_and_authoritative_blockers",

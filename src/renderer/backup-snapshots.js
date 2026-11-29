@@ -33,7 +33,7 @@
       el("h3", "Setup backups"),
       el(
         "p",
-        "Save resource settings, connection references and selected instruction-only skills. Chats, attachments, memory, credentials, model weights and installed programs are excluded. Selected text is readable to anyone with access to this private repository.",
+        "Save resource settings, your active master prompt, connection references and selected instruction-only skills. Chats, attachments, memory, credentials, model weights and installed programs are excluded. Selected text is readable to anyone with access to this private repository.",
       ),
     );
     const status = el("p");
@@ -100,7 +100,8 @@
         el(
           "p",
           snapshot.name +
-            ": resource safety settings, " +
+            ": resource safety settings" +
+            (data.masterPrompt ? ", the active master prompt, " : ", ") +
             data.connections.length +
             " connection references, " +
             data.presets.length +
@@ -149,7 +150,9 @@
         : "No backup has been uploaded yet.";
       if (data.lastRestore)
         status.textContent +=
-          " Last restore: resource settings applied; " +
+          " Last restore: resource settings" +
+          (data.lastRestore.masterPromptApplied ? " and master prompt" : "") +
+          " applied; " +
           data.lastRestore.inactiveSkillsForReview +
           " inactive skills saved for review at " +
           date(data.lastRestore.restoredAt) +
@@ -270,6 +273,7 @@
               {
                 effects: review.effects,
                 currentResourcePolicy: review.beforePolicy,
+                currentMasterPrompt: review.beforeMasterPrompt,
                 snapshot: review.snapshot,
               },
               "Restore reviewed setup…",
@@ -281,7 +285,7 @@
                 preview.replaceChildren(
                   el(
                     "p",
-                    "Resource settings restored. Connection references, presets and skills were saved as review files. Skills remain inactive.",
+                    "Reviewed settings restored, including the master prompt when present. Connection references, presets and skills were saved as review files. Skills remain inactive.",
                   ),
                 );
                 selected = null;

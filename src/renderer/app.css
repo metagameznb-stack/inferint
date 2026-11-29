@@ -90,3 +90,5 @@ body[data-onboarding=true]>.sidebar,body[data-onboarding=true]>main{display:none
 .sidebar nav{min-height:120px;overflow-y:auto}.sidebar>#history{min-height:0}.backup-repository-controls{flex-shrink:0}.sidebar-bottom{flex-shrink:0;flex-wrap:wrap}
 
 #backup-snapshots{margin-top:24px;border-top:1px solid #536779;padding-top:12px}#backup-snapshots label{display:block}#backup-snapshots button{margin:6px 8px 6px 0;white-space:normal}#backup-snapshots textarea{width:100%;box-sizing:border-box;min-height:180px;resize:vertical;font-size:12px}#backup-snapshots fieldset{margin:12px 0;border:1px solid #536779}#backup-snapshots .backup-snapshot-row{padding:8px 0;border-bottom:1px solid #536779}
+
+.master-prompt-controls{padding:4px 0;flex-shrink:0}.master-prompt-controls button{width:100%;box-sizing:border-box;white-space:normal}#master-prompt-dialog label{display:block;margin:14px 0}#master-prompt-dialog textarea{display:block;width:100%;box-sizing:border-box;resize:vertical;font-size:13px;line-height:1.5}#master-prompt-dialog button{margin:6px 8px 6px 0;white-space:normal}#master-prompt-dialog details{margin:16px 0}#master-prompt-dialog [role=alert]{color:#ffbaad}

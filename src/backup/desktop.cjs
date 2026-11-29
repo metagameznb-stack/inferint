@@ -80,7 +80,7 @@ function register({
     if (
       !(await confirm(
         "Upload the reviewed setup to " + p.pin.destination.fullName + "?",
-        "This uploads resource settings, optional connection references and selected skill instructions as readable JSON in your private repository. It excludes credentials, conversations, files and model weights. GitHub access to this repository gives access to the selected text.",
+        "This uploads resource settings, the active master prompt, optional connection references and selected skill instructions as readable JSON in your private repository. It excludes credentials, conversations, files and model weights. GitHub access to this repository gives access to the selected text.",
         "Upload reviewed backup",
       ))
     )
@@ -123,7 +123,7 @@ function register({
     if (
       !(await confirm(
         "Restore the reviewed setup: " + p.snapshot.name + "?",
-        "Inferint must be idle. The reviewed resource safety policy will be applied. Connection references, generation presets and skills will be saved in a new folder for review. Servers are not launched, skills are not activated and credentials or permissions are not restored.",
+        "Inferint must be idle. The reviewed resource safety policy and, when present, master prompt will be applied. A restored master prompt becomes a new version with local history retained. Connection references, generation presets and skills will be saved in a new folder for review. Servers are not launched, skills are not activated and credentials or permissions are not restored.",
         "Restore reviewed setup",
       ))
     )

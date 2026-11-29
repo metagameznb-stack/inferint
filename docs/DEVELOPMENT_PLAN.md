@@ -1,5 +1,11 @@
 # Inferint development plan
 
+2026-11-29 source increment: the 0.43.0 candidate implements an editable global
+master prompt with history, rollback and backup/deployment portability. Tests
+were skipped at the owner's request; production remains 0.40.0. This supersedes
+the older statements below that the configurable prompt is unimplemented, without
+claiming acceptance. See [the guide](MASTER_PROMPT.md).
+
 2026-11-28 current status: production is **0.38.0**, with configured deployment
 and native backend reproduction within the [documented coverage](CONFIGURED_DEPLOYMENT.md).
 The **0.40.0 candidate** completes recovery reporting/reconciliation and adds

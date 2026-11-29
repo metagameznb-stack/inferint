@@ -6,6 +6,7 @@ const Profile = require("./profile.cjs");
 const { GitHubTransport } = require("./github-transport.cjs");
 const IO = require("../deployment/io.cjs");
 const { policy } = require("../optimization/constraints.cjs");
+const Master = require("../master-prompt.cjs");
 const UUID =
   /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 class Snapshots {
@@ -247,15 +248,40 @@ class Snapshots {
         result = await this.transport.read(pin.destination, entry);
       this.check(pin);
       const beforePolicy = policy(this.store.state.resourcePolicy || {});
-      const token = this.ticket("restore", { pin, ...result, beforePolicy });
+      const beforePrompt = JSON.stringify(this.store.state.masterPrompt);
+      const nextPrompt = result.snapshot.payload.masterPrompt
+        ? Master.append(
+            this.store.state.masterPrompt,
+            {
+              text: result.snapshot.payload.masterPrompt.text,
+              note: "Restored from GitHub setup backup",
+            },
+            this.now(),
+          )
+        : null;
+      const token = this.ticket("restore", {
+        pin,
+        ...result,
+        beforePolicy,
+        beforePrompt,
+        nextPrompt,
+      });
       return {
         token,
         snapshot: result.snapshot,
         beforePolicy,
+        beforeMasterPrompt: Master.portable(this.store.state.masterPrompt),
         repository: pin.destination.fullName,
         effects: [
           "Apply the resource safety policy shown below while Inferint is idle.",
           "Save connection references, generation presets and instruction-only skills in a new recovery folder for review. They are not connected or activated.",
+          ...(nextPrompt
+            ? [
+                "Restore the reviewed standing instructions as a new master prompt version; retain local history.",
+              ]
+            : [
+                "This older snapshot has no master prompt; current standing instructions remain active.",
+              ]),
         ],
       };
     });
@@ -264,6 +290,11 @@ class Snapshots {
     return this.operation(async () => {
       const p = this.review(token, "restore");
       this.idle();
+      if (
+        p.nextPrompt &&
+        p.beforePrompt !== JSON.stringify(this.store.state.masterPrompt)
+      )
+        throw Error("Standing instructions changed. Review restore again.");
       if (
         Profile.hash(policy(this.store.state.resourcePolicy || {})) !==
         Profile.hash(p.beforePolicy)
@@ -309,6 +340,11 @@ class Snapshots {
         data = snapshot.payload;
       write("snapshot.json", p.bytes);
       write("before-resource-policy.json", p.beforePolicy);
+      if (p.nextPrompt)
+        write(
+          "before-master-prompt.json",
+          this.store.state.masterPrompt || null,
+        );
       write("connection-references.json", data.connections);
       write("generation-presets.json", data.presets);
       for (const skill of data.skills) {
@@ -327,13 +363,15 @@ class Snapshots {
       }
       write(
         "README.txt",
-        "Recovered Inferint setup\n\nOnly the resource safety policy is applied to Inferint. Skills, generation presets and connection references are review files. No server is started, no credential or permission is restored, and no skill is activated. Review these files before importing or using them.\n\nThe before-resource-policy.json file records the previous policy. A folder alone does not prove the policy was applied: check Backup repository > last restore.\n",
+        "Recovered Inferint setup\n\nThe resource safety policy and, when present, the reviewed master prompt are applied to Inferint. Skills, generation presets and connection references are review files. No server is started, no credential or permission is restored, and no skill is activated. Review these files before importing or using them.\n\nThe before-resource-policy.json and optional before-master-prompt.json files record the previous settings. A folder alone does not prove settings were applied: check Backup and restore > last restore.\n",
       );
       const report = {
         id,
         snapshotId: snapshot.id,
         restoredAt: new Date(this.now()).toISOString(),
         resourcePolicy: data.resourcePolicy,
+        masterPromptApplied: !!p.nextPrompt,
+        masterPromptVersion: p.nextPrompt?.activeVersion || null,
         connectionsForReview: data.connections.length,
         presetsForReview: data.presets.length,
         inactiveSkillsForReview: data.skills.length,
@@ -342,19 +380,29 @@ class Snapshots {
       this.check(p.pin);
       this.idle();
       if (
+        p.nextPrompt &&
+        p.beforePrompt !== JSON.stringify(this.store.state.masterPrompt)
+      )
+        throw Error(
+          "Standing instructions changed during restore. Review again.",
+        );
+      if (
         Profile.hash(policy(this.store.state.resourcePolicy || {})) !==
         Profile.hash(p.beforePolicy)
       )
         throw Error("Resource settings changed during restore. Review again.");
       fs.renameSync(stage, target);
       const previousPolicy = this.store.state.resourcePolicy;
+      const previousPrompt = this.store.state.masterPrompt;
       this.store.state.resourcePolicy = data.resourcePolicy;
+      if (p.nextPrompt) this.store.state.masterPrompt = p.nextPrompt;
       try {
         this.write({ lastRestore: { ...report, files } });
       } catch (error) {
         this.store.state.resourcePolicy = previousPolicy;
+        this.store.state.masterPrompt = previousPrompt;
         throw Error(
-          "Recovered files were retained, but resource settings were not applied: " +
+          "Recovered files were retained, but settings were not applied: " +
             error.message,
         );
       }
