@@ -92,7 +92,7 @@ async function renderHealth(){
 
 
 
-function renderProfiles(){const select=$('profile-kind');for(const kind of state.runnerAdapterChoices||[])if(![...select.options].some(o=>o.value===kind)){const option=document.createElement('option');option.value=kind;option.textContent=kind+(kind==='openai-compatible'?' (compatible server / custom launch)':['mlx-lm','lmdeploy'].includes(kind)?' (declared launch adapter)':'');select.append(option);}$('profile-list').replaceChildren(...state.profiles.map(p=>{const n=el('article','card');n.append(el('h3',null,p.name),el('small',null,p.command),el('pre',null,JSON.stringify(p.args,null,2)),el('span','tag',p.recover?'Crash recovery enabled':'Manual recovery'));const row=el('div','profile-actions');for(const a of ['start','restart','stop']){const b=el('button',null,a[0].toUpperCase()+a.slice(1));b.onclick=()=>action('runner',{id:p.id,action:a}).catch(()=>{});row.append(b);}const settingsButton=el('button',null,'Settings & safe restart');settingsButton.onclick=()=>openRunnerSettings(p.id);row.append(settingsButton);n.append(row);return n;}));renderTransactionHistory();}
+function renderProfiles(){const select=$('profile-kind');for(const kind of state.runnerAdapterChoices||[])if(![...select.options].some(o=>o.value===kind)){const option=document.createElement('option');option.value=kind;option.textContent=kind+(kind==='openai-compatible'?' (compatible server / custom launch)':['mlx-lm','lmdeploy'].includes(kind)?' (declared launch adapter)':'');select.append(option);}$('profile-list').replaceChildren(...state.profiles.map(p=>{const n=el('article','card');n.append(el('h3',null,p.name),el('small',null,p.command),el('pre',null,JSON.stringify(p.args,null,2)),el('span','tag',p.recover?'Crash recovery enabled':'Manual recovery'));const row=el('div','profile-actions');for(const a of ['start','restart','stop']){const b=el('button',null,a[0].toUpperCase()+a.slice(1));b.onclick=()=>runProfile(p,a);row.append(b);}const settingsButton=el('button',null,'Settings & safe restart');settingsButton.hidden=!!runnerSetupDialog;settingsButton.onclick=()=>openRunnerSettings(p.id);row.append(settingsButton);n.append(row);return n;}));renderTransactionHistory();}
 
 function renderLogs(){$('log-list').replaceChildren(...state.logs.slice().reverse().map(l=>{const n=el('div','log-row');n.append(el('time',null,new Date(l.time).toLocaleString()),el('strong',null,l.action),el('span',null,JSON.stringify(l.detail)));return n;}));}
 
@@ -156,11 +156,51 @@ for(const name of ['files','web'])$('toggle-'+name).onclick=async()=>{const b=$(
 
 $('pick-runner').onclick=async()=>{try{const p=await action('pick-executable');if(p)$('profile-command').value=p;}catch{}};
 
-$('profile-form').onsubmit=async e=>{e.preventDefault();try{const args=JSON.parse($('profile-args').value||'[]'),environment=JSON.parse($('profile-environment').value||'{}');await action('save-profile',{name:$('profile-name').value,command:$('profile-command').value,base:$('profile-base').value,runnerKind:$('profile-kind').value,args,environment,recover:$('profile-recover').checked});$('profile-form').reset();notice('Launch profile saved. It will run only when you click Start.');}catch(e){notice(e.message);}};
+let runnerSetupDialog=null,runnerSetupBusy=false;
+function runnerSetupNotice(message){if(runnerSetupDialog)runnerSetupDialog.querySelector('[role=status]').textContent=message;else notice(message);}
+async function runProfile(profile,actionName){
+ try{
+  const result=await action('runner',{id:profile.id,action:actionName});
+  if(result?.cancelled){runnerSetupNotice('Start cancelled. Your saved setup is retained.');return;}
+  if(result?.started&&!state.environment?.approved){
+   automaticDiscoveryPort=Number(new URL(profile.base).port);discoveryHasCandidates=false;
+   runnerSetupDialog?.close();
+   await discoverEnvironment(automaticDiscoveryPort);
+  }
+ }catch(e){runnerSetupNotice(e.message);}
+}
+// Reuse the same profile editor and Start operation from ordinary first-run setup.
+// Moving these nodes preserves one form and one source of launch authority.
+async function setupRunner(){
+ if(runnerSetupBusy||runnerSetupDialog)return;runnerSetupBusy=true;
+ try{
+  const command=await action('pick-executable');if(!command)return;
+  const name=command.split(/[\\/]/).at(-1).replace(/\.exe$/i,''),cpp=/^llama[-_]?server$/i.test(name),ollama=/^ollama$/i.test(name);
+  const dialog=el('dialog','session-dialog'),close=el('button',null,'Close'),status=el('p');status.setAttribute('role','status');dialog.id='runner-setup-dialog';
+  dialog.append(el('h2',null,'Set up your inference server'),el('p',null,'Review the executable, endpoint and launch arguments. Some servers need a model or configuration file. The endpoint must match the server’s launch settings. Save the setup, then choose Start to review launching it.'),close,status);
+  runnerSetupDialog=dialog;document.body.append(dialog);
+  const nodes=[$('profile-list'),$('profile-form')],anchors=nodes.map(n=>{const a=document.createComment('runner setup home');n.before(a);return a;});
+  nodes.forEach(n=>dialog.append(n));
+  const model=el('button',null,'Choose GGUF model…');model.type='button';
+  const updateModel=()=>{model.hidden=$('profile-kind').value!=='llama.cpp';};
+  const previousChange=$('profile-kind').onchange;$('profile-kind').onchange=updateModel;
+  dialog.insertBefore(model,$('profile-form'));
+  model.onclick=async()=>{try{const file=await action('pick-runner-model');if(!file)return;let args=JSON.parse($('profile-args').value||'[]');if(!Array.isArray(args)||args.some(x=>typeof x!=='string'))throw Error('Launch arguments must be a list of strings');const next=[];for(let i=0;i<args.length;i++){if(['--model','-m'].includes(args[i])){i++;continue;}if(!args[i].startsWith('--model='))next.push(args[i]);}$('profile-args').value=JSON.stringify(['--model',file,...next],null,2);}catch(e){runnerSetupNotice(e.message);}};
+  $('profile-form').reset();$('profile-command').value=command;$('profile-name').value=name;
+  $('profile-kind').value=cpp?'llama.cpp':ollama?'ollama':'auto';
+  $('profile-base').value=ollama?'http://127.0.0.1:11434':'http://127.0.0.1:8080';
+  $('profile-args').value=JSON.stringify(cpp?['--host','127.0.0.1','--port','8080','--ctx-size','2048']:ollama?['serve']:[],null,2);
+  $('profile-environment').value=JSON.stringify(ollama?{OLLAMA_HOST:'127.0.0.1:11434'}:{},null,2);updateModel();
+  dialog.addEventListener('close',()=>{nodes.forEach((n,i)=>anchors[i].replaceWith(n));$('profile-kind').onchange=previousChange;runnerSetupDialog=null;dialog.remove();renderProfiles();});
+  close.onclick=()=>dialog.close();renderProfiles();dialog.showModal();
+ }catch(e){$('discovery-state').textContent=e.message;}finally{runnerSetupBusy=false;}
+}
+$('setup-runner').onclick=setupRunner;
+$('profile-form').onsubmit=async e=>{e.preventDefault();try{const args=JSON.parse($('profile-args').value||'[]'),environment=JSON.parse($('profile-environment').value||'{}');await action('save-profile',{name:$('profile-name').value,command:$('profile-command').value,base:$('profile-base').value,runnerKind:$('profile-kind').value,args,environment,recover:$('profile-recover').checked});$('profile-form').reset();state=await action('bootstrap');render();runnerSetupNotice('Launch profile saved. Choose Start above when ready.');}catch(e){runnerSetupNotice(e.message);}};
 
 let frame=null;api.onEvent(event=>{if(event.type==='task-attention-open'){openTaskAttention(event.data).catch(e=>notice(e.message));return;}if(event.type==='state'){state=event.data;const c=chat();if(c&&!state.busyChatIds?.includes(c.id)){working=false;$('stop').hidden=true;}render();}if(event.type==='environment'){state.environment=event.data;applyEnvironmentLayout();renderEnvironmentStatus();renderSelectors();if(view==='health')renderHealth();}if(event.type==='delta'){const c=state.chats.find(c=>c.id===event.data.chatId),m=c?.messages.find(m=>m.id===event.data.id);if(m){if(event.data.text)m.content+=event.data.text;if(event.data.reasoning)m.reasoning=(m.reasoning||'')+event.data.reasoning;}if(!frame)frame=requestAnimationFrame(()=>{frame=null;renderMessages();});}if(event.type==='error'){working=false;$('stop').hidden=true;notice(event.data.message);renderSelectors();}if(event.type==='logs'){state.logs=event.data;if(view==='logs')renderLogs();}if(event.type==='settings-progress'){showSettingsStage(event.data);renderTransactionHistory();}if(event.type==='progress'){if(view==='health')contextPanel.refresh();$('compression').hidden=false;$('progress-label').textContent=event.data.label;$('progress').value=event.data.percent;}});
 
-action('bootstrap').then(s=>{state=s;chatId=s.chats[0]?.id||null;connectionId=chat()?.connectionId||s.connections[0]?.id||null;render();}).catch(()=>{});
+action('bootstrap').then(s=>{state=s;chatId=s.chats[0]?.id||null;connectionId=chat()?.connectionId||s.connections[0]?.id||null;render();if(!s.environment?.approved)discoverEnvironment();}).catch(()=>{});
 
 
 
@@ -186,15 +226,19 @@ function renderTransactionHistory(){const rows=state.transactions||[];const box=
 
 
 
-let discoveryReview=false,discoveryBusy=false;
+let discoveryReview=false,discoveryBusy=false,discoveryHasCandidates=false,automaticDiscoveryPort;
 
 function applyEnvironmentLayout(){const approved=!!state.environment?.approved;const remotePending=(state.capabilities||[]).some(c=>c.pendingCall?.status==='needs_review')||(state.executionOwnership||[]).some(item=>!item.running)||!!state.capabilityRuntime?.recovery?.blocked||!!state.capabilityRuntime?.queues?.attention?.length||!!state.capabilityRuntime?.web?.jobs?.some(j=>j.pending.length||j.resumeReady);const onboarding=(!approved&&!state.taskAttention?.length&&!remotePending)||discoveryReview;document.body.dataset.onboarding=String(onboarding);$('onboarding').hidden=!onboarding;$('cancel-discovery').hidden=!approved;for(const n of document.querySelectorAll('nav button[data-view]'))n.hidden=!state.advancedMode&&!['chat','servers','health','coding','web','memory','speech','vision','cowork'].includes(n.dataset.view);$('advanced-toggle').textContent=state.advancedMode?'Hide advanced preview features':'Show advanced preview features';$('new-chat').hidden=!approved;if(!state.advancedMode&&!['chat','servers','health','coding','web','memory','speech','vision','cowork'].includes(view))setView('chat');}
 
 function renderEnvironmentStatus(){const env=state.environment,stage=env?.connectionState||'unapproved';$('connection-status').textContent=stage==='connected'?'Environment connected':stage==='needs-review'?'Model changed — confirm environment':stage==='offline'?'Model server offline':'No environment approved';$('connection-status').classList.toggle('offline',['offline','needs-review'].includes(stage));}
 
-async function discoverEnvironment(port){if(discoveryBusy)return;discoveryBusy=true;$('discover-environment').disabled=true;$('discovery-results').replaceChildren();$('discovery-state').textContent='Inspecting local endpoints and hardware…';try{const result=await action('discover',port===undefined?{}:{port});showDiscoveryResults(result);}catch(e){$('discovery-state').textContent=e.message;$('port-form').hidden=false;}finally{discoveryBusy=false;$('discover-environment').disabled=false;}}
+async function discoverEnvironment(port){if(discoveryBusy)return;automaticDiscoveryPort=port;discoveryBusy=true;$('discover-environment').disabled=true;$('discovery-results').replaceChildren();$('discovery-state').textContent='Looking for running inference servers and inspecting hardware…';try{const result=await action('discover',port===undefined?{}:{port});showDiscoveryResults(result);}catch(e){$('discovery-state').textContent=e.message;$('port-form').hidden=false;}finally{discoveryBusy=false;$('discover-environment').disabled=false;}}
 
-function showDiscoveryResults(result){$('discovery-state').textContent=result.candidates.length?'Review the evidence, then confirm one environment.':'Failed to find model';$('port-form').hidden=!!result.candidates.length;$('discovery-results').replaceChildren();for(const c of result.candidates){const card=el('article','card');card.append(el('h3',null,c.runner.kind+' · '+c.endpoint.base),el('p',null,'Model: '+c.runner.models.map(m=>m.id).join(', ')));const availability=c.process.arguments.value===null?'Process metadata is unavailable. You can connect read-only; launch flags will remain unknown.':'Process launch metadata captured; credentials redacted.';card.append(el('p','muted',availability));const detail=el('details');detail.append(el('summary',null,'Review captured process, configuration, hardware and sources'),el('pre',null,JSON.stringify({runner:c.runner,process:c.process,configuration:c.configuration,hardware:c.hardware,verification:c.verification,management:c.management},null,2)));card.append(detail);const approve=el('button','primary','Confirm this environment');approve.onclick=async()=>{approve.disabled=true;try{const environment=await action('approve-environment',c.id);state=await action('bootstrap');state.environment=environment;discoveryReview=false;const connection=state.connections.find(x=>x.base===environment.approved.endpoint.base);connectionId=connection?.id;chatId=state.chats.find(x=>x.connectionId===connectionId)?.id||null;render();setView('chat');notice('Read-only environment approved. Inferint has not been granted process control.');}catch(e){$('discovery-state').textContent=e.message;}finally{approve.disabled=false;}};card.append(approve);$('discovery-results').append(card);}}
+function showDiscoveryResults(result){discoveryHasCandidates=result.candidates.some(c=>c.runner.models.length);$('discovery-state').textContent=(result.candidates.length?'Server detected. Review and confirm the environment.':'No running inference server found yet. Choose its executable below or check a specific port. We will check again automatically.')+(result.limited?' Some listening endpoints were outside this bounded check; enter a port to check one directly.':'');$('port-form').hidden=!!result.candidates.length;$('discovery-results').replaceChildren();for(const c of result.candidates){const card=el('article','card');card.append(el('h3',null,c.runner.kind+' · '+c.endpoint.base),el('p',null,c.runner.models.length?'Model: '+c.runner.models.map(m=>m.id).join(', '):'Server found; no model is listed yet. Load or select a model in the server, then Inferint will check again.'));const availability=c.process.arguments.value===null?'Process metadata is unavailable. You can connect read-only; launch flags will remain unknown.':'Process launch metadata captured; credentials redacted.';card.append(el('p','muted',availability));const detail=el('details');detail.append(el('summary',null,'Review captured process, configuration, hardware and sources'),el('pre',null,JSON.stringify({runner:c.runner,process:c.process,configuration:c.configuration,hardware:c.hardware,verification:c.verification,management:c.management},null,2)));card.append(detail);const approve=el('button','primary','Confirm this environment');approve.disabled=!c.runner.models.length;approve.onclick=async()=>{approve.disabled=true;try{const environment=await action('approve-environment',c.id);state=await action('bootstrap');state.environment=environment;discoveryReview=false;const connection=state.connections.find(x=>x.base===environment.approved.endpoint.base);connectionId=connection?.id;chatId=state.chats.find(x=>x.connectionId===connectionId)?.id||null;render();setView('chat');notice('Read-only environment approved. Inferint has not been granted process control.');}catch(e){$('discovery-state').textContent=e.message;}finally{approve.disabled=false;}};card.append(approve);$('discovery-results').append(card);}}
+
+// Retry only while first-run setup is waiting. Preserve candidates during review
+// and leave an approved environment and its conversations on their chosen server.
+setInterval(()=>{if(!document.hidden&&!state.environment?.approved&&!discoveryBusy&&!discoveryHasCandidates&&!runnerSetupBusy&&!runnerSetupDialog)discoverEnvironment(automaticDiscoveryPort);},15000);
 
 $('discover-environment').onclick=()=>discoverEnvironment();$('port-form').onsubmit=e=>{e.preventDefault();discoverEnvironment(Number($('runner-port').value));};$('cancel-discovery').onclick=()=>{discoveryReview=false;applyEnvironmentLayout();};$('advanced-toggle').onclick=async()=>{try{await action('advanced-mode',!state.advancedMode);}catch{}};
 

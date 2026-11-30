@@ -1458,6 +1458,7 @@ function validateProfile(p) {
     (process.platform === 'win32' && path.extname(p.command).toLowerCase() !== '.exe')
   )
     throw new Error('Choose an existing trusted runner executable.');
+  if(!fs.statSync(p.command).isFile())throw Error('Runner executable must be a file');
   if(process.platform !== 'win32'){if(!fs.statSync(p.command).isFile())throw Error('Runner executable must be a file');fs.accessSync(p.command,fs.constants.X_OK);}
   if (
     !Array.isArray(p.args) ||
@@ -4129,6 +4130,13 @@ async function main() {
     });
     return r.filePaths[0] || null;
   });
+  handle('pick-runner-model', async () => {
+    const r = await dialog.showOpenDialog(win, {
+      title: 'Choose a local GGUF model for llama.cpp', properties: ['openFile'],
+      filters: [{ name: 'GGUF model', extensions: ['gguf'] }],
+    });
+    return r.filePaths[0] || null;
+  });
   handle('save-profile', async (p) => {
     let valid = validateProfile(p);
     if (restarting.has(valid.id))
@@ -4176,7 +4184,7 @@ async function main() {
         JSON.stringify(p.args) +
         '\nInferint will manage only this launched process tree.',
     });
-    if (confirm.response !== 1) return;
+    if (confirm.response !== 1) return {cancelled:true};
     await resourcePlanner.evaluateProfile(
       p,
       store.state.connections.find((c) => c.base === p.base) || {},
@@ -4190,6 +4198,7 @@ async function main() {
     if (!await require('./deployment/providers.cjs').portFree(Number(new URL(p.base).port)))
       throw Error('Runner endpoint is occupied; inspect its owner before launching');
     spawnRunner(p);
+    return {started:true};
   });
   handle('open-data', () => shell.openPath(store.root));
   handle('save-transcript', async (id) => {

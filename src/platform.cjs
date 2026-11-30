@@ -7,6 +7,26 @@ function redactArgs(argv){const result=[];let hide=false;for(const arg of argv){
 function parseWindowsArgs(commandLine){const args=[];let i=0;while(i<commandLine.length){while(/\s/.test(commandLine[i]||'')&&i<commandLine.length)i++;if(i>=commandLine.length)break;let value='',quoted=false;while(i<commandLine.length){if(!quoted&&/\s/.test(commandLine[i]))break;let slashes=0;while(commandLine[i]==='\\'){slashes++;i++;}if(commandLine[i]==='"'){value+='\\'.repeat(Math.floor(slashes/2));if(slashes%2)value+='"';else if(quoted&&commandLine[i+1]==='"'){value+='"';i++;}else quoted=!quoted;i++;}else{value+='\\'.repeat(slashes);if(i<commandLine.length)value+=commandLine[i++];}}args.push(value);while(i<commandLine.length&&/\s/.test(commandLine[i]))i++;}return args;}
 function parseNetstat(text,port){return [...new Set(text.split(/\r?\n/).map(l=>l.trim().split(/\s+/)).filter(a=>a[0]==='TCP'&&a[3]==='LISTENING'&&Number(a[1].split(':').at(-1))===port).map(a=>Number(a[4])).filter(Number.isInteger))];}
 function parseProcNet(text,port){return text.split('\n').slice(1).map(l=>l.trim().split(/\s+/)).filter(a=>a.length>9&&a[3]==='0A'&&parseInt(a[1].split(':')[1],16)===port).map(a=>a[9]);}
+// Enumerate existing local listeners rather than scanning the network or all ports.
+function listeningEndpoint(address,port){
+ if(!Number.isInteger(port)||port<1||port>65535)return null;
+ const host=['0.0.0.0','127.0.0.1','00000000','0100007F'].includes(address)?'127.0.0.1':['::','::1','00000000000000000000000000000000','00000000000000000000000001000000'].includes(address)?'::1':null;
+ return host?{host,port}:null;
+}
+function parseListeningEndpoints(text,format){
+ const found=new Map();
+ for(const line of text.split(/\r?\n/)){
+  const cells=line.trim().split(/\s+/);let endpoint;
+  if(format==='netstat'&&cells[0]==='TCP'&&cells[3]==='LISTENING'){
+   const match=/^(?:\[([^\]]+)\]|([^:]+)):(\d+)$/.exec(cells[1]);
+   if(match)endpoint=listeningEndpoint(match[1]||match[2],Number(match[3]));
+  }else if(format==='proc'&&cells[3]==='0A'){
+   const [address,port]=cells[1].split(':');endpoint=listeningEndpoint(address,parseInt(port,16));
+  }
+  if(endpoint)found.set(endpoint.host+':'+endpoint.port,endpoint);
+ }
+ return [...found.values()];
+}
 function csvRow(text){const cells=[];let cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){cells.push(cell.trim());cell='';}else cell+=c;}cells.push(cell.trim());return cells;}
 function number(s){const n=Number(s);return s!==''&&Number.isFinite(n)?n:null;}
 function parseNvidia(text){return text.trim().split(/\r?\n/).filter(Boolean).map(line=>{const a=csvRow(line);const mib=s=>number(s)==null?null:number(s)*1024**2;return {id:'nvidia:'+a[0],vendor:'NVIDIA',name:evidence(a[1]||null,'nvidia-smi'),memoryTotalBytes:evidence(mib(a[2]),'nvidia-smi dedicated GPU memory'),memoryUsedBytes:evidence(mib(a[3]),'nvidia-smi'),utilizationPercent:evidence(number(a[4]),'nvidia-smi'),temperatureC:evidence(number(a[5]),'nvidia-smi'),driver:evidence(a[6]||null,'nvidia-smi')};});}
@@ -14,6 +34,14 @@ function unavailableProcess(reason){return {pid:evidence(null,'OS listening sock
 class PlatformAdapter{
  constructor({platform=process.platform,exec=run,files=fs,host=os}={}){this.platform=platform;this.exec=exec;this.files=files;this.host=host;this.previousCPU=null;this.staticInventory=null;}
  powershell(script){const exe=path.win32.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe');return this.exec(exe,['-NoProfile','-NonInteractive','-Command',"[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new(); "+script]);}
+ async listeningEndpoints(){
+  if(this.platform==='win32')return parseListeningEndpoints(await this.exec('netstat.exe',['-ano','-p','tcp']),'netstat');
+  if(this.platform==='linux'){
+   const endpoints=[];for(const file of ['/proc/net/tcp','/proc/net/tcp6'])try{endpoints.push(...parseListeningEndpoints(await this.files.readFile(file,'utf8'),'proc'));}catch{}
+   return endpoints;
+  }
+  return [];
+ }
  async processAt(port){try{if(this.platform==='win32'){const rows=parseNetstat(await this.exec('netstat.exe',['-ano','-p','tcp']),port);if(rows.length!==1)return unavailableProcess(rows.length?'Multiple listening PIDs; ownership ambiguous':'No accessible listening PID');const pid=rows[0];try{const raw=await this.powershell(`Get-CimInstance Win32_Process -Filter "ProcessId = ${pid}" | Select-Object ProcessId,ExecutablePath,CommandLine,ParentProcessId,CreationDate | ConvertTo-Json -Compress`);const p=JSON.parse(raw);return {pid:evidence(pid,'netstat listening socket'),parentPid:evidence(p.ParentProcessId??null,'Win32_Process'),startedAt:evidence(p.CreationDate??null,'Win32_Process.CreationDate'),executable:evidence(p.ExecutablePath||null,'Win32_Process',p.ExecutablePath?null:'Executable path not accessible'),arguments:evidence(p.CommandLine?redactArgs(parseWindowsArgs(p.CommandLine).slice(1)):null,'Win32_Process command line',p.CommandLine?null:'Command line not accessible'),commandLineRedacted:true};}catch(e){const result=unavailableProcess('Process metadata unavailable: '+e.message.slice(0,160));result.pid=evidence(pid,'netstat listening socket');return result;}}
  if(this.platform==='linux'){const inodes=new Set();for(const f of ['/proc/net/tcp','/proc/net/tcp6'])try{for(const inode of parseProcNet(await this.files.readFile(f,'utf8'),port))inodes.add(inode);}catch{}if(!inodes.size)return unavailableProcess('No accessible listening socket in /proc');const matches=[];for(const name of await this.files.readdir('/proc')){if(!/^\d+$/.test(name))continue;try{for(const fd of await this.files.readdir('/proc/'+name+'/fd')){const link=await this.files.readlink('/proc/'+name+'/fd/'+fd);if(inodes.has(/^socket:\[(\d+)\]$/.exec(link)?.[1])){matches.push(Number(name));break;}}}catch{}}
  if(matches.length!==1)return unavailableProcess(matches.length?'Multiple matching process owners':'Process socket ownership is not accessible to this user');const pid=matches[0];let executable=null,args=null;try{executable=await this.files.readlink('/proc/'+pid+'/exe');}catch{}try{const parts=(await this.files.readFile('/proc/'+pid+'/cmdline','utf8')).split('\0');if(parts.at(-1)==='')parts.pop();args=redactArgs(parts.slice(1));}catch{}return {pid:evidence(pid,'/proc socket inode → process fd'),executable:evidence(executable,'/proc/pid/exe',executable?null:'Permission denied or process exited'),arguments:evidence(args,'/proc/pid/cmdline',args?null:'Permission denied or process exited'),commandLineRedacted:true};}
@@ -28,4 +56,4 @@ class PlatformAdapter{
  async inventory({refresh=false}={}){if(this.staticInventory&&!refresh)return this.staticInventory;const cpus=this.host.cpus();let avx2=null;if(this.platform==='linux')try{avx2=/\bavx2\b/.test(await this.files.readFile('/proc/cpuinfo','utf8'));}catch{}this.staticInventory={platform:this.platform,release:this.host.release(),arch:this.host.arch(),cpu:evidence(cpus[0]?.model??null,'OS CPU inventory'),logicalCPUs:evidence(cpus.length,'OS CPU inventory'),ramTotalBytes:evidence(this.host.totalmem(),'OS memory inventory'),avx2:evidence(avx2,'OS CPU feature inventory',avx2==null?'Feature not independently detected':null),gpus:await (async()=>{const gpus=await this.gpuReadings(),architectures=await this.gpuArchitectures();return gpus.map(g=>({...g,computeCapability:architectures[g.id]||evidence(null,'nvidia-smi compute_cap','GPU architecture unavailable')}));})(),at:now(),privilege:'Current user only; no elevation requested'};return this.staticInventory;}
  async sample(){const cpus=this.host.cpus(),total=cpus.reduce((n,c)=>n+Object.values(c.times).reduce((a,b)=>a+b,0),0),idle=cpus.reduce((n,c)=>n+c.times.idle,0);let use=null;if(this.previousCPU&&total>this.previousCPU.total)use=Math.max(0,Math.min(100,100*(1-(idle-this.previousCPU.idle)/(total-this.previousCPU.total))));this.previousCPU={total,idle};const gpus=await this.gpuReadings();return {at:now(),cpuPercent:evidence(use,'OS CPU time deltas',use==null?'Waiting for a second CPU sample':null),ramTotalBytes:evidence(this.host.totalmem(),'OS live memory'),ramAvailableBytes:evidence(this.host.freemem(),'OS live memory'),gpus,gpuState:gpus.length?'available':'unavailable',gpuReason:gpus.length?null:'No supported or accessible GPU provider'};}
 }
-module.exports={PlatformAdapter,evidence,redactArgs,parseWindowsArgs,parseNetstat,parseProcNet,parseNvidia};
+module.exports={PlatformAdapter,evidence,redactArgs,parseWindowsArgs,parseNetstat,parseProcNet,parseNvidia,parseListeningEndpoints};

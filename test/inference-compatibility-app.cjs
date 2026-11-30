@@ -234,6 +234,18 @@ app
       },
     ];
     store.save();
+    // Automatic first-run discovery must remain inside these isolated fixtures.
+    const core = require("../src/core.cjs"),
+      inspect = core.inspect;
+    core.inspect = (url, ...args) =>
+      [base, reviewerBase].includes(url)
+        ? inspect(url, ...args)
+        : Promise.reject(Error("Outside fixture endpoints"));
+    require("../src/platform.cjs").PlatformAdapter.prototype.listeningEndpoints =
+      async () => [
+        { host: "127.0.0.1", port: target.address().port },
+        { host: "127.0.0.1", port: reviewer.address().port },
+      ];
     app.on("browser-window-created", (_e, win) => {
       if (started) return;
       started = true;

@@ -21,6 +21,11 @@ the server. A successful model listing does not prove image, audio, tool, KV-cac
 or restart support. Unreported values stay unknown. A passing Windows fixture is
 not native Linux qualification or a test on every user's hardware.
 
+**0.50.0 source increment:** first-run setup automatically detects running servers
+using saved/known endpoints and Windows/Linux listener metadata. It offers an
+executable picker and the existing reviewed managed-launch flow without advanced
+navigation, including llama.cpp GGUF selection. See [automatic server setup](AUTOMATIC_SERVER_SETUP.md).
+
 **0.49.0 source increment:** Connections provides a per-model inventory for MTP,
 speculation, native/extended/configured context, output limits, thinking, sampling
 and other native controls. Passive metadata and bounded same-server schema reads

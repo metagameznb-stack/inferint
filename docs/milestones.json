@@ -10,10 +10,7 @@
   },
   "platform": {
     "development": "Windows",
-    "targets": [
-      "Windows",
-      "Linux"
-    ],
+    "targets": ["Windows", "Linux"],
     "linuxReference": "Ubuntu on Strix Halo",
     "linuxValidated": false,
     "override": "Owner clarification supersedes Linux-first implementation order"
@@ -30,7 +27,8 @@
         "../test/core.test.cjs",
         "evidence/stage1/windows-real-llama-first-run.json",
         "evidence/stage1/windows-real-llama-restart.json",
-        "evidence/stage1/qwen-real-capabilities.json"
+        "evidence/stage1/qwen-real-capabilities.json",
+        "qualification-0.50.0/REPORT.md"
       ],
       "plan": "DEVELOPMENT_PLAN.md"
     },
@@ -38,9 +36,7 @@
       "id": "S2",
       "title": "Bidirectional runner management",
       "status": "implemented_subset_target_acceptance_pending",
-      "dependsOn": [
-        "S1"
-      ],
+      "dependsOn": ["S1"],
       "acceptanceEvidence": [
         "RUNNER_CONTROL.md",
         "RUNNER_ATTACHMENT_ADAPTERS.md",
@@ -63,9 +59,7 @@
       "id": "S3",
       "title": "Baseline tools and capabilities",
       "status": "implemented_subset_target_acceptance_pending",
-      "dependsOn": [
-        "S2"
-      ],
+      "dependsOn": ["S2"],
       "acceptanceEvidence": [
         "../test/composer-app.cjs",
         "../test/coding-attachments-app.cjs",
@@ -87,9 +81,7 @@
       "id": "S4",
       "title": "Memory, context, and audit",
       "status": "implemented_subset_target_acceptance_pending",
-      "dependsOn": [
-        "S3"
-      ],
+      "dependsOn": ["S3"],
       "acceptanceEvidence": [
         "QWEN_MEMORY.md",
         "SESSION_STATES.md",
@@ -109,9 +101,7 @@
       "id": "S5",
       "title": "Model-assisted extensibility",
       "status": "implemented_subset_target_acceptance_pending",
-      "dependsOn": [
-        "S4"
-      ],
+      "dependsOn": ["S4"],
       "acceptanceEvidence": [
         "MODEL_CORROBORATION.md",
         "SCHEDULED_REVIEWS.md",
@@ -130,9 +120,7 @@
       "id": "S6",
       "title": "Reliability, portability, and release",
       "status": "implemented_subset_target_acceptance_pending",
-      "dependsOn": [
-        "S5"
-      ],
+      "dependsOn": ["S5"],
       "acceptanceEvidence": [
         "qualification-0.35.0/deployment.json",
         "SESSION_BUNDLES.md",
@@ -160,51 +148,16 @@
     "evidence": "qualification-0.42.0/REPORT.md"
   },
   "originalBaselineMapping": {
-    "1": [
-      "S1"
-    ],
-    "2": [
-      "S1",
-      "S2",
-      "S5"
-    ],
-    "3": [
-      "S1"
-    ],
-    "4": [
-      "S1",
-      "S6"
-    ],
-    "5": [
-      "S2"
-    ],
-    "6": [
-      "S1",
-      "S2",
-      "S4",
-      "S6"
-    ],
-    "7": [
-      "S1",
-      "S2",
-      "S3",
-      "S5",
-      "S6"
-    ],
-    "8": [
-      "S3",
-      "S5"
-    ],
-    "9": [
-      "S4",
-      "S6"
-    ],
-    "10": [
-      "S1",
-      "S2",
-      "S4",
-      "S6"
-    ]
+    "1": ["S1"],
+    "2": ["S1", "S2", "S5"],
+    "3": ["S1"],
+    "4": ["S1", "S6"],
+    "5": ["S2"],
+    "6": ["S1", "S2", "S4", "S6"],
+    "7": ["S1", "S2", "S3", "S5", "S6"],
+    "8": ["S3", "S5"],
+    "9": ["S4", "S6"],
+    "10": ["S1", "S2", "S4", "S6"]
   },
   "runnerAdapters": {
     "contract": "harbor.runner-schema/2",
@@ -228,10 +181,7 @@
     "evidence": "RUNNER_ATTACHMENT_ADAPTERS.md",
     "windowsLiveScope": "Selected families and operations; see evidence",
     "sharedConsumers": "Core runtime/control/profile consumers migrated; native algorithms and role-specific media/embedding exceptions retained",
-    "declaredLaunchOnly": [
-      "mlx-lm",
-      "lmdeploy"
-    ],
+    "declaredLaunchOnly": ["mlx-lm", "lmdeploy"],
     "genericOwnedLaunch": true,
     "coverageEvidence": "INFERENCE_SERVER_COVERAGE.md",
     "compatibility": {
@@ -240,10 +190,7 @@
         "offline-fitted",
         "online-proposed-and-tested"
       ],
-      "protocols": [
-        "openai-chat",
-        "anthropic-messages"
-      ],
+      "protocols": ["openai-chat", "anthropic-messages"],
       "behavioralRecipes": 6,
       "passiveControlEntries": 53,
       "passiveControlEvidence": "MODEL_SETTINGS_DISCOVERY.md",
@@ -268,25 +215,25 @@
     "evidence": "MODULAR_DASHBOARD.md"
   },
   "release": {
-    "sourceVersion": "0.49.0",
+    "sourceVersion": "0.50.0",
     "lastDeployedVersion": "0.40.0",
     "lastDeploymentEvidence": "qualification-0.40.0/deployment.json",
-    "candidateStatus": "model_settings_discovery_source_verified_not_promoted",
+    "candidateStatus": "automatic_server_setup_source_verified_not_promoted",
     "plan": "plans/2026-11-27-release-convergence.md",
     "sourceRegression": {
-      "passed": 1102,
-      "total": 1102,
-      "sourceVersion": "0.49.0",
-      "evidence": "qualification-0.49.0/tests-final.log",
-      "scope": "Complete final Windows regression: zero failed/skipped, 196.6 seconds, including nested RoPE/predictor-metadata and connection-edit race cases. Final affected checks passed 48. Final actual desktop refresh, native review/stage, fitted chat, persistence and viewport/scroll assertions passed with final source and UI refinements. All providers simulated; zero real model loads. No production promotion."
+      "passed": 1109,
+      "total": 1109,
+      "sourceVersion": "0.50.0",
+      "evidence": "qualification-0.50.0/tests-final.log",
+      "scope": "Complete final Windows regression: zero failed/skipped, 195.5 seconds. Final affected checks passed 20. Actual desktop automatic discovery, real Windows socket enumeration filtered to fixture, executable/model selection, cancelled/accepted managed Start, real model-free child, rediscovery and approval passed. Existing adaptive adapter/settings/fitted-chat journey also passed. Zero real model loads or production promotion."
     },
     "qualificationEvidence": "qualification-0.40.0/REPORT.md",
     "distributionEvidence": "qualification-0.40.0/distribution.json",
     "additionalHarnessChecks": 7,
     "previousRelease": "0.38.0",
     "productionFirstLaunchPending": true,
-    "candidateEvidence": "qualification-0.49.0/REPORT.md",
-    "candidatePlan": "MODEL_SETTINGS_DISCOVERY.md"
+    "candidateEvidence": "qualification-0.50.0/REPORT.md",
+    "candidatePlan": "AUTOMATIC_SERVER_SETUP.md"
   },
   "completedTask": {
     "id": "S6.windows-release-convergence",
@@ -294,10 +241,10 @@
     "evidence": "qualification-0.36.0/REPORT.md"
   },
   "recentFeature": {
-    "id": "adapters.model_settings_discovery",
+    "id": "discovery.automatic_and_executable_setup",
     "status": "source_verified_not_promoted",
-    "plan": "MODEL_SETTINGS_DISCOVERY.md",
-    "evidence": "qualification-0.49.0/REPORT.md"
+    "plan": "AUTOMATIC_SERVER_SETUP.md",
+    "evidence": "qualification-0.50.0/REPORT.md"
   },
   "recoveryAndAvailability": {
     "report": "restored_context_interrupted_and_authoritative_blockers",

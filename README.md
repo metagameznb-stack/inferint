@@ -12,7 +12,11 @@ Committing source does not update an existing installation.
 See [release status](docs/EXECUTION_STATUS.md) and
 [qualification](docs/qualification-0.40.0/REPORT.md).
 
-The **0.49.0 source candidate** adds a shared [model limits and settings inventory](docs/MODEL_SETTINGS_DISCOVERY.md):
+The **0.50.0 source candidate** adds [automatic first-run server discovery and executable setup](docs/AUTOMATIC_SERVER_SETUP.md).
+It finds running servers on known, saved and OS-reported local listening ports.
+When no server is running, the first-run screen can select its executable and
+reuse the existing reviewed managed-launch flow, including a llama.cpp model picker.
+It retains the **0.49.0** shared [model limits and settings inventory](docs/MODEL_SETTINGS_DISCOVERY.md):
 MTP/speculation, native versus configured/extended context, output limits, thinking,
 sampling and other controls, with evidence and existing review/staging. Read-only
 discovery does not enable features or claim their effects are verified. It retains

@@ -53,13 +53,19 @@ reported backup. Do not replace it with an empty file to dismiss the error.
 
 ## 3. Discover your environment
 
+In the **0.50.0 source candidate**, first-run discovery starts automatically.
+If no server is running, **Choose server executable…** opens the existing managed
+setup, with a model picker for llama.cpp. Save, review Start, then confirm the
+detected environment. See [automatic server setup](AUTOMATIC_SERVER_SETUP.md).
+Installed production 0.40.0 retains the steps below until it is updated.
+
 1. Start a compatible inference server and load the model you want to use.
-2. Choose **Discover environment**.
+2. Choose **Discover environment** (or **Check again** in the source candidate).
 3. Review the found endpoint, server identity, models and hardware observations.
 4. Confirm the environment you want to use.
 5. Open **Prompt**, select a model and ask a simple question.
 
-Discovery checks a bounded list of local ports; it does not scan your network.
+Discovery checks a bounded list of local endpoints; it does not scan your network.
 Use the manual port retry or **Connections** for another endpoint. Remote endpoints
 require HTTPS. Credentials belong in the connection's protected settings, not in
 the URL. A server requiring a key may need a manual connection before discovery

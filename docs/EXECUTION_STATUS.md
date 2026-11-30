@@ -1,3 +1,23 @@
+# Automatic server setup: 0.50.0 source candidate
+
+2026-11-30: first-run setup automatically checks saved/known local endpoints and
+Windows/Linux OS-reported listeners, including custom IPv4/IPv6 ports. Bounded
+checks retry while waiting, preserve ready candidates and retain explicit
+environment selection. An executable picker reuses the existing managed profile
+editor and reviewed Start path; llama.cpp adds GGUF selection, and launched
+servers return to discovery. Selection/save do not execute files or grant control
+over externally running servers.
+
+Final complete Windows regression: 1,109 passed, zero failed/skipped, 195.5 seconds.
+Final affected checks: 20 passed, including default-port identity. Both actual desktop
+journeys passed: automatic discovery/executable setup/real model-free child and
+the existing adaptive fitting/settings/fitted-chat workflow. The former also used
+real Windows socket enumeration restricted to its fixture.
+Production remains 0.40.0; no real model/engine load, promotion or reboot.
+[Guide](AUTOMATIC_SERVER_SETUP.md), [qualification](qualification-0.50.0/REPORT.md).
+
+---
+
 # Model settings discovery: 0.49.0 source candidate
 
 2026-11-30: added 53 shared passive inventory entries for MTP/speculation, native

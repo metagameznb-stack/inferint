@@ -256,6 +256,7 @@ const allowed = new Set([
   'extension',
   'recommendations',
   'pick-executable',
+  'pick-runner-model',
   'save-profile',
   'runner',
   'open-data',
