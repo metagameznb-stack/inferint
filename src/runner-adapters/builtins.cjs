@@ -43,5 +43,5 @@ module.exports=({valid,reading,at,standardAttachment})=>{
     return {rows,models};
    },
    attach:(list,d)=>standardAttachment(list,d,{filter:m=>d.adapter.models.some(n=>n.id===m.id||n.key===m.id)})}
- ].map(adapter=>({...adapter,control:ctx=>ctx.native()[adapter.id],...(adapter.id==='llama.cpp'?{catalog:require('../../schemas/generated/llama.cpp.json')}:{ }),...(['llama.cpp','ollama','lmstudio','strata'].includes(adapter.id)?{deployment:()=>require('../deployment/adapters/'+adapter.id+'.cjs')}:{ }),staging:{revision:1,scopes:['request','startup','environment','model'],sources:adapter.schema.sources,settings:[]}}));
+ ].map(adapter=>({...adapter,nativeSettings:require('../native-settings-mappings.cjs')[adapter.id],control:ctx=>ctx.native()[adapter.id],...(adapter.id==='llama.cpp'?{catalog:require('../../schemas/generated/llama.cpp.json')}:{ }),...(['llama.cpp','ollama','lmstudio','strata'].includes(adapter.id)?{deployment:()=>require('../deployment/adapters/'+adapter.id+'.cjs')}:{ }),staging:{revision:1,scopes:['request','startup','environment','model'],sources:adapter.schema.sources,settings:[]}}));
 };

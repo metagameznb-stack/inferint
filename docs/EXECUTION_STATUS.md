@@ -1,3 +1,20 @@
+# Apply native settings: 0.46.0 source candidate
+
+2026-11-30: added reviewed draft-to-apply operations for request presets, mapped
+managed startup/config/environment changes and separate Ollama model profiles.
+Native desktop confirmation, fresh target/authority checks, shared locks, resource
+preflight, context fitting and checkpoint/recovery records govern application.
+Halogen/vLLM/SGLang request-only controls grant no lifecycle rights.
+
+1,033 backend checks passed (zero failed/skipped, 203.9 seconds), plus 129 final
+focused checks, an actual source desktop review/cancel/apply/chat journey against
+simulated Ollama, and a real model-free owned Strata process restart/rollback.
+Individual setting effects and additional native mappings remain separate work.
+Production remains 0.40.0; no engine/model load, installer promotion or reboot.
+[Guide](NATIVE_SETTINGS_APPLY.md), [qualification](qualification-0.46.0/REPORT.md).
+
+---
+
 # Strata and Ollama upstream catalogs: 0.45.0 source candidate
 
 2026-11-29: extended the shared importer with inert OpenAPI YAML and selected

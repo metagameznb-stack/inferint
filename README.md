@@ -12,7 +12,10 @@ Committing source does not update an existing installation.
 See [release status](docs/EXECUTION_STATUS.md) and
 [qualification](docs/qualification-0.40.0/REPORT.md).
 
-The **0.45.0 source candidate** extends [upstream setting imports and shared inference
+The **0.46.0 source candidate** adds [reviewed native-settings application](docs/NATIVE_SETTINGS_APPLY.md):
+request presets, managed startup/config/environment restarts, and separate Ollama
+model profiles. It preserves ownership, resource checks and explicit confirmation.
+It extends [upstream setting imports and shared inference
 adapter contracts](docs/ADAPTER_MAINTENANCE.md), reducing central server-specific
 dispatch while preserving native control and verification gates. It adds Strata
 CLI/config and Ollama API/model catalogs, with stage-only provenance. It retains the

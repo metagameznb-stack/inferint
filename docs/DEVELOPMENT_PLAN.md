@@ -1,5 +1,11 @@
 # Inferint development plan
 
+2026-11-30 native-apply increment: source candidate 0.46.0 connects saved native
+drafts to mapped request presets, managed startup/config/environment transactions
+and separate Ollama model profiles. Individual effect verification and broader
+catalog coverage remain separate. Production remains 0.40.0. See the
+[guide](NATIVE_SETTINGS_APPLY.md) and [qualification](qualification-0.46.0/REPORT.md).
+
 2026-11-29 Strata/Ollama increment: the 0.45.0 source candidate adds pinned
 Strata flag/config and Ollama request/model catalogs to the shared adapter system.
 Validation and staging coverage expand; existing native control authority does

@@ -70,7 +70,8 @@ function cpp(c) {
 }
 function ollama(c, { model, binding }) {
   return {
-    targetModel: binding?.authority?.optimization?.instanceId || model,
+    modelAliases: [binding?.authority?.nativeSettingsModel?.instanceId].filter(Boolean),
+    targetModel: binding?.authority?.nativeSettingsModel?.instanceId || binding?.authority?.optimization?.instanceId || model,
     modelFields: c.native?.shows?.[model]?.model_info ?? null,
     modelFieldsSource: "Ollama /api/show model_info",
     toolOverheadUnmeasured: true,

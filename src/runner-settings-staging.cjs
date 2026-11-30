@@ -53,8 +53,8 @@ class NativeSettingsStaging {
   if(expected.proposalHash!==hash(json(native)))throw Error('Native settings changed after evaluation; evaluate again');
   const evaluated=await this.evaluate({base,model,native}),current=this.snapshots.get(evaluated.snapshotId);
   if(current.identity!==expected.identity)throw Error('Runner version or adapter schema changed; evaluate again');
-  if(!evaluated.settings.length)throw Error('Select at least one native setting');
-  const draft={schema:'inferint.native-settings-draft/1',id:crypto.randomUUID(),base,model,kind:current.target.kind,version:current.target.version,snapshotId:current.id,created:this.now(),native:evaluated.native,settings:evaluated.settings,phase:'staged',applyAvailable:false,feasibility:'unknown'};
+  if(!evaluated.settings.length&&!(Object.keys(evaluated.native).length===1&&evaluated.native.request&&Object.keys(evaluated.native.request).length===0))throw Error('Select at least one native setting');
+  const draft={schema:'inferint.native-settings-draft/1',id:crypto.randomUUID(),base,model,kind:current.target.kind,version:current.target.version,catalogHash:current.target.catalog,snapshotId:current.id,created:this.now(),native:evaluated.native,settings:evaluated.settings,phase:'staged',applyAvailable:false,feasibility:'unknown'};
   require('./core.cjs').atomic(this.file(base,model),draft);
   // Values may include private native configuration. Only keys and provenance enter the activity log.
   this.store.audit('settings.native-staged',{id:draft.id,base,model,kind:draft.kind,settings:draft.settings});

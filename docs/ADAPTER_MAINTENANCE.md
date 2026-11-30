@@ -1,9 +1,18 @@
 # Maintaining core inference-server adapters
 
-The **0.45.0 source candidate** separates upstream setting catalogs from reviewed
+The **0.46.0 source candidate** separates upstream setting catalogs from reviewed
 runtime mappings. Production remains 0.40.0. The
 [architecture and execution plan](plans/2026-11-29-adapter-maintenance.md) records
 the scope. This is a core-server refactor; media/embedding services are unchanged.
+
+The [native apply guide](NATIVE_SETTINGS_APPLY.md) describes the added reviewed
+request, owned-startup and Ollama model operations. Catalogs remain inert;
+`nativeSettings` is a separate shipped adapter contract. It can provide synchronous
+`request(values)`, `profile(kind, archivedProfile, native, catalog)` and
+`model(values)` compilers. The optional `transport` selects OpenAI or native Ollama
+chat; `modelProtocol: 'ollama-copy'` selects the explicit native profile operation.
+Unsupported scopes fail before any mutation. Request-only drivers do not grant
+lifecycle rights. No upstream document automatically becomes an apply implementation.
 
 ## Three layers
 

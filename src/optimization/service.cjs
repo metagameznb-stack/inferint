@@ -196,7 +196,7 @@ class ResourceService {
       definitions.push({id: key, type: d.type === 'enum' ? 'enum' : 'integer', min: d.validRange?.min, max: d.validRange?.max, options: d.validRange?.options, available: true, scope: 'reload'});
     }
     require('../runner-adapters.cjs').profile(kind)?.resources?.(profile,{values,declared,definitions});
-    const proposed = {...Object.fromEntries(Object.entries(declared).filter(([, value]) => value != null)), ...Object.fromEntries(changes.filter(c => legacyKeys[c.id]).map(c => [legacyKeys[c.id], c.to]))};
+    const proposed = {...Object.fromEntries(Object.entries(declared).filter(([, value]) => value != null)), ...Object.fromEntries(changes.filter(c => legacyKeys[c.id] || RESOURCE_KEYS.has(c.id)).map(c => [legacyKeys[c.id] || c.id, c.to]))};
     const snapshot = await this.collect({base: profile.base, model: connection.models?.[0]?.id || 'profile-not-yet-loaded', profile, captured: {values, model: connection.models?.[0]?.id, version: connection.version, context: connection.context}, definitions, fresh});
     const result = this.evaluateSnapshot(snapshot, proposed, {manual: true});
     this.recordEvaluation({inventory:snapshot,constraints:result});

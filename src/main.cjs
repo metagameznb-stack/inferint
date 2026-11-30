@@ -3686,6 +3686,12 @@ async function main() {
       store,
       inspect: inspectControl,
     });
+  const nativeApply = new (require('./native-settings-apply.cjs').NativeSettingsApply)({
+    store, staging: nativeStaging, control: runnerControl, runtime: runnerSettings,
+    inspect: inspectControl, request: requestControl, onUpdate: emit,
+    approved: base => environment.state().approved?.endpoint.base === base &&
+      environment.state().connectionState === 'connected',
+  });
   pdfSandbox = new (require('./chat/pdf-sandbox.cjs').PdfSandbox)({
     BrowserWindow,
     session,
@@ -3916,7 +3922,36 @@ async function main() {
   handle('config-status', (p) => ({
     ...resourcePlanner.status(p.base, p.model),
     nativeDraft: nativeStaging.status(p.base, p.model),
+    nativeRequest: runnerControl.binding(p.base,p.model)?.nativeRequest || null,
   }));
+  handle('config-native-preview', (p) => nativeApply.preview(p));
+  handle('config-native-apply', async (token) => {
+    const plan = nativeApply.plans.get(token);
+    if (!plan) throw Error('Native apply preview expired');
+    const answer = await dialog.showMessageBox(win, {
+      type: 'question', title: 'Apply native settings',
+      buttons: ['Cancel', plan.type === 'profile' ? 'Apply and restart runner' : 'Apply settings'],
+      defaultId: 0, cancelId: 0,
+      message: plan.type === 'request' ? 'Use these settings for future Inferint requests?' :
+        plan.type === 'model' ? 'Create and load a separate model profile?' : 'Restart the managed inference server with these settings?',
+      detail: plan.base + '\n' + plan.model + '\n\n' +
+        plan.settings.map(s => s.scope + ': ' + s.key).join('\n') + '\n\n' + plan.warnings.join('\n'),
+    });
+    if (answer.response !== 1) return { cancelled: true };
+    try { return await nativeApply.apply(token); }
+    finally {
+      if (plan.type === 'model' && runnerControl.binding(plan.base,plan.model)?.authority.nativeSettingsModel?.instanceId === plan.alias &&
+          environment.state().approved?.endpoint.base === plan.base) {
+        const approved = store.state.environment.approved, fresh = await inspectControl(plan.base).catch(()=>null);
+        if (fresh?.kind === plan.kind && fresh.models.some(m=>m.id === plan.alias)) {
+          const previous = new Set(approved.runner.models.map(m=>m.id));
+          approved.runner.models = fresh.models.filter(m=>previous.has(m.id)||m.id===plan.alias);
+          store.save(); audit('settings.native-model-binding-reconciled',{base:plan.base,model:plan.model,alias:plan.alias});
+        }
+      }
+      await runnerControl.refresh(); await environment.reconnect(); emit();
+    }
+  });
   handle('config-stage', async (p) => {
     if (
       !p ||

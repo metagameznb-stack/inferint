@@ -62,7 +62,7 @@ class RuntimeExecutionService {
         tools ||= [...require('../tasks/executor.cjs').CODING_TOOLS, ...capabilities.tools({network: config.execution?.network !== 'deny'})];
         const result = await compress({chat, connection: context.connection, history: core.conversationHistory, system,
           measure: (messages, currentTools) => measure(context.connection, messages, currentTools),
-          complete: (messages, options) => core.complete(context.connection, context.key, messages, {...options, generation: {temperature: .2}, reasoningEffort: 'none'}),
+          complete: (messages, options) => core.complete(context.connection, context.key, messages, {...options, generation: {temperature: .2,...(context.generation?.nativeSettings?{nativeSettings:context.generation?.nativeSettings}:{})}, reasoningEffort: 'none'}),
           checkpoint: () => repo.archive({chat, config}), signal, tools, reservedReply: context.generation?.max_tokens || 2048,
           progress: (label, percent) => this.notify({type: 'execution-progress', chatId, epoch, label, percent})});
         chat.summary = result.summary; chat.messages = result.messages; chat.lastCompression = {at: new Date().toISOString(), before: result.before, after: result.after, archive: result.archive}; localStore.save();

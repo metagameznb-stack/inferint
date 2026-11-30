@@ -15,7 +15,7 @@ class ChatExecutor {
     const {connection, key, tools, generation} = context;
     const result = await compress({chat, connection, history: core.conversationHistory, system, signal, tools,
       measure: (messages, activeTools) => this.ask('measure', {messages, tools: activeTools}),
-      complete: (messages, options) => core.complete(connection, key, messages, {...options, generation: {temperature: .2}, reasoningEffort: 'none'}),
+      complete: (messages, options) => core.complete(connection, key, messages, {...options, generation: {temperature: .2,...(generation?.nativeSettings?{nativeSettings:generation?.nativeSettings}:{})}, reasoningEffort: 'none'}),
       checkpoint: () => this.archive(), progress: this.progress,
       reservedReply: core.chatBudget([], '', connection.context, system, generation.max_tokens).maxTokens});
     signal.throwIfAborted();

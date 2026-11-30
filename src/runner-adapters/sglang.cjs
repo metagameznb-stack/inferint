@@ -6,7 +6,7 @@ module.exports=({valid,reading})=>{
  const modelShape=m=>typeof m?.model_path==='string'&&m.model_path.length>0&&typeof m.is_generation==='boolean';
  const serverShape=s=>typeof s?.version==='string'&&s.version.length>0&&Array.isArray(s.internal_states)&&valid(s.max_total_num_tokens,'integer');
  const select=n=>{const model=modelShape(n.sgModel)?n.sgModel:n.sgLegacyModel,server=serverShape(n.sgServer)?n.sgServer:n.sgLegacyServer;return {model,server,modelRoute:model===n.sgModel?'/model_info':'/get_model_info',serverRoute:server===n.sgServer?'/server_info':'/get_server_info'};};
- return {id:'sglang',priority:60,ports:[30000],probes:[{key:'native.sgModel',route:'/model_info'},{key:'native.sgLegacyModel',route:'/get_model_info'},{key:'native.sgServer',route:'/server_info'},{key:'native.sgLegacyServer',route:'/get_server_info'}],
+ return {id:'sglang',control:()=>require('../control/request-driver.cjs').create(),nativeSettings:require('../native-settings-mappings.cjs').sglang,priority:60,ports:[30000],probes:[{key:'native.sgModel',route:'/model_info'},{key:'native.sgLegacyModel',route:'/get_model_info'},{key:'native.sgServer',route:'/server_info'},{key:'native.sgLegacyServer',route:'/get_server_info'}],
   detect:d=>{const {model,server}=select(d.native);return modelShape(model)&&serverShape(server)&&(!server.model_path||server.model_path===model.model_path);},
   fingerprint:'SGLang model identity/is_generation + versioned scheduler internal_states/token pool',version:d=>select(d.native).server.version,versionSource:'/server_info.version (or /get_server_info.version)',
   schema:{id:'sglang/read-only-v1',runner:'sglang',contractVersion:'harbor.runner-schema/2',revision:1,sources,settings},

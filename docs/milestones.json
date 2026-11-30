@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29",
+  "updated": "2026-11-30",
   "currentPreview": "0.40.0",
   "source": {
     "file": "reference/universal_local_ai_harness_6_stage_spec.docx",
@@ -237,25 +237,25 @@
     "evidence": "MODULAR_DASHBOARD.md"
   },
   "release": {
-    "sourceVersion": "0.45.0",
+    "sourceVersion": "0.46.0",
     "lastDeployedVersion": "0.40.0",
     "lastDeploymentEvidence": "qualification-0.40.0/deployment.json",
-    "candidateStatus": "strata_ollama_upstream_catalogs_source_verified_not_promoted",
+    "candidateStatus": "native_settings_apply_source_verified_not_promoted",
     "plan": "plans/2026-11-27-release-convergence.md",
     "sourceRegression": {
-      "passed": 1018,
-      "total": 1018,
-      "sourceVersion": "0.45.0",
-      "evidence": "qualification-0.45.0/tests-final.log",
-      "scope": "Complete Windows backend regression: zero failed/skipped, 221.7 seconds. Focused checks: 113 passed. Actual source-app Strata/Ollama staging, version-drift rejection and draft reload passed against metadata-only fixtures; zero inference/mutation requests. Four pinned catalog artifacts reproduce exactly. Native control authority and production unchanged."
+      "passed": 1033,
+      "total": 1033,
+      "sourceVersion": "0.46.0",
+      "evidence": "qualification-0.46.0/tests-final.log",
+      "scope": "Complete Windows regression: zero failed/skipped, 203.9 seconds. Final focused checks: 129 passed. Actual source desktop native settings review/cancel/apply and chat passed against simulated Ollama; real model-free owned Strata process restart and failed-startup rollback passed. Individual effects remain unverified where readback is absent; production unchanged."
     },
     "qualificationEvidence": "qualification-0.40.0/REPORT.md",
     "distributionEvidence": "qualification-0.40.0/distribution.json",
     "additionalHarnessChecks": 7,
     "previousRelease": "0.38.0",
     "productionFirstLaunchPending": true,
-    "candidateEvidence": "qualification-0.45.0/REPORT.md",
-    "candidatePlan": "ADAPTER_MAINTENANCE.md"
+    "candidateEvidence": "qualification-0.46.0/REPORT.md",
+    "candidatePlan": "NATIVE_SETTINGS_APPLY.md"
   },
   "completedTask": {
     "id": "S6.windows-release-convergence",
@@ -263,10 +263,10 @@
     "evidence": "qualification-0.36.0/REPORT.md"
   },
   "recentFeature": {
-    "id": "adapters.strata_ollama_catalogs",
+    "id": "adapters.native_settings_apply",
     "status": "source_verified_not_promoted",
-    "plan": "ADAPTER_MAINTENANCE.md",
-    "evidence": "qualification-0.45.0/REPORT.md"
+    "plan": "NATIVE_SETTINGS_APPLY.md",
+    "evidence": "qualification-0.46.0/REPORT.md"
   },
   "recoveryAndAvailability": {
     "report": "restored_context_interrupted_and_authoritative_blockers",

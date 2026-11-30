@@ -1,5 +1,12 @@
 # Server detection and attachment adapters
 
+**0.46.0 source update:** a separate reviewed native apply operation now consumes
+saved drafts where a shipped adapter supplies a mapping. Request-only controls,
+managed startup/config/environment transactions and Ollama model profiles are
+documented in [Native settings application](NATIVE_SETTINGS_APPLY.md). Historical
+stage-only statements below describe drafts themselves; staging still grants no
+apply authority or token. Production remains 0.40.0.
+
 **0.45.0 source update:** generated upstream catalogs and shared core consumer
 contracts extend this registry. Native control dispatch, tokenizer/context,
 generation, aliases, profile/dashboard and selected deployment orchestration now

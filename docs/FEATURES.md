@@ -21,6 +21,13 @@ the server. A successful model listing does not prove image, audio, tool, KV-cac
 or restart support. Unreported values stay unknown. A passing Windows fixture is
 not native Linux qualification or a test on every user's hardware.
 
+**0.46.0 source increment:** saved native drafts can now be reviewed and applied
+through mapped request presets, owned-process startup/config/environment changes,
+and separate Ollama model profiles. Explicit desktop confirmation, stale-target
+checks, shared locks, resource checks and conversation checkpoints apply. Unknown
+startup/model syntax remains stageable only. See
+[native settings application](NATIVE_SETTINGS_APPLY.md); production remains 0.40.0.
+
 ## 2. Discovery and server attachment
 
 The inference adapter registry contains Strata, llama.cpp, LM Studio, Ollama,
