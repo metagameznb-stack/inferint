@@ -1,3 +1,22 @@
+# Model settings discovery: 0.49.0 source candidate
+
+2026-11-30: added 53 shared passive inventory entries for MTP/speculation, native
+and extended context, active/configured context, input/output limits, thinking,
+sampling, KV/cache, hardware and execution settings. Native/model metadata,
+same-server schemas, local presets and saved launches retain separate provenance.
+New cited setting declarations can supplement adaptive adapters without claiming
+behavioral verification. Existing review/staging/application and ownership/resource
+gates remain authoritative.
+
+Complete Windows regression: 1,102 passed, zero failed/skipped, 196.6 seconds.
+Final affected checks: 48 passed. Both include nested RoPE/predictor metadata and
+connection-edit race cases. Actual source desktop refresh, reviewed staging, fitted chat,
+persistence and visible-inventory/scroll assertions passed with simulated servers.
+Production remains 0.40.0; no real model/engine load, promotion or reboot.
+[Guide](MODEL_SETTINGS_DISCOVERY.md), [qualification](qualification-0.49.0/REPORT.md).
+
+---
+
 # Adaptive inference adapters: 0.48.0 source candidate
 
 2026-11-30: implemented three-stage known-native → offline compatibility fit →

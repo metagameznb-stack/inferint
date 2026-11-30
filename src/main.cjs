@@ -1909,6 +1909,7 @@ async function main() {
   runnerCompatibility = require('./inference/desktop.cjs').createDesktop({
     store,core,keyFor,control:runnerControl,resources:resourcePlanner,context:{measure:(...args)=>contextManager.measure(...args)},
     getWeb:()=>nativeWeb,handle,onUpdate:emit,
+    getLaunch:c=>{const profiles=store.state.profiles.filter(p=>p.base===c.base);if(profiles.length!==1)return null;try{const before=require('./runner-settings.cjs').capture(profiles[0],c);return {args:before.config?.args||profiles[0].args,environment:profiles[0].environment||{}};}catch{return null;}},
     busy:()=>quitting||controllers.size>0||!!executionBridge?.running()||!!runnerControl?.locks.size||restarting.size>0||!!baseline?.active||!!optimizer?.active,
   });
   environment = new EnvironmentService({

@@ -6,6 +6,8 @@ const allowed = new Set([
   'runner-compatibility-run',
   'runner-compatibility-cancel',
   'runner-compatibility-reset',
+  'runner-settings-discover',
+  'runner-settings-catalog',
   'lifecycle-status',
   'lifecycle-prepare',
   'lifecycle-apply',

@@ -48,7 +48,8 @@
         "../test/runner-adapters.test.cjs",
         "../test/runner-native-adapters.test.cjs",
         "qualification-0.47.0/REPORT.md",
-        "qualification-0.48.0/REPORT.md"
+        "qualification-0.48.0/REPORT.md",
+        "qualification-0.49.0/REPORT.md"
       ],
       "plan": "DEVELOPMENT_PLAN.md",
       "remainingGates": [
@@ -244,6 +245,8 @@
         "anthropic-messages"
       ],
       "behavioralRecipes": 6,
+      "passiveControlEntries": 53,
+      "passiveControlEvidence": "MODEL_SETTINGS_DISCOVERY.md",
       "definitions": "bounded-local-json",
       "nativeAuthority": "unchanged",
       "evidence": "ADAPTIVE_INFERENCE_ADAPTERS.md"
@@ -265,25 +268,25 @@
     "evidence": "MODULAR_DASHBOARD.md"
   },
   "release": {
-    "sourceVersion": "0.48.0",
+    "sourceVersion": "0.49.0",
     "lastDeployedVersion": "0.40.0",
     "lastDeploymentEvidence": "qualification-0.40.0/deployment.json",
-    "candidateStatus": "adaptive_inference_compatibility_source_verified_not_promoted",
+    "candidateStatus": "model_settings_discovery_source_verified_not_promoted",
     "plan": "plans/2026-11-27-release-convergence.md",
     "sourceRegression": {
-      "passed": 1078,
-      "total": 1078,
-      "sourceVersion": "0.48.0",
-      "evidence": "qualification-0.48.0/tests-final.log",
-      "scope": "Complete Windows regression: zero failed/skipped, 201.6 seconds, including the final cache-expiry and same-key protocol negotiation cases. Earlier affected runs passed 113 and 62 checks. Actual desktop offline/research/local-reviewer/proposal-test/fitted-chat/persistence journey passed with simulated providers and ordinary-mode navigation. No new real model/server acceptance or production promotion."
+      "passed": 1102,
+      "total": 1102,
+      "sourceVersion": "0.49.0",
+      "evidence": "qualification-0.49.0/tests-final.log",
+      "scope": "Complete final Windows regression: zero failed/skipped, 196.6 seconds, including nested RoPE/predictor-metadata and connection-edit race cases. Final affected checks passed 48. Final actual desktop refresh, native review/stage, fitted chat, persistence and viewport/scroll assertions passed with final source and UI refinements. All providers simulated; zero real model loads. No production promotion."
     },
     "qualificationEvidence": "qualification-0.40.0/REPORT.md",
     "distributionEvidence": "qualification-0.40.0/distribution.json",
     "additionalHarnessChecks": 7,
     "previousRelease": "0.38.0",
     "productionFirstLaunchPending": true,
-    "candidateEvidence": "qualification-0.48.0/REPORT.md",
-    "candidatePlan": "ADAPTIVE_INFERENCE_ADAPTERS.md"
+    "candidateEvidence": "qualification-0.49.0/REPORT.md",
+    "candidatePlan": "MODEL_SETTINGS_DISCOVERY.md"
   },
   "completedTask": {
     "id": "S6.windows-release-convergence",
@@ -291,10 +294,10 @@
     "evidence": "qualification-0.36.0/REPORT.md"
   },
   "recentFeature": {
-    "id": "adapters.three_stage_compatibility",
+    "id": "adapters.model_settings_discovery",
     "status": "source_verified_not_promoted",
-    "plan": "ADAPTIVE_INFERENCE_ADAPTERS.md",
-    "evidence": "qualification-0.48.0/REPORT.md"
+    "plan": "MODEL_SETTINGS_DISCOVERY.md",
+    "evidence": "qualification-0.49.0/REPORT.md"
   },
   "recoveryAndAvailability": {
     "report": "restored_context_interrupted_and_authoritative_blockers",

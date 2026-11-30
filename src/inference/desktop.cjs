@@ -12,6 +12,7 @@ function createDesktop({
   handle,
   busy,
   onUpdate,
+  getLaunch = () => null,
 }) {
   let service;
   const resolve = async ({ connectionId, model, target, signal }) => {
@@ -79,6 +80,18 @@ function createDesktop({
         ) || c,
       ),
     preflight,
+    getEvidence: (c, model) => {
+      const view = control.view(c.base, model),
+        generation = control.generation(c.base, model) || {};
+      return {
+        control:
+          view.observation?.online === false || view.observation?.stale
+            ? { authorized: false, settings: [] }
+            : view,
+        generation: { ...generation, ...generation.nativeSettings?.values },
+        launch: getLaunch(c),
+      };
+    },
     resolveReviewer: resolve,
     research: async ({ query, jobId, signal }) => {
       const web = getWeb();
@@ -147,6 +160,10 @@ function createDesktop({
   handle("runner-compatibility-cancel", (p) => service.cancel(p.connectionId));
   handle("runner-compatibility-reset", (p) =>
     service.reset(p.connectionId, p.model),
+  );
+  handle("runner-settings-discover", (p) => service.refreshSettings(p));
+  handle("runner-settings-catalog", (p) =>
+    service.catalog(p.connectionId, p.model),
   );
   return service;
 }

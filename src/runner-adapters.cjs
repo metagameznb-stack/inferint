@@ -7,7 +7,7 @@ function reading(def,value,source,scope={}){if(def.unit==='tokens'&&value===0)va
 function at(o,p){return p.split('.').reduce((v,k)=>v?.[k],o);}
 function standardAttachment(list,found,{filter=()=>true,modelContext=()=>null,loaded=null,context=()=>null}={}){
  if(!Array.isArray(list))throw Error('Endpoint does not expose a compatible model list.');
- const models=list.filter(filter).map(m=>{const exact=found.adapter.models.filter(n=>n.id===m.id),byKey=found.adapter.models.filter(n=>n.key===m.id),observed=exact.length===1?exact[0]:byKey.length===1?byKey[0]:null;return {id:m.id,metadata:m.meta??null,context:observed?.context??modelContext(m)??null,loaded:observed?.loaded??loaded};});
+ const models=list.filter(filter).map(m=>{const exact=found.adapter.models.filter(n=>n.id===m.id),byKey=found.adapter.models.filter(n=>n.key===m.id),observed=exact.length===1?exact[0]:byKey.length===1?byKey[0]:null;const advertised=require('./inference/model-metadata.cjs').metadata(m);return {id:m.id,metadata:m.meta??null,...(Object.keys(advertised).length?{advertised}:{}),context:observed?.context??modelContext(m)??null,loaded:observed?.loaded??loaded};});
  return {models,context:models.find(m=>m.loaded===true&&m.context!=null)?.context??context()??null};
 }
 const helpers={valid,reading,at,standardAttachment};
@@ -71,7 +71,7 @@ function createRegistry(packages=[]){
  function settings(kind,connection){
   const d=definitions.get(kind),staging=require('./runner-settings-staging.cjs');if(!d?.staging&&kind!=='openai-compatible')return null;
   const base=d?.staging||{revision:1,scopes:['request','startup','environment','model'],settings:[]};const spec=staging.schema(base,connection);
-  if(kind==='openai-compatible'&&connection?.model){const p=connection.compatibilityProfiles?.[connection.model];if(p&&p.expiresAt>Date.now()){const generated=require('./inference/definitions.cjs').validate(p.definition).settings||[];for(const def of generated)if(!spec.settings.some(s=>s.scope===def.scope&&s.key===def.key))spec.settings.push({...def,source:'Researched generated adapter; runtime effect unverified'});}}
+  if(connection?.model){const shipped=new Set([...(d?.catalogs||(d?.catalog?[d.catalog]:[]))].flatMap(c=>c.settings.map(s=>s.scope+':'+s.key)));const p=Object.hasOwn(connection.discoveredSettings||{},connection.model)?connection.discoveredSettings[connection.model]:[];for(const def of p||[])if(!shipped.has(def.scope+':'+def.key)&&!spec.settings.some(s=>s.scope===def.scope&&s.key===def.key))spec.settings.push({...def,source:def.source||'Researched generated adapter; runtime effect unverified'});const active=Object.hasOwn(connection.compatibilityProfiles||{},connection.model)?connection.compatibilityProfiles[connection.model]:null;if(active&&active.expiresAt>Date.now())for(const def of require('./inference/definitions.cjs').validate(active.definition).settings||[])if(!shipped.has(def.scope+':'+def.key)&&!spec.settings.some(s=>s.scope===def.scope&&s.key===def.key))spec.settings.push({...def,source:'Researched generated adapter; runtime effect unverified'});}
   if(nativeSettings(kind)?.profile&&!spec.settings.some(s=>s.scope==='startup'&&s.key==='$argv'))spec.settings.push({scope:'startup',key:'$argv',type:'array',validation:{items:{type:'string'},minItems:1,maxItems:200},source:'Inferint reviewed owned-launch argument contract'});
   if(!d?.catalog)return spec;
   const catalogs=(d.catalogs||[d.catalog]).map(c=>require('./runner-settings-import.cjs').validate(c));

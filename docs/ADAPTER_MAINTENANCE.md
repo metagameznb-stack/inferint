@@ -1,6 +1,6 @@
 # Maintaining core inference-server adapters
 
-The **0.48.0 source candidate** retains the separation of upstream setting catalogs from reviewed
+The **0.49.0 source candidate** retains the separation of upstream setting catalogs from reviewed
 runtime mappings. Production remains 0.40.0. The
 [architecture and execution plan](plans/2026-11-29-adapter-maintenance.md) records
 the scope. This is a core-server refactor; media/embedding services are unchanged.
@@ -32,6 +32,13 @@ The [adaptive compatibility layer](ADAPTIVE_INFERENCE_ADAPTERS.md) adds a second
 extension type: bounded local JSON definitions for an unknown server's request
 protocol. These are tested before selection, expire and remain separate from native
 identity/control modules. They cannot install callbacks or grant lifecycle authority.
+
+The shared [model settings inventory](MODEL_SETTINGS_DISCOVERY.md) joins these
+catalogs with passive per-model/native evidence. Same-server schemas and cited
+research can supplement missing declarations without replacing shipped bounds.
+An optional generated `settings[].capability` maps unusual native names to a shared
+configurable capability ID. Read-only model limits cannot become writable controls.
+Chat compatibility checks remain separate from verifying a setting's effect.
 
 ## Import an upstream catalog
 

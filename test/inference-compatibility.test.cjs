@@ -19,7 +19,9 @@ test("cached evidence is not renewed merely because research is retried", async 
     posts = f.calls.filter((c) => c.method === "POST").length;
   now += 60000;
   f.service.resolveReviewer = async () => ({});
-  f.service.completeReviewer = async () => {throw Error('No reviewer should run while browser input is pending');};
+  f.service.completeReviewer = async () => {
+    throw Error("No reviewer should run while browser input is pending");
+  };
   f.service.research = async () => ({ status: "needs_input", sources: [] });
   const second = await f.service.run({
     connectionId: "target",
@@ -463,7 +465,7 @@ test("online fitting researches only gaps, tests a grounded new route, and prese
         status: "ok",
         sourceType: "page",
         url: "https://github.com/example/server/blob/revision/api.md",
-        text: "POST /research/chat uses messages input, streams OpenAI completions and supports tools. POST /v1/messages/count_tokens returns the input token count.",
+        text: "POST /research/chat uses messages input, streams OpenAI completions and supports tools. The request setting native_option is an integer. POST /v1/messages/count_tokens returns the input token count.",
       },
     ],
   });
@@ -833,4 +835,113 @@ test("online retry reuses its browser research job and tested offline profile", 
   });
   assert.equal(second.status, "compatible");
   assert.equal(f.calls.filter((c) => c.method === "POST").length, 11);
+});
+
+test("online fitting can add a source-backed control without inventing a behavioral pass", async (t) => {
+  const f = await fixture(t, { protocol: "anthropic" });
+  f.service.resolveReviewer = async () => ({});
+  f.service.research = async () => ({
+    status: "ok",
+    sources: [
+      {
+        sourceId: "control-doc",
+        status: "ok",
+        url: "https://example.org/api",
+        text: "POST /v1/messages accepts messages and cognitive_band chooses the model thinking effort: low or high.",
+      },
+    ],
+  });
+  f.service.completeReviewer = async () => ({
+    content: JSON.stringify({
+      definition: {
+        ...D.standard("anthropic"),
+        settings: [
+          {
+            scope: "request",
+            key: "cognitive_band",
+            type: "string",
+            options: ["low", "high"],
+            capability: "reasoning.effort",
+          },
+        ],
+      },
+      sourceIds: ["control-doc"],
+    }),
+  });
+  const record = await f.service.run({
+    connectionId: "target",
+    mode: "online",
+  });
+  assert.equal(record.tests.filter((t) => t.status === "supported").length, 6);
+  assert.equal(record.active.definition.settings[0].key, "cognitive_band");
+  assert.match(record.notes.join(" "), /runtime effects remain unverified/);
+  const feature = f.service
+    .status("target")
+    .discovery.features.find((f) => f.id === "reasoning.effort");
+  assert.equal(feature.status, "documented");
+  assert.equal(feature.stageable, true);
+  assert.equal(feature.verified, false);
+  assert.ok(
+    f.calls
+      .filter((c) => c.method === "POST")
+      .every((c) => !Object.hasOwn(c.body, "cognitive_band")),
+  );
+});
+
+test("live control schemas expire and remain scoped to credentials, model and active route", async (t) => {
+  const f = await fixture(t);
+  let now = Date.now(),
+    key = "key-one";
+  f.service.now = () => now;
+  f.service.getKey = () => key;
+  const record = {
+    schema: "inferint.compatibility-record/1",
+    base: f.base,
+    model: "fixture",
+    fingerprint: D.fingerprint(f.connection, "fixture"),
+    authorityHash: D.hash(key),
+    schemaCheckedAt: now,
+    schemaSettings: [
+      {
+        scope: "request",
+        key: "temperature",
+        type: "number",
+        route: "/v1/chat/completions",
+        liveSchema: true,
+      },
+      {
+        scope: "request",
+        key: "wrong_route",
+        type: "number",
+        route: "/other/chat",
+        liveSchema: true,
+      },
+    ],
+    modelDetail: { max_output_tokens: 4096 },
+    active: null,
+  };
+  f.service.save(record);
+  const current = () =>
+    f.service
+      .status("target")
+      .discovery.features.find((f) => f.id === "generation.output_max").value;
+  assert.equal(current(), 4096);
+  assert.deepEqual(
+    f.service.attach(f.connection).discoveredSettings.fixture.map((s) => s.key),
+    ["temperature"],
+  );
+  assert.equal(
+    f.service.attach({ ...f.connection, models: [{ id: "different" }] })
+      .discoveredSettings.fixture,
+    undefined,
+  );
+  key = "key-two";
+  assert.equal(current(), null);
+  key = "key-one";
+  now += 5 * 60 * 1000;
+  assert.equal(current(), null);
+  assert.equal(
+    f.service.attach(f.connection).discoveredSettings.fixture,
+    undefined,
+  );
 });

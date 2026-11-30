@@ -12,7 +12,11 @@ Committing source does not update an existing installation.
 See [release status](docs/EXECUTION_STATUS.md) and
 [qualification](docs/qualification-0.40.0/REPORT.md).
 
-The **0.48.0 source candidate** adds [three-stage server compatibility](docs/ADAPTIVE_INFERENCE_ADAPTERS.md):
+The **0.49.0 source candidate** adds a shared [model limits and settings inventory](docs/MODEL_SETTINGS_DISCOVERY.md):
+MTP/speculation, native versus configured/extended context, output limits, thinking,
+sampling and other controls, with evidence and existing review/staging. Read-only
+discovery does not enable features or claim their effects are verified. It retains
+the **0.48.0** [three-stage server compatibility](docs/ADAPTIVE_INFERENCE_ADAPTERS.md):
 included native adapters first, offline fitting for unknown OpenAI/Anthropic APIs,
 then optional web/local-model proposals tested before activation. Saved data
 definitions route normal chat without installing executable adapter code. It retains

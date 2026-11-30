@@ -1,6 +1,12 @@
 # Three-stage inference-server compatibility
 
-Source candidate **0.48.0**, 2026-11-30. Production remains **0.40.0**.
+Source candidate **0.49.0**, 2026-11-30. Production remains **0.40.0**.
+
+The [model limits/settings inventory](MODEL_SETTINGS_DISCOVERY.md) extends this
+flow with passive discovery and source-backed control declarations. These are
+distinct from the six behavioral chat checks described below. Online proposals
+can now add a cited setting declaration while preserving those passing checks;
+the new setting's runtime effect remains unverified.
 
 Inferint first tries an included native adapter, then fits an unknown API using
 local recipes, then optionally uses web evidence and a loaded local model to propose

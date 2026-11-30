@@ -146,7 +146,16 @@ function validate(input) {
     if (!Array.isArray(d.settings) || d.settings.length > 256)
       throw Error("Too many generated settings");
     for (const s of d.settings) {
-      keys(s, ["scope", "key", "type", "min", "max", "options", "nullable"]);
+      keys(s, [
+        "scope",
+        "key",
+        "type",
+        "min",
+        "max",
+        "options",
+        "nullable",
+        "capability",
+      ]);
       if (
         !["request", "startup", "environment", "model"].includes(s.scope) ||
         typeof s.key !== "string" ||
@@ -163,6 +172,12 @@ function validate(input) {
         ].includes(s.type)
       )
         throw Error("Invalid generated setting");
+      if (
+        s.capability !== undefined &&
+        (!require("./settings-discovery.cjs").BY_ID.has(s.capability) ||
+          require("./settings-discovery.cjs").BY_ID.get(s.capability).readOnly)
+      )
+        throw Error("Invalid configurable capability mapping");
       for (const k of ["min", "max"])
         if (s[k] != null && !Number.isFinite(s[k]))
           throw Error("Invalid generated range");
@@ -203,6 +218,7 @@ function fingerprint(c, model) {
       id: m.id,
       metadata: m.metadata ?? null,
       context: m.context ?? null,
+      ...(m.advertised ? { advertised: m.advertised } : {}),
     },
     context: c.context ?? null,
     configuration:

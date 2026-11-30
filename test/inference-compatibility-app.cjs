@@ -52,6 +52,56 @@ const make = (kind) =>
       res.setHeader("Content-Type", "application/json");
       if (route === "/v1/models")
         return res.end(JSON.stringify({ data: [{ id: kind }] }));
+      if (kind === "target" && route === "/v1/models/target")
+        return res.end(
+          JSON.stringify({
+            id: "target",
+            config: {
+              max_position_embeddings: 1048576,
+              rope_scaling: {
+                factor: 8,
+                original_max_position_embeddings: 131072,
+              },
+              num_nextn_predict_layers: 1,
+            },
+            max_output_tokens: 4096,
+            capabilities: {
+              effort: { low: { supported: true }, high: { supported: true } },
+            },
+          }),
+        );
+      if (kind === "target" && route === "/openapi.json") {
+        const operation = {
+          post: {
+            requestBody: {
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      model: { type: "string" },
+                      messages: { type: "array" },
+                      temperature: { type: "number", minimum: 0, maximum: 2 },
+                      reasoning_effort: {
+                        type: "string",
+                        enum: ["low", "high"],
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        };
+        return res.end(
+          JSON.stringify({
+            paths: {
+              "/v1/chat/completions": operation,
+              "/research/chat": operation,
+            },
+          }),
+        );
+      }
       if (kind === "reviewer") {
         if (route === "/api/version")
           return res.end('{"version":"fixture-reviewer-1"}');
@@ -240,7 +290,14 @@ app
             first.record.tests.find((t) => t.id === "chat.tools").status,
             "unknown",
           );
-          await js("setView('servers')");
+          const discovery = await call("discover", {
+            port: target.address().port,
+          });
+          await call("approve-environment", discovery.candidates[0].id);
+          await js(
+            "(async()=>{state=await action('bootstrap');render();setView('servers')})()",
+          );
+          assert.equal(await js("document.body.dataset.onboarding"), "false");
           const selector =
             "[...document.querySelectorAll('.compatibility-panel')].find(p=>p.dataset.connectionId===" +
             JSON.stringify(id) +
@@ -284,10 +341,90 @@ app
           );
           assert.equal(webCalls, 1);
           assert.equal(reviewerCalls, 1);
-          const discovery = await call("discover", {
-            port: target.address().port,
+          // Read model facts through the actual UI and IPC without generating,
+          // allocating a context or changing the tested chat profile.
+          const postsBeforeRefresh = calls.filter(
+            (c) => c.method === "POST",
+          ).length;
+          await wait(
+            () =>
+              js(
+                "![...(" +
+                  selector +
+                  ").querySelectorAll('button')].find(b=>b.textContent==='Refresh model/settings').disabled",
+              ),
+            "metadata button ready",
+          );
+          await js(
+            "[...(" +
+              selector +
+              ").querySelectorAll('button')].find(b=>b.textContent==='Refresh model/settings').click()",
+          );
+          await wait(async () => {
+            const s = await call("runner-compatibility-status", {
+              connectionId: id,
+            });
+            return (
+              !s.busy &&
+              s.discovery.features.find((f) => f.id === "context.native_max")
+                .value === 131072
+            );
+          }, "model metadata refresh");
+          const refreshed = await call("runner-compatibility-status", {
+            connectionId: id,
           });
-          await call("approve-environment", discovery.candidates[0].id);
+          const fact = (id) =>
+            refreshed.discovery.features.find((f) => f.id === id);
+          assert.equal(fact("context.model_max").value, 1048576);
+          assert.equal(fact("generation.output_max").value, 4096);
+          assert.equal(fact("speculation.mtp").modelSupport, "advertised");
+          assert.equal(fact("speculation.mtp").verified, false);
+          assert.deepEqual(fact("reasoning.effort").options, ["low", "high"]);
+          assert.equal(
+            calls.filter((c) => c.method === "POST").length,
+            postsBeforeRefresh,
+          );
+          assert.equal(
+            refreshed.record.active.expiresAt,
+            online.record.active.expiresAt,
+          );
+          await js(
+            "[...(" +
+              selector +
+              ").querySelectorAll('button')].find(b=>b.textContent==='Review and stage native settings').click()",
+          );
+          await wait(
+            () =>
+              js(
+                "!!document.querySelector('dialog[open] textarea[aria-label=\"Native settings JSON\"]')",
+              ),
+            "native settings dialog",
+          );
+          await js(
+            "{const e=document.querySelector('dialog[open] textarea');e.value=JSON.stringify({request:{temperature:0.25}});e.dispatchEvent(new Event('input'));[...document.querySelectorAll('dialog[open] button')].find(b=>b.textContent==='Review native settings').click();}",
+          );
+          await wait(
+            () =>
+              js(
+                "![...document.querySelectorAll('dialog[open] button')].find(b=>b.textContent==='Stage native settings').disabled",
+              ),
+            "native review",
+          );
+          await js(
+            "[...document.querySelectorAll('dialog[open] button')].find(b=>b.textContent==='Stage native settings').click()",
+          );
+          await wait(
+            async () =>
+              (await call("config-status", { base, model: "target" }))
+                .nativeDraft?.phase === "staged",
+            "native draft saved",
+          );
+          assert.equal(
+            (await call("config-status", { base, model: "target" })).nativeDraft
+              .native.request.temperature,
+            0.25,
+          );
+          await js("document.querySelector('dialog[open]').close()");
           const chatId = await call("new-chat", {
             connectionId: id,
             model: "target",
@@ -312,7 +449,33 @@ app
             "answer",
           );
           await new Promise((r) => setTimeout(r, 100));
-          await js("setView('servers');("+selector+").scrollIntoView({block:'start'});");
+          await js(
+            "(async()=>{state=await action('bootstrap');render();setView('servers')})()",
+          );
+          assert.equal(await js("document.body.dataset.onboarding"), "false");
+          await js(
+            "(" +
+              selector +
+              ").querySelector('[data-role=model-settings]').scrollIntoView({block:'start'})",
+          );
+          const scrollBefore = await js(
+            "document.getElementById('view-servers').scrollTop",
+          );
+          assert.ok(scrollBefore > 0);
+          await js("render()");
+          assert.equal(
+            await js("document.getElementById('view-servers').scrollTop"),
+            scrollBefore,
+          );
+          await wait(
+            () =>
+              js(
+                "{const r=(" +
+                  selector +
+                  ").querySelector('[data-role=model-settings]').getBoundingClientRect();r.top>=90&&r.top<300}",
+              ),
+            "visible settings panel",
+          );
           fs.writeFileSync(
             path.join(root, "compatibility.png"),
             (await win.webContents.capturePage()).toPNG(),
@@ -339,6 +502,11 @@ app
                 allSixCapabilitiesPassed: true,
                 fittedAdapterUsedByChat: true,
                 persisted: true,
+                passiveModelSettingsRefresh: true,
+                nativeVersusExtendedContext: true,
+                modelMtpAdvertisementOnly: true,
+                typedSettingsReviewedAndStaged: true,
+                settingsVisibleAndScrollPreserved: true,
                 webCalls,
                 reviewerCalls,
                 actualModelsLoaded: 0,

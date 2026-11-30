@@ -19,6 +19,12 @@
       assistance = el("button", "Open web assistance"),
       status = el("p"),
       rows = el("div"),
+      controls = el("section"),
+      controlsHeading = el("h4", "Model limits and settings"),
+      readSettings = el("button", "Refresh model/settings"),
+      nativeSettings = el("button", "Review and stage native settings"),
+      controlStatus = el("p"),
+      controlRows = el("div"),
       details = el("details"),
       report = el("pre");
     model.setAttribute("aria-label", "Model to test");
@@ -51,6 +57,18 @@
       el("summary", "Compatibility evidence and adapter definition"),
       report,
     );
+    controls.append(
+      controlsHeading,
+      el(
+        "p",
+        "Read-only metadata and documented controls. Discovery does not enable MTP, allocate a larger context or load a draft model.",
+      ),
+      readSettings,
+      nativeSettings,
+      controlStatus,
+      controlRows,
+    );
+    controls.dataset.role = "model-settings";
     root.append(
       heading,
       el(
@@ -67,11 +85,13 @@
       status,
       assistance,
       rows,
+      controls,
       details,
     );
     let stopped = false,
       running = false,
-      revision = 0;
+      revision = 0,
+      inventoryRevision = "";
     const show = (value) => {
       const r = value.record;
       status.textContent =
@@ -120,6 +140,107 @@
       offline.disabled = online.disabled = !!value.busy || running;
       cancel.disabled = !value.busy && !running;
       reset.disabled = !!value.busy || (!r?.active && !r?.invalid);
+      readSettings.disabled = nativeSettings.disabled = !!value.busy || running;
+      const inventory = value.discovery,
+        nextInventoryRevision = JSON.stringify(inventory),
+        expanded = new Set(
+          [...controlRows.querySelectorAll("details[open]")].map(
+            (d) => d.dataset.category,
+          ),
+        );
+      // Unchanged polling must not close evidence, move focus or reset scrolling.
+      if (inventory && nextInventoryRevision !== inventoryRevision) {
+        const initialized = !!inventoryRevision;
+        inventoryRevision = nextInventoryRevision;
+        controlRows.replaceChildren();
+        controlStatus.textContent =
+          inventory.nativeSettingCount +
+          " native setting definitions · " +
+          (inventory.checkedAt
+            ? "last server report " +
+              new Date(inventory.checkedAt).toLocaleTimeString()
+            : "report time unavailable") +
+          ". Documented support and configured values do not verify an effect.";
+        for (const category of [
+          ...new Set(inventory.features.map((f) => f.category)),
+        ]) {
+          const group = el("details");
+          group.dataset.category = category;
+          group.open =
+            expanded.has(category) ||
+            (!initialized &&
+              ["Context", "Thinking", "Speculation"].includes(category));
+          group.append(el("summary", category));
+          for (const f of inventory.features.filter(
+            (f) => f.category === category,
+          )) {
+            const row = el("article"),
+              value =
+                f.value == null
+                  ? "Not reported"
+                  : typeof f.value === "object"
+                    ? JSON.stringify(f.value).slice(0, 240)
+                    : typeof f.value === "number"
+                      ? f.value.toLocaleString()
+                      : String(f.value);
+            row.dataset.capability = f.id;
+            row.append(
+              el("strong", f.label),
+              el(
+                "p",
+                value +
+                  " · " +
+                  ({
+                    unknown: "Not established",
+                    documented: "Option documented",
+                    advertised: "Advertised",
+                    configured: "Configured",
+                    observed: "Reported",
+                    "advertised-unsupported": "Reported unavailable",
+                  }[f.status] || f.status),
+              ),
+            );
+            if (f.modelSupport)
+              row.append(
+                el(
+                  "small",
+                  "Selected-model MTP support: " +
+                    ({
+                      unknown: "unknown",
+                      advertised: "predictor support reported",
+                      "reported-absent": "no predictor layers reported",
+                    }[f.modelSupport] || f.modelSupport),
+                ),
+              );
+            if (f.options?.length)
+              row.append(
+                el("p", "Advertised choices: " + f.options.join(", ")),
+              );
+            if (f.control?.reason) row.append(el("p", f.control.reason));
+            if (f.evidence.length || f.settings.length) {
+              const source = el("details");
+              source.append(
+                el("summary", "Sources, values and native setting names"),
+                el(
+                  "pre",
+                  JSON.stringify(
+                    {
+                      observations: f.evidence,
+                      nativeSettings: f.settings,
+                      current: f.current,
+                    },
+                    null,
+                    2,
+                  ),
+                ),
+              );
+              row.append(source);
+            }
+            group.append(row);
+          }
+          controlRows.append(group);
+        }
+      }
       assistance.hidden = r?.status !== "needs-input";
       if (r?.status === "needs-input")
         rows.append(
@@ -156,7 +277,7 @@
           connectionId: connection.id,
           model: selected,
           mode,
-          force: mode === "offline",
+          force: mode === "offline" || connection.kind !== "openai-compatible",
           serverHint: hint.value,
           reviewerConnectionId,
           reviewerModel,
@@ -186,6 +307,56 @@
       await load();
     };
     model.onchange = load;
+    readSettings.onclick = async () => {
+      readSettings.disabled = true;
+      try {
+        await call("runner-settings-discover", {
+          connectionId: connection.id,
+          model: model.value,
+        });
+        await refresh();
+        await load();
+      } catch (e) {
+        controlStatus.textContent = e.message;
+        readSettings.disabled = false;
+      }
+    };
+    nativeSettings.onclick = async () => {
+      try {
+        const catalog = await call("runner-settings-catalog", {
+          connectionId: connection.id,
+          model: model.value,
+        });
+        const dialog = el("dialog"),
+          close = el("button", "Close"),
+          body = el("section");
+        dialog.style = "width:min(1000px,92vw);max-height:88vh;overflow:auto";
+        dialog.append(
+          el("h3", "Native settings for " + model.value),
+          el(
+            "p",
+            "Token budgets and context remain subject to existing control/resource checks. A staged value is not an applied or verified effect.",
+          ),
+          close,
+          body,
+        );
+        document.body.append(dialog);
+        const controller = window.InferintResources.mountNative(body, {
+          call,
+          base: connection.base,
+          model: model.value,
+          catalog,
+        });
+        dialog.addEventListener("close", () => {
+          controller.stop();
+          dialog.remove();
+        });
+        close.onclick = () => dialog.close();
+        dialog.showModal();
+      } catch (e) {
+        controlStatus.textContent = e.message;
+      }
+    };
     assistance.hidden = true;
     assistance.onclick = () => openWeb?.();
     const timer = setInterval(() => {
