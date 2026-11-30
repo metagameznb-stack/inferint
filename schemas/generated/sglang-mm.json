@@ -1,0 +1,308 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "sglang",
+  "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+  "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+  "sha256": "4d01f6de4bf1b7609c5488e6dd9f1ffbfe9efe90bbe1c252d472efe0fe332d0e",
+  "format": "python-annotated",
+  "pointer": "",
+  "scope": "startup",
+  "settings": [
+    {
+      "key": "--allow-local-media-files",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "action": "store_true",
+        "negative": "--no-allow-local-media-files"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--allow-private-media-hosts",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "action": "store_true",
+        "negative": "--no-allow-private-media-hosts"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--allowed-media-domains",
+      "type": "array",
+      "validation": {
+        "items": {
+          "type": "string"
+        }
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-multimodal",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-broadcast-mm-inputs-process",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-mm-global-cache",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-multimodal",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-prefix-mm-cache",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-token-space-processor",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--image-processor-backend",
+      "type": "string",
+      "options": [
+        "auto",
+        "torchvision",
+        "pil"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--limit-mm-data-per-request",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "json"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--media-url-max-file-size-mb",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--media-url-timeout",
+      "type": "number",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-attention-backend",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "sdpa",
+        "fa3",
+        "fa4",
+        "triton_attn",
+        "ascend_attn",
+        "aiter_attn",
+        "flashinfer_cudnn",
+        "amx_attn",
+        "xpu_attn"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-enable-dp-encoder",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "action": "store_true",
+        "negative": "--no-mm-enable-dp-encoder"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-feature-transport",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "cpu",
+        "cuda_ipc",
+        "cuda_vmm"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-global-cache-backend",
+      "type": "string",
+      "options": [
+        "mooncake"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-io-worker-num",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-preprocess-cache-size-mb",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-process-config",
+      "type": "object",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "json"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-processor-worker-num",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    },
+    {
+      "key": "--trust-mm-content-hashes",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "imported": true
+    }
+  ],
+  "unresolved": [
+    "--limit-mm-data-per-request"
+  ]
+}

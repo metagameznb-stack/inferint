@@ -1,0 +1,617 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "sglang",
+  "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+  "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+  "sha256": "d89e91ba7bc2d412ecb8773f3b078aba99cb65638411c9c692d71b0d64f41ada",
+  "format": "python-annotated",
+  "pointer": "",
+  "scope": "startup",
+  "settings": [
+    {
+      "key": "--abort-on-priority-when-disabled",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--c128-page-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--chunked-prefill-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--default-priority-value",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-chunked-prefix-cache",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-hybrid-swa-memory",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-overlap-schedule",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-priority-preemption",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-dynamic-chunking",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-mixed-chunk",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-prefill-delayer",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-priority-scheduling",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-uniboost-gamma-ada",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--mamba-full-memory-ratio",
+      "type": "number",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--max-mamba-cache-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--max-prefill-tokens",
+      "type": "json",
+      "validation": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--max-queued-requests",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--max-running-requests",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--max-total-tokens",
+      "type": "json",
+      "nullable": true,
+      "validation": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--mem-fraction-static",
+      "type": "number",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--min-free-slots-delay",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--num-continuous-decode-steps",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "custom"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--page-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--prefill-decode-interval",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--prefill-decode-interval-min-bs",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--prefill-delayer-forward-passes-buckets",
+      "type": "array",
+      "nullable": true,
+      "validation": {
+        "items": {
+          "type": "number"
+        }
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--prefill-delayer-max-delay-ms",
+      "type": "number",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--prefill-delayer-max-delay-passes",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--prefill-delayer-queue-min-ratio",
+      "type": "number",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--prefill-delayer-token-usage-low-watermark",
+      "type": "number",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--prefill-delayer-wait-seconds-buckets",
+      "type": "array",
+      "nullable": true,
+      "validation": {
+        "items": {
+          "type": "number"
+        }
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--prefill-max-requests",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--prefill-only-disable-kv-cache",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--priority-scheduling-preemption-threshold",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--retraction-policy",
+      "type": "string",
+      "options": [
+        "length",
+        "priority"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--schedule-conservativeness",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--schedule-low-priority-values-first",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--schedule-policy",
+      "type": "string",
+      "options": [
+        "lpm",
+        "random",
+        "fcfs",
+        "dfs-weight",
+        "lof",
+        "priority",
+        "routing-key",
+        "hrrn",
+        "shortest-prefill-first",
+        "uniboost"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--scheduler-recv-interval",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--shortest-prefill-aging-factor",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--shortest-prefill-boundary-decay-start-chunks",
+      "type": "number",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--shortest-prefill-boundary-halving-chunks",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--shortest-prefill-budget-doubling-chunks",
+      "type": "number",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--shortest-prefill-budget-min-ratio",
+      "type": "number",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--swa-full-tokens-ratio",
+      "type": "number",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--swa-prefix-tails",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    },
+    {
+      "key": "--uniboost-gamma",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "imported": true
+    }
+  ],
+  "unresolved": [
+    "--max-prefill-tokens",
+    "--max-total-tokens",
+    "--num-continuous-decode-steps"
+  ]
+}

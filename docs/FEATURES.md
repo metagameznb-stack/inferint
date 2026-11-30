@@ -21,6 +21,11 @@ the server. A successful model listing does not prove image, audio, tool, KV-cac
 or restart support. Unreported values stay unknown. A passing Windows fixture is
 not native Linux qualification or a test on every user's hardware.
 
+**0.47.0 source increment:** expanded upstream catalogs and nested constraints,
+three additional detected families, two declared launch adapters and reviewed
+full launch arrays extend core server support. See [research and limits](INFERENCE_SERVER_COVERAGE.md).
+Production remains 0.40.0.
+
 **0.46.0 source increment:** saved native drafts can now be reviewed and applied
 through mapped request presets, owned-process startup/config/environment changes,
 and separate Ollama model profiles. Explicit desktop confirmation, stale-target
@@ -31,15 +36,17 @@ startup/model syntax remains stageable only. See
 ## 2. Discovery and server attachment
 
 The inference adapter registry contains Strata, llama.cpp, LM Studio, Ollama,
-Halogen, vLLM and SGLang definitions, with a generic compatible connection path.
+Halogen, vLLM, SGLang, TabbyAPI, KoboldCpp and TGI detection definitions, plus
+explicit MLX-LM and LMDeploy launch definitions and a generic compatible path.
 Adapters supply fingerprints, native facts and staging declarations. Discovery
 uses bounded loopback inspection; explicit remote connections require HTTPS.
 
-The 0.45.0 source candidate retains pinned upstream catalog import and shared core
-runtime/control/profile consumers. Shipped generated catalogs include 489 llama.cpp
-and 12 Halogen startup/environment names, plus 83 Strata CLI/config definitions
-and 19 scoped Ollama request/model definitions. These are stage-only definitions; native
-write/readback coverage is unchanged. See [adapter maintenance](ADAPTER_MAINTENANCE.md).
+Pinned upstream import and shared runtime/control/profile consumers now include
+CLI declarations, environment declarations, request/model schemas and selected
+cross-field rules. Ten families have passive native fingerprints; the two declared
+launch families remain generic at observed runtime identity. Full launch-array
+restart requires an already-owned process and does not imply setting-specific effect
+verification. See [adapter maintenance](ADAPTER_MAINTENANCE.md).
 
 | Family | Attachment/staging | Native management/deployment scope |
 | --- | --- | --- |

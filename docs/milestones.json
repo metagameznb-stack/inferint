@@ -46,7 +46,8 @@
         "RUNNER_ATTACHMENT_ADAPTERS.md",
         "evidence/optimization-portfolio-2026-11-26/REPORT.md",
         "../test/runner-adapters.test.cjs",
-        "../test/runner-native-adapters.test.cjs"
+        "../test/runner-native-adapters.test.cjs",
+        "qualification-0.47.0/REPORT.md"
       ],
       "plan": "DEVELOPMENT_PLAN.md",
       "remainingGates": [
@@ -212,14 +213,25 @@
       "ollama",
       "halogen",
       "vllm",
-      "sglang"
+      "sglang",
+      "tabbyapi",
+      "koboldcpp",
+      "tgi",
+      "mlx-lm",
+      "lmdeploy"
     ],
-    "mode": "modular detection/attachment and native staging; selected native control adapters",
+    "mode": "passive detection and staged settings; reviewed mapped operations and owned-launch fallback",
     "windowsLiveValidated": true,
     "linuxValidated": false,
     "evidence": "RUNNER_ATTACHMENT_ADAPTERS.md",
     "windowsLiveScope": "Selected families and operations; see evidence",
-    "sharedConsumers": "Core runtime/control/profile consumers migrated; native algorithms and role-specific media/embedding exceptions retained"
+    "sharedConsumers": "Core runtime/control/profile consumers migrated; native algorithms and role-specific media/embedding exceptions retained",
+    "declaredLaunchOnly": [
+      "mlx-lm",
+      "lmdeploy"
+    ],
+    "genericOwnedLaunch": true,
+    "coverageEvidence": "INFERENCE_SERVER_COVERAGE.md"
   },
   "runnerControl": {
     "contract": "harbor.runner-control/1",
@@ -237,25 +249,25 @@
     "evidence": "MODULAR_DASHBOARD.md"
   },
   "release": {
-    "sourceVersion": "0.46.0",
+    "sourceVersion": "0.47.0",
     "lastDeployedVersion": "0.40.0",
     "lastDeploymentEvidence": "qualification-0.40.0/deployment.json",
-    "candidateStatus": "native_settings_apply_source_verified_not_promoted",
+    "candidateStatus": "expanded_server_coverage_source_verified_not_promoted",
     "plan": "plans/2026-11-27-release-convergence.md",
     "sourceRegression": {
-      "passed": 1033,
-      "total": 1033,
-      "sourceVersion": "0.46.0",
-      "evidence": "qualification-0.46.0/tests-final.log",
-      "scope": "Complete Windows regression: zero failed/skipped, 203.9 seconds. Final focused checks: 129 passed. Actual source desktop native settings review/cancel/apply and chat passed against simulated Ollama; real model-free owned Strata process restart and failed-startup rollback passed. Individual effects remain unverified where readback is absent; production unchanged."
+      "passed": 1054,
+      "total": 1054,
+      "sourceVersion": "0.47.0",
+      "evidence": "qualification-0.47.0/tests-final.log",
+      "scope": "Complete Windows regression: zero failed/skipped, 204.0 seconds. Final 77 affected checks passed after launch-identity guard refinements. Two source desktop journeys and real model-free Strata/generic owned restart passed. All 26 manifest catalogs reproduced. Linux/macOS use simulated OS responses; production unchanged."
     },
     "qualificationEvidence": "qualification-0.40.0/REPORT.md",
     "distributionEvidence": "qualification-0.40.0/distribution.json",
     "additionalHarnessChecks": 7,
     "previousRelease": "0.38.0",
     "productionFirstLaunchPending": true,
-    "candidateEvidence": "qualification-0.46.0/REPORT.md",
-    "candidatePlan": "NATIVE_SETTINGS_APPLY.md"
+    "candidateEvidence": "qualification-0.47.0/REPORT.md",
+    "candidatePlan": "INFERENCE_SERVER_COVERAGE.md"
   },
   "completedTask": {
     "id": "S6.windows-release-convergence",
@@ -263,10 +275,10 @@
     "evidence": "qualification-0.36.0/REPORT.md"
   },
   "recentFeature": {
-    "id": "adapters.native_settings_apply",
+    "id": "adapters.expanded_coverage_owned_launch",
     "status": "source_verified_not_promoted",
-    "plan": "NATIVE_SETTINGS_APPLY.md",
-    "evidence": "qualification-0.46.0/REPORT.md"
+    "plan": "INFERENCE_SERVER_COVERAGE.md",
+    "evidence": "qualification-0.47.0/REPORT.md"
   },
   "recoveryAndAvailability": {
     "report": "restored_context_interrupted_and_authoritative_blockers",

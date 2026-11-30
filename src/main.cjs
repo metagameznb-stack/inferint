@@ -453,6 +453,7 @@ function snapshot() {
     taskAttention: taskAttention?.list() || [],
     connections: store.state.connections.map(publicConnection),
     chats: store.state.chats,
+    runnerAdapterChoices: ['openai-compatible',...Object.keys(require('./runner-adapters.cjs').CATALOG)],
     profiles: store.state.profiles.map((p) => ({
       ...p,
       owned: running.has(p.id),
@@ -1451,9 +1452,10 @@ function validateProfile(p) {
     typeof p.command !== 'string' ||
     !path.isAbsolute(p.command) ||
     !fs.existsSync(p.command) ||
-    path.extname(p.command).toLowerCase() !== '.exe'
+    (process.platform === 'win32' && path.extname(p.command).toLowerCase() !== '.exe')
   )
-    throw new Error('Choose an existing runner executable (.exe).');
+    throw new Error('Choose an existing trusted runner executable.');
+  if(process.platform !== 'win32'){if(!fs.statSync(p.command).isFile())throw Error('Runner executable must be a file');fs.accessSync(p.command,fs.constants.X_OK);}
   if (
     !Array.isArray(p.args) ||
     p.args.length > 200 ||
@@ -1489,9 +1491,8 @@ function validateProfile(p) {
         p,
         store.state.deployment.release,
       )
-    : require('./optimization/managed-environment.cjs').validate(
-        p.environment || {},
-        core.normalizeBase(p.base),
+    : require('./native-settings-mappings.cjs').validateEnvironment(
+        p.runnerKind && p.runnerKind !== 'auto' ? p.runnerKind : store.state.connections.find(c=>c.base===core.normalizeBase(p.base))?.kind || 'openai-compatible', p.environment || {}, core.normalizeBase(p.base), require('./runner-adapters.cjs').settings(p.runnerKind && p.runnerKind !== 'auto' ? p.runnerKind : store.state.connections.find(c=>c.base===core.normalizeBase(p.base))?.kind || 'openai-compatible'),
       );
   return {
     ...existing,
@@ -1553,9 +1554,10 @@ function spawnRunner(profile) {
     cwd: profile.cwd || path.dirname(profile.command),
     env: { ...process.env, ...(profile.environment || {}) },
     windowsHide: true,
+    detached: process.platform !== 'win32',
     shell: false,
   });
-  const entry = { child, profile, attempts: profile._attempts || 0 };
+  const entry = { child, profile, ownedProcessGroup: process.platform !== 'win32', attempts: profile._attempts || 0 };
   running.set(profile.id, entry);
   profile.desiredRunning = true;
   store.save();
@@ -1673,7 +1675,7 @@ async function stopRunner(id) {
           () => resolve(),
         ),
       );
-    else entry.child.kill();
+    else await require('./managed-runner-process.cjs').terminate(entry);
     await exited;
     if (running.get(id) === entry) running.delete(id);
     emit();
@@ -3925,6 +3927,7 @@ async function main() {
     nativeRequest: runnerControl.binding(p.base,p.model)?.nativeRequest || null,
   }));
   handle('config-native-preview', (p) => nativeApply.preview(p));
+  handle('config-native-launch', (p) => runnerSettings.launchArguments(p));
   handle('config-native-apply', async (token) => {
     const plan = nativeApply.plans.get(token);
     if (!plan) throw Error('Native apply preview expired');
@@ -3935,7 +3938,7 @@ async function main() {
       message: plan.type === 'request' ? 'Use these settings for future Inferint requests?' :
         plan.type === 'model' ? 'Create and load a separate model profile?' : 'Restart the managed inference server with these settings?',
       detail: plan.base + '\n' + plan.model + '\n\n' +
-        plan.settings.map(s => s.scope + ': ' + s.key).join('\n') + '\n\n' + plan.warnings.join('\n'),
+        plan.settings.map(s => s.scope + ': ' + s.key).join('\n') + '\n\n' + (plan.launch?JSON.stringify(plan.launch,null,2)+'\n\n':'') + plan.warnings.join('\n'),
     });
     if (answer.response !== 1) return { cancelled: true };
     try { return await nativeApply.apply(token); }
@@ -4109,7 +4112,7 @@ async function main() {
     const r = await dialog.showOpenDialog(win, {
       title: 'Choose a runner executable you trust',
       properties: ['openFile'],
-      filters: [{ name: 'Executable', extensions: ['exe'] }],
+      filters: process.platform === 'win32' ? [{ name: 'Executable', extensions: ['exe'] }] : [{name:'Executable',extensions:['*']}],
     });
     return r.filePaths[0] || null;
   });
@@ -4171,6 +4174,8 @@ async function main() {
       await stopRunner(id);
       await new Promise((r) => setTimeout(r, 5000));
     }
+    if (!await require('./deployment/providers.cjs').portFree(Number(new URL(p.base).port)))
+      throw Error('Runner endpoint is occupied; inspect its owner before launching');
     spawnRunner(p);
   });
   handle('open-data', () => shell.openPath(store.root));

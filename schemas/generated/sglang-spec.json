@@ -1,0 +1,546 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "sglang",
+  "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+  "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+  "sha256": "9932b15b299a9dfed13e582df4e2792338e94d0c87f70e6a741161d6d56f289b",
+  "format": "python-annotated",
+  "pointer": "",
+  "scope": "startup",
+  "settings": [
+    {
+      "key": "--enable-multi-layer-eagle",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--spec-trace-dir",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-accept-threshold-acc",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-accept-threshold-single",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-adaptive",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-adaptive-config",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-algorithm",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-attention-mode",
+      "type": "string",
+      "options": [
+        "prefill",
+        "decode"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-dflash-block-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-domino-candidate-pool-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-draft-attention-backend",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-draft-kv-cache-dtype",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "auto",
+        "fp8_e5m2",
+        "fp8_e4m3",
+        "bf16",
+        "bfloat16"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-draft-load-format",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-draft-model-path",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [
+          "--speculative-draft-model"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-draft-model-quantization",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-draft-model-revision",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-draft-sink-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-draft-window-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-dsa-topk-backend",
+      "type": "string",
+      "options": [
+        "sgl-kernel",
+        "torch",
+        "flashinfer"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-dspark-align-verify-tokens-to-graph-tier",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-dspark-block-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-dspark-confidence-sts-path",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-dspark-lm-head-dtype",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "fp8",
+        "mxfp8"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-dspark-sps-table-path",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-eagle-topk",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-enable-w4a4-mxfp4-megamoe",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "action": "store_true",
+        "negative": "--no-speculative-enable-w4a4-mxfp4-megamoe"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-moe-a2a-backend",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "none",
+        "deepep",
+        "mooncake",
+        "nixl",
+        "mori",
+        "ascend_fuseep",
+        "flashinfer_nvlink_one_sided",
+        "megamoe",
+        "deepep_v2",
+        "pplx",
+        "ascend_ops"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-moe-runner-backend",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-ngram-capacity",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-ngram-external-corpus-max-tokens",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-ngram-external-corpus-path",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-ngram-external-sam-budget",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-ngram-match-type",
+      "type": "string",
+      "options": [
+        "BFS",
+        "PROB"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-ngram-max-bfs-breadth",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-ngram-max-trie-depth",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-ngram-min-bfs-breadth",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-num-draft-tokens",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-num-steps",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-token-map",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-use-block-verification",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-use-rejection-sampling",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    },
+    {
+      "key": "--uno-lora-path",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "imported": true
+    }
+  ],
+  "unresolved": []
+}

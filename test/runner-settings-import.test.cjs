@@ -312,7 +312,7 @@ test("multiple imported catalogs compose by scope, detect conflicts and preserve
   }).settings("future-core");
   assert.equal(manual.settings.length, 1);
   assert.equal(manual.settings[0].max, 4);
-  assert.throws(() => make({ catalogs: [] }), /one to eight/);
+  assert.throws(() => make({ catalogs: [] }), /one to 32/);
   assert.throws(
     () => make({ catalogs: [{ ...request, runner: "different" }] }),
     /mismatch/,
@@ -343,8 +343,8 @@ test("Strata and Ollama imported definitions stage through native adapters witho
   });
   assert.ok(ollama.settings.every((s) => s.support === "documented"));
   assert.equal(ollama.applyAvailable, false);
-  assert.equal(adapters.settings("strata").settings.length, 83);
-  assert.equal(adapters.settings("ollama").settings.length, 19);
+  assert.equal(adapters.settings("strata").settings.filter(d=>d.key!=="$argv").length, 83);
+  assert.equal(adapters.settings("ollama").settings.filter(d=>["request","model"].includes(d.scope)).length, 19);
   assert.throws(
     () =>
       adapters.stageSettings("ollama", { request: { temperature: "wrong" } }),

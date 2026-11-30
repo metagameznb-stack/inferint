@@ -42,11 +42,11 @@ class NativeSettingsApply {
   }else{
    if(!mapping?.profile)throw Error('This adapter has no managed startup apply mapping');
    p.type='profile';const preview=await this.runtime.previewNative({base,model,native:evaluated.native,assertCurrent:phase=>{if(!this.approved(p.base)||hash(this.draft(p.base,p.model,p.draftId).native)!==p.draftHash)throw Error('Native draft or approval changed');}});p.profileToken=preview.token;p.profileContext=preview.context;p.warnings.push(...preview.warnings);p.resourcePreflight=preview.resourcePreflight||null;
-   this.control.checkContext(this.chats(base),p.profileContext);
+   p.launch=preview.launch;this.control.checkContext(this.chats(base),p.profileContext);
   }
   p.warnings.push('Native acceptance and behavior remain unverified unless a separate readback reports them.');
   this.plans.set(p.token,p);if(this.plans.size>64)this.plans.delete(this.plans.keys().next().value);
-  return {token:p.token,type:p.type,target:{base,model,kind:c.kind},settings:p.settings,warnings:p.warnings,restart:p.type==='profile',alias:p.alias||null,expires:p.created+300000,applyAvailable:true};
+  return {token:p.token,type:p.type,target:{base,model,kind:c.kind},settings:p.settings,warnings:p.warnings,restart:p.type==='profile',launch:p.launch||null,alias:p.alias||null,expires:p.created+300000,applyAvailable:true};
  }
  chats(base){return this.store.state.chats.filter(c=>this.store.state.connections.find(x=>x.id===c.connectionId)?.base===base);}
  phase(job,phase){job.phase=phase;job.updated=new Date().toISOString();core.atomic(path.join(this.root,job.id+'.json'),job);this.store.audit('settings.native-'+phase,{id:job.id,base:job.base,model:job.model,type:job.type,settings:job.settings});this.onUpdate();}

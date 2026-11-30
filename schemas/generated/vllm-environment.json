@@ -1,0 +1,2316 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "vllm",
+  "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+  "revision": "09cfb1a6033f453bbb666fe01eb94127b5965b32",
+  "sha256": "991a87d8b37aa28be30925be2aa3300119ce2c2da09ff5c17b658d3beb1ce605",
+  "format": "python-env",
+  "pointer": "",
+  "scope": "environment",
+  "settings": [
+    {
+      "key": "VLLM_ADAPTIVE_VERIFICATION_PROFILE_CONTEXT_LEN",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ALLOW_CHUNKED_LOCAL_ATTN_WITH_HYBRID_KV_CACHE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ALLOW_INSECURE_SERIALIZATION",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ALLOW_LONG_MAX_MODEL_LEN",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ALLOW_RUNTIME_LORA_UPDATING",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ALLREDUCE_USE_FLASHINFER",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ALLREDUCE_USE_FLASHINFER_PCIE_IPC",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ALLREDUCE_USE_SYMM_MEM",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_API_KEY",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ASSETS_CACHE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ASSETS_CACHE_MODEL_CLEAN",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_AUDIO_FETCH_TIMEOUT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_B12X_MOE_FP4_FORCE_A16",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_BATCH_INVARIANT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_BEAM_ALWAYS_CONSTRAIN_OUTPUT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_BLOCKSCALE_FP8_GEMM_FLASHINFER",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_BUILD_COMMIT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_BUILD_PIPELINE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_BUILD_URL",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_CACHE_ROOT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_CHAT_TEMPLATE_FUEL",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_CHAT_TEMPLATE_RENDER_TIMEOUT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_COHERE2_ATTN_MOE_DUAL_STREAM_TOKEN_THRESHOLD",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_COMPILE_CACHE_SAVE_FORMAT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_COMPILE_ON_ONE_RANK",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_COMPUTE_NANS_IN_LOGITS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_CONFIDENTIAL_COMPUTE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_CONFIGURE_LOGGING",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_CONFIG_ROOT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_CPU_ATTN_SPLIT_KV",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_CPU_CI_ENV",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_CPU_INT4_W4A8",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_CPU_KVCACHE_SPACE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_CPU_NUM_OF_RESERVED_CPU",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_CPU_OMP_THREADS_BIND",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_CUDART_SO_PATH",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_CUDA_COMPATIBILITY_PATH",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_CUSTOM_SCOPES_FOR_PROFILING",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DBO_COMM_SMS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DCP_Q_REPLICATE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DEBUG_DUMP_PATH",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DEBUG_LOG_API_SERVER_RESPONSE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DEBUG_MFU_METRICS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DEBUG_WORKSPACE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DEEPEPLL_NVFP4_DISPATCH",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DEEPEP_BUFFER_SIZE_MB",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DEEPEP_HIGH_THROUGHPUT_FORCE_INTRA_NODE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DEEPEP_LOW_LATENCY_USE_MNNVL",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DEEPEP_V2_ALLOW_HYBRID_MODE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DEEPEP_V2_ALLOW_MULTIPLE_REDUCTION",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DEEPEP_V2_PREFER_OVERLAP",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DEEP_GEMM_WARMUP",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DISABLED_KERNELS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DISABLE_COMPILE_CACHE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DISABLE_DSV4_MEGAMOE_SHARED_EXPERT_FUSION",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DISABLE_LOG_LOGO",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DISABLE_PYNCCL",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DISABLE_REQUEST_ID_RANDOMIZATION",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DISABLE_SHARED_EXPERTS_STREAM",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DISTRIBUTED_USE_SPLIT_GROUP",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DOCKER_BUILD_CONTEXT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DO_NOT_TRACK",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DP_MASTER_IP",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DP_MASTER_PORT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DP_RANK",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DP_RANK_LOCAL",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_DP_SIZE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_EC_SIDE_CHANNEL_HOST",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_EC_SIDE_CHANNEL_PORT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ELASTIC_EP_DRAIN_REQUESTS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ELASTIC_EP_SCALE_UP_LAUNCH",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ENABLE_COHERE_API",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ENABLE_CUDAGRAPH_GC",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ENABLE_CUDA_COMPATIBILITY",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ENABLE_FLA_PACKED_RECURRENT_DECODE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ENABLE_GEMM_RS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ENABLE_HPC_OPS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ENABLE_INDUCTOR_COORDINATE_DESCENT_TUNING",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ENABLE_INDUCTOR_MAX_AUTOTUNE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ENABLE_RESPONSES_API_STORE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ENABLE_STARTUP_PLAN",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ENABLE_V1_MULTIPROCESSING",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ENFORCE_STRICT_TOOL_CALLING",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ENGINE_READY_TIMEOUT_S",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_FASTSAFETENSORS_QUEUE_SIZE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_FLASHINFER_ALLREDUCE_BACKEND",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_FLASHINFER_AUTOTUNE_CACHE_DIR",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_FLASHINFER_AUTOTUNE_SKIP_OPS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_FLASHINFER_CUTEDSL_MOE_LOCALIZE_FREE_FULL_WEIGHTS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_FLASHINFER_CUTEDSL_MOE_LOCALIZE_MEMSET_OVERLAP",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_FLASHINFER_MOE_A2A_LOW_PRECISION_COMBINE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_FLASHINFER_WORKSPACE_BUFFER_SIZE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_FLOAT32_MATMUL_PRECISION",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_FORCE_AOT_LOAD",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_FP8_MOE_REQUANT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_FP8_MOE_REQUANT_ACT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_GC_DEBUG",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_GDN_DECODE_KERNEL",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_GPT_OSS_HARMONY_SYSTEM_INSTRUCTIONS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_GPT_OSS_SYSTEM_TOOL_MCP_LABELS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_GPU_NIC_PCIE_MAPPING",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_GPU_SYNC_CHECK",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_HAS_FLASHINFER_CUBIN",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_HOST_IP",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_HTTP_MAX_REQUEST_BODY_SIZE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_HTTP_TIMEOUT_KEEP_ALIVE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_HUMMING_INPUT_QUANT_CONFIG",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_HUMMING_MOE_GEMM_TYPE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_HUMMING_ONLINE_QUANT_CONFIG",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_HUMMING_USE_F16_ACCUM",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_IMAGE_FETCH_TIMEOUT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_IMAGE_TAG",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_KEEP_ALIVE_ON_ENGINE_DEATH",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_KIMI_K3_AUX_ATTN_RES_STREAM",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_KIMI_K3_GEMM_AR",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_KIMI_K3_SHARD_SP_SHARED_EXPERT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_KV_CACHE_LAYOUT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_KV_EVENTS_USE_INT_BLOCK_HASHES",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_KV_OFFLOAD_MAX_BATCH_DESCRIPTORS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_LOGGING_COLOR",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_LOGGING_CONFIG_PATH",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_LOGGING_LEVEL",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_LOGGING_PREFIX",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_LOGGING_STREAM",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_LOG_BATCHSIZE_INTERVAL",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_LOG_MODEL_INSPECTION",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_LOG_STATS_INTERVAL",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_LOOPBACK_IP",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_LORA_DISABLE_PDL",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_LORA_ENABLE_DUAL_STREAM",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_LORA_RESOLVER_CACHE_DIR",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_LORA_RESOLVER_HF_REPO_LIST",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MAIN_CUDA_VERSION",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MARLIN_INPUT_DTYPE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MARLIN_USE_ATOMIC_ADD",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MAX_AUDIO_CLIP_FILESIZE_MB",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MAX_AUDIO_DECODE_BYTES",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MAX_AUDIO_DECODE_DURATION_S",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MAX_AUDIO_PREPROCESS_WORKERS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MAX_BAD_WORDS_TOTAL_TOKENS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MAX_COMPLETION_PROMPTS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MAX_EMBED_DECODE_BYTES",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MAX_IMAGE_PIXELS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MAX_MEDIA_DOWNLOAD_SIZE_MB",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MAX_MEDIA_PREPROCESSING_BYTES",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MAX_MEDIA_REQUEST_DECODE_BYTES",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MAX_MEDIA_REQUEST_DOWNLOAD_SIZE_MB",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MAX_NUM_BAD_WORDS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MAX_N_SEQUENCES",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MAX_STOP_STRINGS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MAX_STOP_TOKEN_IDS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MAX_TOKENIZE_TOKENS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MAX_TOKENS_PER_EXPERT_FP4_MOE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MEDIA_CACHE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MEDIA_CACHE_MAX_SIZE_MB",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MEDIA_CACHE_TTL_HOURS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MEDIA_CONNECTOR",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MEDIA_FETCH_MAX_RETRIES",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MEDIA_LOADING_THREAD_COUNT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MEDIA_URL_ALLOW_REDIRECTS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MLA_DISABLE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MODEL_REDIRECT_PATH",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MOE_LOCALIZE_BACKFILL",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MOE_ROUTING_SIMULATION_STRATEGY",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MOE_SKIP_PADDING",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MOE_USE_DEEP_GEMM",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MOONCAKE_ABORT_REQUEST_TIMEOUT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MOONCAKE_BOOTSTRAP_PORT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MOONCAKE_CONNECTOR_TIMEOUT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MOONCAKE_DISK_STAGING_USABLE_RATIO",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MOONCAKE_LOAD_RECV_THREADS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MOONCAKE_STORE_SELECTIVE_LEASE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MOONCAKE_STORE_TIER_LOG",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MORI_DISPATCH_INTER_KERNEL_SWITCH_THRESHOLD",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MORI_EP_V2",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MQ_MAX_CHUNK_BYTES_MB",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MSGPACK_ZERO_COPY_THRESHOLD",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MULTI_STREAM_GEMM_TOKEN_THRESHOLD",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MXFP4_EMULATION_DEQUANT_AT_LOAD",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_MXFP8_EMULATION_DEQUANT_AT_LOAD",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_NCCL_INCLUDE_PATH",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_NCCL_SO_PATH",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_NIC_SELECTION_VARS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_NIXL_SIDE_CHANNEL_HOST",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_NIXL_SIDE_CHANNEL_PORT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_NO_USAGE_STATS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_NVTX_SCOPES_FOR_PROFILING",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_OBJECT_STORAGE_SHM_BUFFER_NAME",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_P2P_HANDSHAKE_TIMEOUT_S",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_P2P_IDLE_TIMEOUT_S",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_P2P_MAX_PEERS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_P2P_SIDE_CHANNEL_HOST",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_P2P_SIDE_CHANNEL_PORT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_P2P_TRANSFER_STALL_TIMEOUT_S",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_PATTERN_MATCH_DEBUG",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_PLUGINS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_PORT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_PP_LAYER_PARTITION",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_PP_TRANSPORT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_PRECOMPILED_WHEEL_LOCATION",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_PROCESS_NAME_PREFIX",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_RAISE_ON_LOGIT_NANS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_RANDOMIZE_DP_DUMMY_INPUTS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_RAY_BUNDLE_INDICES",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_RAY_DP_PACK_STRATEGY",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_RAY_DP_PLACEMENT_NODE_IPS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_RAY_EXTRA_ENV_VARS_TO_COPY",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_RAY_EXTRA_ENV_VAR_PREFIXES_TO_COPY",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_RAY_PER_WORKER_GPUS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_REGEX_COMPILATION_TIMEOUT_S",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_RELOAD_MODE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_REPLICATE_EMBED",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_REQUEST_BODY_LOG_LEVEL",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_RESIDUAL_SP_MIN_TOKENS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_RINGBUFFER_WARNING_INTERVAL",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_AITER_FLYDSL_SPARSE_MLA_MIN_TOKENS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_AITER_MLA_ASM_PADDING",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_AITER_MOE_DISPATCH_POLICY",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_ENGRAM_HIP_VMM",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_FP8_MFMA_PAGE_ATTN",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_FP8_PADDING",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_MOE_PADDING",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_MUSE_MOE_ONLINE_QUANT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_MUSE_MOE_REDUCE_DTYPE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_MUSE_SP_MIN_TOKENS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_PARALLEL_INDEX_TOPK",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_QUICK_REDUCE_CAST_BF16_TO_FP16",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_QUICK_REDUCE_MAX_SIZE_BYTES_MB",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_QUICK_REDUCE_MIN_SIZE_BYTES_MB",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_QUICK_REDUCE_QUANTIZATION",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_QUICK_REDUCE_QUANTIZATION_MIN_SIZE_KB",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_SHUFFLE_KV_CACHE_LAYOUT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_SLEEP_MEM_CHUNK_SIZE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_USE_AITER",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_USE_AITER_CUSTOM_AR",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_USE_AITER_FLYDSL_SPARSE_MLA",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_USE_AITER_FP4BMM",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_USE_AITER_FP8BMM",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_USE_AITER_LINEAR",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_USE_AITER_LINEAR_HIPBMM",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_USE_AITER_MHA",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_USE_AITER_MLA",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_USE_AITER_MOE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_USE_AITER_MOE_A4W4_DSV4",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_USE_AITER_MOE_SITUV2",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_USE_AITER_RMSNORM",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_USE_AITER_TRITON_GEMM",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_USE_AITER_TRITON_ROPE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_USE_AITER_TRITON_SPARSE_MLA",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_USE_AITER_UNIFIED_ATTENTION",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ROCM_USE_SKINNY_GEMM",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_RPC_BASE_PATH",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_RUST_FRONTEND_PATH",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_SERVER_DEV_MODE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_SHARED_EXPERTS_STREAM_TOKEN_THRESHOLD",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_SKINNY_GEMM_MAX_WEIGHT_BYTES",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_SKIP_MODEL_NAME_VALIDATION",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_SKIP_P2P_CHECK",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_SKIP_PRECOMPILED_VERSION_SUFFIX",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_SKIP_VERSION_SUFFIX",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_SPARSE_INDEXER_MAX_DECODE_LOGITS_MB",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_SPARSE_INDEXER_MAX_LOGITS_MB",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_SSM_CONV_STATE_LAYOUT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_STEP5_SHARD_SP_SHARED_EXPERT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_STRICT_QUANT_SCHEME",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_SYSTEM_START_DATE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_TARGET_DEVICE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_TEST_FORCE_LOAD_FORMAT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_TOOL_JSON_ERROR_AUTOMATIC_RETRY",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_TOOL_PARSE_REGEX_TIMEOUT_SECONDS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_TPU_USING_PATHWAYS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_TRACE_FUNCTION",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_TRITON_FORCE_FIRST_CONFIG",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_TRITON_JIT_WARMUP_NUM_THREADS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_TRITON_USE_TD",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_TUNED_CONFIG_FOLDER",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USAGE_SOURCE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USAGE_STATS_SERVER",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_AOT_COMPILE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_BREAKABLE_CUDAGRAPH",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_BYTECODE_HOOK",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_DEEP_GEMM",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_DEEP_GEMM_E8M0",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_DEEP_GEMM_TMA_ALIGNED_SCALES",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_DIRECT_DCP_A2A",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_DIRECT_DCP_KV_GATHER",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_DIRECT_DCP_Q_GATHER",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_EXPERIMENTAL_PARSER_CONTEXT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_FASTOKENS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_FLASHINFER_MOE_INT4",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_FLASHINFER_SAMPLER",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_FUSED_MOE_GROUPED_TOPK",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_FUSED_MQA_TOPK",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_HW_AGNOSTIC",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_LAYERNAME",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_LOCALITY_DOMAINS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_MEGA_AOT_ARTIFACT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_MODELSCOPE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_NCCL_SYMM_MEM",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_OINK_OPS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_PRECOMPILED",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_PRECOMPILED_RUST",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_RUST_BENCH",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_RUST_FRONTEND",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_SIMPLE_KV_OFFLOAD",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_SPINLOOP_EXT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_STANDALONE_COMPILE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_USE_TRITON_AWQ",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_V1_OUTPUT_PROC_CHUNK_SIZE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_V1_USE_OUTLINES_CACHE",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_VIDEO_FETCH_TIMEOUT",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_VIDEO_LOADER_BACKEND",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_WEIGHT_OFFLOADING_DISABLE_PIN_MEMORY",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_WEIGHT_OFFLOADING_DISABLE_UVA",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_WORKER_MULTIPROC_METHOD",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_WORKER_SHUTDOWN_TIMEOUT_SECONDS",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_WSL2_ENABLE_PIN_MEMORY",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_XGRAMMAR_CACHE_MB",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_XLA_CACHE_PATH",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_XLA_CHECK_RECOMPILATION",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_XLA_USE_SPMD",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_XPU_INC_WNA16_BACKEND",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_XPU_PP_MICROBATCH",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_XPU_SUPPORT_FP8_QUERY",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_XPU_USE_SAMPLER_KERNEL",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    },
+    {
+      "key": "VLLM_ZENTORCH_WEIGHT_PREPACK",
+      "type": "string",
+      "scope": "environment",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "imported": true
+    }
+  ],
+  "unresolved": []
+}

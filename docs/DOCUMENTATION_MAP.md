@@ -16,6 +16,7 @@
 | Discovery and connections | [Stage 1](STAGE1.md), [backend compatibility](BACKEND_COMPATIBILITY.md), [adapter contracts](RUNNER_ATTACHMENT_ADAPTERS.md) |
 | Native runner configuration | [Settings](RUNNER_SETTINGS.md), [control](RUNNER_CONTROL.md), [dashboard](RUNNER_DASHBOARD.md), [modular widgets](MODULAR_DASHBOARD.md), [setting help](SETTING_HELP.md) |
 | Apply native drafts (0.46.0 source candidate) | [Native settings application](NATIVE_SETTINGS_APPLY.md) |
+| Expanded catalogs, native API research and owned relaunch (0.47.0 source candidate) | [Inference-server coverage](INFERENCE_SERVER_COVERAGE.md), [qualification](qualification-0.47.0/REPORT.md) |
 | Context and inference performance | [Context/memory](CONTEXT_MEMORY.md), [generation](GENERATION_PERFORMANCE.md), [YaRN](YARN_COMPATIBILITY.md), [hardware feasibility](HARDWARE_OPTIMIZATION.md) |
 | Logs, learning and measurements | [Observability](OBSERVABILITY.md), [logging](LOGGING.md), [scheduled reviews](SCHEDULED_REVIEWS.md), [model corroboration](MODEL_CORROBORATION.md) |
 | Prompt, files and coding | [Composer](PROMPT_CODING_FLOW.md), [task records](TASK_CONTROLLER.md), [autonomous coding](AUTONOMOUS_CODING.md) |

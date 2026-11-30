@@ -1,0 +1,420 @@
+{
+  "date": "2026-11-30",
+  "method": "Pinned public source documents read as inert text; no upstream code executed",
+  "sources": [
+    {
+      "repo": "vllm-project/vllm",
+      "revision": "09cfb1a6033f453bbb666fe01eb94127b5965b32",
+      "path": "vllm/entrypoints/openai/chat_completion/protocol.py",
+      "url": "https://raw.githubusercontent.com/vllm-project/vllm/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "bytes": 52830,
+      "sha256": "5b83020b599bb72d84dcc4036e6209ed334dd7bb18b19eac9da3cc62f741db7d"
+    },
+    {
+      "repo": "vllm-project/vllm",
+      "revision": "09cfb1a6033f453bbb666fe01eb94127b5965b32",
+      "path": "vllm/config/cache.py",
+      "url": "https://raw.githubusercontent.com/vllm-project/vllm/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/config/cache.py",
+      "bytes": 24562,
+      "sha256": "53c97f185ece034db67ab4fafe1e9160f06708334cd913ed889261f97a2084bf"
+    },
+    {
+      "repo": "vllm-project/vllm",
+      "revision": "09cfb1a6033f453bbb666fe01eb94127b5965b32",
+      "path": "vllm/envs.py",
+      "url": "https://raw.githubusercontent.com/vllm-project/vllm/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+      "bytes": 130912,
+      "sha256": "991a87d8b37aa28be30925be2aa3300119ce2c2da09ff5c17b658d3beb1ce605"
+    },
+    {
+      "repo": "vllm-project/vllm",
+      "revision": "09cfb1a6033f453bbb666fe01eb94127b5965b32",
+      "path": "vllm/engine/arg_utils.py",
+      "url": "https://raw.githubusercontent.com/vllm-project/vllm/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "bytes": 145020,
+      "sha256": "cd13f27217df22ec622b79f5c96d2f11d48734363238351c6403af6849ed7654"
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+      "path": "docs/advanced_features/server_arguments.md",
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/docs/advanced_features/server_arguments.md"
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+      "path": "python/sglang/srt/server_args.py",
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/server_args.py",
+      "bytes": 38842,
+      "sha256": "fdfc47f90f9816706bde705fe04977ebb5161a271fbafe8bf733ef764d4d0276"
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+      "path": "python/sglang/srt/arg_groups/arg_utils.py",
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/arg_utils.py",
+      "bytes": 14981,
+      "sha256": "ee860fa73a4f8d72f08ffd87330d10c04678d4131d0345a60e4210f32c8621e6"
+    },
+    {
+      "repo": "vllm-project/vllm",
+      "revision": "09cfb1a6033f453bbb666fe01eb94127b5965b32",
+      "path": "docs/configuration/serve_args.md",
+      "url": "https://raw.githubusercontent.com/vllm-project/vllm/09cfb1a6033f453bbb666fe01eb94127b5965b32/docs/configuration/serve_args.md",
+      "bytes": 1345,
+      "sha256": "b463e3196f8ca4b4532b64a98e572556bf4d9d8591ff5bf2010023658a69bd63"
+    },
+    {
+      "repo": "lmstudio-ai/lms",
+      "revision": "cdf919fc5c3b9728cf841e8b0adedc64d0221279",
+      "path": "src/subcommands/daemon/up.ts",
+      "url": "https://raw.githubusercontent.com/lmstudio-ai/lms/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/daemon/up.ts",
+      "bytes": 2091,
+      "sha256": "f06dff98819d7302a2a439fca6224281d0d2d5228f8283a1c2453b6b1fd1e79a"
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+      "path": "python/sglang/srt/entrypoints/http_server.py",
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/entrypoints/http_server.py",
+      "bytes": 127375,
+      "sha256": "9d05d07f7b344725686930dbdd182a727fed0d824acb0f06fe0ab4cb69d7cfce"
+    },
+    {
+      "repo": "lmstudio-ai/lms",
+      "revision": "cdf919fc5c3b9728cf841e8b0adedc64d0221279",
+      "path": "src/subcommands/load.ts",
+      "url": "https://raw.githubusercontent.com/lmstudio-ai/lms/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "bytes": 25574,
+      "sha256": "191ae02d9e7eb5bfcf496a43ddc5fcc20c6f82af13d8f1588ea4b8f0f0f6fa11"
+    },
+    {
+      "repo": "lmstudio-ai/lms",
+      "revision": "cdf919fc5c3b9728cf841e8b0adedc64d0221279",
+      "path": "src/subcommands/server.ts",
+      "url": "https://raw.githubusercontent.com/lmstudio-ai/lms/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/server.ts",
+      "bytes": 7193,
+      "sha256": "4343e0ec7be7d222f931a4344c250740b9c30496d54b5407bccbe8195d43ecbd"
+    },
+    {
+      "repo": "theroyallab/tabbyAPI",
+      "revision": "220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38",
+      "path": "endpoints/core/router.py",
+      "url": "https://raw.githubusercontent.com/theroyallab/tabbyAPI/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/router.py",
+      "bytes": 27418,
+      "sha256": "e99316c6e935baafd5f438863ed22b8aa4e013b2b542f15a49bb0d03690b8c49"
+    },
+    {
+      "repo": "theroyallab/tabbyAPI",
+      "revision": "220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38",
+      "path": "common/config_models.py",
+      "url": "https://raw.githubusercontent.com/theroyallab/tabbyAPI/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/common/config_models.py",
+      "bytes": 41878,
+      "sha256": "87f025be377c28d81020d30dd91eb94226c4d0a77c5cdc8b6161e413a7bc5ca0"
+    },
+    {
+      "repo": "theroyallab/tabbyAPI",
+      "revision": "220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38",
+      "path": "endpoints/core/types/model.py",
+      "url": "https://raw.githubusercontent.com/theroyallab/tabbyAPI/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "bytes": 12582,
+      "sha256": "37b3cffd470c67c2272107ae9e019671240e2a6c471f73b82323219f1798cd56"
+    },
+    {
+      "repo": "theroyallab/tabbyAPI",
+      "revision": "220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38",
+      "path": "config_sample.yml",
+      "url": "https://raw.githubusercontent.com/theroyallab/tabbyAPI/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/config_sample.yml",
+      "bytes": 27555,
+      "sha256": "6f63bb28116d4e0573e85c2d8ae4f4e8bc05c94d04ff5d450b6aefab66cf4788"
+    },
+    {
+      "repo": "InternLM/lmdeploy",
+      "revision": "3d6f0bbfceda3095d7959c72d534f9bb385f15ae",
+      "path": "lmdeploy/cli/serve.py",
+      "url": "https://raw.githubusercontent.com/InternLM/lmdeploy/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+      "bytes": 23240,
+      "sha256": "9ea748a5f84eb12d3d3afed8d2e37c04033d58f4987d12ff9d3d8c7ad3b48c92"
+    },
+    {
+      "repo": "InternLM/lmdeploy",
+      "revision": "3d6f0bbfceda3095d7959c72d534f9bb385f15ae",
+      "path": "lmdeploy/serve/openai/api_server.py",
+      "url": "https://raw.githubusercontent.com/InternLM/lmdeploy/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/serve/openai/api_server.py",
+      "bytes": 23644,
+      "sha256": "e64eb3d57da978915a396c56e20713e1ca9f061099e3bfccccbfc3a89e7ec114"
+    },
+    {
+      "repo": "InternLM/lmdeploy",
+      "revision": "3d6f0bbfceda3095d7959c72d534f9bb385f15ae",
+      "path": "lmdeploy/messages.py",
+      "url": "https://raw.githubusercontent.com/InternLM/lmdeploy/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/messages.py",
+      "bytes": 46454,
+      "sha256": "a39795313c4fa65028b09c18f3d9e779dff6244641b6b05392dbbe17c0e1f04e"
+    },
+    {
+      "repo": "LostRuins/koboldcpp",
+      "revision": "69dedbeb1de423945b7f5f9a8330008bcf330aac",
+      "path": "koboldcpp.py",
+      "url": "https://raw.githubusercontent.com/LostRuins/koboldcpp/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "bytes": 901247,
+      "sha256": "46a17408e3d48c5d86a84a8b59ef873b6f58a6e043488b28fbdc058e20763bc9"
+    },
+    {
+      "repo": "ml-explore/mlx-lm",
+      "revision": "bf0446b2820054c4f760439919691738f959928b",
+      "path": "mlx_lm/SERVER.md",
+      "url": "https://raw.githubusercontent.com/ml-explore/mlx-lm/bf0446b2820054c4f760439919691738f959928b/mlx_lm/SERVER.md",
+      "bytes": 6393,
+      "sha256": "e83776fcc04e2e759a171d2b346305b1c9ec91f8f7200f71cae5bd5ee7d098fd"
+    },
+    {
+      "repo": "ml-explore/mlx-lm",
+      "revision": "bf0446b2820054c4f760439919691738f959928b",
+      "path": "mlx_lm/server.py",
+      "url": "https://raw.githubusercontent.com/ml-explore/mlx-lm/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "bytes": 76479,
+      "sha256": "0ebabf449697931f2e9a6f4fad2ff1c18c2643e0ad89a8c8eca943aa16641347"
+    },
+    {
+      "repo": "huggingface/text-generation-inference",
+      "revision": "b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed",
+      "path": "launcher/src/main.rs",
+      "url": "https://raw.githubusercontent.com/huggingface/text-generation-inference/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/launcher/src/main.rs",
+      "bytes": 84919,
+      "sha256": "0b63cdfab9c41f3f6f6d03b8fef9e3af70bae86a14e406e1317aea3b9829741b"
+    },
+    {
+      "repo": "huggingface/text-generation-inference",
+      "revision": "b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed",
+      "path": "docs/openapi.json",
+      "url": "https://raw.githubusercontent.com/huggingface/text-generation-inference/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+      "bytes": 68003,
+      "sha256": "2b7899d65399cd86c393e6fb1fa4b028e678298d570a0a11ddbd8709894a159c"
+    },
+    {
+      "repo": "ml-explore/mlx-lm",
+      "revision": "bf0446b2820054c4f760439919691738f959928b",
+      "path": "mlx_lm/server_v2/settings.py",
+      "url": "https://raw.githubusercontent.com/ml-explore/mlx-lm/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server_v2/settings.py",
+      "bytes": 3018,
+      "sha256": "eae5e2b15d182faf2f00352633b241ad282b38fff197832a8392a014c8a5b73e"
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+      "path": "python/sglang/srt/arg_groups/fields/lora.py",
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/lora.py",
+      "bytes": 5220,
+      "sha256": "dae52b4b8528a7632e6afd461dc0e428262c721beb013d2f9c41aec7bb3bb02d"
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+      "path": "python/sglang/srt/arg_groups/fields/disagg.py",
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/disagg.py",
+      "bytes": 9752,
+      "sha256": "7a87b29e47852219f821bb9d655627a7a19a1f9da10ff1e6b0e3965f8ddd2016"
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+      "path": "python/sglang/srt/arg_groups/fields/device.py",
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/device.py",
+      "bytes": 4169,
+      "sha256": "ecfcbb348909befca8148458a0662ca7f5ecc4dc0e76de5d23be70bac7980636"
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+      "path": "python/sglang/srt/arg_groups/fields/exec_.py",
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "bytes": 61831,
+      "sha256": "68c679b5e7dbe70690779a408bdc89ac9148d787b4a6f5015c70b10284891e33"
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+      "path": "python/sglang/srt/arg_groups/fields/observability.py",
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/observability.py",
+      "bytes": 11562,
+      "sha256": "9e57c0d3618ecf120d8c41a0195fd18a14c92d76597c8495c404ad12afc99825"
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+      "path": "python/sglang/srt/arg_groups/fields/memory.py",
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/memory.py",
+      "bytes": 15925,
+      "sha256": "f2dc18f17b35f5c9e05cf6661c77723b5535d89331398356b01fa19c17222c01"
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+      "path": "python/sglang/srt/arg_groups/fields/model.py",
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/model.py",
+      "bytes": 19872,
+      "sha256": "cb11a5c2e505fabb88912f646f5de12ac697145eef3c8315301e2a0f96c4114a"
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+      "path": "python/sglang/srt/arg_groups/fields/mm.py",
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+      "bytes": 7475,
+      "sha256": "4d01f6de4bf1b7609c5488e6dd9f1ffbfe9efe90bbe1c252d472efe0fe332d0e"
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+      "path": "python/sglang/srt/arg_groups/fields/parallel.py",
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "bytes": 19821,
+      "sha256": "fa1f46a515dd4be57ddd977be062f75231fc8a4d0563317440fd4c5511e45307"
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+      "path": "python/sglang/srt/arg_groups/fields/serving.py",
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/serving.py",
+      "bytes": 13986,
+      "sha256": "343674f90e28680e0c2b32243252642d3a86f20a51cc720f57c89158d297e003"
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+      "path": "python/sglang/srt/arg_groups/fields/schedule.py",
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+      "bytes": 15116,
+      "sha256": "d89e91ba7bc2d412ecb8773f3b078aba99cb65638411c9c692d71b0d64f41ada"
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+      "path": "python/sglang/srt/arg_groups/fields/spec.py",
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+      "bytes": 14763,
+      "sha256": "9932b15b299a9dfed13e582df4e2792338e94d0c87f70e6a741161d6d56f289b"
+    },
+    {
+      "repo": "lmstudio-ai/lmstudio-js",
+      "revision": "b4c6e98fd0de673e391d19db1083ddb02852bc10",
+      "path": "packages/lms-shared-types/src/llm/LLMPredictionConfig.ts",
+      "url": "https://raw.githubusercontent.com/lmstudio-ai/lmstudio-js/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMPredictionConfig.ts",
+      "bytes": 17060,
+      "sha256": "e011248336071120a6489693c6cf992936e7bb3d7702ad4daf4c6b1daf908638"
+    },
+    {
+      "repo": "lmstudio-ai/lmstudio-js",
+      "revision": "b4c6e98fd0de673e391d19db1083ddb02852bc10",
+      "path": "packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "url": "https://raw.githubusercontent.com/lmstudio-ai/lmstudio-js/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "bytes": 30898,
+      "sha256": "f786c52a4910f6f1b0933ca726ab1666e7df60d47d75e87b9032725ee8fb4c2d"
+    },
+    {
+      "repo": "ollama/ollama",
+      "revision": "d0e848237e61ea0b4c2a66f825752103abb12b63",
+      "path": "envconfig/config.go",
+      "url": "https://raw.githubusercontent.com/ollama/ollama/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "bytes": 16409,
+      "sha256": "7c774cb0c97f6d14073aac7052b91898515be2ea02cee5ac13f3a2bdde022a5d"
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+      "path": "python/sglang/srt/environ.py",
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/environ.py",
+      "bytes": 172543,
+      "sha256": "9ba4f3a6103482a28c410712910649c7ad579f6f139a87f6be6640dfb4d018ec"
+    },
+    {
+      "repo": "Niko1221/Strata",
+      "revision": "8db8753d55850a1e36cf61db19faf8f08fa90f30",
+      "path": "terminal/serve/runconfig.py",
+      "url": "https://raw.githubusercontent.com/Niko1221/Strata/8db8753d55850a1e36cf61db19faf8f08fa90f30/terminal/serve/runconfig.py",
+      "bytes": 9217,
+      "sha256": "a87c4595126390bd996f24433de50694e27c894ba40a525eea47f308da5807bb"
+    },
+    {
+      "repo": "mudler/LocalAI",
+      "revision": "cd087078284be57eab60b2fe5c7901d6ea2c133d",
+      "path": "core/http/routes/localai.go",
+      "url": "https://raw.githubusercontent.com/mudler/LocalAI/cd087078284be57eab60b2fe5c7901d6ea2c133d/core/http/routes/localai.go",
+      "bytes": 39375,
+      "sha256": "296daf9bc833a5e6d9d79f54e3b42ec09e4a6462d7f5b4d9aedf622bee89f3ce"
+    },
+    {
+      "repo": "peonist-ai/halogen-flash-server",
+      "revision": "11cb6e9d93cc7cae186a5b070283c7b0ebd13364",
+      "path": "docs/FLAGS.md",
+      "url": "https://raw.githubusercontent.com/peonist-ai/halogen-flash-server/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "bytes": 81854,
+      "sha256": "94769165fcbdc61e91a763965201eba6bbbdc92b08003d32c12ca7e2aae8a4d5"
+    },
+    {
+      "repo": "mudler/LocalAI",
+      "revision": "cd087078284be57eab60b2fe5c7901d6ea2c133d",
+      "path": "core/http/endpoints/localai/backend_monitor.go",
+      "url": "https://raw.githubusercontent.com/mudler/LocalAI/cd087078284be57eab60b2fe5c7901d6ea2c133d/core/http/endpoints/localai/backend_monitor.go",
+      "bytes": 2704,
+      "sha256": "3d3d5fd16ea07e2b866286bf945ed174b764c3a960415313ab6b57401e6d2bd8"
+    },
+    {
+      "repo": "theroyallab/tabbyAPI",
+      "revision": "220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38",
+      "path": "endpoints/core/utils/model.py",
+      "url": "https://raw.githubusercontent.com/theroyallab/tabbyAPI/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/utils/model.py",
+      "bytes": 28348,
+      "sha256": "41e041f627681a19783a4673acd75c5296b716c1aef092d1f2b06150afd1e9e5"
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+      "path": "python/sglang/srt/sampling/sampling_params.py",
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/sampling/sampling_params.py",
+      "bytes": 20569,
+      "sha256": "b57ef9e1305e4ed3211893cf6e1192d4fc0649f65b1f8d6498680d6773e13b98"
+    },
+    {
+      "repo": "ggml-org/llama.cpp",
+      "revision": "c2d2fc6a1066f773b57ff63d4aaec32132240186",
+      "path": "tools/server/README.md",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/c2d2fc6a1066f773b57ff63d4aaec32132240186/tools/server/README.md",
+      "bytes": 145127,
+      "sha256": "07b17a9f0b8ad7e2258ffc7d7f7dd03e0baf7c5832b1134c2b414ab3ec9ac6f8"
+    },
+    {
+      "repo": "vllm-project/vllm",
+      "revision": "09cfb1a6033f453bbb666fe01eb94127b5965b32",
+      "path": "vllm/sampling_params.py",
+      "url": "https://raw.githubusercontent.com/vllm-project/vllm/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/sampling_params.py",
+      "bytes": 67433,
+      "sha256": "020e2efad55eb5d24453356ab6e7af830f878243f13ca4a925a40bce0384dd34"
+    },
+    {
+      "repo": "openvinotoolkit/model_server",
+      "revision": "78bf4b2226a26543f5abbe9ccf319a00947374c4",
+      "path": "docs/online_config_changes.md",
+      "url": "https://raw.githubusercontent.com/openvinotoolkit/model_server/78bf4b2226a26543f5abbe9ccf319a00947374c4/docs/online_config_changes.md",
+      "bytes": 1924,
+      "sha256": "332c4be6f3bd26815aab31d99aac955def9d509ba600eaa9abd9928530eb45e8"
+    },
+    {
+      "repo": "NVIDIA/TensorRT-LLM",
+      "revision": "f214e39c99c0e37fe4841eedde7a269619fc4eba",
+      "path": "tensorrt_llm/commands/serve.py",
+      "url": "https://raw.githubusercontent.com/NVIDIA/TensorRT-LLM/f214e39c99c0e37fe4841eedde7a269619fc4eba/tensorrt_llm/commands/serve.py",
+      "bytes": 152764,
+      "sha256": "f49d083335416527c70a3c8244cc153d2860ed1dba47ce8f80c64a01b4b9efe3"
+    },
+    {
+      "repo": "xorbitsai/inference",
+      "revision": "0265c791f57e12a1b5ddf214876eaa779a547a5e",
+      "path": "doc/source/user_guide/launch.rst",
+      "url": "https://raw.githubusercontent.com/xorbitsai/inference/0265c791f57e12a1b5ddf214876eaa779a547a5e/doc/source/user_guide/launch.rst",
+      "bytes": 43227,
+      "sha256": "06f23aabbfec449771c05be71709252848a1ecc2fe73728d85eed09c82a1597a"
+    }
+  ]
+}

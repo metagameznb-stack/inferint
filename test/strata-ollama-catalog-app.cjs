@@ -140,9 +140,9 @@ app
               });
             assert.equal(
               evaluated.catalog.settings.length,
-              c.kind === "strata" ? 83 : 19,
+              c.kind === "strata" ? 84 : 55,
             );
-            assert.equal(evaluated.catalog.upstreams.length, 2);
+            assert.equal(evaluated.catalog.upstreams.length, c.kind === "strata" ? 2 : 3);
             assert.equal(evaluated.applyAvailable, false);
             const result = await call("config-stage", {
               ...payload,

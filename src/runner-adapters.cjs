@@ -11,7 +11,7 @@ function standardAttachment(list,found,{filter=()=>true,modelContext=()=>null,lo
  return {models,context:models.find(m=>m.loaded===true&&m.context!=null)?.context??context()??null};
 }
 const helpers={valid,reading,at,standardAttachment};
-function route(value){if(typeof value!=='string'||!/^\/[A-Za-z0-9_./-]+$/.test(value)||value.startsWith('//')||value.split('/').includes('..'))throw Error('Adapter probes require a relative API route');return value;}
+function route(value,query){if(typeof value!=='string'||!/^\/[A-Za-z0-9_./-]+$/.test(value)||value.startsWith('//')||value.split('/').includes('..'))throw Error('Adapter probes require a relative API route');if(query!==undefined){if(!query||typeof query!=='object'||Array.isArray(query)||Object.keys(query).length>8)throw Error('Invalid adapter query');for(const [k,v]of Object.entries(query))if(!/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/.test(k)||typeof v!=='string'||v.length>256||/[\x00-\x1f]/.test(v))throw Error('Invalid adapter query parameter');return value+'?'+new URLSearchParams(query);}return value;}
 function createRegistry(packages=[]){
  const definitions=new Map(),CATALOG={};
  function register(definition){
@@ -20,31 +20,31 @@ function createRegistry(packages=[]){
   const priority=definition.priority??50;if(!Number.isSafeInteger(priority)||priority<0||priority>1000)throw Error('Invalid detection priority');
   const ports=definition.ports??[];if(!Array.isArray(ports)||ports.length>16||ports.some(p=>!Number.isSafeInteger(p)||p<1||p>65535))throw Error('Invalid adapter discovery ports');
   for(const method of ['project','attach','hydrate','version','runtime','control'])if(definition[method]!==undefined&&typeof definition[method]!=='function')throw Error('Invalid adapter '+method);
-  if(definition.catalogs!==undefined&&(!Array.isArray(definition.catalogs)||!definition.catalogs.length||definition.catalogs.length>8))throw Error('Use one to eight upstream catalogs');const catalogs=[...(definition.catalog?[definition.catalog]:[]),...(definition.catalogs||[])].map(c=>require('./runner-settings-import.cjs').validate(c));if(catalogs.length>8||catalogs.some(c=>c.runner!==definition.id))throw Error('Imported catalog runner mismatch or count exceeds limit');const catalog=catalogs[0]||null;
+  if(definition.catalogs!==undefined&&(!Array.isArray(definition.catalogs)||!definition.catalogs.length||definition.catalogs.length>32))throw Error('Use one to 32 upstream catalogs');const catalogs=[...(definition.catalog?[definition.catalog]:[]),...(definition.catalogs||[])].map(c=>require('./runner-settings-import.cjs').validate(c));if(catalogs.length>32||catalogs.some(c=>c.runner!==definition.id))throw Error('Imported catalog runner mismatch or count exceeds limit');const catalog=catalogs[0]||null;
   if(definition.profile){const p=definition.profile;if(!p||typeof p!=='object'||!Array.isArray(p.settings)||['matches','configFile','validateConfig','reported','resources','modelFromConfig'].some(k=>p[k]!==undefined&&typeof p[k]!=='function'))throw Error('Invalid native profile mapping');}
   if(definition.deployment!==undefined&&typeof definition.deployment!=='function'&&(!definition.deployment||typeof definition.deployment!=='object'))throw Error('Invalid deployment adapter');
   if(definition.nativeSettings){const n=definition.nativeSettings;if(typeof n!=='object'||Array.isArray(n)||['request','profile','model'].some(k=>n[k]!==undefined&&typeof n[k]!=='function')||n.transport!==undefined&&!['openai','ollama'].includes(n.transport))throw Error('Invalid native settings apply adapter');}
   if(definition.staging!==undefined&&typeof definition.staging!=='function')require('./runner-settings-staging.cjs').schema(definition.staging);
-  const probes=definition.probes.map(p=>{if(!p||typeof p.key!=='string'||!/^(?:native\.)?[a-z][A-Za-z0-9]*$/.test(p.key)||p.key.split('.').some(k=>['constructor','prototype','__proto__'].includes(k))||['kind','adapter','native'].includes(p.key))throw Error('Invalid adapter probe key');if(p.when!==undefined&&typeof p.when!=='function')throw Error('Invalid adapter probe condition');return {key:p.key,route:route(p.route),...(p.when?{when:p.when}:{})};});
-  const claimed=new Map([...definitions.values()].flatMap(d=>d.probes.map(p=>[p.key,p.route])));for(const p of probes){if(claimed.has(p.key)&&claimed.get(p.key)!==p.route)throw Error('Conflicting adapter probe key');claimed.set(p.key,p.route);}
+  const probes=definition.probes.map(p=>{if(!p||typeof p.key!=='string'||!/^(?:native\.)?[a-z][A-Za-z0-9]*$/.test(p.key)||p.key.split('.').some(k=>['constructor','prototype','__proto__'].includes(k))||['kind','adapter','native'].includes(p.key))throw Error('Invalid adapter probe key');if(p.when!==undefined&&typeof p.when!=='function')throw Error('Invalid adapter probe condition');route(p.route,p.query);return {key:p.key,route:route(p.route),...(p.query?{query:p.query}:{}),...(p.when?{when:p.when}:{})};});
+  const claimed=new Map([...definitions.values()].flatMap(d=>d.probes.map(p=>[p.key,route(p.route,p.query)])));for(const p of probes){if(claimed.has(p.key)&&claimed.get(p.key)!==route(p.route,p.query))throw Error('Conflicting adapter probe key');claimed.set(p.key,route(p.route,p.query));}
   const entry={...definition,...(catalog?{catalog,catalogs,staging:definition.staging??{revision:1,scopes:[...new Set(catalogs.flatMap(c=>c.settings.map(s=>s.scope)))],settings:[],sources:catalogs.map(c=>c.source)}}:{}),priority,probes,ports:[...ports]};definitions.set(entry.id,entry);if(entry.schema)CATALOG[entry.id]=entry.schema;
   return ()=>{if(definitions.get(entry.id)===entry){definitions.delete(entry.id);delete CATALOG[entry.id];}};
  }
  for(const packageValue of packages){const entries=typeof packageValue==='function'?packageValue(helpers):packageValue;for(const entry of Array.isArray(entries)?entries:[entries])register(entry);}
  function project(kind,native,common={}){
-  const definition=definitions.get(kind);if(!definition)return {schemaId:null,rows:[],models:[]};
+  const definition=definitions.get(kind);if(!definition)return {schemaId:null,rows:[],models:[],...(kind==='openai-compatible'?{staging:settings(kind,common)}:{})};
   const projection=definition.project?.(native,common)??{rows:[],models:[]},schema=definition.schema;
   if(!Array.isArray(projection.rows)||!Array.isArray(projection.models))throw Error('Invalid adapter observation projection');
   return {schemaId:schema?.id??null,...(schema?{contractVersion:schema.contractVersion,sources:schema.sources}:{}),...projection,mode:'read-only',...(definition.staging?{staging:settings(kind,common)}:{})};
  }
  async function probe(request,modelList){
   const diagnostics=[],data={status:null,props:null,slots:null,native:{version:null,tags:null,running:null,lmModels:null}};
-  async function optional(api,body){route(api);try{return await request(api,body);}catch(e){diagnostics.push({route:api,outcome:'unavailable',reason:String(e.message).slice(0,160)});return null;}}
+  async function optional(api,body,query){api=route(api,query);try{return await request(api,body);}catch(e){diagnostics.push({route:api,outcome:'unavailable',reason:String(e.message).slice(0,160)});return null;}}
   const requests=new Map(),probes=[...definitions.values()].flatMap(d=>d.probes);
   if(Array.isArray(modelList?.data))requests.set('/v1/models',Promise.resolve(modelList));
   const assign=(p,value)=>{if(p.key.startsWith('native.'))data.native[p.key.slice(7)]=value;else data[p.key]=value;};
   for(const p of probes)assign(p,null);
-  const run=items=>Promise.all(items.map(async p=>{if(!requests.has(p.route))requests.set(p.route,optional(p.route));assign(p,await requests.get(p.route));}));
+  const run=items=>Promise.all(items.map(async p=>{const key=route(p.route,p.query);if(!requests.has(key))requests.set(key,optional(p.route,undefined,p.query));assign(p,await requests.get(key));}));
   await run(probes.filter(p=>!p.when));
   // Conditions see passive first-stage metadata; they cannot trigger inference to establish identity.
   const conditional=probes.filter(p=>p.when).filter(p=>{try{const result=p.when(data);if(result&&typeof result.then==='function'){Promise.resolve(result).catch(()=>{});throw Error('Probe condition must be synchronous');}return result===true;}catch{diagnostics.push({route:p.route,outcome:'unavailable',reason:'Adapter probe condition was invalid'});return false;}});
@@ -69,8 +69,10 @@ function createRegistry(packages=[]){
  }
  function ports(){return [...new Set([...DEFAULT_PORTS,...[...definitions.values()].flatMap(d=>d.ports)])];}
  function settings(kind,connection){
-  const d=definitions.get(kind);if(!d?.staging)return null;
-  const staging=require('./runner-settings-staging.cjs'),spec=staging.schema(d.staging,connection);if(!d.catalog)return spec;
+  const d=definitions.get(kind),staging=require('./runner-settings-staging.cjs');if(!d?.staging&&kind!=='openai-compatible')return null;
+  const base=d?.staging||{revision:1,scopes:['request','startup','environment','model'],settings:[]};const spec=staging.schema(base,connection);
+  if(nativeSettings(kind)?.profile&&!spec.settings.some(s=>s.scope==='startup'&&s.key==='$argv'))spec.settings.push({scope:'startup',key:'$argv',type:'array',validation:{items:{type:'string'},minItems:1,maxItems:200},source:'Inferint reviewed owned-launch argument contract'});
+  if(!d?.catalog)return spec;
   const catalogs=(d.catalogs||[d.catalog]).map(c=>require('./runner-settings-import.cjs').validate(c));
   const overrides=new Set(spec.settings.map(s=>s.scope+':'+s.key)),merged=new Map();
   for(const catalog of catalogs)for(const def of catalog.settings){const key=def.scope+':'+def.key;if(overrides.has(key))continue;const previous=merged.get(key);if(previous){const semantic=x=>JSON.stringify(Object.fromEntries(Object.entries(x).filter(([k])=>!['source','imported'].includes(k)).sort(([a],[b])=>a<b?-1:a>b?1:0)));if(semantic(previous)!==semantic(def))throw Error('Conflicting upstream setting requires an explicit override: '+key);}else merged.set(key,def);}
@@ -85,12 +87,12 @@ function createRegistry(packages=[]){
   if(typeof value!=='object'||Array.isArray(value))throw Error('Invalid adapter runtime contract');
   const result={...common,...value};if(!Number.isSafeInteger(result.modelLimit)||result.modelLimit<1)result.modelLimit=null;if(!Number.isSafeInteger(result.slots)||result.slots<1)result.slots=1;
   if(!['total','per-model'].includes(result.contextSemantics)||!Array.isArray(result.sampling)||result.sampling.some(k=>typeof k!=='string')||!Array.isArray(result.kvFormats)||result.kvFormats.some(k=>typeof k!=='string'))throw Error('Invalid adapter runtime facts');
-  if(result.tokenizer){for(const method of ['encode','decode','measure'])if(result.tokenizer[method]!==undefined&&typeof result.tokenizer[method]!=='function')throw Error('Invalid adapter tokenizer');if(!Array.isArray(result.tokenizer.routes))throw Error('Declare tokenizer routes');result.tokenizer.routes.forEach(route);}
+  if(result.tokenizer){for(const method of ['encode','decode','measure'])if(result.tokenizer[method]!==undefined&&typeof result.tokenizer[method]!=='function')throw Error('Invalid adapter tokenizer');if(!Array.isArray(result.tokenizer.routes))throw Error('Declare tokenizer routes');result.tokenizer.routes.forEach(r=>route(r));}
   if(result.slotRequest&&(!/^[a-z][a-z0-9_]{0,63}$/.test(result.slotRequest.field)||!/^[a-z][a-z0-9_]{0,63}$/.test(result.slotRequest.cacheField)||result.slotRequest.field===result.slotRequest.cacheField||[result.slotRequest.field,result.slotRequest.cacheField].some(k=>['model','messages','stream','tools','max_tokens','constructor','prototype'].includes(k))))throw Error('Invalid adapter native slot fields');
   return result;
  }
- function controls(context){const result={};for(const d of definitions.values())if(d.control){const value=d.control(context);if(value&&typeof value.then==='function'){Promise.resolve(value).catch(()=>{});throw Error('Native control factory must be synchronous');}if(!value||!Array.isArray(value.defs)||!Array.isArray(value.actions)||typeof value.scope!=='string'||!['authorize','read','execute','verify','restore'].every(k=>typeof value[k]==='function'))throw Error('Invalid native control adapter');result[d.id]=value;}return result;}
- function nativeSettings(kind){return definitions.get(kind)?.nativeSettings||null;}
+ function controls(context){const result={'openai-compatible':require('./control/request-driver.cjs').create()};for(const d of definitions.values())if(d.control){const value=d.control(context);if(value&&typeof value.then==='function'){Promise.resolve(value).catch(()=>{});throw Error('Native control factory must be synchronous');}if(!value||!Array.isArray(value.defs)||!Array.isArray(value.actions)||typeof value.scope!=='string'||!['authorize','read','execute','verify','restore'].every(k=>typeof value[k]==='function'))throw Error('Invalid native control adapter');result[d.id]=value;}return result;}
+ function nativeSettings(kind){return definitions.get(kind)?.nativeSettings||(kind==='openai-compatible'?require('./native-settings-mappings.cjs')['openai-compatible']:null);}
  function deployment(kind){const hook=definitions.get(kind)?.deployment;if(!hook)return null;return typeof hook==='function'?hook():hook;}
  function profile(kind){return definitions.get(kind)?.profile||null;}
  function profileKind(p,c){const matches=[...definitions.values()].filter(d=>d.profile?.matches?.(p,c)===true);matches.sort((a,b)=>b.priority-a.priority);return matches.length&&(!matches[1]||matches[0].priority!==matches[1].priority)?matches[0].id:'unknown';}

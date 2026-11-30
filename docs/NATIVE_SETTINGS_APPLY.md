@@ -1,6 +1,6 @@
 # Apply native inference-server settings
 
-Source candidate **0.46.0**, 2026-11-30. Production remains 0.40.0 until a separate
+Source candidate **0.47.0**, 2026-11-30. Production remains 0.40.0 until a separate
 release is packaged and promoted. This adds an apply operation to the existing
 native-settings drafts. It does not make every imported name a verified control.
 
@@ -78,13 +78,49 @@ llama.cpp example:
 {"startup":{"--ctx-size":8192,"--threads":8,"--batch-size":256}}
 ```
 
-Native CLI values compile directly to argument-array entries: strings/numbers are
-values, `true` is a bare switch, and `false`/`null` remove that flag. A string
-`"false"` sends a literal value. Arrays repeat the flag with each scalar value;
-use a native comma-separated string when the server expects one list argument.
-Known editor aliases are removed together. Special compound/positional syntax
-needs an explicit adapter mapping. Resource settings with a managed editor mapping
-retain that editor's type/range restrictions and require explicit replacement values.
+Native CLI values compile directly to argument-array entries. Imported argument
+metadata distinguishes scalar values, multiple values, JSON objects, valueless
+switches and explicit negative boolean flags. For example, a declared list becomes
+`--devices 0 1`; a JSON argument stays one JSON string. A declared boolean-optional
+flag can compile `false` to its native `--no-…` spelling. Custom parser shapes
+require the full launch-array path below. Older untyped Markdown entries retain
+their original conventions: true is a switch, false/null removes it, and arrays
+repeat a flag. Known aliases are removed together. Explicit type/nullability and
+managed-editor/resource restrictions still apply.
+
+### Use any startup syntax with a full launch array
+
+For a persistent server process already launched and owned by Inferint:
+
+1. Open **Native settings → Use current launch arguments**. This fills the editor
+   with the current literal argument array. For Strata, it copies the engine
+   arguments inside the private JSON configuration.
+2. Edit the required options. Keep the executable/module prefix, endpoint, model,
+   configuration path and credentials unchanged. Change those in a stopped profile.
+3. Review, stage, review the saved apply operation and inspect its concrete launch.
+4. Confirm apply. Inferint checks ownership/resources, checkpoints, restarts and
+   checks the endpoint/model. A failed candidate attempts the archived launch.
+
+Example shape; the actual arguments must come from your running profile:
+
+```json
+{"startup":{"$argv":["--model","C:/models/example.gguf","--host","127.0.0.1","--port","8080","--ctx-size","8192","--threads","8"]}}
+```
+
+`$argv` replaces the full argument array, not just the displayed changed flags.
+Use it separately from individual startup fields; environment settings can accompany
+it. Arguments remain literal entries: no shell, command substitution or piped command
+is run. The array is bounded to 200 entries, each at most 50,000 characters, within
+the existing 256-KiB proposal budget. Known resource flags require explicit bounded
+replacement values and feed resource preflight. Custom options can still have
+unknown resource cost or effects. Successful startup does not prove they worked.
+
+This path includes **generic OpenAI-compatible servers**. Choose an explicit
+MLX-LM/LMDeploy managed-launch adapter when appropriate; that declaration does not
+change the service's observed generic native identity. It does not take ownership
+of an externally launched server. Daemons, containers, services and remote hosts
+need their appropriate controller; a client command that exits is not a persistent
+owned server. See [the server research and controller matrix](INFERENCE_SERVER_COVERAGE.md).
 
 Ollama daemon example:
 
@@ -92,8 +128,8 @@ Ollama daemon example:
 {"environment":{"OLLAMA_NUM_PARALLEL":"1","OLLAMA_KV_CACHE_TYPE":"q8_0"}}
 ```
 
-Environment values must be strings. Only cataloged native names or the existing
-reviewed Ollama daemon list can be applied; this is not unrestricted modification
+Environment values must be strings. Only cataloged native names or reviewed shared
+GPU visibility variables can be applied; this is not unrestricted modification
 of the parent application's environment. Identity, endpoint, source configuration,
 credential and process-loader changes require editing the stopped launch profile.
 For example, changing the host, port, model source, PATH or NODE_OPTIONS is refused.
@@ -125,14 +161,21 @@ An optimization-managed instance must be restored before this operation.
 | --- | --- | --- | --- |
 | llama.cpp | Guarded native OpenAI fields | Imported long flags/environment names; reviewed special mappings | Separate native model-file changes are not inferred |
 | Strata | Guarded native OpenAI fields | Imported flags and top-level private config keys | Use its mapped startup configuration |
-| Ollama | Reviewed native options via `/api/chat` | Existing reviewed daemon environment keys | Imported Modelfile parameters via a separate native profile |
-| LM Studio | Guarded native OpenAI fields | Existing dedicated controls remain separate | No new general model-parameter mapping |
+| Ollama | Reviewed native options via `/api/chat` | Cataloged daemon environment keys and owned full launch | Imported Modelfile parameters via a separate native profile |
+| LM Studio | Guarded native OpenAI fields | CLI catalog/full launch only for a persistent owned process; dedicated daemon/SDK controls remain separate | SDK load catalog is stageable; no new general model mapping |
 | Halogen | Guarded native OpenAI fields; request-only authority | Imported environment names on an owned profile | No new model mapping |
-| vLLM / SGLang | Guarded native OpenAI fields; request-only authority | Existing explicitly mapped startup definitions on an owned profile | No new model mapping |
+| vLLM / SGLang | Guarded native OpenAI fields; selected nested/sampling constraints | Imported CLI/environment definitions on an owned profile; full launch for custom syntax | No new model mapping |
+| TabbyAPI | Guarded native OpenAI fields | Owned full launch | Imported model schema is stageable; load API not newly mapped |
+| KoboldCpp | Guarded native OpenAI fields | Imported CLI and owned full launch | No new model mapping |
+| TGI | Guarded native OpenAI fields with imported request constraints | Owned full launch | No model-switch claim from the request model field |
+| MLX-LM / LMDeploy | Generic compatible request path | Declared launch catalogs and owned full launch | No automatic native identity or model-load mapping |
+| Generic compatible | Guarded native OpenAI fields; request-only authority | Owned full launch; explicit ownership required | Unknown |
 
-Unmapped startup/environment/model values remain stageable but cannot be applied
-without a shipped mapping. The apply path does not expand the catalogs, install
-new servers, add remote process ownership or infer undocumented protocols.
+Unmapped individual startup/environment/model values remain stageable but cannot be
+applied without a shipped mapping. Full launch arrays are the explicit fallback for
+startup syntax. This does not install servers, acquire remote ownership or infer
+native protocols. A catalog can describe settings unavailable in the installed
+version; version-specific compatibility and individual readback remain necessary.
 
 ## Resources, results and recovery
 
@@ -153,6 +196,9 @@ and scoped authorization before resuming a runner marked recovery-required.
 ## How the code is arranged
 
 - `native-settings-mappings.cjs`: reviewed request, CLI/config and environment syntax.
+- `native-cli.cjs`: aliases, argument shapes, full launch and resource flag checks.
+- `native-settings-validation.cjs`: supported nested declarative constraints.
+- `managed-runner-process.cjs`: OS listener ancestry and owned termination.
 - Adapter descriptors: declare `nativeSettings` mappings; request-only drivers grant
   no lifecycle permission.
 - `native-settings-apply.cjs`: fresh review, target/authority fencing, shared lock,
@@ -162,7 +208,8 @@ and scoped authorization before resuming a runner marked recovery-required.
 - Main/preload/native settings panel: sender-checked review, explicit confirmation,
   cancellation and result display.
 
-See [qualification](qualification-0.46.0/REPORT.md) for test scope. Primary protocol
+See [current qualification](qualification-0.47.0/REPORT.md) and
+[original apply qualification](qualification-0.46.0/REPORT.md) for test scope. Primary protocol
 references: [Ollama chat](https://docs.ollama.com/api/chat),
 [Ollama model creation](https://docs.ollama.com/api/create), and the
 [pinned Strata configuration reference](https://github.com/Niko1221/Strata/blob/8db8753d55850a1e36cf61db19faf8f08fa90f30/docs/DETAILS.md).

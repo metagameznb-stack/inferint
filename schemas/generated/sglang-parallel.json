@@ -1,0 +1,551 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "sglang",
+  "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+  "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+  "sha256": "fa1f46a515dd4be57ddd977be062f75231fc8a4d0563317440fd4c5511e45307",
+  "format": "python-annotated",
+  "pointer": "",
+  "scope": "startup",
+  "settings": [
+    {
+      "key": "--attn-cp-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "--attention-context-parallel-size"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--attn-dp-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "--attention-data-parallel-size"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--cp-kv-layout",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--cp-strategy",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--dcp-comm-backend",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "ag_rs",
+        "a2a",
+        "fi_a2a"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--dcp-replicate-q-proj",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "action": "store_true",
+        "negative": "--no-dcp-replicate-q-proj"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--dcp-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "--decode-context-parallel-size"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-attn-tp-gather",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--dist-init-addr",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [
+          "--nccl-init-addr"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--dist-timeout",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--dp-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "--data-parallel-size"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--dwdp-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--elastic-ep-initial-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--elastic-ep-join-rank-offset",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-attn-tp-input-scattered",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-cp-decode-attn-tp",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-dense-mlp-attn-tp",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-dp-attention-local-control-broadcast",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-dp-lm-head",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-dsa-cache-layer-split",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-kv-cache-sharding",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-layernorm-sp",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-megamoe-for-layernorm-sp",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "action": "store_true",
+        "negative": "--no-enable-megamoe-for-layernorm-sp"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-p2p-check",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-prefill-cp",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-shared-experts-attn-tp",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-tp-lm-head-all-to-all",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "action": "store_true",
+        "negative": "--no-enable-tp-lm-head-all-to-all"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--ep-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "--expert-parallel-size",
+          "--ep"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--gated-launch-port",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--kda-dwdp-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--layernorm-sp-min-tokens",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--load-balance-method",
+      "type": "string",
+      "options": [
+        "auto",
+        "round_robin",
+        "follow_bootstrap_room",
+        "total_requests",
+        "total_tokens"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--max-ep-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--moe-dense-tp-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--moe-dp-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "--moe-data-parallel-size"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--nccl-port",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--nnodes",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--node-rank",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--pp-async-batch-depth",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--pp-max-micro-batch-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--pp-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "--pipeline-parallel-size"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--shared-experts-tp-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    },
+    {
+      "key": "--tp-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "--tensor-parallel-size"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+      "imported": true
+    }
+  ],
+  "unresolved": []
+}

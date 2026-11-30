@@ -8,6 +8,7 @@ function compile(connection,generation,body){
  const registry=require('./runner-adapters.cjs'),mapping=registry.nativeSettings(connection.kind);
  if(!mapping?.request)throw Error('Native request adapter unavailable');
  const values=mapping.request(configured.values);
+ for(const key of ['min_tokens','min_new_tokens'])if(values[key]!=null&&values[key]>body.max_tokens)throw Error('Native minimum output exceeds the reviewed reply budget');
  if(mapping.transport!=='ollama')return {route:'/v1/chat/completions',body:{...body,...values}};
  const names=new Map();for(const m of body.messages)for(const t of m.tool_calls||[])names.set(t.id,t.function.name);
  const messages=body.messages.map(m=>{

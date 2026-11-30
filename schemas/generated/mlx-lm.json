@@ -1,0 +1,313 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "mlx-lm",
+  "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+  "revision": "bf0446b2820054c4f760439919691738f959928b",
+  "sha256": "0ebabf449697931f2e9a6f4fad2ff1c18c2643e0ad89a8c8eca943aa16641347",
+  "format": "python-argparse",
+  "pointer": "",
+  "scope": "startup",
+  "settings": [
+    {
+      "key": "--adapter-path",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--allowed-origins",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--chat-template",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--chat-template-args",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--decode-concurrency",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--draft-model",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--host",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--kv-bits",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--kv-group-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--log-level",
+      "type": "string",
+      "options": [
+        "DEBUG",
+        "INFO",
+        "WARNING",
+        "ERROR",
+        "CRITICAL"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--max-tokens",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--min-p",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--model",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--num-draft-tokens",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--pipeline",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--port",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--prefill-step-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--prompt-cache-bytes",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--prompt-cache-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--prompt-concurrency",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--quantized-kv-start",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--temp",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--top-k",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--top-p",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--trust-remote-code",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    },
+    {
+      "key": "--use-default-chat-template",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+      "imported": true
+    }
+  ],
+  "unresolved": [
+    "--allowed-origins",
+    "--chat-template-args",
+    "--prompt-cache-bytes"
+  ]
+}

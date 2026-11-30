@@ -1,0 +1,272 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "lmdeploy",
+  "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+  "revision": "3d6f0bbfceda3095d7959c72d534f9bb385f15ae",
+  "sha256": "9ea748a5f84eb12d3d3afed8d2e37c04033d58f4987d12ff9d3d8c7ad3b48c92",
+  "format": "python-argparse",
+  "pointer": "",
+  "scope": "startup",
+  "settings": [
+    {
+      "key": "--allow-credentials",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+      "imported": true
+    },
+    {
+      "key": "--allow-headers",
+      "type": "array",
+      "validation": {
+        "items": {
+          "type": "string"
+        }
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+      "imported": true
+    },
+    {
+      "key": "--allow-methods",
+      "type": "array",
+      "validation": {
+        "items": {
+          "type": "string"
+        }
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+      "imported": true
+    },
+    {
+      "key": "--allow-origins",
+      "type": "array",
+      "validation": {
+        "items": {
+          "type": "string"
+        }
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+      "imported": true
+    },
+    {
+      "key": "--allowed-media-domains",
+      "type": "array",
+      "validation": {
+        "items": {
+          "type": "string"
+        }
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+      "imported": true
+    },
+    {
+      "key": "--decision-temperature",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-cache-status",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-gdr",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+      "imported": true
+    },
+    {
+      "key": "--dummy-prefill",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+      "imported": true
+    },
+    {
+      "key": "--link-type",
+      "type": "string",
+      "options": [
+        "RoCE",
+        "IB"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+      "imported": true
+    },
+    {
+      "key": "--max-concurrent-requests",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+      "imported": true
+    },
+    {
+      "key": "--migration-protocol",
+      "type": "string",
+      "options": [
+        "RDMA",
+        "NVLINK"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+      "imported": true
+    },
+    {
+      "key": "--monitoring-port",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+      "imported": true
+    },
+    {
+      "key": "--proxy-url",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+      "imported": true
+    },
+    {
+      "key": "--routing-strategy",
+      "type": "string",
+      "options": [
+        "random",
+        "min_expected_latency",
+        "min_observed_latency"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+      "imported": true
+    },
+    {
+      "key": "--server-name",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+      "imported": true
+    },
+    {
+      "key": "--server-port",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+      "imported": true
+    },
+    {
+      "key": "--serving-strategy",
+      "type": "string",
+      "options": [
+        "Hybrid",
+        "DistServe"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+      "imported": true
+    },
+    {
+      "key": "--task",
+      "type": "json",
+      "options": [
+        "intern-decision"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+      "imported": true
+    }
+  ],
+  "unresolved": [
+    "--task"
+  ]
+}

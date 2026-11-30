@@ -12,13 +12,18 @@ Committing source does not update an existing installation.
 See [release status](docs/EXECUTION_STATUS.md) and
 [qualification](docs/qualification-0.40.0/REPORT.md).
 
-The **0.46.0 source candidate** adds [reviewed native-settings application](docs/NATIVE_SETTINGS_APPLY.md):
+The **0.47.0 source candidate** expands inference-server catalogs, nested validation,
+and reviewed full launch-array restarts for owned servers. It adds TabbyAPI,
+KoboldCpp and TGI detection, plus declared MLX-LM/LMDeploy launch adapters. The
+[16-family research and coverage report](docs/INFERENCE_SERVER_COVERAGE.md) explains
+native reload opportunities and controller limits. It retains
+[reviewed native-settings application](docs/NATIVE_SETTINGS_APPLY.md):
 request presets, managed startup/config/environment restarts, and separate Ollama
 model profiles. It preserves ownership, resource checks and explicit confirmation.
 It extends [upstream setting imports and shared inference
 adapter contracts](docs/ADAPTER_MAINTENANCE.md), reducing central server-specific
-dispatch while preserving native control and verification gates. It adds Strata
-CLI/config and Ollama API/model catalogs, with stage-only provenance. It retains the
+dispatch while preserving native control and verification gates. Imported definitions
+record provenance without claiming verified effects. It retains the
 [editable master prompt](docs/MASTER_PROMPT.md)
 with version history and rollback. Active instructions travel in private GitHub
 setup snapshots; full offline deployment carries the history. Backend and actual

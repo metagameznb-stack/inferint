@@ -1,0 +1,2162 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "sglang",
+  "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+  "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+  "sha256": "68c679b5e7dbe70690779a408bdc89ac9148d787b4a6f5015c70b10284891e33",
+  "format": "python-annotated",
+  "pointer": "",
+  "scope": "startup",
+  "settings": [
+    {
+      "key": "--attention-backend",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--bf16-gemm-backend",
+      "type": "string",
+      "options": [
+        "auto",
+        "cutedsl",
+        "gemv",
+        "torch"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--boundary-reduction",
+      "type": "string",
+      "options": [
+        "auto",
+        "ar",
+        "rs",
+        "rsv",
+        "rs+rsv"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--cpu-offload-gb",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--cuda-graph-backend-decode",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "full",
+        "breakable",
+        "disabled"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "custom"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--cuda-graph-backend-prefill",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "full",
+        "breakable",
+        "disabled"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "custom"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--cuda-graph-bs-decode",
+      "type": "array",
+      "nullable": true,
+      "validation": {
+        "items": {
+          "type": "integer"
+        }
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--cuda-graph-bs-prefill",
+      "type": "array",
+      "nullable": true,
+      "validation": {
+        "items": {
+          "type": "integer"
+        }
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--cuda-graph-config",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "custom"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--cuda-graph-max-bs-decode",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--cuda-graph-max-bs-prefill",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--cuda-graph-max-seq-len-prefill",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--cuda-graph-persistence",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "save",
+        "load"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--cuda-graph-persistence-config",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--cuda-graph-prefill-max-context",
+      "type": "json",
+      "nullable": true,
+      "validation": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "cli": {
+        "aliases": [
+          "--context-bucket"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--debug-cuda-graph",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--decode-attention-backend",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--deepep-config",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--deepep-dispatcher-output-dtype",
+      "type": "string",
+      "options": [
+        "auto",
+        "bf16",
+        "fp8",
+        "int8",
+        "nvfp4"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--deepep-mode",
+      "type": "string",
+      "options": [
+        "auto",
+        "normal",
+        "low_latency"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--deepep-v2-mode",
+      "type": "string",
+      "options": [
+        "direct",
+        "hybrid"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-aiter-allreduce-fusion-in-decode",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-aiter-allreduce-fusion-in-prefill",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-cuda-graph-padding",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-custom-all-reduce",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-decode-cuda-graph",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-flashinfer-autotune",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-flashinfer-cutlass-moe-fp4-allgather",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-prefill-cuda-graph",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-shared-experts-fusion",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--dllm-algorithm",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--dllm-algorithm-config",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--dllm-fdfo",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "action": "store_true",
+        "negative": "--no-dllm-fdfo"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--dsa-decode-backend",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "flashmla_sparse",
+        "flashmla_sparse_q8",
+        "flashmla_kv",
+        "flashmla_auto",
+        "flashinfer_sparse_mla",
+        "fa3",
+        "tilelang",
+        "triton",
+        "aiter",
+        "trtllm",
+        "prims_ts",
+        "intel_xpu"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--dsa-paged-mqa-logits-backend",
+      "type": "string",
+      "options": [
+        "auto",
+        "deepgemm",
+        "cutedsl",
+        "aiter"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--dsa-prefill-backend",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "flashmla_sparse",
+        "flashmla_sparse_q8",
+        "flashmla_kv",
+        "flashmla_auto",
+        "flashinfer_sparse_mla",
+        "triton_sparse_mla",
+        "fa3",
+        "tilelang",
+        "triton",
+        "aiter",
+        "trtllm",
+        "prims_ts",
+        "intel_xpu"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--dsa-topk-backend",
+      "type": "string",
+      "options": [
+        "sgl-kernel",
+        "torch",
+        "flashinfer"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--dsa-triton-union",
+      "type": "integer",
+      "options": [
+        0,
+        2,
+        4
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--dsv4-attn-backend",
+      "type": "string",
+      "options": [
+        "auto",
+        "flashmla",
+        "flashmla_mega",
+        "trtllm"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--dsv4-prefill-backend",
+      "type": "string",
+      "options": [
+        "auto",
+        "flashmla_sparse",
+        "flashmla_sparse_q8",
+        "cutedsl_h16"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--elastic-ep-backend",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "custom"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--elastic-ep-join-mode",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "scale",
+        "recover"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--elastic-ep-retiree-lifecycle",
+      "type": "string",
+      "options": [
+        "self_exit",
+        "external"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--elastic-ep-reuse-cuda-graph",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--elastic-ep-scale-timeout",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-aiter-allreduce-fusion",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-amd-monokernel",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-cudagraph-gc",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-custom-logit-processor",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-decoder-swa-bounded-replay",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "action": "store_true",
+        "negative": "--no-enable-decoder-swa-bounded-replay"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-deepseek-v4-fp4-indexer",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-deterministic-inference",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-draft-weights-cpu-backup",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-dsa-fp4-indexer",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-dsa-fused-indexer",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "action": "store_true",
+        "negative": "--no-enable-dsa-fused-indexer"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-elastic-expert-backup",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-encoder-swa-bounded-replay",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-eplb",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-flashmla-prefill-token-packing",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "action": "store_true",
+        "negative": "--no-enable-flashmla-prefill-token-packing"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-fp32-lm-head",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-fp4-indexer",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-fused-moe-sum-all-reduce",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-fused-qk-norm-rope",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "action": "store_true",
+        "negative": "--no-enable-fused-qk-norm-rope"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-int8-mamba-checkpoint",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-layerwise-nvtx-marker",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-lean-attention",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-linear-replayssm",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-linear-replayssm-spec",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-mamba-cache-stochastic-rounding",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-memory-saver",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-mis",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-mscclpp",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-nccl-nvls",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-nvidia-megakernel",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-paged-experts",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-precise-embedding-interpolation",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-prefill-weight-versions",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-profile-cuda-graph",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-quant-communications",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-return-aux-hidden-states",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-return-hidden-states",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-return-indexer-topk",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-return-routed-experts",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-scattered-sconv",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-single-batch-overlap",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-symm-mem",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-tf32-matmul",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "action": "store_true",
+        "negative": "--no-enable-tf32-matmul"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-torch-compile",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-torch-compile-debug-mode",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-torch-symm-mem",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-two-batch-overlap",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-w4a4-mxfp4-megamoe",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-waterfill",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-watermark",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-weights-cpu-backup",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enforce-disable-flashinfer-allreduce-fusion",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--enforce-shared-experts-fusion",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--engram-config",
+      "type": "object",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "json"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--ep-dispatch-algorithm",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "static",
+        "dynamic",
+        "fake",
+        "lp"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--ep-num-redundant-experts",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--eplb-algorithm",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--eplb-min-rebalancing-utilization-threshold",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--eplb-rebalance-layers-per-chunk",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--eplb-rebalance-num-iterations",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--expert-balancedness-report-mode",
+      "type": "string",
+      "options": [
+        "off",
+        "server_log",
+        "prometheus",
+        "both"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--expert-distribution-recorder-buffer-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--expert-distribution-recorder-mode",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "stat",
+        "stat_approx",
+        "per_pass",
+        "per_token"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--flashinfer-a2a-dispatch-type",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "auto",
+        "bf16",
+        "nvfp4",
+        "mxfp8"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--flashinfer-allreduce-fusion-backend",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "auto",
+        "trtllm",
+        "mnnvl",
+        "cutedsl"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--flashinfer-autotune-skip-ops",
+      "type": "array",
+      "nullable": true,
+      "validation": {
+        "items": {
+          "type": "string"
+        }
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--flashinfer-mla-disable-ragged",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--flashinfer-mxfp4-moe-precision",
+      "type": "string",
+      "options": [
+        "default",
+        "bf16",
+        "fp8"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--fp4-gemm-backend",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--fp8-gemm-backend",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--fuseep-mode",
+      "type": "integer",
+      "options": [
+        1,
+        2
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--grammar-backend",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--hybrid-cache-checkpoints-level",
+      "type": "integer",
+      "options": [
+        2,
+        3
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--init-expert-location",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--int8-mamba-ckpt-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--kt-cpuinfer",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--kt-max-deferred-experts-per-token",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--kt-method",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--kt-num-gpu-experts",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--kt-threadpool-count",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--kt-weight-path",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--linear-attn-backend",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--linear-attn-decode-backend",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--linear-attn-prefill-backend",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--linear-attn-verify-backend",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--linear-replayssm-cache-len",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--mamba-backend",
+      "type": "string",
+      "options": [
+        "triton",
+        "flashinfer"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--mamba-cache-philox-rounds",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--mamba-radix-cache-strategy",
+      "type": "string",
+      "options": [
+        "auto",
+        "no_buffer",
+        "extra_buffer",
+        "extra_buffer_lazy"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--mamba-ssm-dtype",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "float32",
+        "bfloat16",
+        "float16"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--mamba-track-interval",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--moe-a2a-backend",
+      "type": "string",
+      "options": [
+        "none",
+        "deepep",
+        "mooncake",
+        "nixl",
+        "mori",
+        "ascend_fuseep",
+        "flashinfer_nvlink_one_sided",
+        "megamoe",
+        "deepep_v2",
+        "pplx",
+        "ascend_ops",
+        "flashinfer_megamoe"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--moe-ascend-ops-config",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--moe-runner-backend",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--mooncake-ib-device",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--offload-group-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--offload-mode",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--offload-num-in-group",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--offload-prefetch-step",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--paged-experts-enable-disk",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--paged-experts-host-memory-gb",
+      "type": "number",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--paged-experts-num-resident",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "custom"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--ple-offload-backend",
+      "type": "string",
+      "options": [
+        "pinned",
+        "file"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--ple-offload-dir",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--ple-offload-embedding",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "action": "store_true",
+        "negative": "--no-ple-offload-embedding"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--pre-warm-nccl",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--prefill-attention-backend",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--prefill-kv-cache-dequant-dtype",
+      "type": "string",
+      "options": [
+        "auto",
+        "nvfp4",
+        "fp8_e4m3"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--return-aux-hidden-state-layer-ids",
+      "type": "array",
+      "nullable": true,
+      "validation": {
+        "items": {
+          "type": "integer"
+        }
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--return-hidden-states-mode",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "last",
+        "full"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--rl-on-policy-target",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--sampling-mask-max-tokens",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--tbo-token-distribution-threshold",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--torch-compile-max-bs",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--triton-attention-num-kv-splits",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--triton-attention-split-tile-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--watermark-algorithm",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    },
+    {
+      "key": "--watermark-config",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+      "imported": true
+    }
+  ],
+  "unresolved": [
+    "--cuda-graph-backend-decode",
+    "--cuda-graph-backend-prefill",
+    "--cuda-graph-config",
+    "--cuda-graph-prefill-max-context",
+    "--elastic-ep-backend",
+    "--paged-experts-num-resident"
+  ]
+}

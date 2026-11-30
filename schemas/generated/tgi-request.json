@@ -1,0 +1,572 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "tgi",
+  "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+  "revision": "b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed",
+  "sha256": "2b7899d65399cd86c393e6fb1fa4b028e678298d570a0a11ddbd8709894a159c",
+  "format": "openapi",
+  "pointer": "#/components/schemas/ChatRequest",
+  "scope": "request",
+  "settings": [
+    {
+      "scope": "request",
+      "key": "frequency_penalty",
+      "type": "number",
+      "nullable": true,
+      "validation": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "logit_bias",
+      "type": "array",
+      "nullable": true,
+      "validation": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "number"
+        }
+      },
+      "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "logprobs",
+      "type": "boolean",
+      "nullable": true,
+      "validation": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "max_tokens",
+      "type": "integer",
+      "nullable": true,
+      "validation": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "min": 0,
+      "documentedDefault": "1024",
+      "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "messages",
+      "type": "array",
+      "validation": {
+        "type": "array",
+        "items": {
+          "allOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "content"
+                  ],
+                  "properties": {
+                    "content": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "required": [
+                                  "text",
+                                  "type"
+                                ],
+                                "properties": {
+                                  "text": {
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "text"
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "image_url",
+                                  "type"
+                                ],
+                                "properties": {
+                                  "image_url": {
+                                    "type": "object",
+                                    "required": [
+                                      "url"
+                                    ],
+                                    "properties": {
+                                      "url": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "image_url"
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "tool_calls"
+                  ],
+                  "properties": {
+                    "tool_calls": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "type",
+                          "function"
+                        ],
+                        "properties": {
+                          "function": {
+                            "type": "object",
+                            "required": [
+                              "name",
+                              "arguments"
+                            ],
+                            "properties": {
+                              "arguments": {},
+                              "description": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "required": [
+                "role"
+              ],
+              "properties": {
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "role": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "model",
+      "type": "string",
+      "nullable": true,
+      "validation": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "n",
+      "type": "integer",
+      "nullable": true,
+      "validation": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "min": 0,
+      "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "presence_penalty",
+      "type": "number",
+      "nullable": true,
+      "validation": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "response_format",
+      "type": "json",
+      "nullable": true,
+      "validation": {
+        "allOf": [
+          {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "type",
+                  "value"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "json"
+                    ]
+                  },
+                  "value": {}
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "type",
+                  "value"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "regex"
+                    ]
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "type",
+                  "value"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "json_schema"
+                    ]
+                  },
+                  "value": {
+                    "type": "object",
+                    "required": [
+                      "schema"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "schema": {}
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentedDefault": "null",
+      "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "seed",
+      "type": "integer",
+      "nullable": true,
+      "validation": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "min": 0,
+      "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "stop",
+      "type": "array",
+      "nullable": true,
+      "validation": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "string"
+        }
+      },
+      "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "stream",
+      "type": "boolean",
+      "validation": {
+        "type": "boolean"
+      },
+      "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "stream_options",
+      "type": "json",
+      "nullable": true,
+      "validation": {
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "include_usage": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      },
+      "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "temperature",
+      "type": "number",
+      "nullable": true,
+      "validation": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "tool_choice",
+      "type": "json",
+      "nullable": true,
+      "validation": {
+        "allOf": [
+          {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "auto"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "none"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "required"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "function"
+                ],
+                "properties": {
+                  "function": {
+                    "type": "object",
+                    "required": [
+                      "name"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "documentedDefault": "auto",
+      "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "tool_prompt",
+      "type": "string",
+      "nullable": true,
+      "validation": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "tools",
+      "type": "array",
+      "nullable": true,
+      "validation": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "object",
+          "required": [
+            "type",
+            "function"
+          ],
+          "properties": {
+            "function": {
+              "type": "object",
+              "required": [
+                "name",
+                "arguments"
+              ],
+              "properties": {
+                "arguments": {},
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            },
+            "type": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "top_logprobs",
+      "type": "integer",
+      "nullable": true,
+      "validation": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "min": 0,
+      "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+      "imported": true
+    },
+    {
+      "scope": "request",
+      "key": "top_p",
+      "type": "number",
+      "nullable": true,
+      "validation": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+      "imported": true
+    }
+  ],
+  "unresolved": [
+    "messages",
+    "response_format",
+    "stream_options",
+    "tool_choice"
+  ]
+}

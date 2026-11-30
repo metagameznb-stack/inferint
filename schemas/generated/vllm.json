@@ -1,0 +1,3308 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "vllm",
+  "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+  "revision": "09cfb1a6033f453bbb666fe01eb94127b5965b32",
+  "sha256": "cd13f27217df22ec622b79f5c96d2f11d48734363238351c6403af6849ed7654",
+  "format": "python-argparse",
+  "pointer": "",
+  "scope": "startup",
+  "settings": [
+    {
+      "key": "--additional-config",
+      "type": "object",
+      "cli": {
+        "aliases": [],
+        "arity": "json"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--aggregate-engine-logging",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--all2all-backend",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--allow-deprecated-quantization",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-allow-deprecated-quantization"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--allowed-local-media-path",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--allowed-media-domains",
+      "type": "array",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--async-scheduling",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-async-scheduling"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--async-scheduling-depth",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--attention-backend",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--attention-config",
+      "type": "json",
+      "cli": {
+        "aliases": [
+          "-ac"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--aux-output-config",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--block-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--cache-aware-admission-threshold",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--cache-aware-admission-window",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--checkpoint-prepare-on-startup",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-checkpoint-prepare-on-startup"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--code-revision",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--collect-detailed-traces",
+      "type": "array",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--compilation-config",
+      "type": "json",
+      "cli": {
+        "aliases": [
+          "-cc"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--config-format",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--convert",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--cp-kv-cache-interleave-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--cpu-distributed-timeout-seconds",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--cpu-offload-gb",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--cpu-offload-params",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--cudagraph-capture-sizes",
+      "type": "array",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--cudagraph-metrics",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-cudagraph-metrics"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--custom-histogram-buckets",
+      "type": "object",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "json"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--data-parallel-address",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [
+          "-dpa"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--data-parallel-backend",
+      "type": "string",
+      "cli": {
+        "aliases": [
+          "-dpb"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--data-parallel-coordinator-startup-timeout-seconds",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--data-parallel-external-lb",
+      "type": "boolean",
+      "cli": {
+        "aliases": [
+          "-dpe"
+        ],
+        "arity": "boolean-optional",
+        "negative": "--no-data-parallel-external-lb"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--data-parallel-hybrid-lb",
+      "type": "boolean",
+      "cli": {
+        "aliases": [
+          "-dph"
+        ],
+        "arity": "boolean-optional",
+        "negative": "--no-data-parallel-hybrid-lb"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--data-parallel-multi-port-external-lb",
+      "type": "boolean",
+      "cli": {
+        "aliases": [
+          "-dpm"
+        ],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--data-parallel-rank",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [
+          "-dpn"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--data-parallel-rpc-port",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [
+          "-dpp"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--data-parallel-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "-dp"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--data-parallel-size-local",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [
+          "-dpl"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--data-parallel-start-rank",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [
+          "-dpr"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--dbo-decode-token-threshold",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--dbo-prefill-token-threshold",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--dbo-schedule",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--dcp-comm-backend",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--dcp-kv-cache-interleave-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--dcp-q-replicate",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-dcp-q-replicate"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--decode-context-parallel-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "-dcp"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--default-mm-loras",
+      "type": "object",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "json"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--device-ids",
+      "type": "array",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--diffusion-config",
+      "type": "object",
+      "nullable": true,
+      "cli": {
+        "aliases": [
+          "-dc"
+        ],
+        "arity": "json"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-chunked-mm-input",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-disable-chunked-mm-input"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-custom-all-reduce",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-disable-custom-all-reduce"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-hybrid-kv-cache-manager",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-disable-hybrid-kv-cache-manager"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-log-stats",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-nccl-for-dp-synchronization",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-disable-nccl-for-dp-synchronization"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--disable-sliding-window",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-disable-sliding-window"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--distributed-executor-backend",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--distributed-timeout-seconds",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--download-dir",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--dp-sync-interval",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--dtype",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--ec-events-config",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--ec-manager-config",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--ec-transfer-config",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--elastic-ep-max-dp-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-batch-sharded-sampling",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-batch-sharded-sampling"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-chunked-prefill",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-chunked-prefill"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-cumem-allocator",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-cumem-allocator"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-dbo",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-dbo"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-elastic-ep",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-elastic-ep"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-ep-weight-filter",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-ep-weight-filter"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-eplb",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-eplb"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-expert-parallel",
+      "type": "boolean",
+      "cli": {
+        "aliases": [
+          "-ep"
+        ],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-expert-parallel"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-extensible-kv-cache",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-extensible-kv-cache"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-fault-tolerance",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-fault-tolerance"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-flashinfer-autotune",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-flashinfer-autotune"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-hc-sp",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-hc-sp"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-layerwise-nvtx-tracing",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-layerwise-nvtx-tracing"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-log-requests",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-log-requests"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-logging-iteration-details",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-logging-iteration-details"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-lora",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-lora"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-lora-embedding-modules",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-lora-embedding-modules"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-mamba-cache-stochastic-rounding",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-mamba-cache-stochastic-rounding"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-mamba-shared-prefix-checkpoint",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-mamba-shared-prefix-checkpoint"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-mfu-metrics",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-mfu-metrics"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-mixed-moe-lora-format",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-mixed-moe-lora-format"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-mm-embeds",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-mm-embeds"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-moe-shared-loras",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-moe-shared-loras"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-nccl-comm-suspend",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-nccl-comm-suspend"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-prefix-caching",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-prefix-caching"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-prompt-embeds",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-prompt-embeds"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-return-routed-experts",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-return-routed-experts"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-shm-tensor-arena",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-shm-tensor-arena"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-sleep-mode",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-sleep-mode"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-tower-connector-lora",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-tower-connector-lora"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enable-trace-replay",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enable-trace-replay"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--encoder-cache-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--enforce-eager",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-enforce-eager"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--engram-config",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--eplb-config",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--expert-placement-strategy",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--fail-on-environ-validation",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-fail-on-environ-validation"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--fault-tolerance-config",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--fully-sharded-loras",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-fully-sharded-loras"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--gdn-prefill-backend",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "flashinfer",
+        "triton",
+        "cutedsl",
+        "aiter_flydsl",
+        "sycl",
+        "hip"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--generation-config",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--gpu-memory-utilization",
+      "type": "number",
+      "nullable": true,
+      "cli": {
+        "aliases": [
+          "--device-memory-utilization"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--hf-config-path",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--hf-overrides",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--hf-token",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--ignore-patterns",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--interleave-mm-strings",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-interleave-mm-strings"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--io-processor-plugin",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--ir-op-priority",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--jit-monitor-mode",
+      "type": "string",
+      "options": [
+        "warn",
+        "error"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--jit-monitor-verbose",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-jit-monitor-verbose"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--kda-decode-backend",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "auto",
+        "native",
+        "flashinfer",
+        "triton"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--kda-prefill-backend",
+      "type": "string",
+      "nullable": true,
+      "options": [
+        "auto",
+        "triton",
+        "flashkda",
+        "flashinfer",
+        "fused"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--kernel-config",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--kv-cache-dtype",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--kv-cache-dtype-skip-layers",
+      "type": "array",
+      "validation": {
+        "items": {
+          "type": "string"
+        }
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--kv-cache-memory-bytes",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--kv-cache-metrics",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-kv-cache-metrics"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--kv-cache-metrics-sample",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--kv-events-config",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--kv-offloading-backend",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--kv-offloading-size",
+      "type": "number",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--kv-sharing-fast-prefill",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-kv-sharing-fast-prefill"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--kv-transfer-config",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--language-model-only",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-language-model-only"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--limit-mm-per-prompt",
+      "type": "object",
+      "cli": {
+        "aliases": [],
+        "arity": "json"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--linear-backend",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--load-format",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--log-level",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--logging-config",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--logits-processors",
+      "type": "array",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--logprobs-mode",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--long-prefill-token-threshold",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--long-prefill-token-threshold-adaptive",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-long-prefill-token-threshold-adaptive"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--lora-dtype",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--lora-split-k-reduction",
+      "type": "string",
+      "options": [
+        "atomic",
+        "kernel"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--lora-target-modules",
+      "type": "array",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mamba-backend",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mamba-block-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mamba-cache-dtype",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mamba-cache-philox-rounds",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mamba-prefill-backend",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mamba-ssm-cache-dtype",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mamba-ssu-algorithm",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--masked-token-ids",
+      "type": "array",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--master-addr",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--master-port",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--max-async-kv-loads-per-step",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--max-cpu-loras",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--max-cudagraph-capture-size",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--max-logprobs",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--max-lora-cls-labels",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--max-lora-rank",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--max-loras",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--max-model-len",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--max-num-active-seqs",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--max-num-batched-tokens",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--max-num-inflight-kv-loads",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--max-num-queued-reqs",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--max-num-queued-tokens",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--max-num-scheduled-tokens",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--max-num-seqs",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--max-parallel-loading-workers",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--media-io-kwargs",
+      "type": "object",
+      "cli": {
+        "aliases": [],
+        "arity": "json"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-device-do-normalize",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-mm-device-do-normalize"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-encoder-attn-backend",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-encoder-attn-dtype",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-encoder-fp8-scale-path",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-encoder-fp8-scale-save-margin",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-encoder-fp8-scale-save-path",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-encoder-only",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-mm-encoder-only"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-encoder-tp-mode",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-hasher-algorithm",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-ipc-gpu-memory-gb",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-processor-cache-gb",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-processor-cache-type",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-processor-device",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-processor-kwargs",
+      "type": "object",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "json"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-shm-cache-buffer-name",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-shm-cache-max-object-size-mb",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--mm-tensor-ipc",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--model",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--model-class-overrides",
+      "type": "object",
+      "cli": {
+        "aliases": [],
+        "arity": "json"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--model-impl",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--model-loader-extra-config",
+      "type": "object",
+      "cli": {
+        "aliases": [],
+        "arity": "json"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--moe-backend",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--monokernel",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-monokernel"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--nnodes",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "-n"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--node-rank",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "-r"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--num-gpu-blocks-override",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--numa-bind",
+      "type": "boolean",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-numa-bind"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--numa-bind-cpus",
+      "type": "array",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--numa-bind-nodes",
+      "type": "array",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--offload-backend",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--offload-group-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--offload-num-in-group",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--offload-params",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--offload-prefetch-step",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--optimization-level",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--otlp-traces-endpoint",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--override-generation-config",
+      "type": "object",
+      "cli": {
+        "aliases": [],
+        "arity": "json"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--per-request-spec-decode-metrics",
+      "type": "string",
+      "options": [
+        "none",
+        "summary",
+        "detailed"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--performance-mode",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--pipeline-parallel-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "-pp"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--pooler-config",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--pp-microbatch-min-tokens",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--prefill-context-parallel-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "-pcp"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--prefill-schedule-interval",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--prefix-cache-retention-interval",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--prefix-caching-hash-algo",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--prefix-match-unit",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--profiler-config",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--pt-load-map-location",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--quantization",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [
+          "-q"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--quantization-config",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--ray-workers-use-nsight",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-ray-workers-use-nsight"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--reasoning-config",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--reasoning-parser",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--reasoning-parser-plugin",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--renderer-num-workers",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--replayssm-buffer-len",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--return-sampling-mask",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-return-sampling-mask"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--revision",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--runner",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--safetensors-load-strategy",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--safetensors-prefetch-block-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--safetensors-prefetch-num-threads",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--scheduler-cls",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--scheduler-reserve-full-isl",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-scheduler-reserve-full-isl"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--scheduling-policy",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--seed",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--served-model-name",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--show-hidden-metrics-for-version",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--shuffle-safetensors-files",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-shuffle-safetensors-files"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--shutdown-timeout",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--skip-mm-profiling",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-skip-mm-profiling"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--skip-tokenizer-init",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-skip-tokenizer-init"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--sleep-mode-backend",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--sleep-mode-offload-cudagraph",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-sleep-mode-offload-cudagraph"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--sleep-preserve-parameter-names",
+      "type": "array",
+      "validation": {
+        "items": {
+          "type": "string"
+        }
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--sparse-indexer-topk-backend",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--spec-method",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--spec-model",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--spec-tokens",
+      "type": "integer",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--specialize-active-lora",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-specialize-active-lora"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--speculative-config",
+      "type": "object",
+      "nullable": true,
+      "cli": {
+        "aliases": [
+          "-sc"
+        ],
+        "arity": "json"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--stream-interval",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--structured-outputs-config",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--swa-bounded-replay",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-swa-bounded-replay"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--tensor-parallel-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "-tp"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--tokenizer",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--tokenizer-mode",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--tokenizer-revision",
+      "type": "string",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--trust-remote-code",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-trust-remote-code"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--ubatch-size",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--use-fp64-gumbel",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-use-fp64-gumbel"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--use-replayssm",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-use-replayssm"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--use-tqdm-on-load",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "boolean-optional",
+        "negative": "--no-use-tqdm-on-load"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--video-pruning-method",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--video-pruning-rate",
+      "type": "number",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--watchdog-config",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--watermark",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--watermark-config",
+      "type": "object",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "json"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--weight-transfer-config",
+      "type": "json",
+      "nullable": true,
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--worker-cls",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    },
+    {
+      "key": "--worker-extension-cls",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+      "imported": true
+    }
+  ],
+  "unresolved": [
+    "--all2all-backend",
+    "--attention-backend",
+    "--attention-config",
+    "--aux-output-config",
+    "--compilation-config",
+    "--convert",
+    "--cpu-offload-params",
+    "--dbo-schedule",
+    "--dcp-comm-backend",
+    "--distributed-executor-backend",
+    "--dtype",
+    "--ec-events-config",
+    "--ec-manager-config",
+    "--ec-transfer-config",
+    "--engram-config",
+    "--eplb-config",
+    "--expert-placement-strategy",
+    "--fault-tolerance-config",
+    "--hf-overrides",
+    "--hf-token",
+    "--ignore-patterns",
+    "--ir-op-priority",
+    "--kernel-config",
+    "--kv-cache-dtype",
+    "--kv-events-config",
+    "--kv-offloading-backend",
+    "--kv-transfer-config",
+    "--linear-backend",
+    "--load-format",
+    "--log-level",
+    "--logging-config",
+    "--logprobs-mode",
+    "--lora-dtype",
+    "--mamba-backend",
+    "--mamba-cache-dtype",
+    "--mamba-prefill-backend",
+    "--mamba-ssm-cache-dtype",
+    "--mamba-ssu-algorithm",
+    "--max-lora-rank",
+    "--mm-encoder-attn-backend",
+    "--mm-encoder-tp-mode",
+    "--mm-hasher-algorithm",
+    "--mm-processor-cache-type",
+    "--mm-processor-device",
+    "--mm-tensor-ipc",
+    "--moe-backend",
+    "--offload-params",
+    "--optimization-level",
+    "--performance-mode",
+    "--pooler-config",
+    "--prefix-caching-hash-algo",
+    "--profiler-config",
+    "--pt-load-map-location",
+    "--quantization",
+    "--quantization-config",
+    "--reasoning-config",
+    "--runner",
+    "--safetensors-load-strategy",
+    "--scheduler-cls",
+    "--scheduling-policy",
+    "--served-model-name",
+    "--sparse-indexer-topk-backend",
+    "--structured-outputs-config",
+    "--tokenizer-mode",
+    "--watchdog-config",
+    "--weight-transfer-config"
+  ]
+}

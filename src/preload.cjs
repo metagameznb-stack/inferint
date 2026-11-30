@@ -88,6 +88,7 @@ const allowed = new Set([
   'config-status',
   'config-stage',
   'config-native-preview',
+  'config-native-launch',
   'config-native-apply',
   'memory-qwen-status',
   'memory-qwen-start',

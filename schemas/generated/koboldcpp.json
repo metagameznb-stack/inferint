@@ -1,0 +1,2447 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "koboldcpp",
+  "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+  "revision": "69dedbeb1de423945b7f5f9a8330008bcf330aac",
+  "sha256": "46a17408e3d48c5d86a84a8b59ef873b6f58a6e043488b28fbdc058e20763bc9",
+  "format": "python-argparse",
+  "pointer": "",
+  "scope": "startup",
+  "settings": [
+    {
+      "key": "--admin",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--admindir",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--adminpassword",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--adminunloadtimeout",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--agent",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--agent-api-key",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--agent-base-url",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--agentload",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--allow-config-onready",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--analyze",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--autofit",
+      "type": "boolean",
+      "cli": {
+        "aliases": [
+          "--fit",
+          "-fit"
+        ],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--autofitpadding",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--autoswapmode",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--autoswapthreshold",
+      "type": "integer",
+      "validation": {
+        "minimum": 0,
+        "maximum": 1048576
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--baseconfig",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--batchsize",
+      "type": "integer",
+      "options": [
+        -1,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048,
+        4096
+      ],
+      "cli": {
+        "aliases": [
+          "--blasbatchsize",
+          "--batch-size",
+          "-b"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--beavernetkey",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--benchmark",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "optional-value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--blasthreads",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "--batchthreads",
+          "--threadsbatch",
+          "--threads-batch"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--chatcompletionsadapter",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--cli",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--config",
+      "type": "array",
+      "validation": {
+        "items": {
+          "type": "string"
+        }
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--contextsize",
+      "type": "integer",
+      "validation": {
+        "minimum": 256,
+        "maximum": 524288
+      },
+      "cli": {
+        "aliases": [
+          "--ctx-size",
+          "-c"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--debugmode",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "optional-value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--defaultgenamt",
+      "type": "integer",
+      "validation": {
+        "minimum": 64,
+        "maximum": 32768
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--device",
+      "type": "json",
+      "cli": {
+        "aliases": [
+          "-dev"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--downloaddir",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--draftamount",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "--draft-max",
+          "--draft-n",
+          "--spec-draft-n-max"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--draftgpulayers",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "--gpu-layers-draft",
+          "--n-gpu-layers-draft",
+          "-ngld"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--draftgpusplit",
+      "type": "array",
+      "validation": {
+        "items": {
+          "type": "number"
+        }
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--draftmodel",
+      "type": "json",
+      "cli": {
+        "aliases": [
+          "--model-draft",
+          "-md"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--embeddingsgpu",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--embeddingsmaxctx",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--embeddingsmodel",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--enableguidance",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--exportconfig",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--exporttemplate",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--failsafe",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--ffncpu",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "--n-cpu-ffn",
+          "-ncffn"
+        ],
+        "arity": "optional-value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--flashattention",
+      "type": "boolean",
+      "cli": {
+        "aliases": [
+          "--flash-attn",
+          "-fa"
+        ],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--forceversion",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--foreground",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--gendefaults",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--gendefaultsoverwrite",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--genlimit",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "--promptlimit"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--gpulayers",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "--gpu-layers",
+          "--n-gpu-layers",
+          "-ngl"
+        ],
+        "arity": "optional-value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--highpriority",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--hordeconfig",
+      "type": "array",
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--hordegenlen",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--hordekey",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--hordemaxctx",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--hordemodelname",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--hordeworkername",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--host",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--ignoremissing",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--jinja",
+      "type": "boolean",
+      "cli": {
+        "aliases": [
+          "--jinja_tools",
+          "--jinja-tools",
+          "--jinjatools"
+        ],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--jinja_kwargs",
+      "type": "json",
+      "cli": {
+        "aliases": [
+          "--jinja-kwargs",
+          "--jinjakwargs",
+          "--chat-template-kwargs"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--jinjatemplate",
+      "type": "json",
+      "cli": {
+        "aliases": [
+          "--chat-template-file"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--jinjathink",
+      "type": "string",
+      "options": [
+        "default",
+        "true",
+        "false"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--launch",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--lazy-mode",
+      "type": "json",
+      "options": [
+        "auto",
+        "on",
+        "off"
+      ],
+      "cli": {
+        "aliases": [
+          "--lazymode"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--lora",
+      "type": "array",
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--loramult",
+      "type": "number",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--lowvram",
+      "type": "boolean",
+      "cli": {
+        "aliases": [
+          "-nkvo",
+          "--no-kv-offload"
+        ],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--maingpu",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "--main-gpu",
+          "-mg"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--maxrequestsize",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--mcpfile",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--mmproj",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--mmprojcpu",
+      "type": "boolean",
+      "cli": {
+        "aliases": [
+          "--no-mmproj-offload"
+        ],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--model",
+      "type": "array",
+      "validation": {
+        "items": {
+          "type": "string"
+        }
+      },
+      "cli": {
+        "aliases": [
+          "-m"
+        ],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--moe-cache-mib",
+      "type": "integer",
+      "validation": {
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      "cli": {
+        "aliases": [
+          "--moecache"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--moecpu",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "--n-cpu-moe",
+          "-ncmoe"
+        ],
+        "arity": "optional-value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--moeexperts",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--multiplayer",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--multiuser",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "optional-value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--musicdiffusion",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--musicembeddings",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--musicllm",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--musiclowvram",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--musicvae",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--noavx2",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--noblas",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--nobostoken",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--nocertify",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--nofastforward",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--noflashattention",
+      "type": "boolean",
+      "cli": {
+        "aliases": [
+          "--no-flash-attn",
+          "-nofa"
+        ],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--nommap",
+      "type": "boolean",
+      "cli": {
+        "aliases": [
+          "--no-mmap"
+        ],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--nommq",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--nomodel",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--noopoffload",
+      "type": "boolean",
+      "cli": {
+        "aliases": [
+          "--no-op-offload",
+          "-noo"
+        ],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--nopipelineparallel",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--noshift",
+      "type": "boolean",
+      "cli": {
+        "aliases": [
+          "--no-context-shift"
+        ],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--noswa",
+      "type": "boolean",
+      "cli": {
+        "aliases": [
+          "--swa-full"
+        ],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--onready",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--overridekv",
+      "type": "json",
+      "cli": {
+        "aliases": [
+          "--override-kv"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--overridenativecontext",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--overridetensors",
+      "type": "json",
+      "cli": {
+        "aliases": [
+          "--override-tensor",
+          "-ot"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--parallelrequests",
+      "type": "integer",
+      "validation": {
+        "minimum": 0,
+        "maximum": 32
+      },
+      "cli": {
+        "aliases": [
+          "--continuous-batching",
+          "--contbatch"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--paralleltotalcontext",
+      "type": "integer",
+      "validation": {
+        "minimum": 0,
+        "maximum": 2147483647
+      },
+      "cli": {
+        "aliases": [
+          "--parallel-total-context"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--password",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--pipelineparallel",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--port",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--preloadstory",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--prompt",
+      "type": "string",
+      "cli": {
+        "aliases": [
+          "-p"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--quantkv",
+      "type": "string",
+      "options": [
+        "f16",
+        "bf16",
+        "q8_0",
+        "q5_1",
+        "q4_0",
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--queuelimit",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--quiet",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--ratelimit",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--reasoningeffort",
+      "type": "string",
+      "options": [
+        "default",
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--remotetunnel",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--reqtimeout",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--ropeconfig",
+      "type": "array",
+      "validation": {
+        "items": {
+          "type": "number"
+        }
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--routermode",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--rpccache",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--rpcdevice",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--rpchost",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--rpcmode",
+      "type": "string",
+      "options": [
+        "disabled",
+        "connect",
+        "host"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--rpcport",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--rpctargets",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--run-bundled-agent",
+      "type": "boolean",
+      "cli": {
+        "aliases": [
+          "--run-agent"
+        ],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--savedatafile",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdaudiovae",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdclamped",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "optional-value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdclampedsoft",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdclip1",
+      "type": "json",
+      "cli": {
+        "aliases": [
+          "--sdclipl"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdclip2",
+      "type": "json",
+      "cli": {
+        "aliases": [
+          "--sdclipg"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdclipdevice",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdclipgpu",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdconfig",
+      "type": "array",
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdconvdirect",
+      "type": "json",
+      "options": [
+        "off",
+        "vaeonly",
+        "full"
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdflashattention",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdgendefaults",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdllm",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdlora",
+      "type": "array",
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdloramult",
+      "type": "array",
+      "validation": {
+        "items": {
+          "type": "number"
+        }
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdmaingpu",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdmodel",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdnotile",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdoffloadcpu",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdphotomaker",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdquant",
+      "type": "integer",
+      "options": [
+        0,
+        1,
+        2
+      ],
+      "cli": {
+        "aliases": [],
+        "arity": "optional-value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdt5xxl",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdthreads",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdtiledvae",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdupscaler",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdvae",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdvaeauto",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdvaecpu",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdvaedevice",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--sdvramlimit",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--showgui",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--singleinstance",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--skiplauncher",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--smartcache",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "optional-value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--smartcontext",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--splitmode",
+      "type": "string",
+      "options": [
+        "layer",
+        "row",
+        "tensor"
+      ],
+      "cli": {
+        "aliases": [
+          "-sm",
+          "--split-mode"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--ssl",
+      "type": "array",
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--swapadding",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--tensor_split",
+      "type": "array",
+      "validation": {
+        "items": {
+          "type": "number"
+        }
+      },
+      "cli": {
+        "aliases": [
+          "--tensorsplit",
+          "--tensor-split",
+          "-ts"
+        ],
+        "arity": "many",
+        "minArgs": 1
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--testmemory",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--threads",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "-t"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--transcribealigner",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--transcribemodel",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--ttsdir",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--ttsgpu",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--ttsmaxlen",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--ttsmodel",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--ttsthreads",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--ttswavtokenizer",
+      "type": "json",
+      "cli": {
+        "aliases": [
+          "--ttsmmproj"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--ubatchsize",
+      "type": "integer",
+      "options": [
+        -1,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048,
+        4096
+      ],
+      "cli": {
+        "aliases": [
+          "--ubatch-size",
+          "-ub"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--unpack",
+      "type": "string",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--usecpu",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--usecuda",
+      "type": "array",
+      "validation": {
+        "items": {
+          "enum": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "all",
+            "mmq",
+            "nommq",
+            "normal",
+            "lowvram",
+            "rowsplit"
+          ]
+        }
+      },
+      "cli": {
+        "aliases": [
+          "--usecublas",
+          "--usehipblas"
+        ],
+        "arity": "many",
+        "minArgs": 0
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--usedirectio",
+      "type": "boolean",
+      "cli": {
+        "aliases": [
+          "--directio",
+          "--direct-io",
+          "-dio"
+        ],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--usemlock",
+      "type": "boolean",
+      "cli": {
+        "aliases": [
+          "--mlock"
+        ],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--usemmap",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--usemtp",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--useswa",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--usevulkan",
+      "type": "array",
+      "validation": {
+        "items": {
+          "type": "integer"
+        }
+      },
+      "cli": {
+        "aliases": [],
+        "arity": "many",
+        "minArgs": 0
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--version",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--visionmaxres",
+      "type": "integer",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--visionmaxtokens",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "--image-max-tokens"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--visionmintokens",
+      "type": "integer",
+      "cli": {
+        "aliases": [
+          "--image-min-tokens"
+        ],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--websearch",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    },
+    {
+      "key": "--whispermodel",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "scope": "startup",
+      "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+      "imported": true
+    }
+  ],
+  "unresolved": [
+    "--admindir",
+    "--adminpassword",
+    "--agent-api-key",
+    "--agent-base-url",
+    "--agentload",
+    "--analyze",
+    "--baseconfig",
+    "--beavernetkey",
+    "--chatcompletionsadapter",
+    "--device",
+    "--downloaddir",
+    "--draftmodel",
+    "--embeddingsmodel",
+    "--gendefaults",
+    "--hordekey",
+    "--hordemodelname",
+    "--hordeworkername",
+    "--host",
+    "--jinja_kwargs",
+    "--jinjatemplate",
+    "--lazy-mode",
+    "--mcpfile",
+    "--mmproj",
+    "--musicdiffusion",
+    "--musicembeddings",
+    "--musicllm",
+    "--musicvae",
+    "--overridekv",
+    "--overridetensors",
+    "--password",
+    "--preloadstory",
+    "--reqtimeout",
+    "--rpccache",
+    "--rpcdevice",
+    "--savedatafile",
+    "--sdaudiovae",
+    "--sdclip1",
+    "--sdclip2",
+    "--sdclipdevice",
+    "--sdconvdirect",
+    "--sdllm",
+    "--sdmaingpu",
+    "--sdmodel",
+    "--sdphotomaker",
+    "--sdt5xxl",
+    "--sdupscaler",
+    "--sdvae",
+    "--sdvaedevice",
+    "--transcribealigner",
+    "--transcribemodel",
+    "--ttsdir",
+    "--ttsmodel",
+    "--ttswavtokenizer",
+    "--whispermodel"
+  ]
+}

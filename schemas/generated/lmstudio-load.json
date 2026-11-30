@@ -1,0 +1,254 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "lmstudio",
+  "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+  "revision": "cdf919fc5c3b9728cf841e8b0adedc64d0221279",
+  "sha256": "191ae02d9e7eb5bfcf496a43ddc5fcc20c6f82af13d8f1588ea4b8f0f0f6fa11",
+  "format": "commander-options",
+  "pointer": "",
+  "scope": "startup",
+  "settings": [
+    {
+      "scope": "startup",
+      "key": "--auto",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--context-length",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--engine-config-file",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--engine-cwd",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--estimate-only",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--exact",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--gpu",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--identifier",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--local",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-engine-config-file",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-engine-cwd",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--no-speculative-draft-mtp",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--parallel",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--speculative-draft-max-tokens",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--speculative-draft-min-continue-probability",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--speculative-draft-min-tokens",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--speculative-draft-model",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--speculative-draft-mtp",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--speculative-draft-simple",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--ttl",
+      "type": "json",
+      "cli": {
+        "aliases": [],
+        "arity": "value"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    },
+    {
+      "scope": "startup",
+      "key": "--yes",
+      "type": "boolean",
+      "cli": {
+        "aliases": [],
+        "arity": "flag",
+        "action": "store_true"
+      },
+      "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+      "imported": true
+    }
+  ],
+  "unresolved": []
+}

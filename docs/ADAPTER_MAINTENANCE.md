@@ -1,11 +1,13 @@
 # Maintaining core inference-server adapters
 
-The **0.46.0 source candidate** separates upstream setting catalogs from reviewed
+The **0.47.0 source candidate** separates upstream setting catalogs from reviewed
 runtime mappings. Production remains 0.40.0. The
 [architecture and execution plan](plans/2026-11-29-adapter-maintenance.md) records
 the scope. This is a core-server refactor; media/embedding services are unchanged.
 
-The [native apply guide](NATIVE_SETTINGS_APPLY.md) describes the added reviewed
+The [16-family research/coverage report](INFERENCE_SERVER_COVERAGE.md) records
+new native surfaces and the shared full launch-array fallback. The
+[native apply guide](NATIVE_SETTINGS_APPLY.md) describes the reviewed
 request, owned-startup and Ollama model operations. Catalogs remain inert;
 `nativeSettings` is a separate shipped adapter contract. It can provide synchronous
 `request(values)`, `profile(kind, archivedProfile, native, catalog)` and
@@ -30,7 +32,10 @@ No upstream imports or automatic server changes occur at application startup.
 
 Use a locally downloaded upstream file pinned to its exact commit. Supply its
 SHA-256 checksum explicitly. The importer reads the file without executing it,
-fetching references, running Python or launching an inference server.
+fetching references or launching an inference server. Python source formats use
+the local Python interpreter only to parse an AST, in isolated/no-site mode; they
+never import or execute the source. Python is a developer rebuild dependency, not
+a shipped runtime requirement.
 
 ```powershell
 node scripts/import-runner-settings.cjs `
@@ -70,16 +75,27 @@ Supported formats:
   Explicit Value Type/Type columns supply primitive types; missing/ambiguous
   types remain generic JSON. Default/example prose never becomes an active default.
 
+Additional formats are `python-argparse` (literal CLI declarations),
+`python-annotated` (SGLang records), `python-fields` (selected typed classes),
+`python-env` and `go-env` (actual environment lookups/declarations),
+`commander-options` (literal CLI options), and `zod-object` (a selected declarative
+schema and local constants). They preserve explicit aliases, value/list/JSON shapes,
+recognized actions and primitive/nested bounds. Derived/no-CLI fields are excluded;
+custom parsers, refinements and unresolved expressions are not executed or guessed.
+
 Input is limited to 4 MiB with bounded structure; generated catalogs use the
-existing 256-KiB inert-settings budget and at most 2,000 definitions. The source URL
+catalog-only 2-MiB/150,000-node budget. Merged catalogs allow up to 8,000 definitions
+and 32 source artifacts. User proposals retain 256 KiB/20,000 nodes/depth 16. The source URL
 must be HTTPS and contain the supplied full commit revision. Its input checksum
 is checked before parsing. A declared revision is source provenance, not proof
 that an installed server runs that commit.
 
-JSON Schema imports retain explicitly declared primitive types, inclusive numeric
-bounds and scalar enums where representable. This is not a complete JSON Schema
-validator: nested/conditional constraints and ambiguous constructs require manual
-mapping or remain unresolved. `documentedDefault` stays descriptive metadata and
+JSON Schema imports retain supported nested properties, array items/lengths,
+required/additional properties, unions, scalar enums, numeric inclusive/exclusive
+bounds and string lengths. This is a bounded subset, not a complete JSON Schema
+implementation: custom validators, regexes and unsupported conditional constraints
+remain unresolved. Reviewed declarative rules handle selected cross-field conflicts.
+`documentedDefault` stays descriptive metadata and
 never becomes an observed or automatically applied default.
 
 ## Shipped generated catalogs
@@ -87,16 +103,32 @@ never becomes an observed or automatically applied default.
 | Server | Pinned source | Imported definitions |
 | --- | --- | --- |
 | llama.cpp | Server README at `8642541b255bfb5dc39cd351a178be09013a55d6` (b11960) | 489 startup/environment names |
-| Halogen | Configuration guide at `8cc4b8e0a0ef4269f18f8a47dd1ed28aa0cf5b6c` | 12 environment names |
+| Halogen | FLAGS at `11cb6e9d93cc7cae186a5b070283c7b0ebd13364`; legacy catalog retained | 132 environment names after overlap resolution |
 | Strata | DETAILS at `8db8753d55850a1e36cf61db19faf8f08fa90f30` | 47 CLI names + 36 top-level config keys |
-| Ollama | OpenAPI + Modelfile reference at `d0e848237e61ea0b4c2a66f825752103abb12b63` | 8 request option definitions + 11 model parameter definitions |
+| Ollama | OpenAPI + Modelfile + envconfig at `d0e848237e61ea0b4c2a66f825752103abb12b63` | 8 request + 11 model + 35 environment |
+| vLLM | `09cfb1a6033f453bbb666fe01eb94127b5965b32` | 269 startup + 329 environment + 69 request |
+| SGLang | `21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179` | 557 startup + 954 environment; six reviewed request definitions are separate |
+| LM Studio | lms `cdf919fc5c3b9728cf841e8b0adedc64d0221279`; SDK `b4c6e98fd0de673e391d19db1083ddb02852bc10` | 21 CLI load flags + 36 model fields |
+| KoboldCpp | `69dedbeb1de423945b7f5f9a8330008bcf330aac` | 185 startup |
+| TabbyAPI | `220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38` | 48 model fields |
+| TGI | `b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed` | 19 request |
+| MLX-LM | `bf0446b2820054c4f760439919691738f959928b` | 26 startup; declared launch adapter |
+| LMDeploy | `3d6f0bbfceda3095d7959c72d534f9bb385f15ae` | 19 startup; declared launch adapter |
 
-All six catalog artifacts record the source URL, revision and input SHA-256 and reproduce
-byte-for-byte from those inputs. These counts describe documented names, not
+Catalog artifacts record the source URL, revision and input SHA-256. These counts
+exclude the shared `$argv` launch field and describe documented scoped names, not
 validated controls. Existing typed native definitions override matching imported
 `scope:key` entries. Unlisted native settings remain stageable as unverified data.
-vLLM/SGLang retain their explicit mappings; no unavailable upstream document or
-unverified generated schema is substituted for them.
+The [manifest](../schemas/upstream/catalog-sources.json) names all 26 rebuilt
+artifacts and input hashes. Rebuild into a new review directory:
+
+```powershell
+node scripts/rebuild-runner-catalogs.cjs --manifest schemas/upstream/catalog-sources.json --input-dir C:/sources --output-dir C:/review/catalogs-new
+```
+
+The command downloads nothing, validates every named input and duplicate/path
+boundary before writing, and refuses an existing output directory. Compare against
+the shipped artifacts and review unresolved entries before accepting changes.
 
 ## Describe a new server
 
@@ -106,7 +138,7 @@ Detection and attachment retain the
 | Field | Purpose |
 | --- | --- |
 | `catalog` | Validated generated JSON. Alone, this provides stage-only scopes/definitions; manual `staging` entries override it |
-| `catalogs` | Up to eight generated artifacts for distinct source files/scopes. Identical entries deduplicate; conflicting definitions require an explicit `staging` override |
+| `catalogs` | Up to 32 generated artifacts for distinct source files/scopes. Identical entries deduplicate; conflicting definitions require an explicit `staging` override |
 | `runtime(connection, {model, binding})` | Synchronous facts/mappings: context semantics, slots, model metadata/limit, supported sampling IDs, tokenizer provider, native-slot protocol/fields, aliases and actual model target |
 | `control(context)` | Synchronous factory returning a native driver with definitions, actions, scope and authorize/read/execute/verify/restore methods |
 | `profile` | Optional legacy process-profile definitions, matcher, configuration reader/validator, observed-value reader, resource augmentation and model-file declaration mapping |
@@ -119,8 +151,9 @@ labeled estimates; client abort is not proof of remote cancellation. Nonstandard
 providers can supply accurate source labels instead of claiming llama.cpp routes.
 
 The registry's generic runtime fallback has standard temperature/top-p mapping,
-unknown model facts, no native tokenizer, no native session-slot mapping and no
-control driver. A catalog cannot alter that fallback. Context semantics and model
+unknown model facts, no native tokenizer or native session-slot mapping, and a
+request-only control driver. Its reviewed full launch compiler requires independently
+established process ownership. A catalog cannot alter those facts. Context semantics and model
 aliases must be declared explicitly when nonstandard. Native slot fields cannot
 replace guarded request fields such as messages, model or output budget.
 
@@ -153,24 +186,30 @@ workloads/quality gates, YaRN semantics, owned-process startup admission, LM Stu
 SDK bridging and llama.cpp native-state files still require their explicit native
 implementations and evidence. They are not inferred from catalog contents.
 
-This does not make Halogen/vLLM/SGLang live controls fully supported, generate
+This does not make every live setting controllable/verified, generate native
 write/readback implementations, migrate resident speech/vision/embedding services,
 install third-party executable plugins, or continuously track upstream releases.
 Those are separate native/role-specific additions. An adapter must implement each
 native operation it claims; shared consumers no longer need a central server-name
 entry for the migrated functions.
 
-Strata and Ollama now combine two catalogs each. Their existing native control
-drivers, reload semantics and permission gates are unchanged. Ollama's request
+Strata combines two catalogs; Ollama combines three. Native control
+permission gates are unchanged. Ollama's request
 definitions come from `ModelOptions`, representing fields within the native API's
-`options` object; staging does not compile or dispatch that request. Its `stop`
-string/array union stays unresolved JSON. Model-scope definitions are separate
+`options` object; a separate apply operation compiles and dispatches the request.
+Its `stop` union retains supported nested validation while unsupported source
+constraints remain unresolved. Model-scope definitions are separate
 Modelfile parameter declarations, so counts are scoped definitions rather than
 distinct parameter names. Strata's flags/config fields with no explicit type stay
-generic JSON. Daemon environment variables and undocumented fields can still be
-staged as unverified data; this import does not claim exhaustive upstream coverage.
+generic JSON. Cataloged daemon variables have known names, with values/runtime
+effects requiring native checks. Undocumented fields remain stageable as unverified
+data; this import does not claim exhaustive upstream coverage.
 
 ## Verification and maintenance
+
+The [0.47.0 qualification](qualification-0.47.0/REPORT.md) covers the new static
+parsers/constraints, byte reproduction, native identity fixtures, actual Windows
+owned restart and source desktop journey. Linux/macOS ownership uses OS fixtures.
 
 `test/runner-settings-import.test.cjs` covers deterministic imports, source hashes,
 local/remote references, CLI tables, explicit overrides and the offline command.

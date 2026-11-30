@@ -1,0 +1,258 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "ollama",
+  "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+  "revision": "d0e848237e61ea0b4c2a66f825752103abb12b63",
+  "sha256": "7c774cb0c97f6d14073aac7052b91898515be2ea02cee5ac13f3a2bdde022a5d",
+  "format": "go-env",
+  "pointer": "",
+  "scope": "environment",
+  "settings": [
+    {
+      "scope": "environment",
+      "key": "CUDA_VISIBLE_DEVICES",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "GGML_VK_VISIBLE_DEVICES",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "GPU_DEVICE_ORDINAL",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HIP_VISIBLE_DEVICES",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HSA_OVERRIDE_GFX_VERSION",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HTTPS_PROXY",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HTTP_PROXY",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_FIT",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "LLAMA_ARG_FIT_TARGET",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "NO_PROXY",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_AUTH",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_CONTEXT_LENGTH",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_CREATE_REMOTE",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_DEBUG",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_DEBUG_LOG_REQUESTS",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_EDITOR",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_GPU_OVERHEAD",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_HOST",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_IGPU_ENABLE",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_KEEP_ALIVE",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_KV_CACHE_TYPE",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_LLM_LIBRARY",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_LOAD_TIMEOUT",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_MAX_LOADED_MODELS",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_MAX_QUEUE",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_MAX_TRANSFER_STREAMS",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_MODELS",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_NOHISTORY",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_NOPRUNE",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_NO_CLOUD",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_NUM_PARALLEL",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_ORIGINS",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_REMOTES",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "OLLAMA_SCHED_SPREAD",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "ROCR_VISIBLE_DEVICES",
+      "type": "string",
+      "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+      "imported": true
+    }
+  ],
+  "unresolved": []
+}

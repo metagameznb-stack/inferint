@@ -1,3 +1,22 @@
+# Expanded server coverage: 0.47.0 source candidate
+
+2026-11-30: researched 16 families and 52 primary source files. Expanded pinned
+catalogs, nested validation/CLI shapes and selected cross-field rules; added
+TabbyAPI/KoboldCpp/TGI passive detection and declared MLX-LM/LMDeploy launch
+adapters. A shared reviewed full argument-array restart works for already-owned
+generic/core server processes, with OS ownership, resource preflight and rollback.
+Native reload alternatives and external-controller requirements are documented.
+
+1,054 backend checks passed (zero failed/skipped, 204.0 seconds), plus 77 final
+affected checks after guard refinements. Both actual source desktop journeys and
+real model-free Windows restart/rollback checks passed. All 26 manifest catalog
+artifacts reproduced exactly. Linux/macOS ownership uses simulated OS fixtures.
+Production remains 0.40.0; no engine/model load, installer promotion or reboot.
+[Research/coverage](INFERENCE_SERVER_COVERAGE.md),
+[usage](NATIVE_SETTINGS_APPLY.md), [qualification](qualification-0.47.0/REPORT.md).
+
+---
+
 # Apply native settings: 0.46.0 source candidate
 
 2026-11-30: added reviewed draft-to-apply operations for request presets, mapped

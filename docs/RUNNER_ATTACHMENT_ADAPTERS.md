@@ -1,5 +1,12 @@
 # Server detection and attachment adapters
 
+**0.47.0 source update:** expanded catalogs, nested validation, TabbyAPI/KoboldCpp/TGI
+passive detection, explicit MLX-LM/LMDeploy launch adapters and a generic owned launch
+fallback are described in [server coverage and research](INFERENCE_SERVER_COVERAGE.md).
+Queries use bounded static adapter parameters; raw query strings are not accepted
+as probe routes. Catalogs grant no lifecycle ownership. Historical counts below
+refer to their dated increments.
+
 **0.46.0 source update:** a separate reviewed native apply operation now consumes
 saved drafts where a shipped adapter supplies a mapping. Request-only controls,
 managed startup/config/environment transactions and Ollama model profiles are

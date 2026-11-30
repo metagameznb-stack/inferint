@@ -37,10 +37,12 @@ test('native editor reviews and stages arbitrary server settings separately from
  assert.equal(controller.dirty,false);assert.equal(controller.target,'http://127.0.0.1:1|m');editor.value='{"request":{"new_option":2}}';editor.oninput();assert.equal(controller.dirty,true);assert.equal(stage.disabled,true);await stage.onclick();assert.equal(calls.filter(c=>c.name==='config-stage').length,1);
 });
 test('native editor preserves unsaved edits during late draft loading and ignores stale reviews',async t=>{
- const {document}=parseHTML('<html><body><section></section></body></html>'),scope={document,window:{}};vm.runInNewContext(fs.readFileSync(require.resolve('../src/renderer/resource-panel.js'),'utf8'),scope);let load,resolveReview;
+ const {document}=parseHTML('<html><body><section></section></body></html>'),scope={document,window:{},Event:document.defaultView.Event};vm.runInNewContext(fs.readFileSync(require.resolve('../src/renderer/resource-panel.js'),'utf8'),scope);let load,resolveReview;
  const call=name=>name==='config-status'?new Promise(r=>{load=r;}):new Promise(r=>{resolveReview=r;});const controller=scope.window.InferintResources.mountNative(document.querySelector('section'),{call,base:'http://127.0.0.1:1',model:'m',catalog:{scopes:['request'],settings:[]}});t.after(()=>controller.stop());
- const editor=document.querySelector('textarea'),review=document.querySelectorAll('button')[0],stage=document.querySelectorAll('button')[1];editor.value='{"request":{"current":false}}';editor.oninput();load({nativeDraft:{native:{request:{old:true}}}});await Promise.resolve();assert.match(editor.value,/current/);
+ const button=text=>[...document.querySelectorAll('button')].find(b=>b.textContent===text),editor=document.querySelector('textarea'),review=button('Review native settings'),stage=button('Stage native settings');editor.value='{"request":{"current":false}}';editor.oninput();load({nativeDraft:{native:{request:{old:true}}}});await Promise.resolve();assert.match(editor.value,/current/);
  const pending=review.onclick();editor.value='{"request":{"current":true}}';editor.oninput();resolveReview({snapshotId:'stale',settings:[{key:'current'}]});await pending;assert.equal(stage.disabled,true);assert.match(editor.value,/true/);
+ const copy=button('Use current launch arguments'),copying=copy.onclick();editor.value='{"request":{"newer":true}}';editor.oninput();resolveReview({native:{startup:{$argv:['--ctx-size','4096']}}});await copying;assert.match(editor.value,/newer/);
+ const current=copy.onclick();resolveReview({native:{startup:{$argv:['--ctx-size','4096']}},note:'Copied'});await current;assert.match(editor.value,/\$argv/);assert.equal(controller.dirty,true);assert.equal(stage.disabled,true);
 });
 
 test('baseline controls start only on demand, cancel by run id and display the stored report',async t=>{

@@ -12,6 +12,9 @@
       "scope": "request",
       "key": "min_p",
       "type": "number",
+      "validation": {
+        "type": "number"
+      },
       "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/openapi.yaml",
       "imported": true
     },
@@ -19,6 +22,9 @@
       "scope": "request",
       "key": "num_ctx",
       "type": "integer",
+      "validation": {
+        "type": "integer"
+      },
       "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/openapi.yaml",
       "imported": true
     },
@@ -26,6 +32,9 @@
       "scope": "request",
       "key": "num_predict",
       "type": "integer",
+      "validation": {
+        "type": "integer"
+      },
       "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/openapi.yaml",
       "imported": true
     },
@@ -33,6 +42,9 @@
       "scope": "request",
       "key": "seed",
       "type": "integer",
+      "validation": {
+        "type": "integer"
+      },
       "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/openapi.yaml",
       "imported": true
     },
@@ -40,6 +52,19 @@
       "scope": "request",
       "key": "stop",
       "type": "json",
+      "validation": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        ]
+      },
       "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/openapi.yaml",
       "imported": true
     },
@@ -47,6 +72,9 @@
       "scope": "request",
       "key": "temperature",
       "type": "number",
+      "validation": {
+        "type": "number"
+      },
       "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/openapi.yaml",
       "imported": true
     },
@@ -54,6 +82,9 @@
       "scope": "request",
       "key": "top_k",
       "type": "integer",
+      "validation": {
+        "type": "integer"
+      },
       "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/openapi.yaml",
       "imported": true
     },
@@ -61,6 +92,9 @@
       "scope": "request",
       "key": "top_p",
       "type": "number",
+      "validation": {
+        "type": "number"
+      },
       "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/openapi.yaml",
       "imported": true
     }

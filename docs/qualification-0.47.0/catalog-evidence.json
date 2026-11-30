@@ -1,0 +1,290 @@
+{
+  "sourceVersion": "0.47.0",
+  "productionVersion": "0.40.0",
+  "date": "2026-11-30",
+  "reproducedCatalogs": [
+    {
+      "file": "halogen-environment.json",
+      "settings": 132,
+      "unresolved": 0,
+      "sha256": "0387ce11bb5da66bbc00dcc9384d63ff10254e55e9f6b3708c14eb25962a8f5e",
+      "reproduced": true
+    },
+    {
+      "file": "vllm.json",
+      "settings": 269,
+      "unresolved": 66,
+      "sha256": "dab7ddaef563ed33df8c794745e7bac2da90dd9fbcfca8a3c919cd2785b8bcce",
+      "reproduced": true
+    },
+    {
+      "file": "vllm-environment.json",
+      "settings": 329,
+      "unresolved": 0,
+      "sha256": "83bef1250a8e012f6659b7683933b9c00c2c117d3428eebef82f4d9ed988edde",
+      "reproduced": true
+    },
+    {
+      "file": "vllm-request.json",
+      "settings": 69,
+      "unresolved": 12,
+      "sha256": "14ede15ad156b39fc40cdbc776c8106275188b9c9fe24029fbadc71b32119e1c",
+      "reproduced": true
+    },
+    {
+      "file": "sglang-lora.json",
+      "settings": 14,
+      "unresolved": 2,
+      "sha256": "d45744f4e8a3dba2278288f9121fb1717d4a8bf3b1d74ad14b8ea53d18a57b1e",
+      "reproduced": true
+    },
+    {
+      "file": "sglang-disagg.json",
+      "settings": 29,
+      "unresolved": 0,
+      "sha256": "d6fb23cc329a52d136f14cc91810a1cb9fc1291dd689f63d88df9379b73582e2",
+      "reproduced": true
+    },
+    {
+      "file": "sglang-device.json",
+      "settings": 12,
+      "unresolved": 0,
+      "sha256": "c3cd03f2721c7b25aac3f2db1c37cd7b53a7ae3714856995e41c4211e484d328",
+      "reproduced": true
+    },
+    {
+      "file": "sglang-exec_.json",
+      "settings": 162,
+      "unresolved": 6,
+      "sha256": "857043fd2467668fb44186b1876cf2d805a5802623b3fe3cf8f5d87f73fe4b4e",
+      "reproduced": true
+    },
+    {
+      "file": "sglang-observability.json",
+      "settings": 42,
+      "unresolved": 0,
+      "sha256": "7ca41a268b63ccc9ccf58e096bc9f394e84272702e62f6a9bef3588b292e6262",
+      "reproduced": true
+    },
+    {
+      "file": "sglang-memory.json",
+      "settings": 35,
+      "unresolved": 0,
+      "sha256": "116d326f3aeaae6008a9c607d66f302a7f2b161d91791f08a16ed56bf054f89b",
+      "reproduced": true
+    },
+    {
+      "file": "sglang-model.json",
+      "settings": 49,
+      "unresolved": 2,
+      "sha256": "6d8489da5af7e2a1d8a2c8d9a26f21e0ad7d65d8ca1c2cabf5e7f192f5dce2f6",
+      "reproduced": true
+    },
+    {
+      "file": "sglang-mm.json",
+      "settings": 22,
+      "unresolved": 1,
+      "sha256": "d322baf62dea9161b7361a8549102a9203d0ed73ed1d23fcb713531309af61d2",
+      "reproduced": true
+    },
+    {
+      "file": "sglang-parallel.json",
+      "settings": 43,
+      "unresolved": 0,
+      "sha256": "14348c033a30dab3a6f0623395b0ebbd67bf8db241edebc21243b70d2cdf544c",
+      "reproduced": true
+    },
+    {
+      "file": "sglang-serving.json",
+      "settings": 60,
+      "unresolved": 0,
+      "sha256": "e1a2ba0e58e911fa0073c1806638a2d7814e2d9d3b084489ec66aec737b27b02",
+      "reproduced": true
+    },
+    {
+      "file": "sglang-schedule.json",
+      "settings": 47,
+      "unresolved": 3,
+      "sha256": "6ed19a91a88fa789b4db3f77ab2cdea196dfd8b98c21ffb2c323b927edab0292",
+      "reproduced": true
+    },
+    {
+      "file": "sglang-spec.json",
+      "settings": 42,
+      "unresolved": 0,
+      "sha256": "882f7696eba940bd18e32d52f27a1051c5d9e29261d1a128f6e88067d75f4643",
+      "reproduced": true
+    },
+    {
+      "file": "sglang-environment.json",
+      "settings": 954,
+      "unresolved": 0,
+      "sha256": "425fcd21849c7e8bd0631a03854a2a6fb93cc5cee2bb182e5503e409758a069c",
+      "reproduced": true
+    },
+    {
+      "file": "ollama-environment.json",
+      "settings": 35,
+      "unresolved": 0,
+      "sha256": "fc270ea85276792dcb0a7245bbeb8fbb7ec52810afb3368e09419015bd493630",
+      "reproduced": true
+    },
+    {
+      "file": "lmstudio-model.json",
+      "settings": 36,
+      "unresolved": 8,
+      "sha256": "db69129461eeee15fde03c275cb16729c50a00c7a216c0173da2f49f194b2b78",
+      "reproduced": true
+    },
+    {
+      "file": "lmstudio-load.json",
+      "settings": 21,
+      "unresolved": 0,
+      "sha256": "2d1d8ee2f5c21304673b22170a649571e09873910ffdab3285db73cbbc29f244",
+      "reproduced": true
+    },
+    {
+      "file": "koboldcpp.json",
+      "settings": 185,
+      "unresolved": 54,
+      "sha256": "e524cc5b1fd33f6e3933c6d959ab1ebaf4f23e72f22e991784cf0d68cba1e95b",
+      "reproduced": true
+    },
+    {
+      "file": "tabbyapi-model.json",
+      "settings": 48,
+      "unresolved": 3,
+      "sha256": "03d71800144f43a22acbe3fcbc928203c500d7baadb7a51e1a4dc6191b616051",
+      "reproduced": true
+    },
+    {
+      "file": "tgi-request.json",
+      "settings": 19,
+      "unresolved": 4,
+      "sha256": "3b5cb4d9cd09e5222111b422a6e2c2918ef9b7c6ac5132ea7d30773592c0ecc0",
+      "reproduced": true
+    },
+    {
+      "file": "mlx-lm.json",
+      "settings": 26,
+      "unresolved": 3,
+      "sha256": "509ad43f3a581c3803428342d6da7b357eb9b04ad6790100a7d8ed8323d65b81",
+      "reproduced": true
+    },
+    {
+      "file": "lmdeploy.json",
+      "settings": 19,
+      "unresolved": 1,
+      "sha256": "2b8bd11147621363a7309aa75d120324d93f67ae262a7b5143ac2175f7c935e9",
+      "reproduced": true
+    },
+    {
+      "file": "ollama.json",
+      "settings": 8,
+      "unresolved": 1,
+      "sha256": "8de1e176353009e1d6eb74b77422dcea1e0c77592a6ae52240e14d9e3ec5f2ad",
+      "reproduced": true
+    }
+  ],
+  "mergedCatalogs": {
+    "strata": {
+      "total": 84,
+      "scopes": {
+        "startup": 84
+      }
+    },
+    "llama.cpp": {
+      "total": 490,
+      "scopes": {
+        "environment": 155,
+        "startup": 335
+      }
+    },
+    "ollama": {
+      "total": 55,
+      "scopes": {
+        "request": 8,
+        "model": 11,
+        "environment": 35,
+        "startup": 1
+      }
+    },
+    "lmstudio": {
+      "total": 58,
+      "scopes": {
+        "model": 36,
+        "startup": 22
+      }
+    },
+    "tabbyapi": {
+      "total": 49,
+      "scopes": {
+        "model": 48,
+        "startup": 1
+      }
+    },
+    "koboldcpp": {
+      "total": 186,
+      "scopes": {
+        "startup": 186
+      }
+    },
+    "tgi": {
+      "total": 20,
+      "scopes": {
+        "request": 19,
+        "startup": 1
+      }
+    },
+    "mlx-lm": {
+      "total": 27,
+      "scopes": {
+        "startup": 27
+      }
+    },
+    "lmdeploy": {
+      "total": 20,
+      "scopes": {
+        "startup": 20
+      }
+    },
+    "halogen": {
+      "total": 133,
+      "scopes": {
+        "environment": 132,
+        "startup": 1
+      }
+    },
+    "sglang": {
+      "total": 1518,
+      "scopes": {
+        "startup": 558,
+        "environment": 954,
+        "request": 6
+      }
+    },
+    "vllm": {
+      "total": 668,
+      "scopes": {
+        "startup": 270,
+        "environment": 329,
+        "request": 69
+      }
+    },
+    "openai-compatible": {
+      "total": 1,
+      "scopes": {
+        "startup": 1
+      }
+    }
+  },
+  "productionStateSha256": "9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30",
+  "newModelsOrEnginesLoaded": 0,
+  "nativePlatformsTested": [
+    "win32"
+  ],
+  "simulatedPlatforms": [
+    "linux",
+    "darwin"
+  ]
+}

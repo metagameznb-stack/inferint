@@ -1,0 +1,416 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "tabbyapi",
+  "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+  "revision": "220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38",
+  "sha256": "37b3cffd470c67c2272107ae9e019671240e2a6c471f73b82323219f1798cd56",
+  "format": "python-fields",
+  "pointer": "ModelLoadRequest",
+  "scope": "model",
+  "settings": [
+    {
+      "key": "autosplit_reserve",
+      "type": "array",
+      "nullable": true,
+      "validation": {
+        "items": {
+          "type": "number"
+        }
+      },
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "backend",
+      "type": "string",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "cache_mode",
+      "type": "string",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "cache_size",
+      "type": "integer",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "chunk_size",
+      "type": "integer",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "cpu_moe_offload_layers",
+      "type": "integer",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "cpu_moe_pinned_arena",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "cpu_moe_split_experts",
+      "type": "integer",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "cpu_moe_threads",
+      "type": "integer",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "draft_model",
+      "type": "json",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "embed_stream_from_disk",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "force_enable_thinking",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "gpu_split",
+      "type": "array",
+      "nullable": true,
+      "validation": {
+        "items": {
+          "type": "number"
+        }
+      },
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "gpu_split_auto",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "harmony",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "inherit_defaults",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "inkling",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "layer_map",
+      "type": "json",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "max_batch_size",
+      "type": "integer",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "max_seq_len",
+      "type": "integer",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "model_name",
+      "type": "string",
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "muse_glimmer",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "ngram_ram",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "output_chunking",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "prompt_template",
+      "type": "string",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "reasoning",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "reasoning_budget_message",
+      "type": "string",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "reasoning_budget_tokens",
+      "type": "integer",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "reasoning_end_token",
+      "type": "string",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "reasoning_start_token",
+      "type": "string",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "recurrent_checkpoint_interval",
+      "type": "integer",
+      "nullable": true,
+      "validation": {
+        "exclusiveMinimum": 0
+      },
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "recurrent_checkpoint_interval_pp",
+      "type": "integer",
+      "nullable": true,
+      "validation": {
+        "exclusiveMinimum": 0
+      },
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "recurrent_state_fp32",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "rope_alpha",
+      "type": "json",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "rope_scale",
+      "type": "number",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "sampling",
+      "type": "object",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "skip_queue",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "start_in_reasoning",
+      "type": "string",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "template_vars_default",
+      "type": "object",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "template_vars_force",
+      "type": "object",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "tensor_parallel",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "tensor_parallel_backend",
+      "type": "string",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "tool_calls_in_reasoning",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "tool_format",
+      "type": "string",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "use_generation_config",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "vision",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "vision_offload",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    },
+    {
+      "key": "warmup",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "model",
+      "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+      "imported": true
+    }
+  ],
+  "unresolved": [
+    "draft_model",
+    "layer_map",
+    "rope_alpha"
+  ]
+}

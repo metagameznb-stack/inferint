@@ -1,40 +1,42 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const hash=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
-function json(value){
+function json(value,{catalog=false}={}){
  let nodes=0;
  // Keep documents inert: never merge native keys into application objects or execute them.
- function check(v,depth){if(++nodes>20000||depth>16)throw Error('Native settings document is too complex');if(v===null||typeof v==='string'||typeof v==='boolean')return;if(typeof v==='number'&&Number.isFinite(v))return;if(!v||typeof v!=='object'||!Array.isArray(v)&&![Object.prototype,null].includes(Object.getPrototypeOf(v)))throw Error('Native settings must contain JSON values');for(const child of Object.values(v))check(child,depth+1);}
- check(value,0);const text=JSON.stringify(value);if(Buffer.byteLength(text)>256*1024)throw Error('Native settings document exceeds 256 KiB');return JSON.parse(text);
+ function check(v,depth){if(++nodes>(catalog?150000:20000)||depth>(catalog?32:16))throw Error('Native settings document is too complex');if(v===null||typeof v==='string'||typeof v==='boolean')return;if(typeof v==='number'&&Number.isFinite(v))return;if(!v||typeof v!=='object'||!Array.isArray(v)&&![Object.prototype,null].includes(Object.getPrototypeOf(v)))throw Error('Native settings must contain JSON values');for(const child of Object.values(v))check(child,depth+1);}
+ check(value,0);const text=JSON.stringify(value);if(Buffer.byteLength(text)>(catalog?2*1024*1024:256*1024))throw Error(catalog?'Native catalog exceeds 2 MiB':'Native settings document exceeds 256 KiB');return JSON.parse(text);
 }
 function schema(spec,connection){
  if(typeof spec==='function')spec=spec(connection);
  if(spec&&typeof spec.then==='function'){Promise.resolve(spec).catch(()=>{});throw Error('Adapter staging schema must be synchronous');}
  if(!spec||typeof spec.then==='function'||!Array.isArray(spec.scopes)||!spec.scopes.length||spec.scopes.some(s=>!['request','startup','environment','model'].includes(s))||!Array.isArray(spec.settings))throw Error('Invalid adapter staging schema');
- const result=json(spec),seen=new Set();
+ const result=json(spec,{catalog:true}),seen=new Set();if(result.settings.length>8000)throw Error('Native catalog exceeds setting count');
  for(const d of result.settings){const id=d.scope+':'+d.key;if(!result.scopes.includes(d.scope)||typeof d.key!=='string'||!d.key.length||seen.has(id)||!['integer','number','boolean','string','array','object','json'].includes(d.type))throw Error('Invalid native setting definition');seen.add(id);}
  return {...result,mode:'stage-only',additionalSettings:'unverified',applyAvailable:false};
 }
 function prepare(spec,proposal,connection){
  const catalog=schema(spec,connection),native=json(proposal);
  if(!native||typeof native!=='object'||Array.isArray(native))throw Error('Native settings must be grouped by scope');
- const settings=[];
+ const settings=[],aliases=new Set();
  for(const [scope,values]of Object.entries(native)){
   if(!catalog.scopes.includes(scope))throw Error('Unsupported native settings scope: '+scope);
   if(!values||typeof values!=='object'||Array.isArray(values))throw Error('Native settings scope must be an object: '+scope);
   for(const [key,value]of Object.entries(values)){
    if(!key.length||key.length>256||/[\x00-\x1f]/.test(key))throw Error('Invalid native setting name');
-   const d=catalog.settings.find(d=>d.scope===scope&&d.key===key);
+   const d=catalog.settings.find(d=>d.scope===scope&&(d.key===key||d.cli?.aliases?.includes(key)));const canonical=scope+':'+(d?.key||key);if(aliases.has(canonical))throw Error('Conflicting aliases for native setting: '+key);aliases.add(canonical);
    if(scope==='environment'&&typeof value!=='string')throw Error('Environment settings must be strings: '+key);
    if(d){
     if(d.available===false)throw Error('Native setting is unsupported by this build: '+key);
     if(value===null){if(d.nullable!==true&&d.type!=='json')throw Error('Native setting cannot be null: '+key);}
     else if(d.type!=='json'&&(d.type==='integer'?!Number.isSafeInteger(value):d.type==='array'?!Array.isArray(value):d.type==='object'?typeof value!=='object'||Array.isArray(value):typeof value!==d.type))throw Error('Invalid '+d.type+' native setting: '+key);
     if(value!==null&&(typeof value==='number'&&(d.min!=null&&value<d.min||d.max!=null&&value>d.max)||d.options&&!d.options.includes(value)))throw Error('Native setting is outside the documented values: '+key);
+    if(d.validation&&(value!==null||d.nullable!==true))require('./native-settings-validation.cjs').schema(value,d.validation,key);
    }
    settings.push({scope,key,support:d?'documented':'unverified',source:d?.source||null,validation:d?'Declared type and constraints checked; runtime support unverified':'Preserved for review; no adapter mapping for this setting'});
   }
  }
+ require('./native-settings-validation.cjs').rules(catalog.rules,native);
  return {native,settings,catalog,mode:'stage-only',applyAvailable:false,feasibility:'unknown'};
 }
 class NativeSettingsStaging {

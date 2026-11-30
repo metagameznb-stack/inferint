@@ -38,6 +38,7 @@ function validate(value) {
       "openapi-yaml",
       "cli-table",
       "settings-table",
+      "python-argparse", "python-annotated", "python-fields", "python-env", "go-env", "commander-options", "zod-object",
     ].includes(value.format) ||
     !["request", "startup", "environment", "model"].includes(value.scope)
   )
@@ -73,6 +74,7 @@ function validate(value) {
       "documentedDefault",
       "source",
       "imported",
+      "cli", "validation",
     ]);
     if (
       (d.scope !== value.scope &&
@@ -86,6 +88,7 @@ function validate(value) {
       ["__proto__", "constructor", "prototype"].includes(d.key)
     )
       throw Error("Invalid imported setting");
+    if(d.cli){object(d.cli,['aliases','arity','action','negative','minArgs']);if(!Array.isArray(d.cli.aliases)||d.cli.aliases.length>32||d.cli.aliases.some(k=>typeof k!=='string'||!/^--?[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(k))||!['flag','boolean-optional','value','optional-value','many','json','custom'].includes(d.cli.arity)||d.cli.negative&&!/^--[a-zA-Z0-9][a-zA-Z0-9-]*$/.test(d.cli.negative))throw Error('Invalid imported CLI metadata');}
     for (const key of ["min", "max"])
       if (d[key] !== undefined && !Number.isFinite(d[key]))
         throw Error("Invalid imported range");
@@ -106,7 +109,7 @@ function validate(value) {
     ],
     settings: value.settings,
   });
-  return staging.json(value);
+  return staging.json(value,{catalog:true});
 }
 function importSettings(
   bytes,
@@ -125,7 +128,22 @@ function importSettings(
     if (!settings.some((v) => v.scope === d.scope && v.key === d.key))
       settings.push({ ...d, source, imported: true });
   };
-  if (format === "cli-table") {
+  if(format.startsWith('python-')){
+    if(format==='python-env'&&scope!=='environment'||['python-argparse','python-annotated'].includes(format)&&scope!=='startup')throw Error('Static Python source format and scope disagree');
+    const {spawnSync}=require('node:child_process'),path=require('node:path');let result;
+    for(const exe of process.platform==='win32'?['python.exe','py.exe']:['python3','python']){result=spawnSync(exe,['-I','-S',path.join(__dirname,'../scripts/extract-runner-settings.py'),format,pointer],{input,encoding:'utf8',timeout:15000,maxBuffer:4*1024**2,windowsHide:true,shell:false,cwd:path.join(__dirname,'..')});if(result.error?.code!=='ENOENT')break;}
+    if(result.error||result.status!==0)throw Error('Static source parsing needs Python 3; no upstream code is executed. '+(result.error?.message||result.stderr?.slice(-300)||''));
+    const extracted=JSON.parse(result.stdout);if(!Array.isArray(extracted))throw Error('Invalid static source output');for(const d of extracted){if(d.type==='json'||d.cli?.arity==='custom')unresolved.push(d.key);add({...d,scope});}
+  } else if(format==='go-env'){
+    if(scope!=='environment')throw Error('Go environment extraction requires environment scope');
+    for(const [,key]of input.matchAll(/\b(?:String|Bool|Uint|Uint64|Int|Int64|Duration|Var|Value|LookupEnv|Getenv)\(\s*"([A-Z][A-Z0-9_]+)"/g))add({scope,key,type:'string'});
+  } else if(format==='commander-options'){
+    if(scope!=='startup')throw Error('Commander options describe CLI startup');
+    for(const [,flag,suffix]of input.matchAll(/(?:\.(?:option|requiredOption)|new\s+Option)\(\s*["'](?:-[A-Za-z0-9],\s*)?(--[a-zA-Z0-9][a-zA-Z0-9-]*)([^"']*)["']/g)){const many=/\.\.\./.test(suffix),takes=/[<[]/.test(suffix);add({scope,key:flag,type:many?'array':takes?'json':'boolean',cli:{aliases:[],arity:many?'many':takes?'value':'flag',...(!takes?{action:'store_true'}:{})}});}
+  } else if(format==='zod-object'){
+    const root=require('./runner-settings-source.cjs').zodObject(input,pointer);
+    for(const [key,definition]of Object.entries(root.properties)){const projected=require('./native-settings-validation.cjs').project(definition);let type=definition.type;if(!['integer','number','boolean','string','array','object'].includes(type))type='json';if(type==='json'||!projected.complete)unresolved.push(key);add({scope,key,type,validation:projected.schema});}
+  } else if (format === "cli-table") {
     if (!["startup", "environment"].includes(scope))
       throw Error("CLI tables describe startup or environment settings");
     for (const line of input.split(/\r?\n/)) {
@@ -296,6 +314,7 @@ function importSettings(
         ...(nullable ? { nullable: true } : {}),
       };
       if (!supported) unresolved.push(key);
+      const projected=require('./native-settings-validation.cjs').project(definition,resolve);if(Object.keys(projected.schema).length)d.validation=projected.schema;if(!projected.complete&&!unresolved.includes(key))unresolved.push(key);
       if (definition && supported && !variants) {
         if (Number.isFinite(definition.minimum)) d.min = definition.minimum;
         if (Number.isFinite(definition.maximum)) d.max = definition.maximum;

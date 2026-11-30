@@ -1,0 +1,488 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "lmstudio",
+  "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+  "revision": "b4c6e98fd0de673e391d19db1083ddb02852bc10",
+  "sha256": "f786c52a4910f6f1b0933ca726ab1666e7df60d47d75e87b9032725ee8fb4c2d",
+  "format": "zod-object",
+  "pointer": "llmLoadModelConfigSchema",
+  "scope": "model",
+  "settings": [
+    {
+      "scope": "model",
+      "key": "autoFit",
+      "type": "boolean",
+      "validation": {
+        "type": "boolean"
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "contextCheckpoints",
+      "type": "integer",
+      "validation": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "contextLength",
+      "type": "integer",
+      "validation": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "engineConfigFileContents",
+      "type": "string",
+      "validation": {
+        "type": "string"
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "engineCwd",
+      "type": "string",
+      "validation": {
+        "type": "string"
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "evalBatchSize",
+      "type": "integer",
+      "validation": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "flashAttention",
+      "type": "boolean",
+      "validation": {
+        "type": "boolean"
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "gpu",
+      "type": "object",
+      "validation": {
+        "type": "object",
+        "properties": {
+          "ratio": {},
+          "numCpuExpertLayersRatio": {},
+          "mainGpu": {
+            "type": "integer"
+          },
+          "splitStrategy": {
+            "enum": [
+              "evenly",
+              "favorMainGpu"
+            ]
+          },
+          "disabledGpus": {}
+        }
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "gpuStrictVramCap",
+      "type": "boolean",
+      "validation": {
+        "type": "boolean"
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "keepModelInMemory",
+      "type": "boolean",
+      "validation": {
+        "type": "boolean"
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "lazyMode",
+      "type": "json",
+      "validation": {
+        "enum": [
+          "auto",
+          "on",
+          "off"
+        ]
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "llamaCppArgumentsOverride",
+      "type": "object",
+      "validation": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "disabledParameters": {},
+          "overrideParameters": {},
+          "excludeAllConfig": {
+            "type": "boolean"
+          }
+        }
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "llamaKCacheQuantizationType",
+      "type": "json",
+      "validation": {
+        "anyOf": [
+          {
+            "enum": [
+              "f32",
+              "f16",
+              "q8_0",
+              "q4_0",
+              "q4_1",
+              "iq4_nl",
+              "q5_0",
+              "q5_1"
+            ]
+          },
+          {
+            "const": false
+          }
+        ]
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "llamaVCacheQuantizationType",
+      "type": "json",
+      "validation": {
+        "anyOf": [
+          {
+            "enum": [
+              "f32",
+              "f16",
+              "q8_0",
+              "q4_0",
+              "q4_1",
+              "iq4_nl",
+              "q5_0",
+              "q5_1"
+            ]
+          },
+          {
+            "const": false
+          }
+        ]
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "maxParallelPredictions",
+      "type": "integer",
+      "validation": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "mlxDiskCache",
+      "type": "boolean",
+      "validation": {
+        "type": "boolean"
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "mlxKvCacheQuantization",
+      "type": "json",
+      "validation": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "bits": {},
+              "groupSize": {},
+              "quantizedStart": {
+                "type": "integer"
+              }
+            }
+          },
+          {
+            "const": false
+          }
+        ]
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "moeCacheMiB",
+      "type": "integer",
+      "validation": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "numExperts",
+      "type": "integer",
+      "validation": {
+        "type": "integer"
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "offloadKVCacheToGpu",
+      "type": "boolean",
+      "validation": {
+        "type": "boolean"
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "physicalBatchSize",
+      "type": "integer",
+      "validation": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "promptTemplate",
+      "type": "json",
+      "validation": {},
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "reasoningBudgetMessage",
+      "type": "string",
+      "validation": {
+        "type": "string"
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "ropeFrequencyBase",
+      "type": "json",
+      "validation": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "const": false
+          }
+        ]
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "ropeFrequencyScale",
+      "type": "json",
+      "validation": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "const": false
+          }
+        ]
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "seed",
+      "type": "json",
+      "validation": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "const": false
+          }
+        ]
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "speculativeDraftMaxTokens",
+      "type": "integer",
+      "validation": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "speculativeDraftMinContinueProbability",
+      "type": "number",
+      "validation": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "speculativeDraftMinTokens",
+      "type": "integer",
+      "validation": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "speculativeDraftModel",
+      "type": "string",
+      "validation": {
+        "type": "string"
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "speculativeDraftMtp",
+      "type": "boolean",
+      "validation": {
+        "type": "boolean"
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "speculativeDraftSimple",
+      "type": "boolean",
+      "validation": {
+        "type": "boolean"
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "tryDirectIO",
+      "type": "boolean",
+      "validation": {
+        "type": "boolean"
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "tryMmap",
+      "type": "boolean",
+      "validation": {
+        "type": "boolean"
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "useFp16ForKVCache",
+      "type": "boolean",
+      "validation": {
+        "type": "boolean"
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    },
+    {
+      "scope": "model",
+      "key": "useUnifiedKvCache",
+      "type": "boolean",
+      "validation": {
+        "type": "boolean"
+      },
+      "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+      "imported": true
+    }
+  ],
+  "unresolved": [
+    "lazyMode",
+    "llamaKCacheQuantizationType",
+    "llamaVCacheQuantizationType",
+    "mlxKvCacheQuantization",
+    "promptTemplate",
+    "ropeFrequencyBase",
+    "ropeFrequencyScale",
+    "seed"
+  ]
+}

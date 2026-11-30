@@ -1,0 +1,937 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "halogen",
+  "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+  "revision": "11cb6e9d93cc7cae186a5b070283c7b0ebd13364",
+  "sha256": "94769165fcbdc61e91a763965201eba6bbbdc92b08003d32c12ca7e2aae8a4d5",
+  "format": "cli-table",
+  "pointer": "",
+  "scope": "environment",
+  "settings": [
+    {
+      "scope": "environment",
+      "key": "HALOGEN_ACCESS_LOG",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_ADMIT_CHUNK",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_ADMIT_NEST",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_ADMIT_NEST_MAX",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_ADMIT_SPLICE_FOR",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_ADMIT_SPLICE_MS",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_ADMIT_TICKS",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_AGENT_GUARD",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_ANSWER_GUARD",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_API",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_API_KEY",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_API_KEY_FILE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_API_LOG",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_API_PORT",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_BIND",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_CACHE_BRANCHES",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_CACHE_DIR",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_CACHE_DISK_GIB",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_CACHE_ENTRIES",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_CACHE_EVICT",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_CACHE_FILE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_CACHE_FULL",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_CACHE_INPLACE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_CACHE_LEAD",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_CACHE_PRUNE_OLD",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_CACHE_SNAP3",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_CACHE_STAGE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_CHAT_TEMPLATE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_CHECKPOINT",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_CK_OVERLAY",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_CLIENT_MARKERS",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_COMPOSABLE_CONTEXT",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_COMPOSABLE_CONTEXT_BYTES",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_COMPOSABLE_CONTEXT_FLOOR",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_CONC_MODE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_CTX",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_DMALLOC_LOG",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_DN_STATE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_DOWNLOAD",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_DRAFTER_DEFAULT",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_ENABLE_THINKING",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_ENGINE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_ENGINE_WAIT_S",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_ENGINE_WATCHDOG_DEFER_S",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_ENGINE_WATCHDOG_S",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_EOS_GUARD",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_FLASH_PIN_TRUNK",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_FORK",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_FORK_GIB",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_FORK_HANDLES",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_FORK_MAP",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_FORK_TTL_S",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_FRAG_WARN_BLOCKS",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_FRAG_WARN_STALLS",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_FREQUENCY_PENALTY",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_GGUF_CACHE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_GGUF_THREADS",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_GPU_DEVICE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_GRAMMAR",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_GUARD_FINAL_S",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_GUARD_FLAG",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_GUARD_LAG",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_GUARD_STREAMS",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_HOST_RESERVE_GIB",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_INDEXER_BUDGET",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_KEEPALIVE_TIMEOUT",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_KV8",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_KV_POOL_FIT",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_KV_POOL_POSITIONS",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_KV_SLOTS",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_MATMUL_TUNING_FILE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_MAX_THINKING_TOKENS",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_MAX_TOK",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_MAX_TOKENS_CAP",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_MAX_TOKENS_DEFAULT",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_MIN_P",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_MODEL_ID",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_MTP_DEPTH",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_MTP_GATE_P",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_MTP_HEAD",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_NEXT_TOKEN_S",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_NGRAM_GATHER_THREADS",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_NPU_EMB_BATCH",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_NPU_HOST_FLOOR_GIB",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_NPU_KILL_S",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_NPU_MODELS",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_NPU_QUEUE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_NPU_RESTARTS",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_NPU_SPLICE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_NPU_STALL_S",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_NPU_VERIFY",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_NPU_WITH_GPU",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_OOM_SCORE_ADJ",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_PLD",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_POOL_GROW",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_PORT",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_PREFILL_CANCEL",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_PREFILL_CHUNK",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_PREFILL_KEEP_TRUNK",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_PRESENCE_PENALTY",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_PROMPT_CACHE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_QSA_FORCE_SEL",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_QUEUE_TIMEOUT",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_REASONING_EFFORT",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_RECORD_DAYS",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_RECORD_DIR",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_RECORD_GIB",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_RECORD_TEXT",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_REPETITION_PENALTY",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_RETRY_GRACE_S",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_ROPE_YARN",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_SAMPLED_DEPTH",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_SAMPLED_GATE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_SPEC_ADAPT",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_SPEC_GROUP",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_SSE_KEEPALIVE_S",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_STARTUP_PROGRESS",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_STRICT_TOOLS",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_TEMPERATURE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_TEMPLATE_CHECK",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_TEMPLATE_UNCHECKED",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_THINKING_ANSWER_ROOM",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_THINKING_BUDGET_MESSAGE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_TOKENIZER",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_TOKENIZER_NATIVE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_TOP_K",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_TOP_P",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_VERBOSE",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_VISION_MAX_PIXELS",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_VISION_TOWER",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_WEB_SEARCH_URL",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    },
+    {
+      "scope": "environment",
+      "key": "HALOGEN_WEIGHTS_LOCK",
+      "type": "string",
+      "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+      "imported": true
+    }
+  ],
+  "unresolved": []
+}

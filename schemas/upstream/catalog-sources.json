@@ -1,0 +1,344 @@
+{
+  "schema": "inferint.upstream-catalog-manifest/1",
+  "researched": "2026-11-30",
+  "catalogs": [
+    {
+      "input": "peonist-ai--halogen-flash-server--docs--FLAGS.md",
+      "output": "halogen-environment.json",
+      "options": {
+        "runner": "halogen",
+        "format": "cli-table",
+        "scope": "environment",
+        "pointer": "",
+        "source": "https://github.com/peonist-ai/halogen-flash-server/blob/11cb6e9d93cc7cae186a5b070283c7b0ebd13364/docs/FLAGS.md",
+        "revision": "11cb6e9d93cc7cae186a5b070283c7b0ebd13364",
+        "sha256": "94769165fcbdc61e91a763965201eba6bbbdc92b08003d32c12ca7e2aae8a4d5"
+      }
+    },
+    {
+      "input": "vllm-project--vllm--vllm--engine--arg_utils.py",
+      "output": "vllm.json",
+      "options": {
+        "runner": "vllm",
+        "format": "python-argparse",
+        "scope": "startup",
+        "pointer": "",
+        "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/engine/arg_utils.py",
+        "revision": "09cfb1a6033f453bbb666fe01eb94127b5965b32",
+        "sha256": "cd13f27217df22ec622b79f5c96d2f11d48734363238351c6403af6849ed7654"
+      }
+    },
+    {
+      "input": "vllm-project--vllm--vllm--envs.py",
+      "output": "vllm-environment.json",
+      "options": {
+        "runner": "vllm",
+        "format": "python-env",
+        "scope": "environment",
+        "pointer": "",
+        "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/envs.py",
+        "revision": "09cfb1a6033f453bbb666fe01eb94127b5965b32",
+        "sha256": "991a87d8b37aa28be30925be2aa3300119ce2c2da09ff5c17b658d3beb1ce605"
+      }
+    },
+    {
+      "input": "vllm-project--vllm--vllm--entrypoints--openai--chat_completion--protocol.py",
+      "output": "vllm-request.json",
+      "options": {
+        "runner": "vllm",
+        "format": "python-fields",
+        "scope": "request",
+        "pointer": "ChatCompletionRequest",
+        "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+        "revision": "09cfb1a6033f453bbb666fe01eb94127b5965b32",
+        "sha256": "5b83020b599bb72d84dcc4036e6209ed334dd7bb18b19eac9da3cc62f741db7d"
+      }
+    },
+    {
+      "input": "sgl-project--sglang--python--sglang--srt--arg_groups--fields--lora.py",
+      "output": "sglang-lora.json",
+      "options": {
+        "runner": "sglang",
+        "format": "python-annotated",
+        "scope": "startup",
+        "pointer": "",
+        "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/lora.py",
+        "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+        "sha256": "dae52b4b8528a7632e6afd461dc0e428262c721beb013d2f9c41aec7bb3bb02d"
+      }
+    },
+    {
+      "input": "sgl-project--sglang--python--sglang--srt--arg_groups--fields--disagg.py",
+      "output": "sglang-disagg.json",
+      "options": {
+        "runner": "sglang",
+        "format": "python-annotated",
+        "scope": "startup",
+        "pointer": "",
+        "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/disagg.py",
+        "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+        "sha256": "7a87b29e47852219f821bb9d655627a7a19a1f9da10ff1e6b0e3965f8ddd2016"
+      }
+    },
+    {
+      "input": "sgl-project--sglang--python--sglang--srt--arg_groups--fields--device.py",
+      "output": "sglang-device.json",
+      "options": {
+        "runner": "sglang",
+        "format": "python-annotated",
+        "scope": "startup",
+        "pointer": "",
+        "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/device.py",
+        "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+        "sha256": "ecfcbb348909befca8148458a0662ca7f5ecc4dc0e76de5d23be70bac7980636"
+      }
+    },
+    {
+      "input": "sgl-project--sglang--python--sglang--srt--arg_groups--fields--exec_.py",
+      "output": "sglang-exec_.json",
+      "options": {
+        "runner": "sglang",
+        "format": "python-annotated",
+        "scope": "startup",
+        "pointer": "",
+        "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/exec_.py",
+        "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+        "sha256": "68c679b5e7dbe70690779a408bdc89ac9148d787b4a6f5015c70b10284891e33"
+      }
+    },
+    {
+      "input": "sgl-project--sglang--python--sglang--srt--arg_groups--fields--observability.py",
+      "output": "sglang-observability.json",
+      "options": {
+        "runner": "sglang",
+        "format": "python-annotated",
+        "scope": "startup",
+        "pointer": "",
+        "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/observability.py",
+        "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+        "sha256": "9e57c0d3618ecf120d8c41a0195fd18a14c92d76597c8495c404ad12afc99825"
+      }
+    },
+    {
+      "input": "sgl-project--sglang--python--sglang--srt--arg_groups--fields--memory.py",
+      "output": "sglang-memory.json",
+      "options": {
+        "runner": "sglang",
+        "format": "python-annotated",
+        "scope": "startup",
+        "pointer": "",
+        "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/memory.py",
+        "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+        "sha256": "f2dc18f17b35f5c9e05cf6661c77723b5535d89331398356b01fa19c17222c01"
+      }
+    },
+    {
+      "input": "sgl-project--sglang--python--sglang--srt--arg_groups--fields--model.py",
+      "output": "sglang-model.json",
+      "options": {
+        "runner": "sglang",
+        "format": "python-annotated",
+        "scope": "startup",
+        "pointer": "",
+        "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/model.py",
+        "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+        "sha256": "cb11a5c2e505fabb88912f646f5de12ac697145eef3c8315301e2a0f96c4114a"
+      }
+    },
+    {
+      "input": "sgl-project--sglang--python--sglang--srt--arg_groups--fields--mm.py",
+      "output": "sglang-mm.json",
+      "options": {
+        "runner": "sglang",
+        "format": "python-annotated",
+        "scope": "startup",
+        "pointer": "",
+        "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/mm.py",
+        "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+        "sha256": "4d01f6de4bf1b7609c5488e6dd9f1ffbfe9efe90bbe1c252d472efe0fe332d0e"
+      }
+    },
+    {
+      "input": "sgl-project--sglang--python--sglang--srt--arg_groups--fields--parallel.py",
+      "output": "sglang-parallel.json",
+      "options": {
+        "runner": "sglang",
+        "format": "python-annotated",
+        "scope": "startup",
+        "pointer": "",
+        "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/parallel.py",
+        "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+        "sha256": "fa1f46a515dd4be57ddd977be062f75231fc8a4d0563317440fd4c5511e45307"
+      }
+    },
+    {
+      "input": "sgl-project--sglang--python--sglang--srt--arg_groups--fields--serving.py",
+      "output": "sglang-serving.json",
+      "options": {
+        "runner": "sglang",
+        "format": "python-annotated",
+        "scope": "startup",
+        "pointer": "",
+        "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/serving.py",
+        "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+        "sha256": "343674f90e28680e0c2b32243252642d3a86f20a51cc720f57c89158d297e003"
+      }
+    },
+    {
+      "input": "sgl-project--sglang--python--sglang--srt--arg_groups--fields--schedule.py",
+      "output": "sglang-schedule.json",
+      "options": {
+        "runner": "sglang",
+        "format": "python-annotated",
+        "scope": "startup",
+        "pointer": "",
+        "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/schedule.py",
+        "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+        "sha256": "d89e91ba7bc2d412ecb8773f3b078aba99cb65638411c9c692d71b0d64f41ada"
+      }
+    },
+    {
+      "input": "sgl-project--sglang--python--sglang--srt--arg_groups--fields--spec.py",
+      "output": "sglang-spec.json",
+      "options": {
+        "runner": "sglang",
+        "format": "python-annotated",
+        "scope": "startup",
+        "pointer": "",
+        "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/arg_groups/fields/spec.py",
+        "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+        "sha256": "9932b15b299a9dfed13e582df4e2792338e94d0c87f70e6a741161d6d56f289b"
+      }
+    },
+    {
+      "input": "sgl-project--sglang--python--sglang--srt--environ.py",
+      "output": "sglang-environment.json",
+      "options": {
+        "runner": "sglang",
+        "format": "python-env",
+        "scope": "environment",
+        "pointer": "",
+        "source": "https://github.com/sgl-project/sglang/blob/21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179/python/sglang/srt/environ.py",
+        "revision": "21ef22b439ad573d7c0ead8cd38dc6b8bfdcb179",
+        "sha256": "9ba4f3a6103482a28c410712910649c7ad579f6f139a87f6be6640dfb4d018ec"
+      }
+    },
+    {
+      "input": "ollama--ollama--envconfig--config.go",
+      "output": "ollama-environment.json",
+      "options": {
+        "runner": "ollama",
+        "format": "go-env",
+        "scope": "environment",
+        "pointer": "",
+        "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/envconfig/config.go",
+        "revision": "d0e848237e61ea0b4c2a66f825752103abb12b63",
+        "sha256": "7c774cb0c97f6d14073aac7052b91898515be2ea02cee5ac13f3a2bdde022a5d"
+      }
+    },
+    {
+      "input": "lmstudio-ai--lmstudio-js--packages--lms-shared-types--src--llm--LLMLoadModelConfig.ts",
+      "output": "lmstudio-model.json",
+      "options": {
+        "runner": "lmstudio",
+        "format": "zod-object",
+        "scope": "model",
+        "pointer": "llmLoadModelConfigSchema",
+        "source": "https://github.com/lmstudio-ai/lmstudio-js/blob/b4c6e98fd0de673e391d19db1083ddb02852bc10/packages/lms-shared-types/src/llm/LLMLoadModelConfig.ts",
+        "revision": "b4c6e98fd0de673e391d19db1083ddb02852bc10",
+        "sha256": "f786c52a4910f6f1b0933ca726ab1666e7df60d47d75e87b9032725ee8fb4c2d"
+      }
+    },
+    {
+      "input": "lmstudio-ai--lms--src--subcommands--load.ts",
+      "output": "lmstudio-load.json",
+      "options": {
+        "runner": "lmstudio",
+        "format": "commander-options",
+        "scope": "startup",
+        "pointer": "",
+        "source": "https://github.com/lmstudio-ai/lms/blob/cdf919fc5c3b9728cf841e8b0adedc64d0221279/src/subcommands/load.ts",
+        "revision": "cdf919fc5c3b9728cf841e8b0adedc64d0221279",
+        "sha256": "191ae02d9e7eb5bfcf496a43ddc5fcc20c6f82af13d8f1588ea4b8f0f0f6fa11"
+      }
+    },
+    {
+      "input": "LostRuins--koboldcpp--koboldcpp.py",
+      "output": "koboldcpp.json",
+      "options": {
+        "runner": "koboldcpp",
+        "format": "python-argparse",
+        "scope": "startup",
+        "pointer": "",
+        "source": "https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py",
+        "revision": "69dedbeb1de423945b7f5f9a8330008bcf330aac",
+        "sha256": "46a17408e3d48c5d86a84a8b59ef873b6f58a6e043488b28fbdc058e20763bc9"
+      }
+    },
+    {
+      "input": "theroyallab--tabbyAPI--endpoints--core--types--model.py",
+      "output": "tabbyapi-model.json",
+      "options": {
+        "runner": "tabbyapi",
+        "format": "python-fields",
+        "scope": "model",
+        "pointer": "ModelLoadRequest",
+        "source": "https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/types/model.py",
+        "revision": "220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38",
+        "sha256": "37b3cffd470c67c2272107ae9e019671240e2a6c471f73b82323219f1798cd56"
+      }
+    },
+    {
+      "input": "huggingface--text-generation-inference--docs--openapi.json",
+      "output": "tgi-request.json",
+      "options": {
+        "runner": "tgi",
+        "format": "openapi",
+        "scope": "request",
+        "pointer": "#/components/schemas/ChatRequest",
+        "source": "https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/docs/openapi.json",
+        "revision": "b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed",
+        "sha256": "2b7899d65399cd86c393e6fb1fa4b028e678298d570a0a11ddbd8709894a159c"
+      }
+    },
+    {
+      "input": "ml-explore--mlx-lm--mlx_lm--server.py",
+      "output": "mlx-lm.json",
+      "options": {
+        "runner": "mlx-lm",
+        "format": "python-argparse",
+        "scope": "startup",
+        "pointer": "",
+        "source": "https://github.com/ml-explore/mlx-lm/blob/bf0446b2820054c4f760439919691738f959928b/mlx_lm/server.py",
+        "revision": "bf0446b2820054c4f760439919691738f959928b",
+        "sha256": "0ebabf449697931f2e9a6f4fad2ff1c18c2643e0ad89a8c8eca943aa16641347"
+      }
+    },
+    {
+      "input": "InternLM--lmdeploy--lmdeploy--cli--serve.py",
+      "output": "lmdeploy.json",
+      "options": {
+        "runner": "lmdeploy",
+        "format": "python-argparse",
+        "scope": "startup",
+        "pointer": "",
+        "source": "https://github.com/InternLM/lmdeploy/blob/3d6f0bbfceda3095d7959c72d534f9bb385f15ae/lmdeploy/cli/serve.py",
+        "revision": "3d6f0bbfceda3095d7959c72d534f9bb385f15ae",
+        "sha256": "9ea748a5f84eb12d3d3afed8d2e37c04033d58f4987d12ff9d3d8c7ad3b48c92"
+      }
+    },
+    {
+      "input": "ollama--ollama--docs--openapi.yaml",
+      "output": "ollama.json",
+      "options": {
+        "runner": "ollama",
+        "source": "https://github.com/ollama/ollama/blob/d0e848237e61ea0b4c2a66f825752103abb12b63/docs/openapi.yaml",
+        "revision": "d0e848237e61ea0b4c2a66f825752103abb12b63",
+        "sha256": "d8e08be41dd858c933c32bef5ee8d0c5faf7d7462069a49b368731cfbceaab03",
+        "format": "openapi-yaml",
+        "scope": "request",
+        "pointer": "#/components/schemas/ModelOptions"
+      }
+    }
+  ]
+}

@@ -1,0 +1,563 @@
+{
+  "schema": "inferint.upstream-settings/1",
+  "runner": "vllm",
+  "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+  "revision": "09cfb1a6033f453bbb666fe01eb94127b5965b32",
+  "sha256": "5b83020b599bb72d84dcc4036e6209ed334dd7bb18b19eac9da3cc62f741db7d",
+  "format": "python-fields",
+  "pointer": "ChatCompletionRequest",
+  "scope": "request",
+  "settings": [
+    {
+      "key": "add_generation_prompt",
+      "type": "boolean",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "add_special_tokens",
+      "type": "boolean",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "allowed_token_ids",
+      "type": "array",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "bad_words",
+      "type": "json",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "cache_salt",
+      "type": "string",
+      "nullable": true,
+      "validation": {
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "chat_template",
+      "type": "string",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "chat_template_kwargs",
+      "type": "object",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "continue_final_message",
+      "type": "boolean",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "documents",
+      "type": "array",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "ec_transfer_params",
+      "type": "object",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "echo",
+      "type": "boolean",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "frequency_penalty",
+      "type": "number",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "ignore_eos",
+      "type": "boolean",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "include_reasoning",
+      "type": "boolean",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "include_stop_str_in_output",
+      "type": "boolean",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "kv_transfer_params",
+      "type": "object",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "length_penalty",
+      "type": "number",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "logit_bias",
+      "type": "object",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "logprob_token_ids",
+      "type": "array",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "logprobs",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "max_completion_tokens",
+      "type": "integer",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "max_tokens",
+      "type": "integer",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "media_io_kwargs",
+      "type": "object",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "messages",
+      "type": "array",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "min_p",
+      "type": "number",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "min_tokens",
+      "type": "integer",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "mm_payload",
+      "type": "json",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "mm_processor_kwargs",
+      "type": "object",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "model",
+      "type": "string",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "n",
+      "type": "integer",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "parallel_tool_calls",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "presence_penalty",
+      "type": "number",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "priority",
+      "type": "integer",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "prompt_logprobs",
+      "type": "integer",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "reasoning_effort",
+      "type": "json",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "repetition_detection",
+      "type": "json",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "repetition_penalty",
+      "type": "number",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "request_id",
+      "type": "string",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "response_format",
+      "type": "json",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "return_mm_kwargs",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "return_prompt_text",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "return_token_ids",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "return_token_offsets",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "return_tokens_as_token_ids",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "return_weight_versions",
+      "type": "boolean",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "routed_experts_prompt_start",
+      "type": "integer",
+      "validation": {
+        "minimum": 0
+      },
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "seed",
+      "type": "integer",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "session_id",
+      "type": "string",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "skip_special_tokens",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "spaces_between_special_tokens",
+      "type": "boolean",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "stop",
+      "type": "json",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "stop_token_ids",
+      "type": "json",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "stream",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "stream_interval",
+      "type": "integer",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "stream_options",
+      "type": "json",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "structured_outputs",
+      "type": "json",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "temperature",
+      "type": "number",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "thinking_token_budget",
+      "type": "json",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "tool_choice",
+      "type": "json",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "tools",
+      "type": "array",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "top_k",
+      "type": "integer",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "top_logprobs",
+      "type": "json",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "top_p",
+      "type": "number",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "truncate_prompt_tokens",
+      "type": "integer",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "truncation_side",
+      "type": "string",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "use_beam_search",
+      "type": "boolean",
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "user",
+      "type": "string",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "vllm_xargs",
+      "type": "object",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    },
+    {
+      "key": "watermarking",
+      "type": "boolean",
+      "nullable": true,
+      "scope": "request",
+      "source": "https://github.com/vllm-project/vllm/blob/09cfb1a6033f453bbb666fe01eb94127b5965b32/vllm/entrypoints/openai/chat_completion/protocol.py",
+      "imported": true
+    }
+  ],
+  "unresolved": [
+    "bad_words",
+    "mm_payload",
+    "reasoning_effort",
+    "repetition_detection",
+    "response_format",
+    "stop",
+    "stop_token_ids",
+    "stream_options",
+    "structured_outputs",
+    "thinking_token_budget",
+    "tool_choice",
+    "top_logprobs"
+  ]
+}

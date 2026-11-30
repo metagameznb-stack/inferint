@@ -1,5 +1,12 @@
 # Inferint development plan
 
+2026-11-30 coverage increment: source candidate 0.47.0 expands catalogs and complex
+validation, adds three detected and two declared launch families, and introduces
+reviewed full launch-array restart for owned generic/core servers. Research covers
+16 families, including native reload alternatives. Broader native controllers,
+effect verification and native Linux/macOS qualification remain open. Production
+remains 0.40.0. See [research and implemented scope](INFERENCE_SERVER_COVERAGE.md).
+
 2026-11-30 native-apply increment: source candidate 0.46.0 connects saved native
 drafts to mapped request presets, managed startup/config/environment transactions
 and separate Ollama model profiles. Individual effect verification and broader

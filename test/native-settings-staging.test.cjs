@@ -15,7 +15,7 @@ test('known definitions validate types, ranges and unavailable fields while envi
  assert.deepEqual(adapters.stageSettings('sglang',{startup:{'--context-length':'32k','--mem-fraction-static':null}}).native,{startup:{'--context-length':'32k','--mem-fraction-static':null}});
  assert.throws(()=>adapters.stageSettings('halogen',{environment:{HALOGEN_CTX:262144}}),/strings/);
  const p=adapters.stageSettings('halogen',{environment:{HALOGEN_CTX:'262144'}});assert.equal(p.settings[0].support,'documented');assert.equal(p.native.environment.HALOGEN_CTX,'262144');
- assert.throws(()=>adapters.stageSettings('openai-compatible',proposal),/No native settings/);
+ assert.equal(adapters.stageSettings('openai-compatible',proposal).settings.find(s=>s.key==='extra_feature').support,'unverified');
  for(const invalid of [null,[],{unknown:{}},{request:[]},{request:{bad:Infinity}},{request:{bad:()=>true}},{request:{bad:'x'.repeat(256*1024)}}])assert.throws(()=>adapters.stageSettings('vllm',invalid));
 });
 test('a new adapter can provide dynamic staging constraints without edits to consumers',()=>{
