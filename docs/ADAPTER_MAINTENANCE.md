@@ -1,6 +1,6 @@
 # Maintaining core inference-server adapters
 
-The **0.47.0 source candidate** separates upstream setting catalogs from reviewed
+The **0.48.0 source candidate** retains the separation of upstream setting catalogs from reviewed
 runtime mappings. Production remains 0.40.0. The
 [architecture and execution plan](plans/2026-11-29-adapter-maintenance.md) records
 the scope. This is a core-server refactor; media/embedding services are unchanged.
@@ -27,6 +27,11 @@ lifecycle rights. No upstream document automatically becomes an apply implementa
 New server descriptors are still shipped application code under
 `src/runner-adapters/`. Downloaded documents do not become executable adapters.
 No upstream imports or automatic server changes occur at application startup.
+
+The [adaptive compatibility layer](ADAPTIVE_INFERENCE_ADAPTERS.md) adds a second
+extension type: bounded local JSON definitions for an unknown server's request
+protocol. These are tested before selection, expire and remain separate from native
+identity/control modules. They cannot install callbacks or grant lifecycle authority.
 
 ## Import an upstream catalog
 

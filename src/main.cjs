@@ -37,7 +37,7 @@ const { ReviewScheduler } = require('./optimization/review-scheduler.cjs');
 const { reviewWork } = require('./optimization/review-work.cjs');
 const { ModelReview } = require('./optimization/model-review.cjs');
 const { ReviewSources } = require('./optimization/review-sources.cjs');
-let deploymentDesktop, deploymentLease;
+let deploymentDesktop, deploymentLease, runnerCompatibility;
 let diagnosticCollector,
   suggestions,
   reviewScheduler,
@@ -510,6 +510,8 @@ function assertSender(event) {
 function handle(name, fn) {
   ipcMain.handle(name, async (event, ...args) => {
     assertSender(event);
+    if(runnerCompatibility?.jobs.size&&/^(?:send|runner|save-profile|control-(?:enable|disable|apply|action)|config-native-apply|optimization-(?:start|apply|baseline-start)|task-(?:start|answer)|session-restore)$/.test(name))
+      throw Error('Finish or cancel inference-server compatibility testing first');
     baseline?.assertAction(name);
     optimizer?.assertAction(name);
     if (name.startsWith('diagnostics-')) return fn(...args);
@@ -812,6 +814,7 @@ function chatConnection(chat, config) {
   if (chat.connectionId !== config.connectionId || chat.model !== config.model)
     throw Error('Runtime chat connection changed');
   const original = connection(chat.connectionId);
+  if(runnerCompatibility?.jobs.has(original.base))throw Error('Compatibility testing is using this server; finish or cancel it first');
   runnerControl.assertCanSend(original.base, chat.model);
   if (
     sessionService.isBusy(original.base) ||
@@ -1731,6 +1734,7 @@ async function main() {
   resourcePlanner.suggestions = suggestions;
   const reviewBusy = () =>
     quitting ||
+    !!runnerCompatibility?.jobs.size ||
     controllers.size > 0 ||
     !!executionBridge?.running() ||
     !!runnerControl?.locks.size ||
@@ -1886,6 +1890,7 @@ async function main() {
     }),
     inspect: inspectControl,
     busy: (base) =>
+      runnerCompatibility?.jobs.has(base) ||
       sessionService?.isBusy(base) ||
       [...controllers.keys()].some(
         (id) =>
@@ -1900,6 +1905,11 @@ async function main() {
       resourcePlanner.guard(b, before, changes, options),
     onResourceEvent: (phase, event) => resourcePlanner.transition(phase, event),
     audit,
+  });
+  runnerCompatibility = require('./inference/desktop.cjs').createDesktop({
+    store,core,keyFor,control:runnerControl,resources:resourcePlanner,context:{measure:(...args)=>contextManager.measure(...args)},
+    getWeb:()=>nativeWeb,handle,onUpdate:emit,
+    busy:()=>quitting||controllers.size>0||!!executionBridge?.running()||!!runnerControl?.locks.size||restarting.size>0||!!baseline?.active||!!optimizer?.active,
   });
   environment = new EnvironmentService({
     store,
@@ -4045,10 +4055,11 @@ async function main() {
       emit();
     }
   });
-  handle('connect', async ({ base, key }) => {
+  handle('connect', async ({ base, key, protocol:apiProtocol='auto', modelHint, compatibilityMode='known' }) => {
     if (key && typeof key !== 'string') throw new Error('Invalid API key');
-    const found = await core.inspect(base, key || '');
-    const c = addConnection(found);
+    if(!['known','offline','online'].includes(compatibilityMode)||modelHint!==undefined&&(typeof modelHint!=='string'||!modelHint.trim()||modelHint.length>512||/[\r\n\0]/.test(modelHint)))throw Error('Invalid compatibility connection options');
+    const found = await core.inspect(base, key || '',{protocol:apiProtocol,modelHint});
+    const c = addConnection({...found,protocolHint:apiProtocol});
     if (key) {
       keys.set(c.id, key);
       if (
@@ -4059,6 +4070,7 @@ async function main() {
     }
     store.save();
     audit('connection.added', { id: c.id, kind: c.kind, base: c.base });
+    if(c.models.length)await runnerCompatibility.run({connectionId:c.id,model:c.models[0].id,mode:compatibilityMode});
     emit();
     return c.id;
   });

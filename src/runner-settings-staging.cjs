@@ -46,7 +46,7 @@ class NativeSettingsStaging {
  async evaluate({base,model,native={}}){
   const connected=this.store.state.connections.find(c=>c.base===base);if(!connected||!connected.models.some(m=>m.id===model))throw Error('Choose a connected model');
   const observed=await this.inspect(base);if(observed.kind!==connected.kind||!observed.models.some(m=>m.id===model))throw Error('Runner or model changed; refresh the connection before staging');
-  const proposal=this.registry.stageSettings(observed.kind,native,observed),identity={base,model,kind:observed.kind,version:observed.version??observed.adapter?.version??null,catalog:hash(proposal.catalog)};
+  const proposal=this.registry.stageSettings(observed.kind,native,{...observed,model}),identity={base,model,kind:observed.kind,version:observed.version??observed.adapter?.version??null,catalog:hash(proposal.catalog)};
   const snapshot={id:crypto.randomUUID(),identity:hash(identity),target:identity,proposalHash:hash(proposal.native),at:this.now()};this.snapshots.set(snapshot.id,snapshot);if(this.snapshots.size>128)this.snapshots.delete(this.snapshots.keys().next().value);
   return {schema:'inferint.native-settings-evaluation/1',snapshotId:snapshot.id,target:identity,...proposal,draft:this.status(base,model)};
  }

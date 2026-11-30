@@ -21,6 +21,13 @@ the server. A successful model listing does not prove image, audio, tool, KV-cac
 or restart support. Unreported values stay unknown. A passing Windows fixture is
 not native Linux qualification or a test on every user's hardware.
 
+**0.48.0 source increment:** a three-stage compatibility flow prefers included
+adapters, fits unknown OpenAI/Anthropic endpoints offline, and optionally tests
+source-grounded proposals from web research and a loaded local model. Six bounded
+behavioral recipes, persistent per-model definitions, credential/identity/expiry
+checks and actual chat integration are included. This does not certify all model
+features or generate native lifecycle controllers. See [adaptive adapters](ADAPTIVE_INFERENCE_ADAPTERS.md).
+
 **0.47.0 source increment:** expanded upstream catalogs and nested constraints,
 three additional detected families, two declared launch adapters and reviewed
 full launch arrays extend core server support. See [research and limits](INFERENCE_SERVER_COVERAGE.md).

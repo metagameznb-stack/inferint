@@ -1,0 +1,368 @@
+"use strict";
+// Actual source main/preload/renderer, HTTP inference/reviewer fixtures and a
+// simulated web provider. No real model, search service or user profile is used.
+const { app, dialog } = require("electron"),
+  fs = require("node:fs"),
+  path = require("node:path"),
+  http = require("node:http"),
+  assert = require("node:assert/strict");
+const root = process.env.INFERINT_COMPATIBILITY_APP_DIR;
+if (!root || !path.isAbsolute(root) || fs.existsSync(root))
+  throw Error("Use a fresh absolute compatibility test directory");
+fs.mkdirSync(root, { recursive: true });
+process.env.INFERINT_DATA_DIR = path.join(root, "data");
+app.getAppPath = () => path.resolve(__dirname, "..");
+app.disableHardwareAcceleration();
+const P = require("../src/native/protocols.cjs");
+P.registerAppSchemes(require("electron").protocol);
+P.registerAppSchemes = () => {};
+dialog.showMessageBox = async () => ({ response: 1 });
+const D = require("../src/inference/definitions.cjs"),
+  calls = [];
+let webCalls = 0,
+  reviewerCalls = 0,
+  started = false;
+const web = require("../src/web/bridge.cjs").NativeWebBridge;
+web.prototype.available = () => true;
+web.prototype.call = async (name) => {
+  assert.equal(name, "cap_web_research");
+  webCalls++;
+  return {
+    status: "ok",
+    jobId: "fixture-research",
+    sources: [
+      {
+        sourceId: "fixture-source",
+        url: "https://github.com/example/fixture/blob/pin/api.md",
+        status: "ok",
+        sourceType: "page",
+        text: "POST /research/chat accepts messages, streams OpenAI completions and supports tools. POST /v1/messages/count_tokens returns the input token count.",
+      },
+    ],
+  };
+};
+const make = (kind) =>
+  http.createServer((req, res) => {
+    let input = "";
+    req.on("data", (b) => (input += b));
+    req.on("end", () => {
+      const b = input ? JSON.parse(input) : {},
+        route = req.url;
+      calls.push({ kind, route, method: req.method, body: b });
+      res.setHeader("Content-Type", "application/json");
+      if (route === "/v1/models")
+        return res.end(JSON.stringify({ data: [{ id: kind }] }));
+      if (kind === "reviewer") {
+        if (route === "/api/version")
+          return res.end('{"version":"fixture-reviewer-1"}');
+        if (route === "/api/tags")
+          return res.end('{"models":[{"name":"reviewer"}]}');
+        if (route === "/api/ps")
+          return res.end(
+            '{"models":[{"name":"reviewer","context_length":32768}]}',
+          );
+        if (route === "/api/show")
+          return res.end(
+            '{"model_info":{"general.architecture":"fixture"},"capabilities":["completion"]}',
+          );
+        if (route === "/v1/chat/completions") {
+          reviewerCalls++;
+          const content = JSON.stringify({
+            definition: {
+              ...D.standard("openai"),
+              chatRoute: "/research/chat",
+              countTokensRoute: "/v1/messages/count_tokens",
+            },
+            sourceIds: ["fixture-source"],
+          });
+          res.setHeader("Content-Type", "text/event-stream");
+          return res.end(
+            "data: " +
+              JSON.stringify({
+                choices: [{ delta: { content }, finish_reason: "stop" }],
+              }) +
+              "\n\ndata: [DONE]\n\n",
+          );
+        }
+      } else {
+        if (route === "/v1/messages/count_tokens")
+          return res.end('{"input_tokens":7}');
+        if (["/v1/chat/completions", "/research/chat"].includes(route)) {
+          const raw = JSON.stringify(b.messages),
+            marker = /inferint_[a-f0-9]{16}/.exec(raw)?.[0] || "ordinary",
+            probe =
+              b.tools?.some((t) => t.function?.name === "inferint_probe") &&
+              raw.includes("Call inferint_probe");
+          if (route === "/v1/chat/completions" && probe) {
+            res.statusCode = 400;
+            return res.end("{}");
+          }
+          const content = raw.includes("What is the solid color")
+              ? "red"
+              : raw.includes("JSON object")
+                ? JSON.stringify({ marker })
+                : marker,
+            message = probe
+              ? {
+                  content: "",
+                  tool_calls: [
+                    {
+                      id: "probe-call",
+                      type: "function",
+                      function: {
+                        name: "inferint_probe",
+                        arguments: JSON.stringify({ marker }),
+                      },
+                    },
+                  ],
+                }
+              : { content };
+          if (b.stream) {
+            res.setHeader("Content-Type", "text/event-stream");
+            return res.end(
+              "data: " +
+                JSON.stringify({
+                  choices: [
+                    {
+                      delta: message,
+                      finish_reason: probe ? "tool_calls" : "stop",
+                    },
+                  ],
+                  usage: { prompt_tokens: 8, completion_tokens: 4 },
+                }) +
+                "\n\ndata: [DONE]\n\n",
+            );
+          }
+          return res.end(
+            JSON.stringify({
+              choices: [
+                { message, finish_reason: probe ? "tool_calls" : "stop" },
+              ],
+            }),
+          );
+        }
+      }
+      res.statusCode = 404;
+      res.end("{}");
+    });
+  });
+const target = make("target"),
+  reviewer = make("reviewer");
+const fail = (e) => {
+  fs.writeFileSync(path.join(root, "error.txt"), e.stack || String(e));
+  app.exit(1);
+};
+process.on("uncaughtException", fail);
+process.on("unhandledRejection", fail);
+const wait = async (fn, label) => {
+  for (let i = 0; i < 400; i++) {
+    if (await fn()) return;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  throw Error("Timed out: " + label);
+};
+app
+  .whenReady()
+  .then(async () => {
+    await Promise.all(
+      [target, reviewer].map(
+        (s) => new Promise((r) => s.listen(0, "127.0.0.1", r)),
+      ),
+    );
+    const base = "http://127.0.0.1:" + target.address().port,
+      reviewerBase = "http://127.0.0.1:" + reviewer.address().port,
+      { Store } = require("../src/core.cjs"),
+      store = new Store(process.env.INFERINT_DATA_DIR);
+    store.state.connections = [
+      {
+        id: "reviewer",
+        base: reviewerBase,
+        kind: "ollama",
+        protocol: "openai",
+        context: 32768,
+        models: [{ id: "reviewer", loaded: true, context: 32768 }],
+      },
+    ];
+    store.save();
+    app.on("browser-window-created", (_e, win) => {
+      if (started) return;
+      started = true;
+      win.webContents.setBackgroundThrottling(false);
+      win.webContents.once("did-finish-load", async () => {
+        try {
+          const js = (s) => win.webContents.executeJavaScript(s),
+            call = (name, p) =>
+              js(
+                "window.inferint.call(" +
+                  JSON.stringify(name) +
+                  "," +
+                  JSON.stringify(p) +
+                  ")",
+              );
+          await wait(
+            () =>
+              js(
+                'typeof state!=="undefined"&&!!window.InferintServerCompatibility',
+              ),
+            "renderer",
+          );
+          await js(
+            "document.getElementById('base-url').value=" +
+              JSON.stringify(base) +
+              ";document.getElementById('server-fit-mode').value='offline';document.getElementById('server-protocol').value='auto';document.getElementById('connect-form').onsubmit({preventDefault(){}})",
+          );
+          await wait(
+            () =>
+              js(
+                "state.connections.some(c=>c.base===" +
+                  JSON.stringify(base) +
+                  ")",
+              ),
+            "connection",
+          );
+          const id = await js(
+            "state.connections.find(c=>c.base===" +
+              JSON.stringify(base) +
+              ").id",
+          );
+          await wait(
+            async () =>
+              !(await call("runner-compatibility-status", { connectionId: id }))
+                .busy,
+            "offline fit",
+          );
+          const first = await call("runner-compatibility-status", {
+            connectionId: id,
+          });
+          assert.equal(first.record.stage, 2);
+          assert.equal(first.record.status, "partial");
+          assert.equal(
+            first.record.tests.find((t) => t.id === "chat.tools").status,
+            "unknown",
+          );
+          await js("setView('servers')");
+          const selector =
+            "[...document.querySelectorAll('.compatibility-panel')].find(p=>p.dataset.connectionId===" +
+            JSON.stringify(id) +
+            ")";
+          await wait(() => js("!!(" + selector + ")"), "compatibility panel");
+          await wait(
+            () =>
+              js(
+                "![...(" +
+                  selector +
+                  ").querySelectorAll('button')].find(b=>b.textContent==='Research gaps online').disabled",
+              ),
+            "online button ready",
+          );
+          await js(
+            "[...(" +
+              selector +
+              ").querySelectorAll('button')].find(b=>b.textContent==='Research gaps online').click()",
+          );
+          await wait(async () => {
+            const s = await call("runner-compatibility-status", {
+              connectionId: id,
+            });
+            return !s.busy && s.record.stage === 3;
+          }, "online fit");
+          const online = await call("runner-compatibility-status", {
+            connectionId: id,
+          });
+          assert.equal(
+            online.record.status,
+            "compatible",
+            JSON.stringify(online.record.notes),
+          );
+          assert.equal(
+            online.record.active.definition.chatRoute,
+            "/research/chat",
+          );
+          assert.equal(
+            online.record.tests.filter((t) => t.status === "supported").length,
+            6,
+          );
+          assert.equal(webCalls, 1);
+          assert.equal(reviewerCalls, 1);
+          const discovery = await call("discover", {
+            port: target.address().port,
+          });
+          await call("approve-environment", discovery.candidates[0].id);
+          const chatId = await call("new-chat", {
+            connectionId: id,
+            model: "target",
+          });
+          await call("send", { id: chatId, text: "ordinary" });
+          await wait(
+            () =>
+              calls.some(
+                (c) =>
+                  c.route === "/research/chat" &&
+                  JSON.stringify(c.body.messages).includes("ordinary"),
+              ),
+            "fitted request",
+          );
+          await wait(
+            () =>
+              js(
+                "state.chats.find(c=>c.id===" +
+                  JSON.stringify(chatId) +
+                  ').messages.some(m=>m.role==="assistant"&&m.status==="complete")',
+              ),
+            "answer",
+          );
+          await new Promise((r) => setTimeout(r, 100));
+          await js("setView('servers');("+selector+").scrollIntoView({block:'start'});");
+          fs.writeFileSync(
+            path.join(root, "compatibility.png"),
+            (await win.webContents.capturePage()).toPNG(),
+          );
+          const persisted = JSON.parse(
+            fs.readFileSync(
+              path.join(
+                process.env.INFERINT_DATA_DIR,
+                "inference-compatibility",
+                D.hash({ base, model: "target" }) + ".json",
+              ),
+            ),
+          );
+          assert.equal(persisted.active.definition.chatRoute, "/research/chat");
+          fs.writeFileSync(
+            path.join(root, "result.json"),
+            JSON.stringify(
+              {
+                passed: true,
+                actualMainPreloadRenderer: true,
+                offlineFit: true,
+                onlineResearchAndLocalReviewer: true,
+                groundedProposalTested: true,
+                allSixCapabilitiesPassed: true,
+                fittedAdapterUsedByChat: true,
+                persisted: true,
+                webCalls,
+                reviewerCalls,
+                actualModelsLoaded: 0,
+              },
+              null,
+              2,
+            ),
+          );
+          win.destroy();
+          for (const s of [target, reviewer]) {
+            s.closeAllConnections();
+            s.close();
+          }
+          app.quit();
+        } catch (e) {
+          fail(e);
+        }
+      });
+    });
+    process.argv.push("--web-ui-test");
+    require("../src/main.cjs");
+  })
+  .catch(fail);
+setTimeout(
+  () => fail(Error("Compatibility source app exceeded time budget")),
+  120000,
+).unref();

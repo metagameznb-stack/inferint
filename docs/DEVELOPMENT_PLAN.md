@@ -1,5 +1,12 @@
 # Inferint development plan
 
+2026-11-30 adaptive compatibility increment: source candidate 0.48.0 adds included
+adapter selection, offline OpenAI/Anthropic behavioral fitting and optional
+source-grounded local-model proposals. Accepted data definitions are persisted and
+used by chat; native ownership/version gates remain separate. See the
+[guide](ADAPTIVE_INFERENCE_ADAPTERS.md) and [architecture](plans/2026-11-30-adaptive-inference-adapters.md).
+Production remains 0.40.0.
+
 2026-11-30 coverage increment: source candidate 0.47.0 expands catalogs and complex
 validation, adds three detected and two declared launch families, and introduces
 reviewed full launch-array restart for owned generic/core servers. Research covers

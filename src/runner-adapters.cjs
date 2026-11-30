@@ -71,6 +71,7 @@ function createRegistry(packages=[]){
  function settings(kind,connection){
   const d=definitions.get(kind),staging=require('./runner-settings-staging.cjs');if(!d?.staging&&kind!=='openai-compatible')return null;
   const base=d?.staging||{revision:1,scopes:['request','startup','environment','model'],settings:[]};const spec=staging.schema(base,connection);
+  if(kind==='openai-compatible'&&connection?.model){const p=connection.compatibilityProfiles?.[connection.model];if(p&&p.expiresAt>Date.now()){const generated=require('./inference/definitions.cjs').validate(p.definition).settings||[];for(const def of generated)if(!spec.settings.some(s=>s.scope===def.scope&&s.key===def.key))spec.settings.push({...def,source:'Researched generated adapter; runtime effect unverified'});}}
   if(nativeSettings(kind)?.profile&&!spec.settings.some(s=>s.scope==='startup'&&s.key==='$argv'))spec.settings.push({scope:'startup',key:'$argv',type:'array',validation:{items:{type:'string'},minItems:1,maxItems:200},source:'Inferint reviewed owned-launch argument contract'});
   if(!d?.catalog)return spec;
   const catalogs=(d.catalogs||[d.catalog]).map(c=>require('./runner-settings-import.cjs').validate(c));

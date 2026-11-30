@@ -1,3 +1,21 @@
+# Adaptive inference adapters: 0.48.0 source candidate
+
+2026-11-30: implemented three-stage known-native → offline compatibility fit →
+optional source-grounded local-model proposal. Unknown OpenAI/Anthropic endpoints
+earn per-model data definitions through six bounded behavioral recipes. Normal
+chat uses accepted mappings. Cache/credential/identity fencing, cancellation,
+regression rejection, corrupt-record preservation and existing resource/ownership
+rules apply. Connections exposes the workflow in ordinary mode.
+
+1,078 backend checks passed (zero failed/skipped, 201.6 seconds), plus 113 affected
+and 62 final API checks. The source desktop Connect/offline/research/reviewer/
+proposal-test/fitted-chat/persistence journey passed with controlled providers.
+Production remains 0.40.0; no real engine/model load, installer promotion or reboot.
+[Guide](ADAPTIVE_INFERENCE_ADAPTERS.md),
+[qualification](qualification-0.48.0/REPORT.md).
+
+---
+
 # Expanded server coverage: 0.47.0 source candidate
 
 2026-11-30: researched 16 families and 52 primary source files. Expanded pinned

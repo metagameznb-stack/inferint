@@ -47,7 +47,8 @@
         "evidence/optimization-portfolio-2026-11-26/REPORT.md",
         "../test/runner-adapters.test.cjs",
         "../test/runner-native-adapters.test.cjs",
-        "qualification-0.47.0/REPORT.md"
+        "qualification-0.47.0/REPORT.md",
+        "qualification-0.48.0/REPORT.md"
       ],
       "plan": "DEVELOPMENT_PLAN.md",
       "remainingGates": [
@@ -231,7 +232,22 @@
       "lmdeploy"
     ],
     "genericOwnedLaunch": true,
-    "coverageEvidence": "INFERENCE_SERVER_COVERAGE.md"
+    "coverageEvidence": "INFERENCE_SERVER_COVERAGE.md",
+    "compatibility": {
+      "levels": [
+        "included-native",
+        "offline-fitted",
+        "online-proposed-and-tested"
+      ],
+      "protocols": [
+        "openai-chat",
+        "anthropic-messages"
+      ],
+      "behavioralRecipes": 6,
+      "definitions": "bounded-local-json",
+      "nativeAuthority": "unchanged",
+      "evidence": "ADAPTIVE_INFERENCE_ADAPTERS.md"
+    }
   },
   "runnerControl": {
     "contract": "harbor.runner-control/1",
@@ -249,25 +265,25 @@
     "evidence": "MODULAR_DASHBOARD.md"
   },
   "release": {
-    "sourceVersion": "0.47.0",
+    "sourceVersion": "0.48.0",
     "lastDeployedVersion": "0.40.0",
     "lastDeploymentEvidence": "qualification-0.40.0/deployment.json",
-    "candidateStatus": "expanded_server_coverage_source_verified_not_promoted",
+    "candidateStatus": "adaptive_inference_compatibility_source_verified_not_promoted",
     "plan": "plans/2026-11-27-release-convergence.md",
     "sourceRegression": {
-      "passed": 1054,
-      "total": 1054,
-      "sourceVersion": "0.47.0",
-      "evidence": "qualification-0.47.0/tests-final.log",
-      "scope": "Complete Windows regression: zero failed/skipped, 204.0 seconds. Final 77 affected checks passed after launch-identity guard refinements. Two source desktop journeys and real model-free Strata/generic owned restart passed. All 26 manifest catalogs reproduced. Linux/macOS use simulated OS responses; production unchanged."
+      "passed": 1078,
+      "total": 1078,
+      "sourceVersion": "0.48.0",
+      "evidence": "qualification-0.48.0/tests-final.log",
+      "scope": "Complete Windows regression: zero failed/skipped, 201.6 seconds, including the final cache-expiry and same-key protocol negotiation cases. Earlier affected runs passed 113 and 62 checks. Actual desktop offline/research/local-reviewer/proposal-test/fitted-chat/persistence journey passed with simulated providers and ordinary-mode navigation. No new real model/server acceptance or production promotion."
     },
     "qualificationEvidence": "qualification-0.40.0/REPORT.md",
     "distributionEvidence": "qualification-0.40.0/distribution.json",
     "additionalHarnessChecks": 7,
     "previousRelease": "0.38.0",
     "productionFirstLaunchPending": true,
-    "candidateEvidence": "qualification-0.47.0/REPORT.md",
-    "candidatePlan": "INFERENCE_SERVER_COVERAGE.md"
+    "candidateEvidence": "qualification-0.48.0/REPORT.md",
+    "candidatePlan": "ADAPTIVE_INFERENCE_ADAPTERS.md"
   },
   "completedTask": {
     "id": "S6.windows-release-convergence",
@@ -275,10 +291,10 @@
     "evidence": "qualification-0.36.0/REPORT.md"
   },
   "recentFeature": {
-    "id": "adapters.expanded_coverage_owned_launch",
+    "id": "adapters.three_stage_compatibility",
     "status": "source_verified_not_promoted",
-    "plan": "INFERENCE_SERVER_COVERAGE.md",
-    "evidence": "qualification-0.47.0/REPORT.md"
+    "plan": "ADAPTIVE_INFERENCE_ADAPTERS.md",
+    "evidence": "qualification-0.48.0/REPORT.md"
   },
   "recoveryAndAvailability": {
     "report": "restored_context_interrupted_and_authoritative_blockers",

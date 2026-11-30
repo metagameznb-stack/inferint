@@ -12,7 +12,11 @@ Committing source does not update an existing installation.
 See [release status](docs/EXECUTION_STATUS.md) and
 [qualification](docs/qualification-0.40.0/REPORT.md).
 
-The **0.47.0 source candidate** expands inference-server catalogs, nested validation,
+The **0.48.0 source candidate** adds [three-stage server compatibility](docs/ADAPTIVE_INFERENCE_ADAPTERS.md):
+included native adapters first, offline fitting for unknown OpenAI/Anthropic APIs,
+then optional web/local-model proposals tested before activation. Saved data
+definitions route normal chat without installing executable adapter code. It retains
+the **0.47.0** expanded inference-server catalogs, nested validation,
 and reviewed full launch-array restarts for owned servers. It adds TabbyAPI,
 KoboldCpp and TGI detection, plus declared MLX-LM/LMDeploy launch adapters. The
 [16-family research and coverage report](docs/INFERENCE_SERVER_COVERAGE.md) explains
