@@ -1,7 +1,7 @@
 # Apply native inference-server settings
 
-Source candidate **0.47.0**, 2026-11-30. Production remains 0.40.0 until a separate
-release is packaged and promoted. This adds an apply operation to the existing
+Introduced through source **0.47.0** and included in installed **0.50.0**, 2026-11-30.
+This adds an apply operation to the existing
 native-settings drafts. It does not make every imported name a verified control.
 
 ## What to do

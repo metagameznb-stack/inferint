@@ -17,7 +17,8 @@
 | Native runner configuration | [Settings](RUNNER_SETTINGS.md), [control](RUNNER_CONTROL.md), [dashboard](RUNNER_DASHBOARD.md), [modular widgets](MODULAR_DASHBOARD.md), [setting help](SETTING_HELP.md) |
 | Apply native drafts (0.46.0 source candidate) | [Native settings application](NATIVE_SETTINGS_APPLY.md) |
 | Expanded catalogs, native API research and owned relaunch (0.47.0 source candidate) | [Inference-server coverage](INFERENCE_SERVER_COVERAGE.md), [qualification](qualification-0.47.0/REPORT.md) |
-| Automatic discovery and starting from an executable (0.50.0 source candidate) | [Automatic server setup](AUTOMATIC_SERVER_SETUP.md), [qualification](qualification-0.50.0/REPORT.md) |
+| Installed 0.50.0 update, preservation and rollback | [Deployment](qualification-0.50.0/DEPLOYMENT.md) |
+| Automatic discovery and starting from an executable | [Automatic server setup](AUTOMATIC_SERVER_SETUP.md), [qualification](qualification-0.50.0/REPORT.md) |
 | Model limits, MTP/speculation, thinking and sampling discovery | [Model settings discovery](MODEL_SETTINGS_DISCOVERY.md), [qualification](qualification-0.49.0/REPORT.md) |
 | Known adapters, offline fitting and researched adapter proposals | [Adaptive inference adapters](ADAPTIVE_INFERENCE_ADAPTERS.md), [design](plans/2026-11-30-adaptive-inference-adapters.md) |
 | Context and inference performance | [Context/memory](CONTEXT_MEMORY.md), [generation](GENERATION_PERFORMANCE.md), [YaRN](YARN_COMPATIBILITY.md), [hardware feasibility](HARDWARE_OPTIMIZATION.md) |

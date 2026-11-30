@@ -5,14 +5,14 @@ It connects to an inference server, keeps your conversations and sources togethe
 routes speech and images through suitable services, and helps you review, optimize
 and recover work.
 
-**Local production release: 0.40.0. Previous releases 0.38.0 and 0.36.0 are retained.** This
+**Local production release: 0.50.0. Releases 0.40.0, 0.38.0 and 0.36.0 are retained for rollback.** This
 repository contains source, tests and documentation. It does not include model
 weights, generated executables, installers, credentials or private conversations.
 Committing source does not update an existing installation.
 See [release status](docs/EXECUTION_STATUS.md) and
-[qualification](docs/qualification-0.40.0/REPORT.md).
+[qualification and deployment](docs/qualification-0.50.0/DEPLOYMENT.md).
 
-The **0.50.0 source candidate** adds [automatic first-run server discovery and executable setup](docs/AUTOMATIC_SERVER_SETUP.md).
+The **0.50.0 release** adds [automatic first-run server discovery and executable setup](docs/AUTOMATIC_SERVER_SETUP.md).
 It finds running servers on known, saved and OS-reported local listening ports.
 When no server is running, the first-run screen can select its executable and
 reuse the existing reviewed managed-launch flow, including a llama.cpp model picker.
@@ -40,7 +40,8 @@ record provenance without claiming verified effects. It retains the
 with version history and rollback. Active instructions travel in private GitHub
 setup snapshots; full offline deployment carries the history. Backend and actual
 source-app checks cover the editor, routing and restore flows using simulated
-inference/GitHub services. It is not a packaged production release.
+inference/GitHub services. These features are included in the installed 0.50.0 update;
+the [deployment record](docs/qualification-0.50.0/DEPLOYMENT.md) states its acceptance scope.
 The [GitHub setup backup](docs/GITHUB_BACKUP.md) flow retains reviewed uploads,
 exact readback and restore, with model weights and personal data excluded.
 
@@ -97,7 +98,7 @@ endpoint/model and confirm it. Then open **Prompt**. Use **Connections** for an
 explicit endpoint or authentication setup. Remote endpoints require HTTPS.
 Discovery is read-only; management needs additional permission.
 
-For automatic availability in 0.40.0, open **Managed runners → Configure automatic
+For automatic availability, open **Managed runners → Configure automatic
 startup**, or ask in Auto mode: **Set up Inferint as a service**. Review and confirm
 the form. It configures a current-user supervisor **after Windows sign-in**.
 It does not install a pre-sign-in system service. Closing a supervised window

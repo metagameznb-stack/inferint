@@ -1,6 +1,6 @@
 # Three-stage inference-server compatibility
 
-Source candidate **0.49.0**, 2026-11-30. Production remains **0.40.0**.
+Introduced in 0.48.0, extended in 0.49.0 and included in installed **0.50.0**, 2026-11-30.
 
 The [model limits/settings inventory](MODEL_SETTINGS_DISCOVERY.md) extends this
 flow with passive discovery and source-backed control declarations. These are

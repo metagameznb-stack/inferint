@@ -1,6 +1,6 @@
 # Discovering model limits and inference settings
 
-Source candidate **0.49.0**, 2026-11-30. Installed production remains **0.40.0**.
+Introduced in source **0.49.0** and included in installed **0.50.0**, 2026-11-30.
 
 Inferint combines included adapter catalogs, model metadata, native readbacks,
 saved launch settings and same-server API schemas into one per-model inventory.

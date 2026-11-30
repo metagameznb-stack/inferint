@@ -1,7 +1,8 @@
 # Inferint user guide
 
-This guide describes 0.40.0. The development PC's production launcher selects
-0.40.0 after actual Windows reboot/sign-in acceptance. Other installations can differ. See
+This guide describes installed 0.50.0. The development PC's launchers select
+0.50.0 after packaged/local-update checks. This update did not reboot Windows;
+the earlier reboot/sign-in evidence belongs to 0.40.0. Other installations can differ. See
 [release status](EXECUTION_STATUS.md) before expecting a new control in an older app.
 
 ## 1. What Inferint does
@@ -53,14 +54,15 @@ reported backup. Do not replace it with an empty file to dismiss the error.
 
 ## 3. Discover your environment
 
-In the **0.50.0 source candidate**, first-run discovery starts automatically.
+In **0.50.0**, first-run discovery starts automatically.
 If no server is running, **Choose server executable…** opens the existing managed
 setup, with a model picker for llama.cpp. Save, review Start, then confirm the
 detected environment. See [automatic server setup](AUTOMATIC_SERVER_SETUP.md).
-Installed production 0.40.0 retains the steps below until it is updated.
+On an already-configured installation, the existing environment reconnects;
+choose Discover environment to review a different server.
 
 1. Start a compatible inference server and load the model you want to use.
-2. Choose **Discover environment** (or **Check again** in the source candidate).
+2. Review automatic results, or choose **Check again** / **Discover environment**.
 3. Review the found endpoint, server identity, models and hardware observations.
 4. Confirm the environment you want to use.
 5. Open **Prompt**, select a model and ask a simple question.
@@ -293,21 +295,21 @@ moving conversation records and supported attachments; it is not a full setup.
 
 Details: [configured deployment](CONFIGURED_DEPLOYMENT.md), [session bundles](SESSION_BUNDLES.md).
 
-The 0.42.0 source candidate also offers **Backup and restore…** in the sidebar.
+The GitHub backup flow offers **Backup and restore…** in the sidebar.
 Choose a private GitHub repository, review the complete small setup profile, then
 confirm upload. Inferint reads it back before saying it is verified. To recover,
 refresh saved backups, review one, and confirm restore while Inferint is idle.
 Resource safety settings are applied; selected skills, connection references and
 generation presets are saved as review files, with skills inactive. Model weights,
-programs, conversations and credentials are excluded. This source feature is not
-yet in the installed 0.40.0 release. See [GitHub backups](GITHUB_BACKUP.md).
+programs, conversations and credentials are excluded. This feature is included
+in installed 0.50.0. See [GitHub backups](GITHUB_BACKUP.md).
 
-The 0.43.0 source candidate adds **Master prompt…** in the sidebar. Write standing
+Choose **Master prompt…** in the sidebar to write standing
 instructions, inspect **Effective base prompt**, then **Save new version**. To roll
 back, load a history entry into the editor and save it as a new version. Loading
 alone changes nothing. The active text travels in GitHub setup backups; configured
-offline deployment carries its history. The source feature has backend and
-simulated-service app coverage; it is not yet in the installed release.
+offline deployment carries its history. The feature has backend and
+simulated-service app coverage and is included in installed 0.50.0.
 See [Master prompt](MASTER_PROMPT.md).
 
 ## 13. Find help and understand a failure

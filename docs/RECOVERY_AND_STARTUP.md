@@ -1,7 +1,9 @@
 # Crash recovery and automatic startup
 
-Applies to 0.40.0. Automatic setup is opt-in. Production launchers now select
-0.40.0 after real Windows reboot/sign-in acceptance; earlier releases are retained.
+The recovery/startup foundation introduced in 0.40.0 is retained in installed
+0.50.0. Automatic setup is opt-in. This local update changed no startup policy
+and performed no reboot; the real reboot/sign-in evidence belongs to 0.40.0.
+See [current deployment](qualification-0.50.0/DEPLOYMENT.md).
 
 ## 1. The recovery promise
 

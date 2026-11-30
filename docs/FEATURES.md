@@ -1,9 +1,11 @@
 # Feature reference and coverage
 
-This is the current feature map for the 0.40.0 release. It separates
+This is the current feature map for the installed 0.50.0 release. It separates
 implemented behavior from limitations. Older release documents are historical
 delivery records; their introductory version numbers are not the current support
 matrix. Start with the [user guide](USER_GUIDE.md), then use the detailed links here.
+The source-increment notes record when features were added; those increments are
+included in 0.50.0. See [installed qualification and limits](qualification-0.50.0/DEPLOYMENT.md).
 
 ## 1. What support labels mean
 
@@ -42,14 +44,14 @@ features or generate native lifecycle controllers. See [adaptive adapters](ADAPT
 **0.47.0 source increment:** expanded upstream catalogs and nested constraints,
 three additional detected families, two declared launch adapters and reviewed
 full launch arrays extend core server support. See [research and limits](INFERENCE_SERVER_COVERAGE.md).
-Production remains 0.40.0.
+Included in installed 0.50.0.
 
 **0.46.0 source increment:** saved native drafts can now be reviewed and applied
 through mapped request presets, owned-process startup/config/environment changes,
 and separate Ollama model profiles. Explicit desktop confirmation, stale-target
 checks, shared locks, resource checks and conversation checkpoints apply. Unknown
 startup/model syntax remains stageable only. See
-[native settings application](NATIVE_SETTINGS_APPLY.md); production remains 0.40.0.
+[native settings application](NATIVE_SETTINGS_APPLY.md); included in installed 0.50.0.
 
 ## 2. Discovery and server attachment
 
@@ -161,11 +163,11 @@ No space selection means no retrieval. Reading a source is not permission to sav
 it. Different embedding configurations need compatible generations. Retrieval
 quality, scale and grounding remain workload-dependent. Retrieved documents are
 evidence and cannot grant tools or override host policy. A configurable versioned
-master prompt is now editable in the **0.43.0 source candidate**, with history,
+master prompt introduced in **0.43.0** is included in **0.50.0**, with history,
 rollback and deployment/backup portability. Built-in defaults remain underneath.
 Backend and actual source-app checks cover editing, routing and restore using
-simulated services. Production remains 0.40.0; no packaged or live-model acceptance
-is implied. See [Master prompt](MASTER_PROMPT.md).
+simulated services. Those checks do not imply broad live-model qualification.
+See [Master prompt](MASTER_PROMPT.md).
 
 Details: [memory](TOPIC_MEMORY.md), [semantic retrieval](TOPIC_MEMORY_SEMANTIC.md),
 [answer grounding](ANSWER_GROUNDING.md).
@@ -242,12 +244,12 @@ must not be inferred from an unsigned local preview build.
 Details: [configured deployment](CONFIGURED_DEPLOYMENT.md),
 [source setup](SOURCE_CHECKOUT.md), [release status](EXECUTION_STATUS.md).
 
-The 0.42.0 source candidate adds private GitHub setup snapshots, complete upload
+The GitHub backup flow introduced in 0.42.0 includes private setup snapshots, complete upload
 and restore previews, exact remote readback, interrupted-upload verification and
 idle-only resource-policy restore. Selected instruction-only skills, connection
 references and generation presets are recovered as inactive review files.
 Model downloads/installation, encrypted personal-state transfer, scheduled backups
-and retention remain open. Installed production is still 0.40.0.
+and retention remain open. This flow is included in installed 0.50.0.
 [Setup and exact scope](GITHUB_BACKUP.md).
 
 ## 12. Traceability

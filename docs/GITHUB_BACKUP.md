@@ -1,6 +1,6 @@
 # Private GitHub setup backups
 
-**Current source candidate: 0.43.0. Installed production remains 0.40.0.** The
+**Included in installed 0.50.0.** The
 0.42.0 backup flow is extended with master-prompt portability in 0.43.0. Backend
 and actual source-app checks exercise that extension with simulated GitHub
 responses. See [its scope](MASTER_PROMPT.md). This feature

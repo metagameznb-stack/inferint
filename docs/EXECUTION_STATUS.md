@@ -1,3 +1,23 @@
+# Installed local update: 0.50.0
+
+2026-11-30: normal launchers and the Inferint-owned notification shortcut now
+select 0.50.0. All 139 production/backup files match; conversation/settings hashes
+are unchanged, 0.40.0 remains available, and the production app is ready for its
+next launch. No reboot or startup-policy change occurred.
+
+The exact package matches 313 source and 40 schema files. All 519 checked bundled
+assets match. Actual packaged smoke, archive discovery/executable launch and
+adapter/settings/chat journeys, plus real bundled speech/vision and worker cleanup
+passed. A test fixture was synchronized with new automatic discovery; the failed
+receipt was retained and the rebuilt archive rechecked. Source regression: 1,109
+passed; update recovery/startup/master-prompt checks: 33 passed.
+
+This is a local update with preserved rollback, not a new optimizer/reboot or
+cross-platform qualification. No standalone distribution ZIP was created.
+[Deployment and exact archive](qualification-0.50.0/DEPLOYMENT.md).
+
+---
+
 # Automatic server setup: 0.50.0 source candidate
 
 2026-11-30: first-run setup automatically checks saved/known local endpoints and

@@ -1,6 +1,6 @@
 # Automatic server discovery and executable setup
 
-Source candidate **0.50.0**, 2026-11-30. Installed production remains **0.40.0**.
+Installed release **0.50.0**, 2026-11-30. See [deployment](qualification-0.50.0/DEPLOYMENT.md).
 
 ## If your server is already running
 

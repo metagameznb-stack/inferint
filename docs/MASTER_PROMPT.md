@@ -1,10 +1,10 @@
 # Master prompt: standing instructions
 
-The **0.43.0 source candidate** adds an editable global master prompt. Production
-remains 0.40.0. Backend tests and actual source-app checks cover the editor,
+The editable global master prompt introduced in source **0.43.0** is included in
+installed **0.50.0**. Backend tests and actual source-app checks cover the editor,
 version history, request routing and restore transactions. The model, speech
-capture and GitHub responses in those app checks are simulated; this is not
-packaged-release, live-model or physical cross-PC qualification.
+capture and GitHub responses in those editor/routing checks are simulated; broad
+live-model or physical cross-PC qualification is not implied.
 
 ## Write standing instructions
 

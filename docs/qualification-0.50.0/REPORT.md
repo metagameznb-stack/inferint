@@ -1,11 +1,16 @@
-# Inferint 0.50.0 source qualification: automatic server setup
+# Inferint 0.50.0 qualification: automatic server setup and local deployment
+
+**Installed update completed 2026-11-30.** The exact final package, bundled media,
+packaged discovery/settings/chat journeys and complete production backup passed.
+Launchers and the owned notification shortcut now select 0.50.0. No reboot occurred.
+See [deployment details and limits](DEPLOYMENT.md). The original source phase follows.
 
 Date: **2026-11-30**. Final full Windows regression: **1,109 passed**, zero
 failed/skipped, 195.5 seconds. Final affected checks: **20 passed**. Both include
 default-HTTP-port normalization. Both actual source desktop journeys passed.
 
-Production remains **0.40.0**. No real model or inference engine was installed or
-loaded; no installer was promoted and no reboot occurred. The desktop launch
+During source qualification production remained **0.40.0**. That phase installed or
+loaded no real model/engine, promoted no package and performed no reboot. The desktop launch
 test started and stopped a real, model-free Node HTTP child in an isolated profile.
 Production `desktop-data/state.json` SHA-256 remains
 `9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30`.

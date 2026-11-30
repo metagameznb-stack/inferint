@@ -1,7 +1,7 @@
 # Inference-server coverage and staged relaunch
 
-Research date: **2026-11-30**. Source candidate **0.47.0**; deployed release remains
-0.40.0. This completes the next catalog/validation increment, with a shared owned
+Research date: **2026-11-30**. The **0.47.0** catalog/validation increment is included
+in installed **0.50.0**, with a shared owned
 launch fallback. It does not certify every server, model or setting on real hardware.
 
 ## What changed

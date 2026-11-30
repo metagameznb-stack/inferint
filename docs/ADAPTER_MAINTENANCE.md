@@ -1,7 +1,7 @@
 # Maintaining core inference-server adapters
 
-The **0.49.0 source candidate** retains the separation of upstream setting catalogs from reviewed
-runtime mappings. Production remains 0.40.0. The
+Installed **0.50.0** includes the 0.49.0 separation of upstream setting catalogs from reviewed
+runtime mappings. The
 [architecture and execution plan](plans/2026-11-29-adapter-maintenance.md) records
 the scope. This is a core-server refactor; media/embedding services are unchanged.
 
