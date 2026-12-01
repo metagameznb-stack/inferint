@@ -1,0 +1,87 @@
+{
+  "schema": "inferint.alpha-notices/1",
+  "retrieved": "2026-12-01T01:22:09.204Z",
+  "entries": [
+    {
+      "file": "llama.cpp-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/b11960/LICENSE",
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d",
+      "bytes": 1078
+    },
+    {
+      "file": "sherpa-onnx-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/v2.0.1/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "file": "NVIDIA-Open-Model-License.source.txt",
+      "url": "https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/",
+      "sha256": "677c015d15a8e5c98901d8ca34dbea23274f507b3c844d46894d97245609c93f",
+      "bytes": 307819
+    },
+    {
+      "file": "CUDA-EULA.source.txt",
+      "url": "https://docs.nvidia.com/cuda/eula/index.html",
+      "sha256": "a6fb3309dcbf7cb7ad3eb6689c6d061d0ca278594a7d3d1e6e59f267f265f282",
+      "bytes": 104972
+    },
+    {
+      "file": "gemma-4-E2B-it-model-card.md",
+      "url": "https://huggingface.co/google/gemma-4-E2B-it/raw/4adf15748de9e1a0097b6274cee9c15836c41c37/README.md",
+      "sha256": "3e0608a6be80e3eb040a5aa6c76707809503deb85be6360184a118fb6156526c",
+      "bytes": 27955,
+      "model": "google/gemma-4-E2B-it",
+      "revision": "4adf15748de9e1a0097b6274cee9c15836c41c37",
+      "license": "apache-2.0"
+    },
+    {
+      "file": "Qwen3-Embedding-0.6B-model-card.md",
+      "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/raw/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/README.md",
+      "sha256": "c34d9b7e5a267ad3fdd13227a253686bc90844ff4744a2a6a86c7c905e3d06f3",
+      "bytes": 17237,
+      "model": "Qwen/Qwen3-Embedding-0.6B",
+      "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+      "license": "apache-2.0"
+    },
+    {
+      "file": "Kokoro-82M-model-card.md",
+      "url": "https://huggingface.co/hexgrad/Kokoro-82M/raw/f3ff3571791e39611d31c381e3a41a3af07b4987/README.md",
+      "sha256": "91dcabced89db6f109b8786642f50402d3ee87450e8189589b6f85520e7f4d78",
+      "bytes": 6348,
+      "model": "hexgrad/Kokoro-82M",
+      "revision": "f3ff3571791e39611d31c381e3a41a3af07b4987",
+      "license": "apache-2.0"
+    },
+    {
+      "file": "nemotron-speech-streaming-en-0.6b-model-card.md",
+      "url": "https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b/raw/ebe59e5a817142986528bbbee5dba8db7b38ed50/README.md",
+      "sha256": "7701f4b2f1c16542c8ceb2b3a61dd144032898c17f4dc9cc1bbecda6972edec8",
+      "bytes": 25987,
+      "model": "nvidia/nemotron-speech-streaming-en-0.6b",
+      "revision": "ebe59e5a817142986528bbbee5dba8db7b38ed50",
+      "license": "other",
+      "licenseName": "nvidia-open-model-license"
+    },
+    {
+      "file": "magpie_tts_multilingual_357m-model-card.md",
+      "url": "https://huggingface.co/nvidia/magpie_tts_multilingual_357m/raw/446bff55e1fe3d3aa29c771574e7d2b0fa322990/README.md",
+      "sha256": "a819e61bcc4b1f39372e0085b7b90ef128eb8eb764cca2dc39f63895384eb1fa",
+      "bytes": 31738,
+      "model": "nvidia/magpie_tts_multilingual_357m",
+      "revision": "446bff55e1fe3d3aa29c771574e7d2b0fa322990",
+      "license": "other",
+      "licenseName": "nvidia-open-model-license"
+    },
+    {
+      "file": "nemo-nano-codec-22khz-1.89kbps-21.5fps-model-card.md",
+      "url": "https://huggingface.co/nvidia/nemo-nano-codec-22khz-1.89kbps-21.5fps/raw/fc00890b604aa2de298d2641ffc6c5f6caf8c4d7/README.md",
+      "sha256": "80c494428488c0c5823b52b0c87efed0f2f48d53087cb27e38b76e4aa8f0608e",
+      "bytes": 13074,
+      "model": "nvidia/nemo-nano-codec-22khz-1.89kbps-21.5fps",
+      "revision": "fc00890b604aa2de298d2641ffc6c5f6caf8c4d7",
+      "license": "other",
+      "licenseName": "nvidia-open-model-license"
+    }
+  ]
+}

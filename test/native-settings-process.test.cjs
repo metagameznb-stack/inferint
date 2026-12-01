@@ -13,7 +13,14 @@ test('native Strata apply changes a private config through a real owned child re
  const pid=running.get(p.id).child.pid,review=await runtime.previewNative({base:p.base,model:'fixture-model',native:{startup:{'--max-context':4096,reasoning_budget_tokens:1024}},assertCurrent:async()=>{}});
  const result=await runtime.transactions.apply(review.token);assert.equal(result.ok,true);assert.notEqual(running.get(p.id).child.pid,pid);assert.equal((await core.inspect(p.base)).context,4096);const installed=JSON.parse(fs.readFileSync(config));assert.equal(installed.reasoning_budget_tokens,1024);assert.equal(installed.custom,'keep');assert.equal(checks,2);assert.equal(restarting.size,0);
  const bad=await runtime.previewNative({base:p.base,model:'fixture-model',native:{startup:{'--max-context':99999}},assertCurrent:async()=>{}});await assert.rejects(runtime.transactions.apply(bad.token),/Previous configuration restored and verified/);assert.equal((await core.inspect(p.base)).context,4096);assert.deepEqual(JSON.parse(fs.readFileSync(config)),installed);
- assert.ok(!JSON.stringify(store.logs().filter(e=>e.action==='settings.commit-ready')).includes('1024'));
+ // Check the setting fields: transaction UUIDs, timestamps and process IDs can
+ // coincidentally contain the digits 1024 without exposing a private value.
+ const committed=store.logs().filter(e=>e.action==='settings.commit-ready');
+ assert.equal(committed.length,1);
+ const budget=committed[0].detail.verification.settings.find(s=>s.id==='native.startup.reasoning_budget_tokens');
+ assert.ok(budget,'Native setting verification is retained');
+ assert.equal(budget.requested,'[private native value]');
+ assert.equal(budget.observed,null);
 });
 test('a declared launch adapter restarts an owned generic server using an exact staged argument array',{skip:process.platform!=='win32'},async t=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'inferint-generic-process-')),probe=net.createServer();await new Promise(r=>probe.listen(0,'127.0.0.1',r));const port=probe.address().port;await new Promise(r=>probe.close(r));

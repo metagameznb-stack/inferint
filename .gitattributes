@@ -10,3 +10,5 @@
 *.cs text eol=crlf
 *.pdf binary
 *.docx binary
+# Retain downloaded notice/model-card bytes so their provenance hashes stay valid.
+resources/alpha/THIRD_PARTY_NOTICES/** -text -whitespace

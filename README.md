@@ -5,12 +5,24 @@ It connects to an inference server, keeps your conversations and sources togethe
 routes speech and images through suitable services, and helps you review, optimize
 and recover work.
 
-**Local production release: 0.50.0. Releases 0.40.0, 0.38.0 and 0.36.0 are retained for rollback.** This
+**Local production release: 0.50.0. The four retained builds are 0.51.0 (alpha), 0.50.0, 0.40.0 and 0.38.0.** This
 repository contains source, tests and documentation. It does not include model
 weights, generated executables, installers, credentials or private conversations.
 Committing source does not update an existing installation.
 See [release status](docs/EXECUTION_STATUS.md) and
 [qualification and deployment](docs/qualification-0.50.0/DEPLOYMENT.md).
+
+The separate **0.51.0 alpha source** adds an isolated portable launcher, package
+verification and bounded onboarding/restart acceptance. It does not replace the
+installed 0.50.0 product. See [alpha preparation and remaining gates](docs/ALPHA_RELEASE.md)
+and the [alpha support matrix](docs/ALPHA_SUPPORT_MATRIX.md).
+
+**Source 0.52.0** adds an optional [sprite display](docs/SPRITE_DISPLAY.md) in the
+main chat: local sheet import/playback, display controls, harness/audio/output
+signals and a separate on-demand local generation-adapter boundary. It is off by
+default. A compatible local ComfyUI reference-image workflow is required for
+creation; the existing image-analysis service is not an image generator. This
+source change has not replaced the installed product or frozen 0.51.0 alpha ZIP.
 
 The **0.50.0 release** adds [automatic first-run server discovery and executable setup](docs/AUTOMATIC_SERVER_SETUP.md).
 It finds running servers on known, saved and OS-reported local listening ports.

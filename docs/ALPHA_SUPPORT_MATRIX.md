@@ -1,0 +1,113 @@
+# Alpha support matrix
+
+Build 0.51.0. Windows 11 x64 pilot. Support is conditional on the installed server/model version and explicit ownership.
+
+| Server | Pilot tier | Discovery | Stage | Request apply | Owned restart | Native controls | Deployment provider |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| halogen | experimental | native passive fingerprint | yes | mapped keys | conditional | request controls; no inferred native lifecycle authority | no |
+| koboldcpp | experimental | native passive fingerprint | yes | mapped keys | conditional | request controls; no inferred native lifecycle authority | no |
+| llama.cpp | primary pilot | native passive fingerprint | yes | mapped keys | conditional | mapped subset; version/model checks apply | provider-specific |
+| lmdeploy | declared launch | explicit adapter selection | yes | mapped keys | conditional | request controls; no inferred native lifecycle authority | no |
+| lmstudio | primary pilot | native passive fingerprint | yes | mapped keys | conditional | mapped subset; version/model checks apply | provider-specific |
+| mlx-lm | declared launch | explicit adapter selection | yes | mapped keys | conditional | request controls; no inferred native lifecycle authority | no |
+| ollama | primary pilot | native passive fingerprint | yes | mapped keys | conditional | mapped subset; version/model checks apply | provider-specific |
+| sglang | experimental | native passive fingerprint | yes | mapped keys | conditional | request controls; no inferred native lifecycle authority | no |
+| strata | experimental | native passive fingerprint | yes | mapped keys | conditional | mapped subset; version/model checks apply | provider-specific |
+| tabbyapi | experimental | native passive fingerprint | yes | mapped keys | conditional | request controls; no inferred native lifecycle authority | no |
+| tgi | experimental | native passive fingerprint | yes | mapped keys | conditional | request controls; no inferred native lifecycle authority | no |
+| vllm | experimental | native passive fingerprint | yes | mapped keys | conditional | request controls; no inferred native lifecycle authority | no |
+| OpenAI / Anthropic compatible | generic | protocol/model evidence | yes | mapped keys | conditional | no inferred native ownership; explicit owned launch required | no |
+
+## App features
+
+| Feature | Included scope | Qualification and limits |
+| --- | --- | --- |
+| Automatic local discovery / executable setup | Known/saved/listening local endpoints; reviewed owned launch; user-selected executable and compatible model | Packaged alpha onboarding recipe; native picker/confirmation selections simulated |
+| Chat / universal composer | Streaming, cancellation, Auto/Chat/Coding; supported file, image, audio and document inputs | Existing source/packaged fixtures; native model modality and content fidelity vary |
+| Large PDF / Office import | Bounded extraction, page/text/time/resource budgets and partial coverage; PDF admission ceiling 2 GiB | A ceiling is not qualification of every document at that size; Office macros do not run |
+| Speech / vision / motion | Bundled local defaults, explicit sources and resident/custom routes; bounded CPU/GPU admission | 0.50 packaged native checks on this NVIDIA host; alpha device/driver tests on other PCs pending |
+| Memory / master prompt | Scoped notes, keyword/vector retrieval, editable versioned standing instructions | Local embedding resources included; retrieval quality is workload-dependent |
+| Coding / tool actions | Approved workspace, fixed command recipes, verification and review | Account privileges and isolation policy matter; not unrestricted automatic execution |
+| Web assistance | No required paid search API; blocked-page handoff and scoped helper/manual resume | User may need login/CAPTCHA; sessions and site access can expire |
+| Optimization | Resource assessment, staged settings and admitted measured trials | A trial is specific to server/model/hardware/workload; no universal best-settings claim |
+| Recovery / snapshots | Portable saved conversation/task state; rebuilt context; uncertain actions require reconciliation | Native KV reuse only under qualified llama.cpp conditions; no arbitrary mid-stream restoration |
+| Backup / configured deployment | Reviewed private GitHub setup snapshots and provider-specific full offline export | External assets, ownership, credentials and destination hardware require explicit handling |
+| Startup / notifications | Existing optional Windows user-session supervision; isolated alpha does not register production notification shortcut | No reboot or boot-service qualification of this alpha; no automatic startup enablement |
+
+## What these labels mean
+
+- **staging**: review/save a proposal; no application implied
+- **requestApply**: compiler exists; host guards and supported native keys still apply
+- **ownedRestart**: only a verified Inferint-owned process, mapped launch and reviewed restart
+- **deploymentProvider**: provider code exists; destination acceptance and closure still apply
+
+## Experimental
+
+- MTP/speculative decoding: model weights, native implementation and runtime effect require separate proof
+- YaRN/context extension: declared ceiling is not quality or memory qualification
+- Native KV restore: qualified llama.cpp conditions only
+- Linux/macOS and AMD/Intel acceleration: not qualified by this Windows/NVIDIA pilot
+- Native server installation/deployment is provider-specific
+- Windows toast activation is not registered by the isolated alpha launcher
+
+## Outside this alpha
+
+- Messaging channel catalog entries do not ship Telegram/Slack/Discord integration
+- No automatic driver, server or chat-model download
+- No blanket verification of all 53 setting categories
+
+## Model/settings inventory
+
+- Native model context limit (`context.native_max`): passive evidence; unknown when not reported
+- Advertised model context ceiling (`context.model_max`): passive evidence; unknown when not reported
+- Advertised input-token ceiling (`context.input_max`): passive evidence; unknown when not reported
+- Active context per request/slot (`context.active`): passive evidence; unknown when not reported
+- Configured context size (`context.size`): passive evidence; unknown when not reported
+- Advertised output-token ceiling (`generation.output_max`): passive evidence; unknown when not reported
+- Reply-token budget (`generation.max_tokens`): passive evidence; unknown when not reported
+- Minimum output tokens (`generation.min_tokens`): passive evidence; unknown when not reported
+- Thinking/reasoning effort (`reasoning.effort`): passive evidence; unknown when not reported
+- Thinking mode (`reasoning.enabled`): passive evidence; unknown when not reported
+- Thinking-token budget (`reasoning.budget`): passive evidence; unknown when not reported
+- Reasoning output format (`reasoning.format`): passive evidence; unknown when not reported
+- Include reasoning output (`reasoning.include`): passive evidence; unknown when not reported
+- Temperature (`sampling.temperature`): passive evidence; unknown when not reported
+- Top-p (`sampling.top_p`): passive evidence; unknown when not reported
+- Top-k (`sampling.top_k`): passive evidence; unknown when not reported
+- Min-p (`sampling.min_p`): passive evidence; unknown when not reported
+- Typical-p (`sampling.typical_p`): passive evidence; unknown when not reported
+- Top-a (`sampling.top_a`): passive evidence; unknown when not reported
+- Tail-free sampling (`sampling.tfs_z`): passive evidence; unknown when not reported
+- Repetition penalty (`sampling.repeat_penalty`): passive evidence; unknown when not reported
+- Repetition window (`sampling.repeat_window`): passive evidence; unknown when not reported
+- Presence penalty (`sampling.presence_penalty`): passive evidence; unknown when not reported
+- Frequency penalty (`sampling.frequency_penalty`): passive evidence; unknown when not reported
+- Random seed (`sampling.seed`): passive evidence; unknown when not reported
+- Stop sequences (`sampling.stop`): passive evidence; unknown when not reported
+- Token biases (`sampling.logit_bias`): passive evidence; unknown when not reported
+- Mirostat sampling (`sampling.mirostat`): passive evidence; unknown when not reported
+- DRY repetition sampling (`sampling.dry`): passive evidence; unknown when not reported
+- XTC sampling (`sampling.xtc`): passive evidence; unknown when not reported
+- Multi-token prediction (MTP) (`speculation.mtp`): passive evidence; unknown when not reported
+- Speculative decoding (`speculation.enabled`): passive evidence; unknown when not reported
+- Speculation method (`speculation.method`): passive evidence; unknown when not reported
+- Draft model (`speculation.draft_model`): passive evidence; unknown when not reported
+- Draft-token count (`speculation.draft_tokens`): passive evidence; unknown when not reported
+- Draft acceptance thresholds (`speculation.acceptance`): passive evidence; unknown when not reported
+- KV-cache precision (`cache.quantization`): passive evidence; unknown when not reported
+- KV key precision (`cache.key_precision`): passive evidence; unknown when not reported
+- KV value precision (`cache.value_precision`): passive evidence; unknown when not reported
+- Prefix/prompt caching (`cache.prefix`): passive evidence; unknown when not reported
+- KV offload (`cache.offload`): passive evidence; unknown when not reported
+- Flash attention (`compute.flash_attention`): passive evidence; unknown when not reported
+- GPU/CPU layer placement (`compute.gpu_layers`): passive evidence; unknown when not reported
+- Device selection (`compute.devices`): passive evidence; unknown when not reported
+- GPU memory fraction (`compute.memory_fraction`): passive evidence; unknown when not reported
+- Concurrent requests/slots (`compute.parallel`): passive evidence; unknown when not reported
+- CPU generation threads (`compute.threads`): passive evidence; unknown when not reported
+- CPU prefill threads (`compute.prefill_threads`): passive evidence; unknown when not reported
+- Batch size (`compute.batch`): passive evidence; unknown when not reported
+- Micro-batch size (`compute.microbatch`): passive evidence; unknown when not reported
+- RoPE/context-extension method (`context.rope_scaling`): passive evidence; unknown when not reported
+- Context-extension factor (`context.rope_factor`): passive evidence; unknown when not reported
+- YaRN original context (`context.yarn_original`): passive evidence; unknown when not reported

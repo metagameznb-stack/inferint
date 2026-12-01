@@ -21,6 +21,7 @@ const {
 require('./native/protocols.cjs').registerAppSchemes(protocol);
 const fs = require('node:fs');
 const path = require('node:path');
+const alphaMode = require('./alpha-mode.cjs').configuration();
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
 const { spawn, execFile } = require('node:child_process');
@@ -59,7 +60,7 @@ const {
 } = require('./web/continuation.cjs');
 let webContinuation;
 const { RecoveryService } = require('./execution/recovery-service.cjs');
-let recoveryService, lifecycleDesktop;
+let recoveryService, lifecycleDesktop, spriteDesktop;
 // 2. Refresh authoritative tool outcomes before accepting a new conversation action.
 async function ensureRecovery(chatId) {
   if (capabilityControls?.snapshot.available)
@@ -2231,6 +2232,7 @@ async function main() {
   if (
     process.platform === 'win32' &&
     app.isPackaged &&
+    alphaMode.registerNotificationShortcut &&
     (!process.argv.includes('--inferint-self-test') ||
       process.argv.includes('--notification-delivery-self-test'))
   ) {
@@ -2377,6 +2379,10 @@ async function main() {
         .call('memoryEmbeddingPauseBackground', {})
         .catch(() => {});
     },
+  });
+  spriteDesktop = require('./sprite/desktop.cjs').registerSpriteDesktop({
+    root:store.root, handle, window:()=>win, dialog, push,
+    nativeImage:require('electron').nativeImage,
   });
   speechDesktop = require('./speech/desktop.cjs').registerSpeechDesktop({
     handle,
@@ -4889,6 +4895,17 @@ async function main() {
       !!optimizer?.active,
   });
   if (process.argv.includes('--inferint-self-test')) {
+    if (process.argv.includes('--sprite-self-test')) {
+      try { await require('./testing/sprite.cjs').run({app,win,store,dialog,sprite:spriteDesktop,renderErrors}); }
+      catch(e){ console.error(e); app.exit(1); return; }
+      app.quit(); return;
+    }
+    if (process.argv.includes('--alpha-onboarding-self-test')) {
+      try {
+        await require('./testing/alpha-onboarding.cjs').run({app,win,store,dialog,renderErrors});
+      } catch (e) { console.error(e); app.exit(1); return; }
+      app.quit(); return;
+    }
     if (process.argv.includes('--deployment-export-verify')) {
       try {
         await require('./testing/deployment-export.cjs').run({
@@ -5210,6 +5227,7 @@ app.on('before-quit', (event) => {
   lifecycleDesktop?.close();
   webContinuation?.close();
   voiceDesktop?.stop().catch(() => {});
+  spriteDesktop?.close();
   clearInterval(environmentTimer);
   deploymentDesktop?.close();
   for (const c of controllers.values()) c.abort();
