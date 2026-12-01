@@ -9,9 +9,11 @@ included in 0.50.0. See [installed qualification and limits](qualification-0.50.
 
 ## 1. What support labels mean
 
-**Unshipped 0.52.0 source:** an optional [sprite display](SPRITE_DISPLAY.md) adds
+**Unshipped 0.53.0 source:** an optional [sprite display](SPRITE_DISPLAY.md) adds
 saved-frame chat ambience and separate on-demand local generation adapters.
-Real-model avatar quality remains distinct from tested playback and API transport.
+A ready [small local workflow](TINY_SPRITE_WORKFLOW.md) uses BK-SDM-Tiny and an
+offline rig; actual one/two-reference requests passed on a simple test character.
+Arbitrary-reference quality remains unqualified and can need guide adjustments.
 Installed 0.50.0 and the frozen 0.51.0 alpha package do not include this source increment.
 
 | Label | What it proves |

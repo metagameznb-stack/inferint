@@ -1,11 +1,12 @@
-# Optional sprite display — source 0.52.0
+# Optional sprite display — source 0.53.0
 
 The **Avatar** button in the main chat opens an optional local display. It is off
 by default. A saved sprite atlas supplies every animation frame. Chatting and
 playback never call an image model. Disabling it releases the decoded sheet and
 stops the frame timer; other chat and tool behavior remains the same.
 
-This feature is implemented in source 0.52.0. Installed production remains 0.50.0.
+The display was added in source 0.52.0; source 0.53.0 adds a ready local creation
+workflow. Installed production remains 0.50.0.
 The earlier 0.51.0 alpha ZIP is a separate frozen artifact and does not contain it.
 
 For a developer source preview, use a separate data home from the repository root:
@@ -40,6 +41,12 @@ animation frames. Switching conversations does not change their text or settings
 
 ## Create an avatar locally
 
+For a ready workflow, follow [Small local sprite workflow](TINY_SPRITE_WORKFLOW.md).
+It uses pinned BK-SDM-Tiny weights to stylize one reference anchor and an offline
+rig to create the six animation states. Setup/start/stop scripts keep its ComfyUI
+instance separate. One- and two-reference real-model requests were qualified;
+the guide explains face guides, background limits and the remaining quality scope.
+
 The repository had local image **analysis**, but no active image-generation
 provider. This feature adds a separate generation adapter boundary, initially for
 an already installed/running local **ComfyUI** instance. It does not claim the vision
@@ -52,8 +59,9 @@ that workflow's reference count, and optionally enter style hints. The result is
 validated, stored and selected; visibility still follows your explicit display switch.
 
 A compatible reference-conditioned workflow, its model weights and any supported
-local nodes must already exist. Inferint does not install/start ComfyUI, download
-models or silently substitute a text-only workflow. Only literal loopback servers
+local nodes must exist before creation. The Avatar controls do not install/start
+ComfyUI or download models; the ready workflow has separate explicit setup scripts.
+Only literal loopback servers
 are accepted. Unsupported/API/cloud workflow nodes are rejected. Reference images
 are copied to ComfyUI's local `input/inferint-sprites` folder as part of your request;
 ComfyUI retains its own inputs/outputs under its normal storage policy.
@@ -70,7 +78,7 @@ a global interrupt. An already-running external job may still finish. Interrupte
 creation is reported after restart and is never automatically resubmitted. Check
 the local server queue before retrying an unknown submission outcome.
 
-The prompt requests fixed identity, limited-palette 16-bit-style pixels, transparent
+The direct-atlas prompt requests fixed identity, limited-palette 16-bit-style pixels, transparent
 cells and the state layout below. Identity and temporal consistency depend on the
 reference-conditioned model/workflow. Review the result visually; correct dimensions
 and a passing API fixture do not establish artistic quality or character fidelity.
@@ -148,7 +156,7 @@ Display code never imports a generator. Adding another local adapter does not ch
 the player, atlas contract or input controls. A provider must enforce local-only
 operation, admission, request bounds, cancellation/ownership and output validation.
 
-The initial ComfyUI profile uses schema `inferint.sprite-generator/1`, adapter
+The initial direct-atlas ComfyUI profile uses schema `inferint.sprite-generator/1`, adapter
 `comfyui`, a loopback `endpoint`, the API-format `workflow` node map,
 `referenceNodes` (1–4 LoadImage node IDs), `promptNode` (CLIPTextEncode), `sizeNode`
 (numeric width/height), one `outputNode` (SaveImage), and
@@ -158,6 +166,12 @@ It is not an arbitrary front-end workflow JSON import: bindings and a conservati
 memory budget are part of the configured profile. Supported local node classes
 are declared in the adapter. An engineer must qualify a real identity-preserving
 workflow before distributing its profile to other users.
+
+Profiles may explicitly use `strategy: "anchor-rig"` for the supplied
+`InferintTinySpriteSheet` node. That strategy binds prompt and dimensions to the
+authored node and requires every reference image/mask to feed it directly. The
+ready profiles and their measured acceptance are documented in the small-workflow
+guide above. Omitting `strategy` preserves the earlier `direct-atlas` behavior.
 
 Transport follows ComfyUI's documented upload, prompt, history, view and queue
 routes. See the [official server API routes](https://docs.comfy.org/development/comfyui-server/comms_routes).

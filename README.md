@@ -17,11 +17,13 @@ verification and bounded onboarding/restart acceptance. It does not replace the
 installed 0.50.0 product. See [alpha preparation and remaining gates](docs/ALPHA_RELEASE.md)
 and the [alpha support matrix](docs/ALPHA_SUPPORT_MATRIX.md).
 
-**Source 0.52.0** adds an optional [sprite display](docs/SPRITE_DISPLAY.md) in the
+**Source 0.53.0** includes an optional [sprite display](docs/SPRITE_DISPLAY.md) in the
 main chat: local sheet import/playback, display controls, harness/audio/output
 signals and a separate on-demand local generation-adapter boundary. It is off by
-default. A compatible local ComfyUI reference-image workflow is required for
-creation; the existing image-analysis service is not an image generator. This
+default. A ready [small local creation workflow](docs/TINY_SPRITE_WORKFLOW.md)
+uses pinned BK-SDM-Tiny weights and an offline animation rig through ComfyUI.
+It supports one to four references by selecting one anchor, with six simple
+animation states. The existing image-analysis service is not an image generator. This
 source change has not replaced the installed product or frozen 0.51.0 alpha ZIP.
 
 The **0.50.0 release** adds [automatic first-run server discovery and executable setup](docs/AUTOMATIC_SERVER_SETUP.md).

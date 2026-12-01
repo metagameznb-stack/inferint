@@ -117,6 +117,8 @@ function target() {
 }
 const GENERATION_PROMPT =
   "Create one transparent PNG sprite atlas, exactly 1024 by 512 pixels: 8 columns by 4 rows of 128-pixel square cells, no borders, labels or gutters. Consistent 16-bit pixel-art character, limited palette, same identity, proportions, clothing, lighting and baseline from the supplied reference images in every cell. Read frames left to right then top to bottom. Frames 0-7 idle breathing; 8-13 talking mouth cycle; 14-17 blink; 18-23 thinking/working; 24-27 success; 28-31 error/warning. Small coherent movement within each cell; leave transparent margins. No text. Reference conditioning must preserve the character; do not replace the references with a text-only character description.";
+const ANCHOR_PROMPT =
+  "16-bit pixel art portrait sprite, frontal upper body, centered character, preserve the reference appearance and clothing, limited palette, clean silhouette, plain background, crisp pixel edges";
 module.exports = {
   manifest,
   leaf,
@@ -125,4 +127,5 @@ module.exports = {
   ALIASES,
   LIMITS,
   GENERATION_PROMPT,
+  ANCHOR_PROMPT,
 };

@@ -1,3 +1,21 @@
+# Small local sprite workflow: unshipped 0.53.0 source
+
+2026-12-01: the optional sprite display now has a real local generation recipe:
+pinned BK-SDM-Tiny, one reference-conditioned anchor, and an offline six-state
+animation rig. Explicit setup and owned start/stop scripts use a separate local
+ComfyUI base on port 8190. Four profiles support one to four references by
+selecting one anchor. The model's supplied safety checker remains enabled.
+
+Full source regression passed 1,125 tests; three Python rig checks passed.
+Actual one/two-reference service requests and native PNG import passed on a
+simple authored robot. Three/four-reference live quality, CPU execution and
+arbitrary photographs are unqualified. The test generator was stopped, production
+data stayed unchanged and installed production remains 0.50.0. No new installer
+was built. See [workflow setup](TINY_SPRITE_WORKFLOW.md) and
+[bounded acceptance](qualification-0.53.0/TINY_WORKFLOW_ACCEPTANCE.md).
+
+---
+
 # Installed local update: 0.50.0
 
 2026-11-30: normal launchers and the Inferint-owned notification shortcut now

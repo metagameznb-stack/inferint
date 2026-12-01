@@ -5,7 +5,7 @@ const { test } = require("node:test"),
 const C = require("../src/sprite/generators/comfyui.cjs"),
   M = require("../src/sprite/manifest.cjs"),
   kit = require("./fixtures/sprite-kit.cjs");
-async function server(t, { pending = false } = {}) {
+async function server(t, { pending = false, outputNode = "9" } = {}) {
   const calls = [],
     posted = [];
   const app = http.createServer(async (req, res) => {
@@ -37,7 +37,7 @@ async function server(t, { pending = false } = {}) {
                 "owned-job": {
                   status: { completed: true, status_str: "success" },
                   outputs: {
-                    9: {
+                    [outputNode]: {
                       images: [
                         {
                           filename: "sheet.png",

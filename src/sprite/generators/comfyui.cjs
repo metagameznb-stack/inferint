@@ -38,6 +38,7 @@ const LOCAL_NODES = new Set([
   "IPAdapterModelLoader",
   "IPAdapterUnifiedLoader",
   "SaveImage",
+  "InferintTinySpriteSheet",
 ]);
 function endpoint(raw) {
   const u = new URL(raw);
@@ -71,6 +72,7 @@ function validate(p) {
           "sizeNode",
           "outputNode",
           "budget",
+          "strategy",
         ].includes(k),
     )
   )
@@ -101,6 +103,22 @@ function validate(p) {
     }
   }
   const refs = p.referenceNodes;
+  const strategy = p.strategy || "direct-atlas";
+  if (!["direct-atlas", "anchor-rig"].includes(strategy))
+    throw Error("Unknown sprite-generation strategy");
+  const tinyNodes = ids.filter(
+    (id) => w[id].class_type === "InferintTinySpriteSheet",
+  );
+  if (
+    (strategy === "anchor-rig" &&
+      (tinyNodes.length !== 1 ||
+        p.promptNode !== tinyNodes[0] ||
+        p.sizeNode !== tinyNodes[0])) ||
+    (strategy === "direct-atlas" && tinyNodes.length)
+  )
+    throw Error(
+      "The tiny anchor rig requires its dedicated strategy and bindings",
+    );
   if (
     !Array.isArray(refs) ||
     !refs.length ||
@@ -110,7 +128,10 @@ function validate(p) {
   )
     throw Error("Bind 1-4 LoadImage nodes for reference conditioning");
   if (
-    w[p.promptNode]?.class_type !== "CLIPTextEncode" ||
+    w[p.promptNode]?.class_type !==
+      (strategy === "anchor-rig"
+        ? "InferintTinySpriteSheet"
+        : "CLIPTextEncode") ||
     typeof w[p.promptNode]?.inputs.text !== "string" ||
     w[p.outputNode]?.class_type !== "SaveImage" ||
     ids.filter((id) => w[id].class_type === "SaveImage").length !== 1 ||
@@ -148,6 +169,51 @@ function validate(p) {
       "Reference, prompt and canvas nodes must actually feed the selected output",
     );
   const b = p.budget;
+  if (strategy === "anchor-rig") {
+    const node = w[p.promptNode];
+    if (
+      ids.length !== refs.length + 2 ||
+      ids.some(
+        (id) =>
+          !refs.includes(id) && id !== p.promptNode && id !== p.outputNode,
+      ) ||
+      JSON.stringify(w[p.outputNode].inputs.images) !==
+        JSON.stringify([p.promptNode, 0])
+    )
+      throw Error(
+        "Tiny sprite profiles contain only explicit references, the anchor rig and its output",
+      );
+    refs.forEach((id, i) => {
+      const imageKey = i === 0 ? "reference" : "reference" + (i + 1),
+        maskKey = i === 0 ? "reference_mask" : "mask" + (i + 1);
+      if (
+        JSON.stringify(node.inputs[imageKey]) !== JSON.stringify([id, 0]) ||
+        JSON.stringify(node.inputs[maskKey]) !== JSON.stringify([id, 1])
+      )
+        throw Error(
+          "Every tiny sprite reference and mask must bind its explicit uploaded image",
+        );
+    });
+    for (let i = refs.length + 1; i <= 4; i++)
+      if (
+        Object.hasOwn(node.inputs, "reference" + i) ||
+        Object.hasOwn(node.inputs, "mask" + i)
+      )
+        throw Error("Undeclared extra reference");
+    if (
+      !b ||
+      b.ramMiB < (b.compute === "gpu" ? 6144 : 10240) ||
+      (b.compute === "gpu" && b.vramMiB < 4096)
+    )
+      throw Error(
+        "Tiny sprite memory budgets must retain the qualified headroom",
+      );
+  }
+  if (
+    strategy === "anchor-rig" &&
+    w[p.promptNode].inputs.compute !== b?.compute
+  )
+    throw Error("Tiny workflow compute must match its declared budget");
   if (
     !b ||
     Object.keys(b).some((k) => !["ramMiB", "vramMiB", "compute"].includes(k)) ||
@@ -174,6 +240,7 @@ function validate(p) {
     sizeNode: p.sizeNode,
     outputNode: p.outputNode,
     budget: { ...b },
+    strategy,
   };
 }
 async function body(response, max) {
@@ -281,7 +348,15 @@ function create({
           "inferint-sprites/" + filename;
       }
       workflow[p.promptNode].inputs.text =
-        prompt + (style ? "\nAdditional style hints: " + style : "");
+        (p.strategy === "anchor-rig"
+          ? require("../manifest.cjs").ANCHOR_PROMPT
+          : prompt) +
+        (style
+          ? "\nAdditional style hints: " +
+            (p.strategy === "anchor-rig"
+              ? style.split(/\s+/).slice(0, 24).join(" ")
+              : style)
+          : "");
       workflow[p.sizeNode].inputs.width = 1024;
       workflow[p.sizeNode].inputs.height = 512;
       workflow[p.outputNode].inputs.filename_prefix =
@@ -380,6 +455,9 @@ function create({
       p.referenceNodes.length +
       "\nWorkflow nodes: " +
       Object.keys(p.workflow).length +
+      (p.strategy === "anchor-rig"
+        ? "\nStrategy: one model anchor and offline animation rig"
+        : "\nStrategy: direct atlas generation") +
       "\nDeclared RAM/VRAM budget: " +
       p.budget.ramMiB +
       " / " +

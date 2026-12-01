@@ -1,0 +1,71 @@
+{
+  "schema": "inferint.sprite-generator/1",
+  "adapter": "comfyui",
+  "strategy": "anchor-rig",
+  "endpoint": "http://127.0.0.1:8190",
+  "workflow": {
+    "1": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "choose-reference.png"
+      }
+    },
+    "2": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "choose-reference.png"
+      }
+    },
+    "3": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "choose-reference.png"
+      }
+    },
+    "4": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "choose-reference.png"
+      }
+    },
+    "10": {
+      "class_type": "InferintTinySpriteSheet",
+      "inputs": {
+        "reference": ["1", 0],
+        "reference_mask": ["1", 1],
+        "text": "16-bit pixel art portrait sprite, frontal upper body, centered character, preserve the reference appearance and clothing, limited palette, clean silhouette, plain background, crisp pixel edges",
+        "width": 1024,
+        "height": 512,
+        "seed": 271828,
+        "steps": 24,
+        "strength": 0.38,
+        "compute": "gpu",
+        "eyes_y": 0.36,
+        "mouth_y": 0.61,
+        "eye_spacing": 0.18,
+        "reference2": ["2", 0],
+        "mask2": ["2", 1],
+        "reference3": ["3", 0],
+        "mask3": ["3", 1],
+        "reference4": ["4", 0],
+        "mask4": ["4", 1]
+      }
+    },
+    "20": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "images": ["10", 0],
+        "filename_prefix": "inferint-sprites"
+      }
+    }
+  },
+  "referenceNodes": ["1", "2", "3", "4"],
+  "promptNode": "10",
+  "sizeNode": "10",
+  "outputNode": "20",
+  "budget": {
+    "compute": "gpu",
+    "ramMiB": 6144,
+    "vramMiB": 4096
+  }
+}
