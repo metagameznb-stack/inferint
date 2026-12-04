@@ -158,6 +158,10 @@ function normalize(input, p, config) {
       http,
     };
   });
+  const serverRecipes = new Set(checks.filter((c) => c.method === "http").map((c) => c.command));
+  if (checks.some((c) => c.method === "command" && serverRecipes.has(c.command)) ||
+      (config.verifications || []).some((v) => serverRecipes.has(v.command)))
+    throw Error("HTTP smoke launch recipes cannot also be ordinary verification commands. Bind acceptance criteria to focused check recipes instead.");
   for (const r of p.spec.requirements) {
     if (
       r.method === "manual" &&

@@ -38,7 +38,8 @@ async function run({
   let server,
     chatId,
     id,
-    modelCalls = 0;
+    modelCalls = 0,
+    planningCalls = 0;
   const oldMessage = dialog.showMessageBox,
     js = (s) => win.webContents.executeJavaScript(s, true),
     call = (n, p) =>
@@ -124,7 +125,10 @@ async function run({
       const body = JSON.parse(Buffer.concat(chunks));
       let delta;
       if (!body.tools) {
-        delta = { content: JSON.stringify(definition) };
+        planningCalls++;
+        const candidate = structuredClone(definition);
+        if (planningCalls === 1) candidate.milestones[0].tasks[0].requirementIds = ["R999"];
+        delta = { content: JSON.stringify(candidate) };
       } else {
         const step = store.state.chats.find((c) => c.id === chatId).taskRecord
           .projectStep;
@@ -253,6 +257,8 @@ async function run({
         "milestone proposal",
       );
       assert.equal(coordinator.view(id).planReady, false);
+      assert.equal(planningCalls, 2);
+      result.repairedMilestoneProposal = true;
       await click("Accept milestone plan");
       await wait(
         () => coordinator.view(id).planReady,

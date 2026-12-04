@@ -134,7 +134,7 @@ async function run({ app, win, store, projects, attachments, renderErrors }) {
         const body = JSON.parse(Buffer.concat(chunks));
         requests++;
         noTools = noTools && !body.tools;
-        const data = JSON.parse(body.messages.at(-1).content);
+        const data = JSON.parse(body.messages[1].content);
         const answer = data.currentSpec.questions?.[0]?.id;
         const response = answer
           ? {
@@ -155,7 +155,7 @@ async function run({ app, win, store, projects, attachments, renderErrors }) {
         return res.end(
           "data: " +
             JSON.stringify({
-              choices: [{ delta: { content: JSON.stringify(response) } }],
+              choices: [{ delta: { content: requests === 1 ? "{malformed proposal" : JSON.stringify(requests === 2 ? { ...response, spec: { ...response.spec, questions: [{ ...proposal.spec.questions[0], id: "Q999" }] } } : response) } }],
             }) +
             "\n\ndata: [DONE]\n\n",
         );
@@ -252,6 +252,8 @@ async function run({ app, win, store, projects, attachments, renderErrors }) {
       "tool-free model proposal",
     );
     assert.ok(requests > 0);
+    assert.equal(projects.view(id).proposal.recovery.attempts, 3);
+    await wait(() => js('document.querySelector(".project-plan").textContent.includes("corrected a validation error after 3 attempts")'), "repaired proposal review notice");
     assert.equal(noTools, true);
     assert.equal(projects.view(id).status, "draft");
     assert.equal(projects.view(id).proposal.spec.questions[0].answer, "");

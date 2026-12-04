@@ -266,32 +266,28 @@ class ProjectSpecs {
     this.jobs.set(projectId, controller);
     this.changed();
     try {
-      const result = await complete(this.view(projectId), controller.signal);
-      controller.signal.throwIfAborted();
-      p = this.get(projectId);
-      if (p.revision !== revision)
-        throw Error(
-          "Project changed during brainstorming; response was not applied",
-        );
-      const candidate = S.normalize(result.spec, p.spec, {
-        model: true,
-        floors: this.floors(p),
+      const snapshot = this.view(projectId);
+      const repaired = await require("./proposal-recovery.cjs").recover({
+        signal: controller.signal,
+        guard: () => {
+          if (this.get(projectId).revision !== revision)
+            throw Error("Project changed during brainstorming; response was not applied");
+        },
+        request: (feedback) => complete(snapshot, controller.signal, feedback),
+        validate: (result) => {
+          const candidate = S.normalize(result.spec, p.spec, { model: true, floors: this.floors(p) });
+          const interpretations = S.interpretations(candidate, p.spec, result.decisions, text);
+          return { summary: S.str(result.summary || "Draft proposal", 4000, "proposal summary"), candidate, interpretations };
+        },
       });
-      const interpretations = S.interpretations(
-        candidate,
-        p.spec,
-        result.decisions,
-        text,
-      );
+      p = this.get(projectId);
+      const { summary, candidate, interpretations } = repaired.value;
       p.proposal = {
-        summary: S.str(
-          result.summary || "Draft proposal",
-          4000,
-          "proposal summary",
-        ),
+        summary,
         spec: candidate,
         interpretations,
         basedOn: p.specRevision,
+        recovery: repaired.recovery,
       };
       p.discussion.push({
         role: "assistant",
@@ -299,12 +295,15 @@ class ProjectSpecs {
         at: new Date().toISOString(),
       });
       delete p.lastPlanningError;
+      delete p.lastPlanningRecovery;
       p.revision++;
       this.write(p);
       return this.view(projectId);
     } catch (e) {
       p = this.get(projectId);
       p.lastPlanningError = String(e.message).slice(0, 1000);
+      if (e.recovery) p.lastPlanningRecovery = e.recovery;
+      else delete p.lastPlanningRecovery;
       p.revision++;
       this.write(p);
       throw e;

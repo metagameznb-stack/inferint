@@ -6,7 +6,7 @@ function messages(project) {
       role: "system",
       content:
         SYSTEM +
-        ` Build the specification from ordinary language or a supplied existing specification; do not ask the user to fill a form. Preserve supplied scope and ask only genuine gaps. You may additionally return decisions:[{kind:"answer"|"assumption",id,quote}]. These are suggested interpretations for the user to review, not approvals: reference only an existing unchanged question/assumption ID and quote exact words from the latest user reply. For an answer the quoted text becomes the recorded answer; for an assumption propose confirmation only when the reply explicitly agrees. Never quote your own output. Omit decisions when none apply.`,
+        ` Build the specification from ordinary language or a supplied existing specification; do not ask the user to fill a form. Preserve supplied scope and ask only genuine gaps. The only permitted top-level fields are summary, spec and optional decisions. Questions belong inside spec.questions. existingIds lists every ID you may reuse; gaps are suggestions, not existing entries. New entries MUST omit id entirely (example: {"text":"Which format?","blocking":true,"suggested":"","answer":""}); the host assigns IDs. You may additionally return decisions:[{kind:"answer"|"assumption",id,quote}]. These are suggested interpretations for the user to review, not approvals: reference only an existing unchanged question/assumption ID and quote exact words from the latest user reply. For an answer the quoted text becomes the recorded answer; for an assumption propose confirmation only when the reply explicitly agrees. Never quote your own output. Omit decisions when none apply.`,
     },
     {
       role: "user",
@@ -16,6 +16,7 @@ function messages(project) {
           attachments: i.attachments,
         })),
         currentSpec: project.spec,
+        existingIds: Object.fromEntries(["requirements", "questions", "assumptions"].map(list => [list, (project.spec[list] || []).map(row => row.id)])),
         discussion: project.discussion.slice(-8),
         gaps: project.readiness.questions,
       }),
@@ -23,25 +24,8 @@ function messages(project) {
   ];
 }
 function parse(result) {
-  if (result.tool_calls?.length || result.finish_reason === "length")
-    throw Error(
-      "Planning response was incomplete or attempted an unavailable action",
-    );
-  let text = result.content;
-  if (typeof text !== "string" || text.length > 128000)
-    throw Error("Invalid planning response");
-  text = text
-    .trim()
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/, "");
-  let value;
-  try {
-    value = JSON.parse(text);
-  } catch {
-    throw Error(
-      "The model did not return a valid specification proposal; your input is saved. Try again or edit the draft manually.",
-    );
-  }
+  const { json, invalid } = require("./proposal-recovery.cjs");
+  const value = json(result);
   if (
     !value ||
     Object.keys(value).some(
@@ -49,7 +33,7 @@ function parse(result) {
     ) ||
     !value.spec
   )
-    throw Error("Invalid specification proposal");
+    throw invalid("Invalid specification proposal: return only summary, spec and optional decisions. Questions must be inside spec.questions. Unexpected top-level fields: " + (value && typeof value === "object" ? Object.keys(value).filter(k => !["summary", "spec", "decisions"].includes(k)).slice(0, 5).map(k => k.slice(0, 80)).join(", ") : "invalid object"));
   return value;
 }
 module.exports = { SYSTEM, messages, parse };

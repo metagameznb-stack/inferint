@@ -314,9 +314,7 @@ test("protected runtime uses current map tools, attaches edit impacts and record
     host: async ({ method, args, signal }) => {
       projects.assertExecution(chat.id);
       if (method === "projectChecks")
-        return args.action === "status"
-          ? checks.modelStatus(chat.id)
-          : checks.verifyTask(chat.id, signal);
+        return checks.modelAct(chat.id, args.action, signal);
       if (method === "projectCode")
         return index.act(chat.id, args.action, args.args, "model", signal);
       if (method === "resolve")

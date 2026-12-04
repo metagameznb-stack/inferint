@@ -1,0 +1,39 @@
+{
+  "schema": "inferint.coding-reliability-validation/1",
+  "date": "2026-12-02",
+  "baselineCommit": "da6a3b5",
+  "sourceHash": "f83e5f20ab8d5c20c05b2210e06e210a1309b790cd90960ae8842f1619d03754",
+  "tests": {
+    "total": 1366,
+    "passed": 1366,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "durationMs": 231173.9821,
+    "logSha256": "13ed1683312b314793849f42bd35a750ac163776d233833cfd854f59823dcb10"
+  },
+  "journeys": {
+    "planning": {
+      "passed": true,
+      "restart": true,
+      "modelFixture": true,
+      "logSha256": "5cddb442cb7762199255b137ad8d2fca2205887c0467a0a691f099c838520a40"
+    },
+    "milestones": {
+      "passed": true,
+      "restart": true,
+      "modelFixture": true,
+      "actualProtectedRuntime": true,
+      "nativeChecks": true,
+      "logSha256": "87323eea8a79cb7fd2962db92aab3cb046b42e49d5b7c266e4bf6f879070e3ce"
+    }
+  },
+  "production": {
+    "version": "0.54.1",
+    "updated": false,
+    "stateSha256": "9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30"
+  },
+  "rebooted": false,
+  "githubPush": false
+}

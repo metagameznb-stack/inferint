@@ -345,9 +345,7 @@ async function executionHost({ chatId, taskId, config, method, args, signal }) {
   ];
   if (method === 'projectChecks') {
     require('./projects/spec.cjs').exact(args,['action','args']);
-    if(args.action==='status')return projectChecks.modelStatus(chatId);
-    if(args.action==='verify')return projectChecks.verifyTask(chatId,signal);
-    throw Error('Unknown project check operation');
+    return projectChecks.modelAct(chatId,args.action,signal);
   }
   if (method === 'projectCode') return projectCode.act(chatId,args.action,args.args||{},'model',signal);
   if (method === 'resolve') {

@@ -809,9 +809,26 @@ class ProjectChecks {
         "Record current focused evidence or an explicit waiver for this requirement first",
       );
   }
+  modelAct(chatId, action, signal) {
+    if (action === "status") return this.modelStatus(chatId);
+    if (action === "command-policy") return this.commandPolicy(chatId);
+    if (action === "verify") return this.verifyTask(chatId, signal);
+    throw Error("Unknown project check operation");
+  }
+  commandPolicy(chatId) {
+    const { p } = this.project(chatId), s = this.load(p.id);
+    // Keep reservations even when evidence is stale. Only a reviewed plan change
+    // releases a recipe; stale checks must never turn a server into a CLI test.
+    return {
+      hostManagedCommands: [...new Set((s.plan?.definition.checks || [])
+        .filter((c) => c.method === "http").map((c) => c.command))],
+      instruction: "HTTP smoke launch recipes are host-managed. Use get_project_checks to inspect results and finish_task to request scoped verification; the host launches, probes and stops these servers.",
+    };
+  }
   async modelStatus(chatId) {
     const v = await this.view(chatId);
     return {
+      ...this.commandPolicy(chatId),
       required: v.required,
       error: v.error,
       pending: !!v.pending,

@@ -61,7 +61,10 @@ function normalize(
     out[list] = rows.map((row) => {
       exact(row, keys);
       let prior = row.id ? old.find((p) => p.id === row.id) : null;
-      if (row.id && !prior) throw Error("Unknown " + list + " ID");
+      if (row.id && !prior)
+        throw Error("Unknown " + list + " ID " + JSON.stringify(String(row.id).slice(0, 100)) +
+          ". Existing " + list + " IDs: " + JSON.stringify(old.map(r => r.id)) +
+          ". For a new entry omit id entirely; the host assigns it.");
       if (!prior)
         prior = old.find(
           (p) => !seen.has(p.id) && p.text && p.text === row.text,

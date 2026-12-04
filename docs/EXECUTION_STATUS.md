@@ -1,4 +1,17 @@
-# Production 0.54.1: stream completion and portable project state
+# Coding reliability source follow-up
+
+2026-12-02: bounded proposal repair and host-managed HTTP smoke command routing
+are implemented in source. The review panel identifies repaired spec drafts;
+milestone graphs use the same validator feedback loop. See
+[behavior and research](CODING_RELIABILITY.md) and
+[qualification](qualification-coding-reliability/REPORT.md).
+Final source regression: **1,366 passed**, zero failures. Both isolated app/restart
+journeys passed. Real-model planning passed; repeated persistence checks retained
+a context-limit interruption, so coding remains experimental.
+Installed production remains **0.54.1**; this increment has no production-package
+or independent-PC acceptance claim. The frozen M6 scores remain unchanged.
+
+## Production 0.54.1: stream completion and portable project state
 
 2026-12-02: the production launchers and owned notification shortcut now select
 **0.54.1**. All 139 production files remain unchanged with a verified complete

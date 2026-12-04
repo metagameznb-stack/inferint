@@ -1,0 +1,108 @@
+{
+  "schema": "inferint.coding-reliability-public-evidence/1",
+  "date": "2026-12-02",
+  "scope": "Source regression and explicitly labelled development replay; not fresh held-out benchmark evidence",
+  "runs": [
+    {
+      "label": "Initial development probe",
+      "reportSha256": "c035becd93055059b3b1d01660c789b82c07ebf9cac83d34375e4a7d1dce5fad",
+      "sourceHash": "5cd3d8211d024984d54407f50b8fc602376cca2a98b98cc2de017234f77efe14",
+      "probeSha256": "98f625ca472d1567be0bb7296d3d6e72dad96644c878aa0c5a71547a29263860",
+      "originalReportSha256": "6bc95d8911a3b5bbbc145a10e11138a2dc13201e7c8954c6c6c7541c4952bd05",
+      "model": {
+        "id": "qwen35-4b",
+        "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+      },
+      "serverSha256": "81f65c6681d66099e5d48757aa2c050ba958dc43816e584f0bb4181eb7c910d8",
+      "context": 16384,
+      "compressionEnabled": false,
+      "planning": {
+        "passed": false,
+        "attempts": 3,
+        "error": "Planning proposal failed validation after 3 attempts: Invalid specification proposal: return only summary, spec and optional decisions Your input is saved; edit the draft or try again."
+      },
+      "results": [
+        {
+          "id": "09-save-state",
+          "execution": "complete",
+          "solved": true,
+          "independentCheckPassed": true,
+          "durationMs": 59792,
+          "reason": "All recorded acceptance criteria verified by the user",
+          "pendingTool": false,
+          "rejectedDirectSmokeRequests": 0
+        },
+        {
+          "id": "19-json-store",
+          "execution": "complete",
+          "solved": true,
+          "independentCheckPassed": true,
+          "durationMs": 47323,
+          "reason": "All recorded acceptance criteria verified by the user",
+          "pendingTool": false,
+          "rejectedDirectSmokeRequests": 0
+        }
+      ],
+      "sourceUnchanged": true,
+      "serverStopConfirmed": true,
+      "minimumAvailableRamBytes": 113033736192,
+      "maximumUsedGpuBytes": 4988076032,
+      "totalGpuBytes": 17094934528
+    },
+    {
+      "label": "Final source replay",
+      "reportSha256": "1fdc166d8376ac8d6cf012b058f79b328d5c77a94b6080787e3b49522f346567",
+      "sourceHash": "f83e5f20ab8d5c20c05b2210e06e210a1309b790cd90960ae8842f1619d03754",
+      "probeSha256": "98f625ca472d1567be0bb7296d3d6e72dad96644c878aa0c5a71547a29263860",
+      "originalReportSha256": "6bc95d8911a3b5bbbc145a10e11138a2dc13201e7c8954c6c6c7541c4952bd05",
+      "model": {
+        "id": "qwen35-4b",
+        "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+      },
+      "serverSha256": "81f65c6681d66099e5d48757aa2c050ba958dc43816e584f0bb4181eb7c910d8",
+      "context": 16384,
+      "compressionEnabled": false,
+      "planning": {
+        "passed": true,
+        "attempts": 1,
+        "recovery": {
+          "attempts": 1,
+          "failures": []
+        },
+        "observedQuestionIds": [
+          "Q001",
+          "Q002",
+          "Q003"
+        ],
+        "reviewRequired": true
+      },
+      "results": [
+        {
+          "id": "09-save-state",
+          "execution": "interrupted",
+          "solved": false,
+          "independentCheckPassed": true,
+          "durationMs": 33158,
+          "reason": "Autonomous context budget is full. Checkpoint preserved; compact the conversation before resuming",
+          "pendingTool": false,
+          "rejectedDirectSmokeRequests": 0
+        },
+        {
+          "id": "19-json-store",
+          "execution": "complete",
+          "solved": true,
+          "independentCheckPassed": true,
+          "durationMs": 50151,
+          "reason": "All recorded acceptance criteria verified by the user",
+          "pendingTool": false,
+          "rejectedDirectSmokeRequests": 0
+        }
+      ],
+      "sourceUnchanged": true,
+      "serverStopConfirmed": true,
+      "minimumAvailableRamBytes": 113042927616,
+      "maximumUsedGpuBytes": 4988076032,
+      "totalGpuBytes": 17094934528
+    }
+  ]
+}

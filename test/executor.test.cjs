@@ -74,6 +74,50 @@ test('missing verification bindings result in review rather than automatic compl
 test('unknown command recipes cannot execute model-supplied commands',async t=>{
  const f=fixture(t);await assert.rejects(f.workspace.command('unapproved'),/not approved/);
 });
+test('host-managed smoke recipes are hidden and rejected without launching or leaving uncertain actions',async t=>{
+ const f=fixture(t);fs.writeFileSync(path.join(f.project,'answer.txt'),'42');
+ f.config.commands.push({name:'smoke',executable:process.execPath,args:['-e',"require('fs').writeFileSync('unexpected-launch.txt','bad')"],timeoutMs:5000});
+ let rounds=0,verified=0;
+ const agent=executor(f,async(_c,_k,messages,options)=>{
+  rounds++;const recipeTool=options.tools.find(t=>t.function.name==='run_command');
+  assert.deepEqual(recipeTool.function.parameters.properties.name.enum,['check']);
+  assert.match(messages[0].content,/Host-managed HTTP smoke/);
+  return rounds===1?call('run_command',{name:'smoke'}):call('finish_task',{summary:'Ready for host checks'});
+ });
+ agent.projectChecks=async action=>action==='command-policy'?{hostManagedCommands:['smoke']}:action==='verify'?(verified++,{passed:true}):{};
+ await agent.run({chatId:f.chat.id});
+ assert.equal(rounds,2);assert.equal(verified,1);assert.equal(f.chat.taskRecord.status,'complete');
+ assert.equal(fs.existsSync(path.join(f.project,'unexpected-launch.txt')),false);
+ assert.ok(f.chat.messages.some(m=>m.role==='tool'&&m.content.includes('nothing was launched')));
+ assert.equal(f.chat.taskRecord.pending,null);assert.equal(agent.journal.read(f.chat.taskRecord.executionRunId).pending,null);
+});
+test('a command-policy refresh blocks a recipe reserved after prompt construction',async t=>{
+ const f=fixture(t);let policies=0,rounds=0,commands=0;
+ const agent=executor(f,async()=>++rounds===1?call('run_command',{name:'check'}):call('report_blocker',{reason:'Need a focused recipe',question:'Which focused check should replace the server recipe?',kind:'requirement'}));
+ agent.projectChecks=async()=>({hostManagedCommands:++policies===1?[]:['check']});
+ agent.workspaceFactory=options=>{const w=new CodingWorkspace(options);w.command=async()=>{commands++;throw Error('Must not launch');};return w;};
+ await agent.run({chatId:f.chat.id});assert.equal(commands,0);assert.equal(f.chat.taskRecord.status,'blocked');assert.equal(f.chat.taskRecord.pending,null);
+});
+test('missing project command policy stops before inference or process launch',async t=>{
+ const f=fixture(t);let calls=0;const agent=executor(f,async()=>{calls++;});agent.projectChecks=async()=>({passed:true});
+ await assert.rejects(agent.run({chatId:f.chat.id}),/command policy unavailable/);
+ assert.equal(calls,0);assert.equal(f.chat.taskRecord.pending,null);
+});
+test('cancelling a command-policy preflight leaves no uncertain native action',async t=>{
+ const f=fixture(t),controller=new AbortController();let policies=0,finish,started;
+ const waiting=new Promise(resolve=>started=resolve),agent=executor(f,async()=>call('run_command',{name:'check'}));
+ agent.projectChecks=async()=>{if(++policies===1)return {hostManagedCommands:[]};started();return new Promise(resolve=>finish=resolve);};
+ const run=agent.run({chatId:f.chat.id,signal:controller.signal});await waiting;controller.abort(Error('User cancelled preflight'));finish({hostManagedCommands:['check']});
+ await assert.rejects(run,/cancelled preflight/);assert.equal(f.chat.taskRecord.pending,null);assert.equal(agent.journal.read(f.chat.taskRecord.executionRunId).pending,null);
+ assert.equal(f.chat.taskRecord.events.some(e=>e.type==='tool_started'&&e.detail?.name==='run_command'),false);
+});
+test('legacy ordinary verification bound to a smoke server stops before process launch',async t=>{
+ const f=fixture(t);let commands=0;const agent=executor(f,async()=>call('finish_task',{summary:'Ready'}));
+ agent.projectChecks=async()=>({hostManagedCommands:['check']});
+ agent.workspaceFactory=options=>{const w=new CodingWorkspace(options);w.command=async()=>{commands++;throw Error('Must not launch');};return w;};
+ await assert.rejects(agent.run({chatId:f.chat.id}),/ordinary verification is bound/);
+ assert.equal(commands,0);assert.equal(f.chat.taskRecord.pending,null);assert.equal(agent.journal.read(f.chat.taskRecord.executionRunId).pending,null);
+});
 test('command timeout terminates process and persists its result',async t=>{
  const f=fixture(t);f.config.commands.push({name:'hang',executable:process.execPath,args:['-e','setInterval(()=>{},1000)'],timeoutMs:150});const workspace=new CodingWorkspace({config:f.config,taskId:f.chat.taskRecord.id,dataRoot:f.store.root});const report=await workspace.command('hang');assert.equal(report.status,'timeout');assert.notEqual(report.exitCode,0);assert.equal(JSON.parse(fs.readFileSync(path.join(f.store.root,'task-processes',f.chat.taskRecord.id,report.id+'.json'))).status,'timeout');
 });

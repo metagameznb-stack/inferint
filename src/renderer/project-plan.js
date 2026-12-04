@@ -588,6 +588,8 @@
           node("summary", "Proposed specification — not applied or accepted"),
           node("p", p.proposal.summary),
         );
+        if (p.proposal.recovery?.attempts > 1)
+          proposal.append(node("p", "The model corrected a validation error after " + p.proposal.recovery.attempts + " attempts. Review this draft before applying it."));
         plain(proposal, p.proposal.spec);
         if (p.proposal.interpretations?.length) {
           proposal.append(

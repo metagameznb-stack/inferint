@@ -2,6 +2,7 @@
 // Planning has a separate, tool-free inference path. Applying a model proposal
 // saves a draft; acceptance and workspace approval remain explicit user actions.
 const { messages, parse } = require("./planner.cjs");
+const { recover, json, repairMessages } = require("./proposal-recovery.cjs");
 const { reference } = require("../chat/attachments.cjs");
 function register({
   service,
@@ -67,8 +68,8 @@ function register({
   handle("project-cancel", (id) => service.cancel(id));
   handle("project-brainstorm", async (p) => {
     same(p.chatId, p.projectId);
-    await service.brainstorm(p, async (project, signal) =>
-      parse(await complete(p.chatId, messages(project), signal)),
+    await service.brainstorm(p, async (project, signal, feedback) =>
+      parse(await complete(p.chatId, repairMessages(messages(project), feedback), signal)),
     );
     return service.view(p.projectId);
   });
@@ -98,25 +99,21 @@ function register({
       service.jobs.set(project.id, controller);
       changed();
       try {
-        const result = await complete(
-          p.chatId,
-          require("./plan.cjs").messages(project, text),
-          controller.signal,
-        );
-        controller.signal.throwIfAborted();
-        if (result.tool_calls?.length)
-          throw Error("Milestone planning cannot use tools");
-        const definition = JSON.parse(
-          result.content
-            .trim()
-            .replace(/^```(?:json)?\s*/i, "")
-            .replace(/\s*```$/, ""),
-        );
+        const plan = require("./plan.cjs");
+        const repaired = await recover({
+          signal: controller.signal,
+          guard: () => {
+            if (service.get(project.id).revision !== p.expectedRevision)
+              throw Error("Project changed during milestone planning; response was not applied");
+          },
+          request: async (feedback) => json(await complete(p.chatId, repairMessages(plan.messages(project, text), feedback), controller.signal)),
+          validate: (definition) => plan.normalize(definition, project.spec),
+        });
         service.jobs.delete(project.id);
         coordinator.save({
           projectId: project.id,
           expectedRevision: p.expectedRevision,
-          definition,
+          definition: repaired.value,
         });
         return coordinator.view(project.id);
       } finally {

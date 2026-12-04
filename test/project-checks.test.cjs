@@ -436,13 +436,43 @@ test("a real bounded HTTP smoke launches, probes the owned server and confirms t
     http: { port, path: "/", status: 200, contains: "WORKFLOW_READY" },
   };
   await f.approve(definition);
-  const run = await f.checks.run(f.chat.id, "full");
+  assert.deepEqual(f.checks.modelAct(f.chat.id, "command-policy").hostManagedCommands, ["smoke"]);
+  assert.throws(() => f.checks.modelAct(f.chat.id, "approve"), /Unknown project check/);
+  await f.checks.beforeRun(f.chat.id);
+  f.store.state.taskWorkspaces = { [f.chat.taskRecord.id]: f.config };
+  let rounds = 0;
+  const { TaskExecutor } = require("../src/tasks/executor.cjs");
+  const agent = new TaskExecutor({
+    tasks: f.tasks, store: f.store,
+    resolve: async () => ({ connection: { base: "http://127.0.0.1:1", model: "fixture", kind: "generic", context: 100000 }, system: "Fixture", generation: {} }),
+    measure: async () => ({ tokens: 100 }),
+    projectChecks: async (action) => f.checks.modelAct(f.chat.id, action, AbortSignal.timeout(30000)),
+    complete: async (_c, _k, _m, options) => {
+      rounds++;
+      assert.deepEqual(options.tools.find((t) => t.function.name === "run_command").function.parameters.properties.name.enum, ["check"]);
+      const name = rounds === 1 ? "run_command" : "finish_task";
+      return { content: "", tool_calls: [{ id: crypto.randomUUID(), type: "function", function: { name, arguments: JSON.stringify(rounds === 1 ? { name: "smoke" } : { summary: "Verify the real workflow" }) } }] };
+    },
+  });
+  await agent.run({ chatId: f.chat.id });
+  assert.equal(f.chat.taskRecord.status, "complete");
+  assert.equal(f.chat.taskRecord.pending, null);
+  assert.equal(agent.journal.read(f.chat.taskRecord.executionRunId).pending, null);
+  assert.equal(rounds, 2);
+  const ledger = f.checks.load(f.p.id), run = ledger.runs.at(-1);
+  assert.equal(ledger.runs.flatMap((r) => r.results).filter((r) => r.checkId === "C003").length, 2, "only baseline and host verification may launch the server");
   const result = run.results.find((r) => r.checkId === "C003");
   assert.equal(result.state, "passed", JSON.stringify(result));
   assert.equal(result.smoke.terminationConfirmed, true);
   assert.equal(result.smoke.probe.status, 200);
   assert.ok(result.smoke.probe.pid);
   assert.equal((await f.checks.view(f.chat.id)).checks[2].method, "http");
+  // Source edits invalidate results without releasing the server reservation.
+  fs.writeFileSync(path.join(f.folder, "answer.txt"), "43");
+  assert.deepEqual(f.checks.commandPolicy(f.chat.id).hostManagedCommands, ["smoke"]);
+  const conflicting = structuredClone(definition);
+  conflicting.checks[0].command = "smoke";
+  await assert.rejects(f.checks.review(f.chat.id, conflicting), /cannot also be ordinary/);
 });
 test("a current full suite cannot bypass the required pre-edit baseline", async (t) => {
   const f = await fixture(t, { initial: "42" });

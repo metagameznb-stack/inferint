@@ -244,19 +244,25 @@ async function runCase({ c, arm, root, connection, python, settings, sample }) {
               expectedRevision: p.revision,
               text: c.clarification.request,
             },
-            async (project, signal) => {
+            async (project, signal, feedback) => {
               const reply = await core.complete(
                 connection,
                 "",
-                planner.messages(project),
+                require("../../src/projects/proposal-recovery.cjs").repairMessages(planner.messages(project), feedback),
                 {
                   generation: settings.generation,
                   maxTokens: 1536,
                   signal: AbortSignal.any([signal, totalSignal]),
                 },
               );
+              const usage = planning?.usage || {};
               planning = {
-                usage: reply.usage,
+                ...planning,
+                attempts: (planning?.attempts || 0) + 1,
+                usage: {
+                  prompt_tokens: (usage.prompt_tokens || 0) + (reply.usage?.prompt_tokens || 0),
+                  completion_tokens: (usage.completion_tokens || 0) + (reply.usage?.completion_tokens || 0),
+                },
                 summary: reply.content,
                 gateBlocked: gated,
               };
@@ -525,9 +531,7 @@ async function runCase({ c, arm, root, connection, python, settings, sample }) {
               signal,
             );
           if (method === "projectChecks" && checks)
-            return args.action === "status"
-              ? checks.modelStatus(chat.id)
-              : checks.verifyTask(chat.id, signal);
+            return checks.modelAct(chat.id, args.action, signal);
           throw Error("Unexpected benchmark host operation: " + method);
         },
       });

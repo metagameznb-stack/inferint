@@ -2,6 +2,9 @@
 
 ## Starting a run
 
+For current project planning, validation repair and host-managed HTTP smoke
+recipes, see [Coding reliability](CODING_RELIABILITY.md).
+
 1. Enable advanced features, connect a tool-capable model and create a conversation.
 2. Use **Define tracked task** to record the objective, constraints, plan and acceptance criteria.
 3. Expand the task record and select **Configure coding workspace**. Choose a project folder and add fixed command recipes. Each recipe has a name, existing absolute executable path, argument array and timeout. Windows recipes use `.exe` directly; for npm, use node.exe with the installed npm CLI script and fixed arguments. No guessed install or update command is run.
