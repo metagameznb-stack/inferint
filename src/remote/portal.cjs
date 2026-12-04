@@ -1,13 +1,14 @@
 "use strict";
-// 1. A separate loopback-only, chat-only listener. Desktop IPC, files, model
-// controls and approval actions are never forwarded to this HTTP service.
+// A loopback-only listener with separate restricted-text and explicitly granted
+// full-chat modes. Full chat uses an action catalog, never arbitrary IPC.
 const fs = require("node:fs"),
   path = require("node:path"),
   http = require("node:http"),
   crypto = require("node:crypto");
 const { promisify } = require("node:util"),
   scrypt = promisify(crypto.scrypt),
-  { atomic } = require("../core.cjs");
+  { atomic } = require("../core.cjs"),
+  Catalog = require("./actions.cjs");
 const digest = (x) => crypto.createHash("sha256").update(x).digest("hex"),
   uuid = (x) => typeof x === "string" && /^[a-f0-9-]{36}$/i.test(x);
 const fail = (message, status = 400) =>
@@ -21,8 +22,11 @@ class Portal {
     isBusy = () => false,
     now = Date.now,
     onChange = () => {},
+    full = null,
   }) {
     Object.assign(this, { store, models, send, stop, isBusy, now, onChange });
+    this.full = full;
+    full?.attach(this);
     this.file = path.join(store.root, "remote", "portal.json");
     this.sessions = new Map();
     this.pending = new Map();
@@ -55,7 +59,8 @@ class Portal {
   }
   validate(c) {
     if (
-      c.schema !== "inferint.portal/1" ||
+      !["inferint.portal/1", "inferint.portal/2"].includes(c.schema) ||
+      (c.schema === "inferint.portal/2" && c.access !== "full-chat") ||
       typeof c.enabled !== "boolean" ||
       !uuid(c.id) ||
       !Number.isSafeInteger(c.port) ||
@@ -79,6 +84,7 @@ class Portal {
   }
   status() {
     return {
+      access: this.full?.full() ? "full-chat" : "text",
       configured: !!this.config,
       enabled: !!this.config?.enabled,
       listening: !!this.server,
@@ -90,7 +96,7 @@ class Portal {
       error: this.error || null,
     };
   }
-  async prepare({ password, targets, origin, port = 38941 }) {
+  async prepare({ password, targets, origin, port = 38941, access = "text" }) {
     if (
       typeof password !== "string" ||
       password.length < 14 ||
@@ -100,6 +106,26 @@ class Portal {
       throw Error(
         "Use a unique portal password or passphrase of 14–256 characters",
       );
+    if (!["text", "full-chat"].includes(access))
+      throw Error("Choose text or full chat access");
+    if (access === "full-chat") {
+      if (!this.full) throw Error("The full chat transport is unavailable");
+      const primary = this.full.primary();
+      if (!primary) throw Error("Select the primary model in Inferint first");
+      targets = [primary];
+      if (this.config?.schema === "inferint.portal/1") {
+        const previous = await scrypt(password, this.config.salt, 32);
+        if (
+          crypto.timingSafeEqual(
+            previous,
+            Buffer.from(this.config.passwordHash, "hex"),
+          )
+        )
+          throw Error(
+            "Choose a new password when upgrading a text-only portal to full chat",
+          );
+      }
+    }
     const listed = this.models();
     if (
       !Array.isArray(targets) ||
@@ -114,7 +140,9 @@ class Portal {
     const salt = crypto.randomBytes(16).toString("hex"),
       passwordHash = (await scrypt(password, salt, 32)).toString("hex");
     const plan = {
-      schema: "inferint.portal/1",
+      schema:
+        access === "full-chat" ? "inferint.portal/2" : "inferint.portal/1",
+      ...(access === "full-chat" ? { access } : {}),
       id: this.config?.id || crypto.randomUUID(),
       enabled: true,
       origin,
@@ -152,6 +180,7 @@ class Portal {
     this.onChange();
   }
   revoke() {
+    this.full?.revoke();
     this.sessions.clear();
     for (const [id, r] of this.pending) {
       r.state = "interrupted";
@@ -174,7 +203,7 @@ class Portal {
         else res.destroy();
       }),
     );
-    server.requestTimeout = 10000;
+    server.requestTimeout = 0;
     server.headersTimeout = 10000;
     server.keepAliveTimeout = 3000;
     server.maxConnections = 64;
@@ -199,16 +228,55 @@ class Portal {
     }
   }
   headers(res) {
+    const full = this.full?.full();
     for (const [k, v] of Object.entries({
       "Cache-Control": "no-store",
-      "Content-Security-Policy":
-        "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+      "Content-Security-Policy": full
+        ? "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+        : "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "no-referrer",
-      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Permissions-Policy": full
+        ? "camera=(self), microphone=(self), display-capture=(self), geolocation=()"
+        : "camera=(), microphone=(), geolocation=()",
       "Strict-Transport-Security": "max-age=31536000",
     }))
       res.setHeader(k, v);
+  }
+  serveUI(url, res) {
+    let relative = url.slice(4) || "index.html";
+    if (
+      !/^[a-zA-Z0-9_.-]+$/.test(relative) ||
+      ![".html", ".js", ".css"].includes(path.extname(relative))
+    )
+      throw fail("Unknown interface asset", 404);
+    const file = ["remote-bridge.js", "remote-client.css"].includes(relative)
+      ? path.join(__dirname, "web", relative)
+      : path.join(__dirname, "../renderer", relative);
+    if (!fs.existsSync(file)) throw fail("Unknown interface asset", 404);
+    let bytes = fs.readFileSync(file);
+    if (relative === "index.html")
+      bytes = Buffer.from(
+        bytes
+          .toString("utf8")
+          .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, "")
+          .replace(
+            /<script src="(?:deployment-panel|backup-panel|backup-snapshots)\.js"><\/script>/g,
+            "",
+          )
+          .replace(
+            "</head>",
+            '<script src="remote-bridge.js"></script><link rel="stylesheet" href="remote-client.css"></head>',
+          ),
+      );
+    res.writeHead(200, {
+      "Content-Type": relative.endsWith(".js")
+        ? "text/javascript; charset=utf-8"
+        : relative.endsWith(".css")
+          ? "text/css; charset=utf-8"
+          : "text/html; charset=utf-8",
+    });
+    res.end(bytes);
   }
   json(res, status, value) {
     this.headers(res);
@@ -217,14 +285,14 @@ class Portal {
     });
     res.end(JSON.stringify(value));
   }
-  async body(req) {
+  async body(req, maximum = 65536) {
     if (req.headers["content-type"] !== "application/json")
       throw fail("Use JSON", 415);
     let n = 0,
       chunks = [];
     for await (const part of req) {
       n += part.length;
-      if (n > 65536) throw fail("Message is too large", 413);
+      if (n > maximum) throw fail("Message is too large", 413);
       chunks.push(part);
     }
     try {
@@ -233,16 +301,17 @@ class Portal {
       throw fail("Invalid request");
     }
   }
-  session(req) {
+  session(req, touch = true) {
     const raw = /(?:^|;\s*)__Host-inferintPortal=([a-f0-9]{64})(?:;|$)/.exec(
       req.headers.cookie || "",
     )?.[1];
     const s = raw && this.sessions.get(digest(raw));
     if (!s || this.now() - s.used > 30 * 60000 || this.now() > s.expires) {
+      if (s) this.full?.revoke(s);
       if (raw) this.sessions.delete(digest(raw));
       throw fail("Enter your portal password", 401);
     }
-    s.used = this.now();
+    if (touch) s.used = this.now();
     return s;
   }
   chat(id) {
@@ -257,6 +326,13 @@ class Portal {
     return c;
   }
   snapshot(s, selected) {
+    if (this.full?.full())
+      return {
+        access: "full-chat",
+        now: this.now(),
+        csrf: s.csrf,
+        primary: this.full.primary(),
+      };
     const targets = this.models().filter((t) =>
       this.config.targets.some(
         (v) => v.connectionId === t.connectionId && v.model === t.model,
@@ -331,9 +407,10 @@ class Portal {
       throw fail("Unknown portal host", 403);
     const at = this.now();
     this.requests = this.requests.filter((t) => at - t < 1000);
-    if (this.requests.length >= 40)
+    if (this.requests.length >= (this.full?.full() ? 180 : 40))
       throw fail("Too many requests; wait and retry", 429);
     this.requests.push(at);
+    req.setTimeout(30000, () => req.destroy());
     const url = new URL(req.url, this.config.origin);
     if (
       url.origin !== this.config.origin ||
@@ -389,8 +466,10 @@ class Portal {
           this.sessions.delete(id);
       if (this.sessions.size >= 32)
         this.sessions.delete(this.sessions.keys().next().value);
+      if (this.full?.full()) this.revoke();
       const token = crypto.randomBytes(32).toString("hex"),
         s = {
+          id: crypto.randomUUID(),
           csrf: crypto.randomBytes(24).toString("hex"),
           used: this.now(),
           expires: this.now() + 12 * 3600000,
@@ -404,7 +483,72 @@ class Portal {
       );
       return this.json(res, 200, this.snapshot(s));
     }
-    const s = this.session(req);
+    let s;
+    try {
+      s = this.session(req, !this.full?.full());
+    } catch (e) {
+      if (req.method === "GET" && url.pathname.startsWith("/ui/")) {
+        res.writeHead(302, { Location: "/" });
+        return res.end();
+      }
+      throw e;
+    }
+    if (this.full?.full()) {
+      if (req.method === "GET" && url.pathname.startsWith("/ui/"))
+        return this.serveUI(url.pathname, res);
+      if (req.method === "GET" && url.pathname === "/api/events")
+        return this.full.events(s, res);
+      if (req.method === "GET" && url.pathname === "/api/pending")
+        return this.json(res, 200, this.full.pending(s));
+      if (
+        req.method === "GET" &&
+        /^\/api\/download\/[-a-f0-9]{36}$/.test(url.pathname)
+      )
+        return this.full.files.download(
+          url.pathname.split("/").at(-1),
+          s.id,
+          res,
+          () => this.full.check(s),
+        );
+      if (req.method === "POST" && url.pathname === "/api/upload") {
+        if (req.headers["x-inferint-csrf"] !== s.csrf)
+          throw fail("Refresh the page before continuing", 403);
+        const value = await this.full.files.upload(req, s.id, () => {
+          this.full.check(s);
+          s.used = this.now();
+        });
+        return this.json(res, 200, value);
+      }
+      if (
+        req.method === "POST" &&
+        ["/api/rpc", "/api/answer", "/api/reconcile"].includes(url.pathname)
+      ) {
+        if (req.headers["x-inferint-csrf"] !== s.csrf)
+          throw fail("Refresh the page before continuing", 403);
+        const packet = await this.body(req, 5 * 1024 ** 2);
+        if (this.session(req, false) !== s) throw fail("Sign in again", 401);
+        this.full.check(s);
+        if (url.pathname !== "/api/rpc" || !Catalog.read(packet.name))
+          s.used = this.now();
+        try {
+          const result =
+            url.pathname === "/api/rpc"
+              ? await this.full.rpc(s, packet)
+              : url.pathname === "/api/answer"
+                ? this.full.answer(s, packet)
+                : this.full.reconcile(s, packet);
+          return this.json(res, 200, result ?? null);
+        } catch (e) {
+          // Only authenticated chat actions expose their normal validation error.
+          // Pre-authentication failures retain the restricted outer error policy.
+          throw fail(
+            String(e.message || "The action failed").slice(0, 1800),
+            e.status || 400,
+          );
+        }
+      }
+    }
+
     if (req.method === "GET" && url.pathname === "/api/state")
       return this.json(
         res,
@@ -420,6 +564,7 @@ class Portal {
     if (!this.config.enabled || this.session(req) !== s)
       throw fail("Enter your portal password", 401);
     if (url.pathname === "/api/logout") {
+      this.full?.revoke(s);
       for (const [id, row] of this.sessions)
         if (row === s) this.sessions.delete(id);
       res.setHeader(
@@ -428,6 +573,7 @@ class Portal {
       );
       return this.json(res, 200, { signedOut: true });
     }
+    if (this.full?.full()) throw fail("Use the shared chat interface", 404);
     if (url.pathname === "/api/new") {
       if (
         !this.config.targets.some(

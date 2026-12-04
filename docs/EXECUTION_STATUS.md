@@ -22,9 +22,13 @@ pending. Stop here for M3 review; M4 has not started.
 
 The user subsequently requested three prerequisites before M4:
 [early startup prompting, scheduled care and a password-only remote portal](AVAILABILITY_AND_REMOTE_CHAT.md).
-The source implements those controls and a separate Tailscale Funnel text-chat
-client. It shares selected models and portal-created conversations, with no
-remote desktop tools or approvals. See [acceptance and remaining live gates](qualification-0.54.0/AVAILABILITY_REMOTE.md).
+The source implements those controls. The subsequent user correction expands
+the Tailscale Funnel portal to the shared chat renderer, primary model, file
+transfer, speech/vision/web/co-work and approved coding. Full mode includes
+desktop history and browser confirmations; host administration stays local.
+Existing restricted-text grants never expand without a new password and local
+review. See [full-client evidence](qualification-0.54.0/REMOTE_FULL_CHAT.md) and
+[earlier restricted-client evidence](qualification-0.54.0/AVAILABILITY_REMOTE.md).
 The existing Windows watchdog is an after-sign-in supervisor, not a pre-sign-in
 system service. M4 remains on hold; no public tunnel or production update is
 silently enabled by building this feature.
@@ -32,6 +36,12 @@ Validation: 1,218 full regression checks and 60 final focused checks passed
 (overlapping, including one later revocation fixture). The actual browser and
 restart journey passed with scripted model/tunnel responses; real Internet Funnel
 and independent-PC qualification remain pending.
+The full-client expansion passed 1,233 regression checks and 73 final focused
+checks (72 overlapping, one additional media-transport fixture). Full and legacy
+browser/restart journeys passed; full mode additionally verifies real file
+transfer, browser coding approval, native checks and a 390-pixel layout. Model
+replies and tunnel operations remain fixtures; live media/provider quality and
+Internet access are not qualified by these checks.
 
 Alpha packaging step 2 remains complete. The standalone build is deferred while
 this expanded feature goes through specification and implementation review. The

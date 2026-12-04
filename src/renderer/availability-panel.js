@@ -186,7 +186,7 @@ window.InferintAvailability = {
         node("h3", "3. Chat from another browser"),
         node(
           "p",
-          "The remote device only needs the URL and your portal password. Install Tailscale and sign in on this Inferint computer. Tailscale Funnel publishes a public HTTPS login page; only your selected models and portal conversations are shared.",
+          "The remote device only needs the URL and your portal password. Install Tailscale and sign in on this Inferint computer. Tailscale Funnel publishes a public HTTPS login page; full chat access follows the primary model and includes conversations, files and reviewed tools. Treat the full-access password as access to your working environment.",
         ),
         node(
           "p",
@@ -210,10 +210,26 @@ window.InferintAvailability = {
         ),
       );
       if (state.portal.error) remote.append(node("p", state.portal.error));
+      const fullAccess = check(
+        remote,
+        "Full chat: primary model, files, speech, vision, web, co-work and coding",
+        state.portal.access === "full-chat" || !state.portal.configured,
+      );
+      remote.append(
+        node(
+          "p",
+          "Primary model: " +
+            (state.primary?.model ||
+              "select a model on the Inferint computer") +
+            ". Existing text-only portals require a new password and review to gain full access.",
+        ),
+      );
+      const targetBox = node("details");
+      targetBox.append(node("summary", "Restricted text-only model selection"));
       const targets = [];
       for (const m of state.models) {
         const i = check(
-          remote,
+          targetBox,
           m.label,
           state.portal.targets?.some(
             (t) => t.connectionId === m.connectionId && t.model === m.model,
@@ -221,6 +237,8 @@ window.InferintAvailability = {
         );
         targets.push({ input: i, ...m });
       }
+      targetBox.hidden = fullAccess.checked;
+      remote.append(targetBox);
       const label = node(
           "label",
           "New portal password / passphrase (at least 14 characters)",
@@ -260,6 +278,10 @@ window.InferintAvailability = {
         preview.textContent = "";
       };
       password.oninput = port.oninput = invalidate;
+      fullAccess.onchange = () => {
+        targetBox.hidden = fullAccess.checked;
+        invalidate();
+      };
       for (const t of targets) t.input.onchange = invalidate;
       button(remote, "Review remote chat setup", async () => {
         const secret = password.value;
@@ -267,6 +289,7 @@ window.InferintAvailability = {
         invalidate();
         const r = await call("remote-prepare", {
           password: secret,
+          access: fullAccess.checked ? "full-chat" : "text",
           port: Number(port.value),
           targets: targets
             .filter((t) => t.input.checked)

@@ -12,9 +12,13 @@ included in 0.50.0. See [installed qualification and limits](qualification-0.50.
 **Unshipped 0.54.0 source, before M4:** [Availability and remote chat](AVAILABILITY_AND_REMOTE_CHAT.md)
 offers watchdog/sign-in setup during first run, opt-in scheduled maintenance and
 proof-based reply repair, and the existing optimization-review schedule in one
-panel. An optional Tailscale Funnel portal supports password-only browser text
-chat, selected models and shared portal-created history. Remote clients need no
-Tailscale installation. No desktop tools/admin are exposed. Windows supervision
+panel. An optional Tailscale Funnel portal serves the same chat workspace with
+the primary model, file transfer, speech, vision, web, co-work and approved coding.
+Browser approvals reuse existing host checks. Full mode shares desktop history;
+old text-only grants require a new password and local review to expand. Remote
+clients need no Tailscale installation. Host administration remains local. See
+[full-client evidence](qualification-0.54.0/REMOTE_FULL_CHAT.md) for tested scope
+and remaining live-media gates. Windows supervision
 remains after-sign-in; a real public Funnel and independent-PC smoke remain
 separate qualification gates. Tailscale's free Personal tier is non-commercial.
 

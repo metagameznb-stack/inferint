@@ -1,0 +1,168 @@
+body {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.sidebar {
+  grid-column: 1;
+  grid-row: 2;
+  width: auto;
+  min-height: 0;
+  overflow: auto;
+}
+main {
+  grid-column: 2;
+  grid-row: 2;
+  overflow: auto;
+}
+#view-chat {
+  flex: 1 0 auto;
+}
+#messages {
+  min-height: 140px;
+  max-height: 55dvh;
+}
+.modelbar {
+  flex-wrap: wrap;
+}
+#remote-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #182b3b;
+  border-bottom: 1px solid #587382;
+  grid-column: 1/-1;
+  grid-row: 1;
+}
+#remote-toolbar span:first-child {
+  flex: 1;
+  min-width: 200px;
+}
+#remote-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#remote-downloads a {
+  color: #8de4d8;
+}
+.remote-question {
+  max-width: 850px;
+  width: 90vw;
+  max-height: 85vh;
+  overflow: auto;
+  padding: 24px;
+  border: 1px solid #587382;
+  background: #182b3b;
+  color: #edf6fa;
+  border-radius: 12px;
+}
+.remote-question pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.remote-question input:not([type="checkbox"]),
+.remote-question textarea {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 14px 0;
+  color: inherit;
+  background: #0e1b25;
+  border: 1px solid #587382;
+}
+.remote-question button {
+  margin: 8px;
+}
+.remote-question::backdrop {
+  background: #0009;
+}
+#availability-settings,
+#rescan,
+#onboarding,
+#open-data,
+#lifecycle-setup,
+#setup-runner,
+#worker-settings,
+nav [data-view="servers"],
+nav [data-view="runners"],
+nav [data-view="logs"] {
+  display: none !important;
+}
+body[data-onboarding="true"] main,
+body[data-onboarding="true"] .sidebar {
+  display: block;
+}
+#connection:disabled,
+#model:disabled {
+  opacity: 1;
+}
+main {
+  min-width: 0;
+}
+@media (max-width: 800px) {
+  body {
+    display: block !important;
+    height: auto;
+    min-height: 100dvh;
+    overflow: auto;
+  }
+  .sidebar {
+    position: relative !important;
+    width: auto !important;
+    height: auto !important;
+  }
+  .sidebar nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .sidebar #history {
+    max-height: 140px;
+    overflow: auto;
+  }
+  .sidebar .sidebar-bottom,
+  .sidebar .brand {
+    display: none;
+  }
+  main {
+    margin: 0 !important;
+    padding: 12px !important;
+    min-height: 80dvh;
+  }
+  .header-actions {
+    flex-wrap: wrap;
+  }
+  #messages {
+    max-height: 55vh;
+  }
+  .modelbar,
+  .form-row,
+  .profile-actions,
+  .compose-bottom {
+    flex-wrap: wrap;
+  }
+  .form-row label {
+    min-width: 160px;
+  }
+  #composer {
+    margin: 10px 0 0;
+  }
+  .suggestions,
+  .extension-grid,
+  .metric-grid {
+    grid-template-columns: 1fr;
+  }
+  .session-dialog {
+    max-width: 95vw;
+    width: 95vw;
+  }
+  #remote-toolbar {
+    position: relative;
+  }
+}

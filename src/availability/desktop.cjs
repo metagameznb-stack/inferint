@@ -18,7 +18,12 @@ function registerAvailability({
   reviewScheduler,
   shell,
   tunnel = new Tailscale(),
+  invoke = null,
+  primary = () => null,
+  bindPrimary,
+  revokeFull,
 }) {
+  let full;
   let care,
     portal,
     careError,
@@ -47,7 +52,23 @@ function registerAvailability({
     careError = e.message;
   }
   try {
-    portal = new Portal({ store, models, send, stop, isBusy, onChange: emit });
+    if (invoke)
+      full = new (require("../remote/full.cjs").FullClient)({
+        store,
+        invoke,
+        primary,
+        bindPrimary,
+        onRevoke: revokeFull,
+      });
+    portal = new Portal({
+      store,
+      models,
+      send,
+      stop,
+      isBusy,
+      onChange: emit,
+      full,
+    });
   } catch (e) {
     portalError = e.message;
   }
@@ -62,6 +83,7 @@ function registerAvailability({
     improvement: reviewScheduler.status(),
     portal: portal?.status() || { error: portalError },
     models: models(),
+    primary: primary(),
   });
   handle("availability-status", status);
   handle("care-configure", (p) => {
@@ -114,13 +136,22 @@ function registerAvailability({
     return {
       token,
       origin: plan.origin,
-      effects: [
-        "Public HTTPS URL protected by your portal password",
-        "Only selected models and portal-created text conversations are shared",
-        "No desktop tools, files, coding or administration are exposed",
-        "Tailscale Funnel uses HTTPS port 8443; no existing service is replaced",
-        "Inferint and the model server must be running; Windows watchdog starts after sign-in",
-      ],
+      effects:
+        plan.access === "full-chat"
+          ? [
+              "The portal follows the primary model and exposes the same chat workspace",
+              "Password holders can access conversations, files, speech, vision, web, co-work and approved coding",
+              "Chat confirmations and file transfers are handled in the browser",
+              "One browser controls interactive devices at a time; a new login revokes the previous browser",
+              "Startup, tunnel, installer and backup administration remain local",
+            ]
+          : [
+              "Public HTTPS URL protected by your portal password",
+              "Only selected models and portal-created text conversations are shared",
+              "No desktop tools, files, coding or administration are exposed",
+              "Tailscale Funnel uses HTTPS port 8443; no existing service is replaced",
+              "Inferint and the model server must be running; Windows watchdog starts after sign-in",
+            ],
       targets: plan.targets,
     };
   });
@@ -137,10 +168,18 @@ function registerAvailability({
         buttons: ["Cancel", "Enable remote chat"],
         defaultId: 0,
         cancelId: 0,
-        message: "Publish the dedicated chat portal through Tailscale Funnel?",
+        message:
+          t.plan.access === "full-chat"
+            ? "Publish full chat, files and reviewed tool access through Tailscale Funnel?"
+            : "Publish the dedicated chat portal through Tailscale Funnel?",
         detail:
+          (t.plan.access === "full-chat"
+            ? "FULL CHAT: the password permits conversations, file transfers, speech/vision, web/co-work and reviewed coding commands. Treat it as access to your working environment.\n"
+            : "") +
           t.plan.origin +
-          "\nAnyone can reach the login page. Your password grants access to the portal conversations and selected models. Desktop administration and tools are unavailable. No remote Tailscale installation is required.",
+          (t.plan.access === "full-chat"
+            ? "\nAnyone can reach the login page. Password holders receive full chat workspace access and can review tool/coding actions in the browser. Startup, tunnel and installer administration stay local. No remote Tailscale installation is required."
+            : "\nAnyone can reach the login page. Your password grants access to the portal conversations and selected models. Desktop administration and tools are unavailable. No remote Tailscale installation is required."),
       });
       if (answer.response !== 1) return { cancelled: true };
       if (closing) throw Error("Inferint is closing");
@@ -214,6 +253,7 @@ function registerAvailability({
   return {
     care,
     portal,
+    full,
     tunnel,
     status,
     async start() {

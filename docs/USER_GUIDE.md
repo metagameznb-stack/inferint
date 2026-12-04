@@ -9,9 +9,12 @@ the earlier reboot/sign-in evidence belongs to 0.40.0. Other installations can d
 **Availability and remote chat** collects startup, scheduled maintenance, safe
 repair, improvement-review schedules and optional password-protected browser chat.
 See the [setup guide and limits](AVAILABILITY_AND_REMOTE_CHAT.md). The remote device
-only needs a browser/URL/password; the host uses Tailscale Funnel. Shared portal
-chats are separate from ordinary desktop conversations, and remote text chat has
-no desktop tools or administrative controls.
+only needs a browser/URL/password; the host uses Tailscale Funnel. Full chat
+shares the desktop workspace, primary model, enabled tools and media workflows.
+Imports upload from the browser; outputs and approved workspace files can be
+downloaded. Chat approvals appear in the browser. Host administration stays local.
+Existing restricted-text grants stay restricted until locally reviewed with a
+new password. See [full-client qualification](qualification-0.54.0/REMOTE_FULL_CHAT.md).
 
 ## 1. What Inferint does
 

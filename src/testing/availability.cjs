@@ -17,6 +17,7 @@ async function run({
   availability,
   renderErrors,
 }) {
+  const fullMode = process.argv.includes("--full-chat-client");
   const root = store.root,
     restart = process.argv.includes("--availability-restart"),
     result = {
@@ -116,7 +117,14 @@ async function run({
     server = http.createServer(async (req, res) => {
       if (req.url === "/v1/models") {
         res.setHeader("Content-Type", "application/json");
-        res.end('{"data":[{"id":"portal-fixture"}]}');
+        res.end(
+          JSON.stringify({
+            data: [
+              { id: "portal-fixture" },
+              ...(fullMode ? [{ id: "portal-secondary" }] : []),
+            ],
+          }),
+        );
         return;
       }
       if (req.url !== "/v1/chat/completions" || req.method !== "POST") {
@@ -129,25 +137,78 @@ async function run({
         const chunks = [];
         for await (const chunk of req) chunks.push(chunk);
         const body = JSON.parse(Buffer.concat(chunks));
-        assert.ok(
-          (body.tools || []).every((t) =>
-            ["cap_answer_check", "cap_conversation_search"].includes(
-              t.function.name,
-            ),
-          ),
-        );
-        result.onlyConversationHelpersOffered = true;
-        result.requestBodyVerified = true;
         calls++;
+        let delta;
+        if (fullMode) {
+          result.fullToolsOffered ||= !!body.tools?.some(
+            (t) => t.function.name === "create_file",
+          );
+          if (body.tools?.some((t) => t.function.name === "write_file")) {
+            const wrote = body.messages.some(
+              (m) => m.role === "tool" && m.content?.includes("answer.txt"),
+            );
+            delta = {
+              tool_calls: [
+                {
+                  index: 0,
+                  id: "coding-" + calls,
+                  type: "function",
+                  function: {
+                    name: wrote ? "finish_task" : "write_file",
+                    arguments: JSON.stringify(
+                      wrote
+                        ? { summary: "Fixture implemented and ready for check" }
+                        : {
+                            path: "answer.txt",
+                            content: "42",
+                            expectedSha256: null,
+                          },
+                    ),
+                  },
+                },
+              ],
+            };
+          } else if (
+            body.messages.some(
+              (m) => m.role === "tool" && m.content?.includes('"created":true'),
+            )
+          )
+            delta = { content: "PORTAL_FULL_READY" };
+          else
+            delta = {
+              tool_calls: [
+                {
+                  index: 0,
+                  id: "file-" + calls,
+                  type: "function",
+                  function: {
+                    name: "create_file",
+                    arguments: JSON.stringify({
+                      path: "remote-generated.txt",
+                      content: "FILE_FROM_REMOTE_CHAT",
+                    }),
+                  },
+                },
+              ],
+            };
+        } else {
+          assert.ok(
+            (body.tools || []).every((t) =>
+              ["cap_answer_check", "cap_conversation_search"].includes(
+                t.function.name,
+              ),
+            ),
+          );
+          result.onlyConversationHelpersOffered = true;
+          delta = { content: "PORTAL_READY" };
+        }
+        result.requestBodyVerified = true;
         res.setHeader("Content-Type", "text/event-stream");
         res.end(
           "data: " +
-            JSON.stringify({
-              choices: [{ delta: { content: "PORTAL_READY" } }],
-            }) +
+            JSON.stringify({ choices: [{ delta }] }) +
             "\n\ndata: [DONE]\n\n",
         );
-        console.log("Model fixture: response sent");
       } catch (e) {
         result.fixtureError = e.message;
         res.statusCode = 500;
@@ -221,6 +282,7 @@ async function run({
       await new Promise((r) => listener.close(r));
       const plan = await call("remote-prepare", {
         password: "source app testing passphrase",
+        ...(fullMode ? { access: "full-chat" } : {}),
         port,
         targets: [{ connectionId, model: "portal-fixture" }],
       });
@@ -230,6 +292,7 @@ async function run({
           : oldDialog.call(dialog, w, o);
       const enabled = await call("remote-enable", { token: plan.token });
       assert.equal(enabled.enabled, true);
+      dialog.showMessageBox = oldDialog;
       fs.writeFileSync(
         fixtureFile,
         JSON.stringify({
@@ -273,6 +336,21 @@ async function run({
     });
     await browser.loadURL("http://127.0.0.1:" + port + "/");
     const web = (s) => browser.webContents.executeJavaScript(s, true);
+    if (fullMode) {
+      await require("./full-chat-journey.cjs").run({
+        browser,
+        win,
+        store,
+        root,
+        restart,
+        wait,
+        call,
+        result,
+        connectionId,
+        getCalls: () => calls,
+      });
+      return;
+    }
     await web(
       'document.getElementById("password").value="source app testing passphrase";document.getElementById("login").requestSubmit()',
     );

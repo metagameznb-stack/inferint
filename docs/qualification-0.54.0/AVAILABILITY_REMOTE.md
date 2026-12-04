@@ -1,5 +1,9 @@
 # Availability and password-protected browser chat: source acceptance
 
+Historical restricted-text portal evidence. The later [full chat client](REMOTE_FULL_CHAT.md)
+adds the shared renderer, primary model, browser approvals, media and file transfer.
+Existing grants retain the restricted scope described here.
+
 Date: 2026-12-01. Branch: `codex/alpha-0.54.0`. Parent:
 `4fdbb70b6b26425a4fb390a83980a30d3544d9e1`.
 Scope: unshipped 0.54.0 source, requested before M4. Installed production remains

@@ -27,6 +27,10 @@ async function call(route, data) {
   return value;
 }
 function render(value) {
+  if (value.access === "full-chat") {
+    location.assign("/ui/");
+    return;
+  }
   state = value;
   csrf = value.csrf;
   $("login").hidden = true;

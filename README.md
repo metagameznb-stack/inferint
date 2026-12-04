@@ -53,8 +53,11 @@ is deferred until this expanded scope has been implemented and qualified.
 The pre-M4 source increment adds [availability and remote chat](docs/AVAILABILITY_AND_REMOTE_CHAT.md):
 an early watchdog/sign-in setup offer, scheduled maintenance and safe repair,
 the existing improvement-review controls, and an optional password-protected
-Tailscale Funnel text-chat portal. Remote devices need only the URL and password.
-This is shared portal access, not per-person accounts or desktop administration.
+Tailscale Funnel portal serving the same chat workspace and primary model.
+Remote devices need only a browser, URL and password. Files, speech, vision, web,
+co-work and approved coding reuse the existing services and controls. This is
+shared owner access, including desktop history, not per-person accounts. Existing
+text-only grants require a new password and local review to expand access.
 The Windows supervisor still starts after sign-in; it is not a pre-sign-in service.
 
 The **0.50.0 release** adds [automatic first-run server discovery and executable setup](docs/AUTOMATIC_SERVER_SETUP.md).

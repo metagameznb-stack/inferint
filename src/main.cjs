@@ -18,6 +18,10 @@ const {
   protocol,
   session,
 } = require('electron');
+const RemoteContext = require('./remote/full.cjs');
+RemoteContext.installAdapters(dialog, shell);
+const remoteActions = new Map();
+const PrimaryModel = require('./remote/primary.cjs');
 require('./native/protocols.cjs').registerAppSchemes(protocol);
 const fs = require('node:fs');
 const path = require('node:path');
@@ -299,6 +303,11 @@ async function initializeExecutionRuntime() {
   store.save();
 }
 async function executionHost({ chatId, taskId, config, method, args, signal }) {
+  const owner = availabilityDesktop?.full?.forChat(chatId);
+  if (owner && !RemoteContext.context.getStore())
+    return RemoteContext.context.run(owner, () =>
+      executionHost({ chatId, taskId, config, method, args, signal }),
+    );
   if (config.mode === 'chat')
     return chatHost({ chatId, config, method, args, signal });
   projectSpecs?.assertExecution(chatId);
@@ -408,6 +417,7 @@ function audit(action, details) {
   push('logs', store.logs());
 }
 function push(type, data) {
+  availabilityDesktop?.full?.publish({type,data});
   if (win && !win.isDestroyed()) win.webContents.send('event', { type, data });
 }
 function generation(base, model) {
@@ -432,6 +442,7 @@ function publicConnection(c) {
 // 4. Renderer projection: expose status and reports, never credential material.
 function snapshot() {
   return {
+    primarySelection: PrimaryModel.current(store),
     lifecycle: lifecycleDesktop?.status() || null,
     recoveryReports: recoveryService?.summary() || {},
     executionBackground: !!store.state.executionBackground,
@@ -514,8 +525,9 @@ function assertSender(event) {
 }
 // 5. Every renderer action passes sender validation, operation locks and diagnostics.
 function handle(name, fn) {
-  ipcMain.handle(name, async (event, ...args) => {
-    assertSender(event);
+  const dispatch = async (...args) => {
+    if (!RemoteContext.context.getStore())
+      availabilityDesktop?.full?.localAction(name, args[0]);
     spriteDesktop?.assertAction?.(name);
     if(runnerCompatibility?.jobs.size&&/^(?:send|runner|save-profile|control-(?:enable|disable|apply|action)|config-native-apply|optimization-(?:start|apply|baseline-start)|task-(?:start|answer)|session-restore)$/.test(name))
       throw Error('Finish or cancel inference-server compatibility testing first');
@@ -584,6 +596,11 @@ function handle(name, fn) {
         }
       },
     );
+  };
+  remoteActions.set(name, dispatch);
+  ipcMain.handle(name, (event, ...args) => {
+    assertSender(event);
+    return dispatch(...args);
   });
 }
 const fileSchema = {
@@ -851,7 +868,7 @@ async function chatHost({ chatId, config, method, args, signal }) {
   const chat = store.state.chats.find((c) => c.id === chatId);
   if (!chat) throw Error('Chat not found');
   const { original, c } = chatConnection(chat, config),
-    available = config.observationOnly || chat.remotePortal ? [] : tools();
+    available = config.observationOnly || (chat.remotePortal && chat.remotePortal.access !== 'full-chat') ? [] : tools();
   if (method === 'resolve') {
     await capabilityControls.client.call('modelResourcesNeed', {
       owner: 'chat',
@@ -2463,7 +2480,49 @@ async function main() {
   });
   availabilityDesktop = require('./availability/desktop.cjs').registerAvailability({
     store, handle, dialog, window: () => win, emit, shell, reviewScheduler,
-    models: () => store.state.connections.filter(c => store.state.advancedMode || c.base === environment?.state().approved?.endpoint.base).flatMap(c => (c.models || []).filter(m => m.loaded !== false).map(m => ({connectionId:c.id,model:m.id,label:(c.name || c.kind || 'Model server')+' · '+m.id}))),
+    invoke: async (name, payload) => {
+      const handler = remoteActions.get(name);
+      if (!handler) throw Error('This chat action is unavailable in this build');
+      return handler(payload);
+    },
+    primary: () => PrimaryModel.current(store),
+    bindPrimary: async (payload) => {
+      const id =
+        typeof payload === 'string' ? payload : payload?.chatId || payload?.id;
+      const chat = store.state.chats.find(
+        (c) =>
+          c.id === id ||
+          (payload?.projectId && c.projectId === payload.projectId),
+      );
+      const primary = PrimaryModel.current(store);
+      if (!chat || !primary) return;
+      if (chat.remotePortal && RemoteContext.context.getStore()) {
+        chat.remotePortal.access = 'full-chat';
+        store.save();
+      }
+      if (
+        chat.connectionId === primary.connectionId &&
+        chat.model === primary.model
+      )
+        return;
+      if (controllers.has(chat.id) || executionBridge.owns(chat.id))
+        throw Error(
+          'Finish or recover the active turn before changing to the primary model',
+        );
+      chat.connectionId = primary.connectionId;
+      chat.model = primary.model;
+      store.save();
+    },
+    revokeFull: async (ids, kinds = []) => {
+      for (const id of ids) controllers.get(id)?.abort();
+      if (kinds.includes('voice')) await voiceDesktop?.stop();
+      if (kinds.includes('speech') || kinds.includes('voice'))
+        await remoteActions.get('speech-stop')?.();
+      if (kinds.includes('camera'))
+        await remoteActions.get('cowork-camera-stop')?.();
+      if (kinds.includes('cowork')) await remoteActions.get('cowork-stop')?.();
+    },
+    models: () => store.state.connections.filter(c => store.state.advancedMode || c.base === environment?.state().approved?.endpoint.base).flatMap(c => (c.models || []).map(m => ({connectionId:c.id,model:m.id,label:(c.name || c.kind || 'Model server')+' · '+m.id}))),
     isBusy: () => reviewBusy() || !!reviewScheduler?.controller || !!optimizer?.active || !!capabilityJob,
     send: (id,text) => runtimeChat(id,text,{trackTask:false,propagateErrors:true}),
     stop: id => controllers.get(id)?.abort(),
@@ -3488,6 +3547,39 @@ async function main() {
     return result;
   });
   handle('bootstrap', () => snapshot());
+  handle('remote-output-download', ({ chatId, messageId }) => {
+    const ctx = RemoteContext.context.getStore();
+    if (!ctx) throw Error('Use the authenticated browser');
+    const chat = taskService.chat(chatId),
+      message = chat.messages.find(
+        (m) => m.id === messageId && m.role === 'tool',
+      );
+    let result;
+    try {
+      result = JSON.parse(message?.content);
+    } catch {}
+    if (result?.created !== true || typeof result.path !== 'string')
+      throw Error('Choose a generated file from a tool result');
+    const root = path.join(store.root, 'outputs'),
+      file = core.outputPath(root, path.relative(root, result.path));
+    return ctx.full.offer(file, ctx.session);
+  });
+  handle('remote-workspace-download', async ({ chatId, relative }) => {
+    const ctx = RemoteContext.context.getStore();
+    if (!ctx) throw Error('Use the authenticated browser download control');
+    projectSpecs?.assertExecution(chatId);
+    const task = taskService.record(chatId),
+      config = store.state.taskWorkspaces?.[task.id];
+    if (!config) throw Error('Approve a coding workspace first');
+    require('./execution/policy.cjs').assertApproved(config);
+    repositories?.assertConfig(chatId, config);
+    const workspace = new (require('./tasks/workspace.cjs').CodingWorkspace)({
+      config,
+      taskId: task.id,
+      dataRoot: store.root,
+    });
+    return ctx.full.offer(workspace.file(relative), ctx.session);
+  });
   handle('discover', (payload) => environment.discover(payload || {}));
   handle('approve-environment', (id) => environment.approve(id));
   handle('environment-status', () => environment.state());
@@ -4336,11 +4428,24 @@ async function main() {
     emit();
     return publicConnection(c);
   });
+  handle('primary-select', (p) => {
+    const selected = PrimaryModel.select(store, p);
+    emit();
+    return selected;
+  });
   handle('new-chat', ({ connectionId, model }) => {
     const c = connection(connectionId);
     if (!c.models.some((m) => m.id === model))
       throw new Error('Select an available model');
     const chat = store.newChat(connectionId, model);
+    const remote = RemoteContext.context.getStore();
+    if (remote)
+      chat.remotePortal = {
+        id: remote.full.portal.config.id,
+        access: 'full-chat',
+        requests: [],
+      };
+    PrimaryModel.select(store, { connectionId, model });
     audit('chat.created', { id: chat.id });
     emit();
     return chat.id;

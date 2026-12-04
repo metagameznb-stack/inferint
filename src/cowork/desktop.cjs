@@ -15,7 +15,7 @@ function registerCowork({handle,controls,window,push,dialog,BrowserWindow,sessio
  const camera=traced(new CameraAdapter({window,allowed:()=>!!controls.feature('vision.camera')?.effective&&!!controls.feature('vision.image')?.effective,push,onExpired:()=>{if(co.adapter===camera)co.stop().catch(()=>{});}}),'cowork-camera');
  const authorizeTarget=()=>authorize(co.kind==='camera'?'vision.camera':'vision.screen');
  handle('cowork-camera-enable',async()=>{const row=controls.feature('vision.camera');if(!row.effective)await controls.configure({feature:'vision.camera',enabled:true,provider:PROVIDERS['vision.camera'],expectedRevision:row.revision});await authorize('vision.camera');return state();});
- handle('cowork-camera-start',async()=>{stopCamera();const ticket=cameraEpoch;await co.stop();await authorize('vision.camera');await authorize('vision.image');if(ticket!==cameraEpoch)throw Error('Camera startup cancelled');return camera.begin();});
+ handle('cowork-camera-start',async(p={})=>{stopCamera();const ticket=cameraEpoch;await co.stop();await authorize('vision.camera');await authorize('vision.image');if(ticket!==cameraEpoch)throw Error('Camera startup cancelled');return camera.begin(p.sourceLabel||'Selected webcam');});
  handle('cowork-camera-select',async p=>{camera.assert(p?.id);await co.start(camera,'camera');return state();});
  handle('cowork-camera-frame',p=>camera.frame(p));
  handle('cowork-camera-stop',async p=>{if(p?.id&&p.id!==camera.id)return state();stopCamera();if(co.adapter===camera)await co.stop();return state();});

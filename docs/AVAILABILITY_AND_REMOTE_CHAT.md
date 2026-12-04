@@ -79,9 +79,14 @@ On the Inferint computer:
 2. Use **Create / sign into Tailscale** and **Install Tailscale on this computer**
    as needed. Sign in through Tailscale's own application. Enable the documented
    HTTPS/Funnel prerequisites if prompted by Tailscale.
-3. Select the connected models that remote chat may use. Unlisted models are
-   unavailable remotely. No desktop conversation is shared by this selection.
+3. Keep **Full chat workspace** selected. It follows the primary model selected
+   in the desktop Prompt view, including later changes. Review the shared-access
+   disclosure: this exposes the existing conversations and chat tools to the
+   password holder. The optional restricted-text mode retains selected-model,
+   portal-only history.
 4. Enter a unique password or passphrase of at least fourteen characters.
+   Upgrading a restricted-text portal requires a different password and another
+   local exposure confirmation; old grants never expand automatically.
 5. Normally retain the proposed local chat port. Use **Check Tailscale connection**
    to verify sign-in and the proposed hostname.
 6. Choose **Review remote chat setup**. Inspect the HTTPS URL and exposure summary.
@@ -106,35 +111,102 @@ model server. [Tailscale CLI persistence](https://tailscale.com/docs/reference/t
 explains what survives Tailscale/reboot. If the host sleeps, signs out or stops
 Inferint, chat is unavailable even if the Funnel address still exists.
 
-## 4. Use the portal
+## 4. Use the full chat workspace
 
-Sign in, choose a model, select **New conversation**, enter a message and **Send**.
-Responses update in the same page. **Stop response** cancels the active remote
-request. A browser disconnect does not automatically discard a response: reopen,
-sign in and select the saved conversation. Restart does not replay an accepted
-request; an interrupted notice tells you to inspect retained output first.
+Open the URL, sign in, and use the same Prompt view as the desktop. The portal
+uses the **primary model**, not a separately selected remote chat model. Select
+that model on the desktop; connected model changes propagate to the browser.
+Speech, embeddings and local vision retain their existing specialized model
+routes. Availability still depends on installed services, capability grants,
+hardware and the selected model; remote access does not create missing services.
 
-This first portal provides **text chat** and saved portal-conversation history.
-Files, images, voice, desktop tools, coding, recovery approvals and administration
-remain in the desktop harness. It uses the selected connection's current settings
-and the harness's standing instructions. These requests still use the existing
-protected chat runtime, context admission, output guards and recovery gates.
-Its two internal conversation-evidence helpers can check/search that same
-conversation; they do not read other conversations or grant desktop/tool access.
+| Workflow | Browser behavior |
+| --- | --- |
+| Text and tools | Same composer, context handling, standing instructions and enabled tools; advanced preview features use the same explicit toggle as the desktop |
+| Files, PDF and images | Attach a local browser file; the host uses its existing durable import, indexing and vision routes |
+| Dictation, TTS and audio conversation | Browser microphone and playback; the host's configured STT/TTS and primary chat model do the processing |
+| Vision and video | Same imported-image/video workflows; browser webcam and explicitly shared browser screen provide sampled visual input |
+| Web research | Same configured provider, retained evidence and task controls; CAPTCHA/login interaction in a host browser still requires access to that browser or its existing handoff path |
+| Co-work | Native host windows and managed browser targets remain host-side; **Share this browser screen** is separately labelled sampled input and grants no control over the visiting computer |
+| Coding | Same natural-language planning, accepted specifications, milestones, workspace/command approvals, protected execution and checks |
+| Memory, recovery and prompts | Same configured memory, editable master prompt, conversation checkpoints and recovery reviews |
 
-Everyone with the same portal password can see the portal-created conversations
-and use its selected models. This is shared owner-authorized access, not separate
-employee accounts or per-person private history. Ordinary desktop conversations
-and project-linked tasks are not exposed. A local owner can inspect portal chats
-in the desktop's normal conversation history.
+Microphone and camera use the visiting browser's permission prompts. Screen
+sharing opens a fresh browser chooser directly from the user's click; it cannot
+be silently restored after a restart. Browser/platform support varies, especially
+for mobile screen sharing and audio-device selection. These constraints follow
+the [W3C Screen Capture draft](https://www.w3.org/TR/screen-capture/).
+Autoplay may require a click before audio can play. Closing/hiding a page invokes
+the existing media stop behavior. Host PC co-work observes the Inferint computer;
+it does not install a remote-control agent on the visiting computer.
 
-The first implementation permits 100 portal conversations and 100 accepted
-requests per conversation. Messages are at most 32,000 characters within a 64 KiB
-JSON body budget. The browser displays bounded recent history for one selected
-conversation; full saved history remains on the host and normal model context
-limits still apply. Only one portal generation runs at once; busy local model
-work can defer a new request. Sending an unknown request after a crash requires
-an explicit new action rather than automatic retry.
+**Shared owner access:** the full portal includes ordinary desktop conversations,
+project work and chat settings. Password holders can invoke enabled tools and
+approve their normal chat requests. This is one shared workspace, not separate
+employee accounts, isolated tenants or private per-person history. Enable it only
+for people permitted to use that workspace. Host startup, tunnel publication,
+backup/redeployment and installer administration remain local; there is no
+arbitrary IPC or filesystem-download endpoint.
+
+A new full-browser login signs out the previous controlling browser and cancels
+its owned active responses/resources. Merely losing connectivity can leave
+background coding running, as on the desktop; inspect its retained task state on
+return. After the last event connection closes, browser-owned interactive media
+is released after five seconds. Later desktop-owned work is not stopped by an
+older remote session's revocation. Actions requiring a missing/expired browser
+confirmation stop instead of approving themselves.
+
+### Files in both directions
+
+Choose **Attach file or image**, **Import session**, or a workflow's import
+control. Its browser picker uploads the selected file using streaming disk I/O;
+Inferint then invokes the same native importer. Coding folder/command selection
+instead requests an **absolute path on the Inferint host**, explicitly labelled
+as such. It does not mistake a browser-local folder for the host project.
+
+Use a generated tool result's **Download generated file** button, transcript or
+session export, or **Download workspace file** for a relative path inside the
+currently approved coding workspace. Save dialogs ask for a filename and produce
+a browser download. Download links are bound to the signed-in session, expire
+after ten minutes, and reject changed files. Signing out invalidates them.
+
+Transfer limits are 20 MiB per ordinary upload and 2 GiB for PDF, supported video
+and Inferint session bundles. Native importer limits still apply, including
+image/audio limits and PDF resource admission; a transfer allowance does not
+promise a document can be processed on every machine. Two uploads may run at
+once. Staging allows 256 files / 4 GiB, requires free-disk headroom of twice the
+incoming size plus 2 GiB, and removes expired staging files after 24 hours on the
+next cleanup. Imported durable attachments remain in their normal storage.
+Downloads permit up to 8 GiB and 256 live tickets. Interrupted transfers must be
+selected again; there is no automatic partial-upload resume.
+
+### Interrupted and uncertain actions
+
+Each semantic browser action carries a durable request ID and server timestamp.
+A duplicate accepted ID is never dispatched again. An unavailable response is
+not automatically retried. **Review uncertain portal actions** lists unresolved
+receipts: inspect the actual task/file/tool evidence, then record whether the
+action completed or was not executed. This records an observation; it does not
+undo effects, grant a retry, or replace the protected runtime's own recovery gate.
+Pending questions expire after four minutes and are tied to the controlling
+session. Revocation invalidates them immediately.
+
+Receipts live in `<data folder>/remote/actions.json`, retain at most 2,048
+entries, prune completed entries after 24 hours when another action arrives,
+and preserve unresolved entries until review. Results are bounded and input
+payloads are not copied into the receipt file. Unresolved budget exhaustion
+requires inspection before further semantic actions. Live audio/frame/draft
+traffic does not create a receipt for every sample.
+
+### Existing restricted-text portals
+
+Existing `inferint.portal/1` grants keep their original text-only page, selected
+models and separate portal-created history. They do not expose desktop tools or
+project-linked conversations. Their existing limits remain 100 conversations,
+100 accepted requests per conversation, 32,000 message characters and 64 KiB
+request bodies. To get the full workspace, review a new **Full chat workspace**
+setup locally with a new password. Source installation alone never upgrades an
+existing exposure grant.
 
 ## 5. Passwords, sign-out and disabling
 
@@ -142,7 +214,8 @@ Passwords are stored as salted scrypt hashes under `<data folder>/remote/portal.
 not plaintext. Browser sessions are temporary, with secure HttpOnly, SameSite
 cookies, a thirty-minute idle timeout and a twelve-hour maximum lifetime.
 Mutations require the exact portal origin plus a per-session anti-forgery token.
-Login attempts, sessions, HTTP sizes and traffic are bounded. Forwarded IP headers
+Full-client background polling does not renew the idle timeout; chat activity
+does. Login attempts, sessions, HTTP sizes and traffic are bounded. Forwarded IP headers
 cannot bypass the global login throttle. Model output is rendered as text.
 
 **Sign out** ends that browser session. **Sign out all remote browsers** in the
@@ -172,15 +245,21 @@ tunnel grants.
 | `src/availability/care.cjs` | Fixed durable care schedules, cancellation and results |
 | `src/availability/desktop.cjs` | Local setup, exact approvals and narrow callbacks |
 | `src/remote/tailscale.cjs` | Bounded CLI calls, ownership checks and tunnel readback |
-| `src/remote/portal.cjs` | Loopback HTTP, passwords/sessions, bounded history and durable send IDs |
-| `src/remote/web/*` | Standalone browser chat page |
+| `src/remote/portal.cjs` | Loopback HTTP, passwords/sessions, v1/v2 grants and authenticated UI assets |
+| `src/remote/actions.cjs` | Concrete shared chat action catalog; host administration excluded |
+| `src/remote/full.cjs` | Browser RPC, durable receipts, approvals, events and resource ownership |
+| `src/remote/files.cjs` | Streamed staging and session-bound file transfers |
+| `src/remote/primary.cjs` | Shared validated primary model selection |
+| `src/remote/web/*` | Login/legacy page plus transport and layout for the shared renderer |
 | `src/renderer/availability-panel.js` | Human-readable setup/schedule controls |
-| `src/testing/availability.cjs` | Source-app/browser/restart acceptance journey |
+| `src/testing/availability.cjs`, `src/testing/full-chat-journey.cjs` | Isolated legacy/full browser and restart acceptance |
 
-Repeat the isolated source-app check with `node scripts/check-availability.cjs`.
+Repeat the full-client check with `node scripts/check-remote-full.cjs`, or the
+legacy compatibility journey with `node scripts/check-availability.cjs`.
 Its Tailscale mutation and model replies are fixtures; browser interaction,
 protected runtime, local HTTP, storage and restart are real. It publishes nothing.
 The test window uses a trustworthy loopback origin as an HTTPS-termination
 surrogate; that is not qualification of a real Internet Funnel or another PC.
-See [acceptance evidence](qualification-0.54.0/AVAILABILITY_REMOTE.md) for results
+See [full-client evidence](qualification-0.54.0/REMOTE_FULL_CHAT.md) and the
+[earlier restricted-portal evidence](qualification-0.54.0/AVAILABILITY_REMOTE.md) for results
 and remaining hardware/platform/release gates. M4 project memory is not included.
