@@ -1,5 +1,13 @@
 # Communication channels and secure remote access
 
+2026-12-01 scope update: the user's newer requirement authorizes an optional
+password-protected **Funnel** text-chat portal without remote-device installation.
+That supersedes the private-Serve-only/no-Funnel proposal below for this narrow
+client. See [implemented source scope](../../AVAILABILITY_AND_REMOTE_CHAT.md).
+The portal has shared password-authorized conversations, not the proposed paired
+roles, channel adapters or remote administrative approvals. This historical
+proposal remains the broader future contract, not current shipped coverage.
+
 Status: proposed. Depends on [shared runtime](00-runtime.md). Requirements in this document apply independently to every adapter; enabling a platform does not enable its history, attachments, memory access or outbound recipients automatically.
 
 ## Product behavior and setup

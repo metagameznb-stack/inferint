@@ -5,6 +5,14 @@ This guide describes installed 0.50.0. The development PC's launchers select
 the earlier reboot/sign-in evidence belongs to 0.40.0. Other installations can differ. See
 [release status](EXECUTION_STATUS.md) before expecting a new control in an older app.
 
+**Unshipped 0.54.0 source:** first run recommends watchdog/startup setup.
+**Availability and remote chat** collects startup, scheduled maintenance, safe
+repair, improvement-review schedules and optional password-protected browser chat.
+See the [setup guide and limits](AVAILABILITY_AND_REMOTE_CHAT.md). The remote device
+only needs a browser/URL/password; the host uses Tailscale Funnel. Shared portal
+chats are separate from ordinary desktop conversations, and remote text chat has
+no desktop tools or administrative controls.
+
 ## 1. What Inferint does
 
 Inferint is the application around your AI models. It keeps conversations, routes

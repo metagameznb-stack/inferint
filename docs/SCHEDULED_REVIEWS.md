@@ -1,5 +1,10 @@
 # Recurring evidence reviews
 
+**Unshipped 0.54.0 source:** [Availability and remote chat](AVAILABILITY_AND_REMOTE_CHAT.md)
+provides an additional entry point to these same schedule controls. It adds
+separate opt-in maintenance and proof-based saved-reply repair schedules. Those
+jobs do not replace this optimization-review policy or authorize code changes.
+
 The source application now runs a durable recurring job to review activity evidence and refresh incremental configuration suggestions. The default is **every 15 minutes, while InferInt is running and the model is idle**. This schedules evidence review, not performance experiments or automatic configuration application.
 
 The subsequent [source-aware model corroboration increment](MODEL_CORROBORATION.md) adds a bounded local-model assessment to this job, with selected memory/history and optional enabled web sources. Model support is an additional signal; measured gates remain mandatory. This extends the earlier metadata-only review scope.

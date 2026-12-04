@@ -347,5 +347,133 @@
     "githubPushed": false,
     "privateProfilesExcluded": true,
     "nextMilestone": "M4 - project embedding memory; not started"
+  },
+  "availabilityRemotePreM4": {
+    "date": "2026-12-01",
+    "scope": "source-only",
+    "parentCommit": "4fdbb70b6b26425a4fb390a83980a30d3544d9e1",
+    "startup": {
+      "earlyOfferVerified": true,
+      "watchdog": "existing Windows user-session supervisor",
+      "startsAfterSignIn": true,
+      "preSignInSystemService": false,
+      "startupPolicyChanged": false
+    },
+    "care": {
+      "optInMaintenance": true,
+      "optInProofBasedRepair": true,
+      "existingImprovementSchedulerReused": true,
+      "runsWhile": "application-running",
+      "arbitraryCommands": false,
+      "applicationCodeSelfModification": false
+    },
+    "regression": {
+      "passed": 1218,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 253810.1447,
+      "command": "node --test --test-concurrency=4 --test-timeout=120000 test/*.test.cjs",
+      "logSha256": "70790223605fa2861945ec7fafa2d1f63b4b379904c160902eabf74946bf0741",
+      "phase": "Before final in-flight revocation recheck; covered by final focused/app checks"
+    },
+    "focused": {
+      "passed": 60,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 23430.5089,
+      "overlapsRegression": 59,
+      "additionalInFlightRevocationFixture": 1,
+      "command": "node --test --test-concurrency=4 test/availability-care.test.cjs test/availability-desktop.test.cjs test/remote-portal.test.cjs test/lifecycle.test.cjs test/review-scheduler.test.cjs test/runtime-chat.test.cjs",
+      "logSha256": "641a01116a442b4779aa1f09ddd5885a08e0f1f20d7178bfb153e10473558530"
+    },
+    "executionRecoveryRetry": {
+      "passed": 12,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 46208.923,
+      "logSha256": "270fe8c8ffcb6d1d61b34b0f9098a6830abcd68b549ddc172e11b5e8239bc32c",
+      "includesRealHeartbeatLoss": true,
+      "overlapsRegression": true
+    },
+    "earlierAttempts": {
+      "monolithic": {
+        "status": "stalled; not counted as passing",
+        "logSha256": "96685e87ac3e47c5e5558a9528c366e49a8971ca0b62499273a24169d43d7f22"
+      },
+      "focusedDuringDiscovery": {
+        "passed": 59,
+        "failed": 1,
+        "status": "network fixture received unexpected empty-body request; final check rerun separately",
+        "logSha256": "a3fe8ee8e77c2a40a31827f499aef0af1a3dcc209b34509430a2de8c0cb4a16f"
+      }
+    },
+    "desktop": {
+      "passed": true,
+      "sourceApp": true,
+      "restart": false,
+      "modelFixture": true,
+      "tunnelFixture": true,
+      "publicTunnelCreated": false,
+      "earlyStartupOffer": true,
+      "actualMaintenanceRun": true,
+      "browserPasswordLogin": true,
+      "onlyConversationHelpersOffered": true,
+      "requestBodyVerified": true,
+      "lostAcknowledgementDeduplicated": true,
+      "actualProtectedChat": true,
+      "noDesktopTools": true,
+      "revocationVerified": true,
+      "modelCalls": 1
+    },
+    "restart": {
+      "passed": true,
+      "sourceApp": true,
+      "restart": true,
+      "modelFixture": true,
+      "tunnelFixture": true,
+      "publicTunnelCreated": false,
+      "browserPasswordLogin": true,
+      "historyRestoredWithoutReplay": true,
+      "scheduleRestored": true,
+      "revocationVerified": true,
+      "disableVerified": true,
+      "modelCalls": 0
+    },
+    "browser": {
+      "realChromium": true,
+      "realProtectedRuntime": true,
+      "realLoopbackHttp": true,
+      "httpsTerminationSurrogate": true,
+      "headerRewriteOnlyInIsolatedTestWindow": true,
+      "modelFixture": true,
+      "tunnelFixture": true,
+      "realModelQualityQualified": false,
+      "realInternetFunnelQualified": false,
+      "independentPCQualified": false
+    },
+    "tailscaleReadOnlyInspection": {
+      "version": "1.102.2",
+      "signedIn": true,
+      "https8443Occupied": false,
+      "funnelConfigured": false,
+      "mutations": false
+    },
+    "logs": {
+      "sourceSha256": "554eb6e86e2a9e7bf19aaa8ab825c54f62ed4ee056ee1beb4546723a3f9f5f4f",
+      "restartSha256": "74f794e2e6af410dcddce6af6b608699503ad2c8954f3cdee967257bf13e2aa7",
+      "portalScreenshotSha256": "264672ae0a03c71d1c06ee5ab61fef79b9ccf94ff5dff7073e4622139bff99ef",
+      "portalRestartScreenshotSha256": "264672ae0a03c71d1c06ee5ab61fef79b9ccf94ff5dff7073e4622139bff99ef",
+      "setupScreenshotSha256": "c35093ce8e90e0868f04e7a9d3c8ed3be9b7bfb19d8189a4b9e1872734f4b661"
+    },
+    "publicTunnelCreated": false,
+    "productionStateSha256": "9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30",
+    "productionStateUnchanged": true,
+    "installerBuilt": false,
+    "githubPushed": false,
+    "privateProfilesExcluded": true,
+    "nextMilestone": "M4 - project embedding memory; not started"
   }
 }

@@ -50,6 +50,13 @@ is ready for review. Project memory, full check orchestration and benchmarks rem
 The standalone alpha build
 is deferred until this expanded scope has been implemented and qualified.
 
+The pre-M4 source increment adds [availability and remote chat](docs/AVAILABILITY_AND_REMOTE_CHAT.md):
+an early watchdog/sign-in setup offer, scheduled maintenance and safe repair,
+the existing improvement-review controls, and an optional password-protected
+Tailscale Funnel text-chat portal. Remote devices need only the URL and password.
+This is shared portal access, not per-person accounts or desktop administration.
+The Windows supervisor still starts after sign-in; it is not a pre-sign-in service.
+
 The **0.50.0 release** adds [automatic first-run server discovery and executable setup](docs/AUTOMATIC_SERVER_SETUP.md).
 It finds running servers on known, saved and OS-reported local listening ports.
 When no server is running, the first-run screen can select its executable and

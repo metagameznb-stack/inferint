@@ -27,6 +27,7 @@
 | Pre-coding specification and brainstorming (unshipped 0.54.0 source) | [Project planning](PROJECT_PLANNING.md), [M1 acceptance](qualification-0.54.0/PROJECT_PLANNING_M1.md), [remaining milestones](plans/2026-12-01-project-coding-workflow.md) |
 | Resumable coding milestones (unshipped 0.54.0 source) | [Milestones and stopping](PROJECT_MILESTONES.md), [M2 acceptance](qualification-0.54.0/PROJECT_MILESTONES_M2.md) |
 | Project map and related-change search (unshipped 0.54.0 source) | [Map, source freshness and decisions](PROJECT_CODE_MAP.md), [M3 acceptance](qualification-0.54.0/PROJECT_CODE_M3.md) |
+| Early startup setup, scheduled care and password-only browser chat (unshipped 0.54.0 source) | [Availability and remote chat](AVAILABILITY_AND_REMOTE_CHAT.md), [acceptance](qualification-0.54.0/AVAILABILITY_REMOTE.md) |
 | Conversation durability | [States](SESSION_STATES.md), [bundles](SESSION_BUNDLES.md), [recovery/startup](RECOVERY_AND_STARTUP.md) |
 | Speech and vision | [Speech](SPEECH_MODELS.md), [voice conversation](CONVERSATIONAL_VOICE.md), [vision](VISION_MODELS.md), [visual voice](VISUAL_VOICE.md) |
 | Optional avatars, display layouts and local generation | [Avatar controls](AVATAR_GENERATION.md), [PNG/JSON format](SPRITE_SHEET_FORMAT.md), [player/custom workflow](SPRITE_DISPLAY.md), [0.54 acceptance](qualification-0.54.0/AVATAR_ACCEPTANCE.md) |

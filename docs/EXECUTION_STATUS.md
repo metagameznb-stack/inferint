@@ -1,4 +1,4 @@
-# Alpha scope expansion: project mapping M3 ready for review
+# Alpha scope expansion: M3 and pre-M4 availability work
 
 2026-12-01: the user added a pre-coding spec/brainstorming phase, durable
 milestones/tasks, code mapping and edit-impact search, project embedding memory,
@@ -19,6 +19,19 @@ scripted model requests with actual edits and native verification. See
 [M3 evidence and limits](qualification-0.54.0/PROJECT_CODE_M3.md).
 Project embeddings, full evidence orchestration and comparative benchmarks remain
 pending. Stop here for M3 review; M4 has not started.
+
+The user subsequently requested three prerequisites before M4:
+[early startup prompting, scheduled care and a password-only remote portal](AVAILABILITY_AND_REMOTE_CHAT.md).
+The source implements those controls and a separate Tailscale Funnel text-chat
+client. It shares selected models and portal-created conversations, with no
+remote desktop tools or approvals. See [acceptance and remaining live gates](qualification-0.54.0/AVAILABILITY_REMOTE.md).
+The existing Windows watchdog is an after-sign-in supervisor, not a pre-sign-in
+system service. M4 remains on hold; no public tunnel or production update is
+silently enabled by building this feature.
+Validation: 1,218 full regression checks and 60 final focused checks passed
+(overlapping, including one later revocation fixture). The actual browser and
+restart journey passed with scripted model/tunnel responses; real Internet Funnel
+and independent-PC qualification remain pending.
 
 Alpha packaging step 2 remains complete. The standalone build is deferred while
 this expanded feature goes through specification and implementation review. The

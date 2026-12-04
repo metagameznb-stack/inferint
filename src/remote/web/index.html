@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Inferint chat</title>
+    <link rel="stylesheet" href="/portal.css" />
+    <script defer src="/portal.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Inferint chat</h1>
+      <p>
+        Your remote conversations are saved on the Inferint computer. This
+        password shares access to these portal conversations.
+      </p>
+      <p id="status" role="status" aria-live="polite"></p>
+      <form id="login">
+        <label
+          >Portal password<input
+            id="password"
+            type="password"
+            autocomplete="current-password"
+            required /></label
+        ><button>Sign in</button>
+      </form>
+      <section id="chat" hidden>
+        <div class="controls">
+          <label>Model<select id="model"></select></label
+          ><button id="new">New conversation</button
+          ><button id="logout">Sign out</button>
+        </div>
+        <label>Conversation<select id="conversation"></select></label>
+        <div id="messages" aria-label="Conversation messages"></div>
+        <form id="compose">
+          <label
+            >Message<textarea
+              id="text"
+              rows="4"
+              maxlength="32000"
+              required
+            ></textarea></label
+          ><button id="send">Send</button
+          ><button id="stop" type="button">Stop response</button>
+        </form>
+        <p>
+          Text chat only. Files, voice, desktop tools, coding and administrative
+          approvals remain on the Inferint computer. Model answers can be
+          inaccurate.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

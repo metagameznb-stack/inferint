@@ -103,6 +103,12 @@ for inspection; the authoritative ledgers continue to decide what is blocked.
 
 ## 5. Configure automatic restart and sign-in startup
 
+**Unshipped 0.54.0 source:** the first-run discovery screen now recommends this
+setup before a connection is required. **Availability and remote chat** in the
+main header also opens the existing reviewed controls, plus scheduled care and
+the optional browser portal. See [availability setup](AVAILABILITY_AND_REMOTE_CHAT.md).
+This does not change the supervisor's after-sign-in scope.
+
 Open **Managed runners → Configure automatic startup**. Alternatively, with an
 existing conversation in Auto mode, send **Set up Inferint as a service**. That
 explicit request opens the same setup form locally without model inference.

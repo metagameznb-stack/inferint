@@ -284,3 +284,6 @@ window.InferintComposer?.init({
 InferintConversationVoice.init({selection:()=>({view,chatId,model:chat()?.model,connectionId:chat()?.connectionId}),settings:()=>setView('speech'),review:route=>InferintTasks.fromPrompt({chatId:route.chatId,requestId:route.requestId,call:action,refresh:async()=>{state=await action('bootstrap');render();}})});
 
 window.InferintSprite?.init({selection:()=>({view,chatId}),snapshot:()=>state});
+
+$('onboarding-lifecycle').onclick=()=>InferintLifecycle.open({call:action,profiles:state.profiles,refresh:async()=>{state=await action('bootstrap');render();}}).catch(e=>notice(e.message));
+for(const id of ['onboarding-availability','availability-settings'])$(id).onclick=()=>InferintAvailability.open({call:action,profiles:state.profiles,refresh:async()=>{state=await action('bootstrap');render();}}).catch(e=>notice(e.message));

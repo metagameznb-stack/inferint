@@ -9,6 +9,15 @@ included in 0.50.0. See [installed qualification and limits](qualification-0.50.
 
 ## 1. What support labels mean
 
+**Unshipped 0.54.0 source, before M4:** [Availability and remote chat](AVAILABILITY_AND_REMOTE_CHAT.md)
+offers watchdog/sign-in setup during first run, opt-in scheduled maintenance and
+proof-based reply repair, and the existing optimization-review schedule in one
+panel. An optional Tailscale Funnel portal supports password-only browser text
+chat, selected models and shared portal-created history. Remote clients need no
+Tailscale installation. No desktop tools/admin are exposed. Windows supervision
+remains after-sign-in; a real public Funnel and independent-PC smoke remain
+separate qualification gates. Tailscale's free Personal tier is non-commercial.
+
 **Unshipped 0.54.0 source, project planning M1–M3:** [Plan before coding](PROJECT_PLANNING.md)
 builds a spec through natural language or an existing pasted/uploaded document.
 Versioned drafts, stable requirements, explicit acceptance and host gates remain.
