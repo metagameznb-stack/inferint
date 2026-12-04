@@ -15,6 +15,20 @@ remain open. No reboot or startup-policy change; first normal production launch
 is pending. See [qualification and installation](qualification-0.54.3/DEPLOYMENT.md)
 and [usage and limits](HANDS_FREE_VOICE.md).
 
+## High-priority chat and web source follow-up
+
+2026-12-03: completed audit items A-C: incremental message rendering, paged portal
+history and revision/metadata updates; separate durable draft/conversation
+checkpoints and bounded log reads; authenticated cross-device page-text sharing
+with guarded original-task continuation. Deployment upgrades and offline readers
+understand the new checkpoints. **1,441 source tests passed**, along with actual
+isolated desktop/portal/restart, history/resync and manual/automatic/remote web
+journeys. Model, page and tunnel responses are fixtures; native command and
+runtime paths are real. Physical mobile/site/public-network acceptance remains.
+Installed production is still **0.54.3**; no package was promoted or GitHub push
+made. See [usage and rollback](CHAT_PERFORMANCE_AND_REMOTE_ASSISTANCE.md) and
+[qualification](qualification-high-priority-2026-12-03/REPORT.md).
+
 ## Workflow-review source follow-up
 
 2026-12-03: repaired desktop-history/primary alignment, portal draft receipt

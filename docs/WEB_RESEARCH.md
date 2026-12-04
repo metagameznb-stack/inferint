@@ -56,3 +56,11 @@ Shared page text is session-only by default. Select **Keep the full source after
 ## Qualification and remaining scope
 
 The earlier release checks cover real public HTTPS reading from the packaged executable, source/package integrity, regression tests and packaged assistance/resume using controlled challenge pages and model responses. The new automatic-flow tests also exercise real DOM mutation/readiness and the full application with controlled Chrome message transport. They do not certify a live Reddit account, production Cloudflare verification or a real Chrome/Edge extension installation. Those remain user-assisted, site-dependent workflows. Full interactive browser automation, posting/actions, complete comment trees, video transcripts and a broad live-site success-rate target are not delivered here.
+
+## Cross-device portal assistance (source follow-up)
+
+Use **Help from this device** beside a waiting page in the full-chat portal. Open
+the page on your phone or browser, complete verification yourself, return and
+share its readable text. The harness then continues the unchanged original task.
+No extension or cookie transfer is needed; sharing is the explicit completion
+signal. See [the complete workflow and limits](CHAT_PERFORMANCE_AND_REMOTE_ASSISTANCE.md).

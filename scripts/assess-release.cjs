@@ -39,7 +39,7 @@ function assess(root,implementationHash){
   if(!report.qualificationScriptHash||scriptHash&&scriptHash!==report.qualificationScriptHash)verdict.errors.push('Qualification script changed between tiers');scriptHash=report.qualificationScriptHash;
   if(Date.parse(report.started)<previousEnded)verdict.errors.push('Tiers overlap');previousEnded=Date.parse(report.ended);
   for(const [caseIndex,result]of (report.results||[]).entries()){
-   const data=path.join(root,name,'runs',String(caseIndex).padStart(4,'0')+'-'+result.id,'data'),state=JSON.parse(fs.readFileSync(path.join(data,'state.json'),'utf8')),task=state.chats?.[0]?.taskRecord;
+   const data=path.join(root,name,'runs',String(caseIndex).padStart(4,'0')+'-'+result.id,'data'),state=require('../src/storage/profile.cjs').read(path.join(data,'state.json')),task=state.chats?.[0]?.taskRecord;
    if(!task||task.status!==result.status){verdict.errors.push('Task record differs from report: '+caseIndex);continue;}
    const run=JSON.parse(fs.readFileSync(path.join(data,'task-runs',task.executionRunId+'.json'),'utf8')),audit=auditJournal(run,task);output.journalOperationsAudited+=audit.operations;for(const error of audit.errors)verdict.errors.push(caseIndex+': '+error);
    const processRoot=path.join(data,'task-processes',task.id);let receipts=0;

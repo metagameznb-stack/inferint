@@ -125,6 +125,7 @@ exact readback and restore, with model weights and personal data excluded.
 | Recover a crash, arrange automatic restart, or launch a related server | [Recovery and startup](docs/RECOVERY_AND_STARTUP.md) |
 | Understand the code section by section | [Code walkthrough](docs/CODE_WALKTHROUGH.md) |
 | Build, test or extend the project | [Developer guide](docs/DEVELOPER_GUIDE.md) |
+| Read long chats or help blocked research from a phone (source follow-up) | [Chat history and remote assistance](docs/CHAT_PERFORMANCE_AND_REMOTE_ASSISTANCE.md) |
 | Find every component manual, plan and evidence report | [Documentation map](docs/DOCUMENTATION_MAP.md) |
 
 ## What you can do

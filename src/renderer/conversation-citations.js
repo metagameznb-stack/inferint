@@ -11,7 +11,7 @@
   function citations(parent, {chat}) {
     if (!chat) return;
     const messages = new Map(chat.messages.map(m => [m.id, m]));
-    for (const article of parent.querySelectorAll('.message')) {
+    for (const article of parent.matches?.('.message')?[parent]:parent.querySelectorAll('.message')) {
       const content = article.querySelector('.content'), message = messages.get(article.dataset.messageId);
       if (!content || !message?.grounding) continue;
       const allowed = new Map(message.grounding.sources.filter(s => s.kind === 'conversation' && s.url.startsWith('inferint-conversation://message/' + chat.id + '/')).map(s => [s.url, s]));

@@ -14,6 +14,10 @@ const { Store } = require("../src/core.cjs"),
   Primary = require("../src/remote/primary.cjs");
 const origin = "https://full-chat.test.ts.net:8443",
   password = "full client test passphrase";
+test('an overlapping bootstrap retains its original sequence and cannot acknowledge newer stream metadata',async t=>{
+ const f=await fixture(t);await f.login();let release;const gate=new Promise(resolve=>release=resolve),before=new Map([['sentinel','original']]),row={session:f.session(),stateSignatures:before};f.full.streams.add(row);
+ const snapshot={chats:[]};f.full.invoke=()=>gate;const pending=f.full.bootstrap(f.session());f.full.stateSequence++;release(snapshot);const result=await pending;assert.equal(result._remoteSequence,0);assert.equal(row.stateSignatures,before);f.full.streams.delete(row);
+});
 async function port() {
   const n = net.createServer();
   await new Promise((r) => n.listen(0, "127.0.0.1", r));
@@ -509,13 +513,13 @@ test("authenticated event stream preserves speech audio and camera frame request
   };
   f.full.publish(audio);
   f.full.publish(camera);
-  f.full.publish({ type: "delta", data: { text: "partial" } });
+  f.full.publish({ type: "delta", data: { chatId:"stream-chat",text: "partial" } });
   const end = Date.now() + 2000;
   while (rows.length < 4 && Date.now() < end)
     await new Promise((r) => setTimeout(r, 10));
   assert.deepEqual(rows[1], audio);
   assert.deepEqual(rows[2], camera);
-  assert.deepEqual(rows[3], { type: "remote-refresh" });
+  assert.deepEqual(rows[3], { type: "chat-refresh",data:{chatId:"stream-chat"} });
   const frame = await f.rpc("cowork-camera-frame", {
     id: "camera",
     requestId: "request",

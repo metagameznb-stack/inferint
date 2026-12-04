@@ -36,6 +36,7 @@
 | Optional avatars, display layouts and local generation | [Avatar controls](AVATAR_GENERATION.md), [PNG/JSON format](SPRITE_SHEET_FORMAT.md), [player/custom workflow](SPRITE_DISPLAY.md), [0.54 acceptance](qualification-0.54.0/AVATAR_ACCEPTANCE.md) |
 | Shared observation/action | [Co-work](COWORK.md), [long video](LONG_VIDEO.md), [motion](MOTION_VIDEO.md) |
 | Memory and retrieval | [Memory Spaces](TOPIC_MEMORY.md), [semantic retrieval](TOPIC_MEMORY_SEMANTIC.md), [Qwen](QWEN_MEMORY.md), [answer grounding](ANSWER_GROUNDING.md) |
+| Chat performance, durable updates and cross-device assistance (source follow-up) | [Usage and storage/rollback guide](CHAT_PERFORMANCE_AND_REMOTE_ASSISTANCE.md) |
 | Browser research | [Web research and helper setup](WEB_RESEARCH.md) |
 | Moving a setup | [Configured deployment](CONFIGURED_DEPLOYMENT.md) |
 | Private setup snapshots and restore (0.42.0 source candidate) | [GitHub backups](GITHUB_BACKUP.md) |

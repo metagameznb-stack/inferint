@@ -4,7 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{DatabaseSync}=require('node:sqlite');
 const root=path.resolve(__dirname,'..'),profile=path.join(root,'desktop-data'),dir=path.join(profile,'diagnostics'),file=path.join(dir,'activity.sqlite'),healthFile=path.join(dir,'health.json');
 if(root.toLowerCase()!==path.resolve('E:/agent/inferint').toLowerCase()||fs.realpathSync(dir)!==dir||fs.realpathSync(profile)!==profile)throw Error('Unexpected maintenance workspace or linked profile');
-const state=JSON.parse(fs.readFileSync(path.join(profile,'state.json'),'utf8'));if(state.chats.some(c=>['running','verifying'].includes(c.taskRecord?.status)||c.messages.some(m=>m.status==='writing')))throw Error('A conversation or task is active');
+const state=require('../src/storage/profile.cjs').read(path.join(profile,'state.json'));if(state.chats.some(c=>['running','verifying'].includes(c.taskRecord?.status)||c.messages.some(m=>m.status==='writing')))throw Error('A conversation or task is active');
 const oldHealth=JSON.parse(fs.readFileSync(healthFile,'utf8')),bytes=fs.statSync(file).size;if(oldHealth.healthy!==false||bytes<512*1024**2)throw Error('Only an explicitly full diagnostic ledger can be archived by this command');
 const disk=fs.statfsSync(dir);if(disk.bavail*disk.bsize<bytes+256*1024**2)throw Error('Insufficient protected archive space');
 const archive=path.join(dir,'archives',new Date().toISOString().replace(/[:.]/g,'-')+'-'+crypto.randomUUID().slice(0,8));if(!archive.startsWith(dir+path.sep)||fs.existsSync(archive))throw Error('Unexpected archive target');

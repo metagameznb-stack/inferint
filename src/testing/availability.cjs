@@ -353,6 +353,7 @@ async function run({
         result,
         connectionId,
         getCalls: () => calls,
+        publish: event=>availability.full.publish(event),
       });
       return;
     }

@@ -15,6 +15,7 @@ async function run({
   result,
   connectionId,
   getCalls,
+  publish,
 }) {
   const web = (s) => browser.webContents.executeJavaScript(s, true);
   await web(
@@ -33,6 +34,7 @@ async function run({
   );
   result.sharedComposer = true;
   await require("./ui-help.cjs").run({win,browser,wait,result,root,restart});
+  if(!restart)await require('./chat-performance.cjs').run({browser,win,store,call,wait,result,connectionId,publish});
   result.primaryModelShared = true;
   const layout = await web(
     '(()=>{const m=document.querySelector("main").getBoundingClientRect(),t=document.getElementById("remote-toolbar").getBoundingClientRect();return {width:m.width,left:m.left,right:m.right,top:m.top,toolbarBottom:t.bottom,viewport:innerWidth}})()',

@@ -449,6 +449,7 @@ function publicConnection(c) {
 function snapshot() {
   return {
     primarySelection: PrimaryModel.current(store),
+    storageIssues:store.storageIssues||[],
     lifecycle: lifecycleDesktop?.status() || null,
     recoveryReports: recoveryService?.summary() || {},
     executionBackground: !!store.state.executionBackground,
@@ -544,6 +545,7 @@ function handle(name, fn) {
     optimizer?.assertAction(name);
     if (name.startsWith('diagnostics-')) return fn(...args);
     if (
+      ['chat-sync','chat-page','prompt-draft'].includes(name) ||
       name === 'voice-listen-ping' ||
       name === 'speech-frame' ||
       name === 'cowork-camera-frame' ||
@@ -1267,7 +1269,8 @@ async function manualCompact(id) {
 async function sendChat(id, text, options = {}) {
   return runtimeChat(id, text, options);
 }
-async function resumeWebResearch(p) {
+async function resumeWebResearch(p,{check=()=>{}}={}) {
+  check();
   const details = await capabilityControls.client.call('webDetails', {
       jobId: p.jobId,
     }),
@@ -1287,6 +1290,7 @@ async function resumeWebResearch(p) {
       Error('Conversation became busy during recovery review'),
       { code: 'WEB_BUSY' },
     );
+  check();
   if (p.automaticGrant) assertOriginalTurn(chat, details, store);
   const reservation = new AbortController();
   controllers.set(chat.id, reservation);
@@ -1296,6 +1300,7 @@ async function resumeWebResearch(p) {
       p,
     );
     reservation.signal.throwIfAborted();
+    check();
     if (quitting)
       throw Error('Inferint is closing; continuation was not replayed');
     if (p.automaticGrant) assertOriginalTurn(chat, details, store);
@@ -3122,6 +3127,30 @@ async function main() {
     emit();
     return result;
   });
+  handle('web-assist-prepare', async p => {
+    const ctx=RemoteContext.context.getStore();if(!ctx)throw Error('Use this assistance flow from the authenticated portal');ctx.check();
+    const link=await capabilityControls.client.call('webHandoffLink',{id:p?.handoffId}),job=await capabilityControls.client.call('webDetails',{jobId:link.jobId});
+    const chat=store.state.chats.find(c=>c.id===job.chatId),c=store.state.connections.find(c=>c.id===chat?.connectionId);
+    if(!chat||!c)throw Error('Open the saved research evidence; its conversation is unavailable');
+    const route={connectionId:chat.connectionId,model:chat.model,base:c.base,credentialHash:require('node:crypto').createHash('sha256').update(c.secret||'').digest('hex'),mode:chat.lastExecutionMode||'chat'};
+    const original={...job,automatic:{route}};let canResume=true;try{assertOriginalTurn(chat,original,store);}catch{canResume=false;}
+    ctx.check();return ctx.full.assistance.prepare(ctx.session,{handoffId:p.handoffId,url:link.url,job:original,route,canResume,expires:job.pending.find(h=>h.id===p.handoffId)?.expires});
+  });
+  handle('web-assist-cancel', p => {const ctx=RemoteContext.context.getStore();if(!ctx)throw Error('Use the authenticated portal');return ctx.full.assistance.cancel(ctx.session,p?.ticket);});
+  handle('web-assist-complete', async p => {
+    const ctx=RemoteContext.context.getStore();if(!ctx)throw Error('Use this assistance flow from the authenticated portal');
+    return ctx.full.assistance.run(ctx.session,p?.ticket,async(record,check)=>{
+      const guard=()=>{check();if(record.canResume)assertOriginalTurn(store.state.chats.find(c=>c.id===record.job.chatId),record.job,store);};guard();
+      if(!record.shared){
+        const page=p.page;if(!page||Object.keys(page).some(k=>!['url','title','text','retain'].includes(k)))throw Error('Share the requested page text');
+        const value=await nativeWeb.share(record.handoffId,{...page,links:[],comments:[],method:'paste'});guard();if(value.status!=='ok')return value;record.shared=true;
+      }
+      if(!record.canResume){ctx.full.assistance.tickets.delete(record.id);await capabilityControls.refresh();emit();return {status:'ok',started:false,message:'Page saved as user-provided text. Review the research evidence before starting another request.'};}
+      const fresh=await capabilityControls.client.call('webDetails',{jobId:record.job.id});guard();record.resumeClaimed=true;
+      try{const result=await resumeWebResearch({jobId:fresh.id,expectedSequence:fresh.sequence},{check:guard});ctx.full.assistance.tickets.delete(record.id);return {...result,status:'ok',message:'Page saved. The original research is continuing.'};}
+      catch(error){if(error.code==='WEB_BUSY'){record.resumeClaimed=false;return {status:'saved',resumePending:true,message:'Page saved. Wait for the conversation to finish, then continue the original research.'};}throw error;}
+    });
+  });
   handle('web-helper-pair', () => browserHelper.start());
   handle('web-helper-stop', async () => {
     await browserHelper.close();
@@ -3932,6 +3961,8 @@ async function main() {
       file: result.filePaths[0],
     });
   });
+  handle('chat-page', p => require('./chat/view.cjs').page(sessionService.chat(p.chatId),p));
+  handle('chat-sync', p => require('./chat/view.cjs').sync(sessionService.chat(p.chatId),p));
   handle('session-save', (payload) => sessionService.save(payload));
   handle('session-preview', (payload) => sessionService.preview(payload));
   handle('session-capability', (id) => sessionService.capability(id));

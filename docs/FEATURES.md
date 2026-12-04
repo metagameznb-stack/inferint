@@ -255,7 +255,12 @@ Real personal-account/browser installation coverage is narrower than fixture
 coverage. Messaging-channel catalog entries such as Slack/Discord/Telegram do not
 by themselves establish a shipped channel integration.
 
-Details: [Web research](WEB_RESEARCH.md).
+Source follow-up: the full portal offers authenticated **Help from this device**
+for readable text sharing and original-task continuation. Long chats use a recent
+display window with earlier-history loading; drafts and runtime projections have
+separate durable updates. These changes are not installed in 0.54.3.
+
+Details: [Web research](WEB_RESEARCH.md), [chat history and remote assistance](CHAT_PERFORMANCE_AND_REMOTE_ASSISTANCE.md).
 
 ## 9. Resource assessment and optimization
 

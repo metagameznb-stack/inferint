@@ -26,6 +26,8 @@ class FullClient {
     this.resources = new Map();
     this.chatOwners = new Map();
     this.streams = new Set();
+    this.stateSequence = 0;
+    this.assistance=new (require("./assistance.cjs").Assistance)({check:session=>this.check(session),now});
     this.downloadRows = new Map();
     this.file = path.join(store.root, "remote", "actions.json");
     this.records = [];
@@ -73,12 +75,16 @@ class FullClient {
     }
     atomic(this.file, this.records);
   }
-  async bootstrap(session) {
+  async bootstrap(session, payload = {}) {
     this.check(session);
+    const sequence=this.stateSequence;
     const state = await this.invoke("bootstrap");
     this.check(session);
+    const projection = require("./projection.cjs");
+    if(sequence===this.stateSequence)for(const row of this.streams)if(row.session===session)row.stateSignatures=projection.signatures(projection.metadata(state));
     return {
-      ...state,
+      ...projection.bootstrap(state,payload?.chatId),
+      _remoteSequence:sequence,
       remoteClient: {
         fullChat: true,
         primary: this.primary(),
@@ -117,7 +123,7 @@ class FullClient {
     )
       throw Error("This is not a remote chat action");
     const action = packet.name;
-    if (action === "bootstrap") return this.bootstrap(session);
+    if (action === "bootstrap") return this.bootstrap(session,packet.payload);
     const mutates = !Catalog.read(action) && !Catalog.stream(action);
     let receipt;
     if (mutates) {
@@ -213,7 +219,9 @@ class FullClient {
           ].includes(action)
         )
           await this.bindPrimary?.(payload);
-        const result = await this.invoke(action, payload);
+        const sequence=this.stateSequence;
+        let result = await this.invoke(action, payload);
+        if(["chat-sync","chat-page"].includes(action))result={...result,_remoteSequence:sequence};
         ctx.check();
         if (action === "new-chat") this.track(session, result);
         for (const file of ctx.exports)
@@ -410,13 +418,19 @@ class FullClient {
     return { canceled: false, filePath: file };
   }
   publish(event, only = null) {
+    if(event.type==='state')this.stateSequence++;
     for (const row of this.streams) {
       if (only && row.session !== only) continue;
       try {
         this.check(row.session);
-        const e = ["state", "delta"].includes(event.type)
-          ? { type: "remote-refresh" }
-          : event;
+        let e=event;
+        if(event.type==='delta')e={type:'chat-refresh',data:{chatId:event.data.chatId}};
+        else if(event.type==='state'){
+          const projection=require('./projection.cjs'),next=projection.patch(projection.metadata(event.data),row.stateSignatures);
+          row.stateSignatures=next.after;
+          if(!Object.keys(next.value).length)continue;
+          e={type:'state-patch',data:next.value,sequence:this.stateSequence};
+        }
         const text = "data: " + JSON.stringify(e) + "\n\n";
         if (
           Buffer.byteLength(text) > 8 * 1024 ** 2 ||
@@ -509,6 +523,7 @@ class FullClient {
     if (kinds.length) Promise.resolve(this.onRevoke([], kinds)).catch(() => {});
   }
   revoke(session) {
+    this.assistance.revoke(session);
     for (const p of [...this.prompts.values()])
       if (!session || p.session === session)
         p.finish(Error("Browser authority was revoked"));

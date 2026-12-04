@@ -84,50 +84,50 @@ They now use the active dialog as their container when explaining a dialog
 control, and move back to the main document for ordinary controls. Tests cover
 this transition and the actual desktop/portal dialog path.
 
+## High-priority follow-up completed in source
+
+### A. Long conversations: incremental display and bounded portal history
+
+The shared message renderer now retains unchanged nodes and limits its initial
+DOM to 80 messages, with an explicit earlier-history button. The portal starts
+with a recent window of only the selected conversation, syncs changed messages
+by revision, and receives metadata patches rather than full-bootstrap notices
+for every token. Reconnection and history-head changes are handled explicitly.
+The 1,000-message actual app check covers desktop/browser pagination, node
+identity while updating, and a bounded reconnect.
+
+Host snapshots and metadata hashing still have costs. Desktop bootstrap still
+contains full history internally. No production latency claim is made.
+
+### B. Durability: separate update files and bounded log reads
+
+Drafts now use atomic fsynced per-chat files. Runtime conversation projections
+use a versioned per-conversation checkpoint before the existing runtime mirror
+acknowledgement. Full checkpoints advance their storage revision; startup loads
+only compatible updates, preserves unreadable files and exposes a review notice.
+Audit display reads backwards, stopping at 250 records or a 4 MiB byte budget.
+Fsync, runtime authority and uncertain-action review remain in place.
+
+A single conversation write still scales with that conversation. Existing full
+saves remain for other operations. Older releases ignore these update files;
+rollback must retain the complete profile. See the storage/rollback instructions
+in the [follow-up guide](CHAT_PERFORMANCE_AND_REMOTE_ASSISTANCE.md).
+
+### C. Cross-device assistance: authenticated page sharing and continuation
+
+The full portal now offers **Help from this device** for waiting pages. A user
+opens the page locally, completes verification themselves and shares readable
+text. A session-bound expiring ticket preserves the original job/turn/route,
+then continues it once. Cancellation, expiry, revocation and changed originals
+block continuation; uncertain claims cannot be replayed. Challenge text is not
+accepted as evidence. Existing desktop helper flows remain supported.
+
+This is explicit text sharing followed by continuation, not automatic access to
+a phone's separate tabs, cookies or authenticated session. Physical mobile and
+live public-site acceptance remain outstanding. The real-app portal journey uses
+simulated page/model responses and a loopback stand-in for HTTPS termination.
+
 ## Remaining work, in priority order
-
-### A. High: make long conversations cheaper to display and transfer
-
-[`renderMessages`](../src/renderer/app.js:38) rebuilds every message node for each
-scheduled streaming render. [`render`](../src/renderer/app.js:106) also refreshes
-many unrelated panels. In the portal, state and token events become refresh
-notifications; the [browser](../src/remote/web/remote-bridge.js:110) fetches another
-full bootstrap after a 250 ms coalescing delay. The
-[host](../src/remote/full.cjs:418) already coalesces updates, but the payload still
-contains the full workspace snapshot.
-
-Costs therefore grow with saved history, not just the current answer. No new
-production latency number is claimed. Next: update message nodes by identity,
-retain citation/read-aloud bindings, page older history, and separate small
-runtime updates from full bootstrap. Benchmark short and long histories while
-streaming, scrolling, using citations, reconnecting and changing conversations.
-
-### B. High: bound state and log work without weakening recovery
-
-[`Store.save`](../src/core.cjs:8) synchronously serializes and fsyncs the complete
-state. Draft autosave still uses that path even after its receipt-budget fix.
-[`Store.logs`](../src/core.cjs:10) reads every daily audit file before slicing the
-last 250 rows, and [snapshot](../src/main.cjs:497) calls it repeatedly.
-
-Next: a bounded reverse log reader and separate durable draft/conversation
-updates, followed by versioned checkpoints. Do not simply remove fsync or debounce
-all writes: interrupted tools, approvals and restore points have stronger
-durability requirements. Test a large profile, years of logs, partial records,
-storage errors and crash/restart before promoting this refactor.
-
-### C. High for mobile use: connect cross-device browser assistance
-
-The optional [page-sharing helper](../src/web/helper-server.cjs:44) listens on
-the Inferint computer's loopback interface and expects a browser extension.
-The full portal can open a requested URL remotely, but that does not connect a
-phone's page or session back to this local helper. Automatic watch-and-resume is
-therefore not a universally connected phone/Funnel workflow.
-
-The [paste/share and explicit resume](../src/renderer/web-panel.js:11) path exists;
-this is a partial integration, not a missing research service. Next: show clearly
-which device must complete the step and provide an authenticated remote sharing
-flow where supported. Preserve same-task/page binding, expiry and explicit user
-completion. Do not proxy personal cookies or assume a CAPTCHA page is evidence.
 
 ### D. Medium: replace implicit action exposure with a reviewed contract
 
@@ -183,15 +183,17 @@ Installed production remains 0.54.3.
 | --- | --- | --- |
 | Discover → attach → choose model | Existing discovery/adapters and desktop picker | Native control/effect verification varies by server |
 | Reopen → continue → remote primary | Alignment repaired; remote restore cannot select the primary | Missing models still need reconnection |
-| Type → draft → send → reconnect | Draft revision checks retained; receipt exhaustion repaired | Whole-state write and snapshot cost |
+| Type → draft → send → reconnect | Draft revision checks retained; receipt exhaustion repaired | Infrequent full saves and host snapshot construction |
 | Files/images/voice → same conversation | Shared composer and routed services | Physical devices/browser differences; foreground voice |
 | Spec → milestones → coding → checks → resume | Existing host gates and evidence; source-app journey exercised | Broader real-model quality and planning overhead |
-| Blocked web page → human help → resume | Local helper and manual shared-page fallback | Cross-device automatic completion |
+| Blocked web page → human help → resume | Local helper plus authenticated remote text-sharing/continuation | Automatic detection in separate phone tabs and physical acceptance |
 | Save/restore → uncertain-action review | Portable history and guarded native state | Not arbitrary process snapshots or external-action rollback |
 | Backup/export → install elsewhere | Typed setup backup and configured deployment package are distinct | Independent-PC/hardware qualification |
 | Startup → crash → related server | Existing opt-in watchdog and review | After-sign-in scope and physical reboot acceptance |
 
 ## Validation and scope
+
+The high-priority follow-up has its own [source qualification report](qualification-high-priority-2026-12-03/REPORT.md), including byte counts and actual app acceptance.
 
 The focused and full source results and the actual isolated desktop/portal
 restart journey are recorded in `qualification-workflow-review`. The model and

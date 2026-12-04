@@ -6,6 +6,8 @@ const fs = require("node:fs"),
 const GROUPS = {
   chat: [
     "bootstrap",
+    "chat-page",
+    "chat-sync",
     "new-chat",
     "send",
     "stop",
@@ -88,7 +90,7 @@ const ALLOWED = new Set([
   "github-disconnect",
 ]);
 const read = (name) =>
-  /status$|^(bootstrap|project-(list|read|readiness|evidence-view)|task-(read|discover-project)|context-(info|measure)|token-(encode|decode)|repository-(status|diff)|checkpoint-list|session-(list|preview)|web-(details|settings)|memory-(list|spaces|notes|search)|vision-(preview|profiles)|cowork-pc-list)$/.test(
+  /status$|^(bootstrap|chat-(page|sync)|project-(list|read|readiness|evidence-view)|task-(read|discover-project)|context-(info|measure)|token-(encode|decode)|repository-(status|diff)|checkpoint-list|session-(list|preview)|web-(details|settings)|memory-(list|spaces|notes|search)|vision-(preview|profiles)|cowork-pc-list)$/.test(
     name,
   );
 // Drafts already persist through the host's monotonic revision check.

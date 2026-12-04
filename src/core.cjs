@@ -4,10 +4,13 @@ function atomic(file,value){fs.mkdirSync(path.dirname(file),{recursive:true});co
 class Store{
  constructor(root,{recoverWriting=true}={}){this.root=root;this.file=path.join(root,'state.json');fs.mkdirSync(root,{recursive:true});this.state={connections:[],chats:[],profiles:[],extensions:{files:false,web:false},recovery:true};
   if(fs.existsSync(this.file)){try{this.state={...this.state,...JSON.parse(fs.readFileSync(this.file,'utf8'))};}catch(e){fs.copyFileSync(this.file,this.file+'.unreadable-'+Date.now());throw new Error('Saved state could not be read. Original preserved at '+this.file);}}
+  this.storageIssues=[...require('./storage/profile.cjs').restoreConversations(root,this.state),...require('./storage/profile.cjs').restoreDrafts(root,this.state)];
   let recovered=false;if(recoverWriting)for(const chat of this.state.chats)for(const msg of chat.messages)if(msg.status==='writing'){msg.status='interrupted';recovered=true;}if(recovered)this.save();this.audit('app.open',{recovered});}
- save(){atomic(this.file,this.state);}
+ save(){require('./storage/profile.cjs').checkpoint(this.state,()=>atomic(this.file,this.state));}
+ saveConversation(chat,workspace){if(!this.state.chats.includes(chat))throw Error('Conversation not found');require('./storage/profile.cjs').saveConversation(this.root,this.state,chat,workspace,atomic);}
+ saveDraft(chat){if(!this.state.chats.includes(chat))throw Error('Conversation not found');require('./storage/profile.cjs').saveDraft(this.root,chat,atomic);}
  audit(action,detail={}){const record={id:crypto.randomUUID(),time:new Date().toISOString(),action,detail};const file=path.join(this.root,'actions-'+record.time.slice(0,10)+'.jsonl');const fd=fs.openSync(file,'a',0o600);try{fs.writeSync(fd,JSON.stringify(record)+'\n');fs.fsyncSync(fd);}finally{fs.closeSync(fd);}require('./observability/journal.cjs').observe(this.root,action,detail,{id:record.id,at:record.time,source:'audit-ledger'});return record;}
- logs(){return fs.readdirSync(this.root).filter(n=>/^actions-.*\.jsonl$/.test(n)).sort().flatMap(n=>fs.readFileSync(path.join(this.root,n),'utf8').trim().split('\n').filter(Boolean)).slice(-250).map(l=>{try{return JSON.parse(l);}catch{return {action:'log.invalid',detail:{}};}});}
+ logs(){return require('./storage/profile.cjs').logs(this.root);}
  newChat(connectionId,model){const chat={id:crypto.randomUUID(),title:'New conversation',connectionId,model,messages:[],created:new Date().toISOString()};this.state.chats.unshift(chat);this.save();return chat;}
 }
 function normalizeBase(value){const u=new URL(value);if(u.username||u.password||u.search||u.hash)throw new Error('Use a base URL without credentials, query parameters, or a fragment.');const local=['127.0.0.1','localhost','[::1]'].includes(u.hostname);if(u.protocol!=='https:'&&!(u.protocol==='http:'&&local))throw new Error('Remote endpoints require HTTPS. Local HTTP is allowed only on loopback.');return u.href.replace(/\/$/,'').replace(/\/v1$/,'');}

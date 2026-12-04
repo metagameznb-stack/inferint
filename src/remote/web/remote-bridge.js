@@ -69,6 +69,7 @@
   });
   async function call(name, payload) {
     await ready;
+    if(name==="bootstrap")payload={...payload,chatId:payload?.chatId||window.InferintSpeechChat?.()||lastState?.chats?.[0]?.id};
     if (name === "cowork-camera-start")
       payload = {
         ...payload,
@@ -82,7 +83,7 @@
     };
     try {
       const value = await json("rpc", packet);
-      if (name === "bootstrap") lastState = value;
+      if(name==="bootstrap"){if(lastState&&value._remoteSequence<lastState._remoteSequence)return lastState;lastState=value;}
       return value;
     } catch (e) {
       notice(
@@ -94,6 +95,7 @@
   }
   window.inferint = {
     remote: true,
+    syncChat: scheduleChat,
     call,
     onEvent: (fn) => {
       listeners.add(fn);
@@ -130,6 +132,15 @@
         refreshTimer = null;
         refresh();
       }, 250);
+  }
+  const chatTimers=new Map(),chatPending=new Set(),chatAgain=new Set(),chatReset=new Set();
+  function scheduleChat(id){if(!id||chatTimers.has(id))return;if(chatPending.has(id)){chatAgain.add(id);return;}chatTimers.set(id,setTimeout(()=>{chatTimers.delete(id);syncChat(id);},200));}
+  async function syncChat(id){
+    if(!lastState)return scheduleRefresh();chatPending.add(id);
+    try{const current=lastState.chats.find(c=>c.id===id);if(!current)return scheduleRefresh();const known=(chatReset.delete(id)?[]:current.messages.slice(-80)).filter(m=>m._viewRevision).map(m=>({id:m.id,revision:m._viewRevision}));
+      const patch=await call('chat-sync',{chatId:id,known});if(patch._remoteSequence<lastState._remoteSequence){chatAgain.add(id);return;}if(!window.InferintChatState.messages(lastState,patch)){chatReset.add(id);chatAgain.add(id);return;}
+      emit({type:'chat-update',data:patch});
+    }catch(e){notice(e.message);}finally{chatPending.delete(id);if(chatAgain.delete(id))scheduleChat(id);}
   }
   function download(row) {
     if (downloads.has(row.id)) return;
@@ -307,6 +318,14 @@
     events.onmessage = (e) => {
       const row = JSON.parse(e.data);
       if (row.type === "remote-refresh") scheduleRefresh();
+      else if(row.type==='chat-refresh')scheduleChat(row.data.chatId);
+      else if(row.type==='state-patch'){
+        if(!lastState)return scheduleRefresh();
+        if(row.sequence<lastState._remoteSequence)return;
+        lastState=window.InferintChatState.metadata(lastState,row.data);lastState._remoteSequence=row.sequence;
+        emit({type:'state',data:lastState});
+        const id=window.InferintSpeechChat?.();if(id)scheduleChat(id);
+      }
       else if (row.type === "remote-prompt") question(row.data);
       else if (row.type === "remote-download") download(row.data);
       else if (row.type === "remote-link") link(row.data.url);
@@ -321,6 +340,7 @@
       json("state").catch(() => {});
     };
     events.onopen = () => {
+      if(lastState)lastState._remoteSequence=-1;
       pending();
       scheduleRefresh();
     };

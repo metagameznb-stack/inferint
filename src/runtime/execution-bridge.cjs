@@ -189,7 +189,8 @@ class ExecutionBridge {
         digest: view.meta.digest,
         proof: view.proof,
       };
-      this.store.save();
+      if(typeof this.store.saveConversation==='function')this.store.saveConversation(chat,chatMode(view.value.config)?undefined:this.store.state.taskWorkspaces[chat.taskRecord.id]);
+      else this.store.save();
       this.owners.set(id, {
         meta: view.meta,
         view: clone(view.value),

@@ -33,7 +33,7 @@ test('actual runtime owns coding generation, workspace writes and verified compl
   assert.equal(fs.readFileSync(path.join(f.project,'answer.txt'),'utf8'),'42');assert.equal(f.chat.taskRecord.criteria[0].evidence.source,'command');
   assert.equal(f.chat.taskRecord.events.find(event=>event.type==='runtime_owner').detail.pid,result.runtimePid);
   assert.equal(f.bridge.owns(f.chat.id),false);assert.equal((await f.controls.client.call('executionList')).at(0).owner,'host');
-  const disk=JSON.parse(fs.readFileSync(f.store.file));assert.equal(disk.chats[0].taskRecord.status,'complete');
+  const disk=new Store(f.store.root,{recoverWriting:false}).state;assert.equal(disk.chats[0].taskRecord.status,'complete');assert.equal(disk.chats[0].runtimeExecution.proof,f.chat.runtimeExecution.proof);assert.equal(disk.taskWorkspaces[f.chat.taskRecord.id].root,f.project);
 });
 
 test('main-process stale writes cannot overwrite a live runtime-owned task', async t=>{
