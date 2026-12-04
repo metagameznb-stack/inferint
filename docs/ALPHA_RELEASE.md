@@ -4,8 +4,11 @@
 [M4 project memory](PROJECT_MEMORY.md), with scoped local retrieval and a separate
 incremental vector cache. See [M4 acceptance](qualification-0.54.0/PROJECT_MEMORY_M4.md).
 [M5 checks and blockers](PROJECT_CHECKS.md) are now implemented and
-[source-qualified](qualification-0.54.0/PROJECT_CHECKS_M5.md). M6 and fresh
-expanded-alpha packaging/independent-PC qualification remain pending.
+[source-qualified](qualification-0.54.0/PROJECT_CHECKS_M5.md).
+[M6 measurement/source acceptance](qualification-0.54.0/PROJECT_CODING_M6.md) is complete
+for review; coding remains experimental and the comparison does not establish a
+quality/speed improvement. Fresh expanded-alpha packaging and independent-PC
+qualification remain pending.
 The older build evidence below is not qualification of the expanded source.
 
 Source version: **0.51.0**, portable build **0.51.0-alpha.1**. The installed production

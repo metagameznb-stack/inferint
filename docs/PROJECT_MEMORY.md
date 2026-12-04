@@ -3,7 +3,9 @@
 Status: unshipped 0.54.0 source. Installed production remains 0.50.0. M4 adds
 project-scoped retrieval to the existing coding workflow. The subsequent
 [M5 increment](PROJECT_CHECKS.md) adds baseline/check orchestration and retained
-blocker decisions; M6's comparative coding benchmark remains pending.
+blocker decisions. [M6's comparison](qualification-0.54.0/PROJECT_CODING_M6.md) is
+now recorded; its coding matrix uses keyword fallback, while this guide's real
+vector-provider checks remain separate evidence.
 
 ## What is remembered
 
@@ -165,7 +167,8 @@ exports or backups are not erased by clearing a derived vector cache.
 See [M4 source acceptance](qualification-0.54.0/PROJECT_MEMORY_M4.md) for tests,
 actual local retrieval, restart evidence and remaining alpha gates. A small
 keyword/hybrid fixture comparison checks this recipe; it does not establish a
-statistical coding-quality improvement. The broader benchmark remains M6.
+statistical coding-quality improvement. The [M6 coding benchmark](PROJECT_CODING_BENCHMARK.md)
+records a separate comparison and does not establish a general quality gain.
 
 The [Qwen model card](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B) documents
 code/text retrieval, last-token pooling and normalized vectors. The

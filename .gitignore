@@ -23,6 +23,8 @@
 !/docs/**/*.md
 !/docs/milestones.json
 !/docs/qualification-0.54.0/results.json
+!/docs/qualification-0.54.0/coding-benchmark-initial.json
+!/docs/qualification-0.54.0/coding-benchmark-followup.json
 !/docs/reference/*.docx
 
 # Generated dependencies, native binaries and downloaded model weights.

@@ -39,7 +39,13 @@ add reviewed baselines, focused/task and regression/milestone gates, actual
 workflow smoke observations, source/spec/configuration/platform-linked receipts,
 named manual acceptance, visible waivers and durable blocker decisions. Failed,
 unknown, not-run and stale checks cannot count as current completion. Restart
-never replays uncertain commands. The comparative coding benchmark remains M6.
+never replays uncertain commands. [M6 measurement](qualification-0.54.0/PROJECT_CODING_M6.md)
+now records 80 real-model runs on 20 JS/TS/Python tasks and eight explicit post-fix
+checks. It found no solved-rate improvement in the first comparison; incorrect
+public completions and model/tool/planning failures remain visible. A task-boundary
+stagnation defect was corrected without resetting execution budgets. The
+[benchmark](PROJECT_CODING_BENCHMARK.md) is a developer workflow, not a new chat mode
+or a guarantee of correct autonomous coding.
 
 **Unshipped 0.54.0 source:** [avatar controls](AVATAR_GENERATION.md) include three
 starter avatars, static pictures, [documented sheet imports](SPRITE_SHEET_FORMAT.md),

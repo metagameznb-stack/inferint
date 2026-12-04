@@ -322,6 +322,23 @@ class ProjectCoordinator {
       this.persist(p);
       const criterionIds = this.criteria(c, item);
       this.tasks.change(chatId, (t) => {
+        // An approved new work item may legitimately reread the prior item's
+        // evidence. Scope stagnation detection to this item; cumulative usage,
+        // source generations, evidence and file-version history stay intact.
+        if (t.projectStep && t.projectStep.itemId !== item.id) {
+          Object.assign(t.progress, {
+            noProgress: 0,
+            repeat: 0,
+            failureRepeat: 0,
+            lastFailure: null,
+            seen: [],
+            trail: [],
+          });
+          this.tasks.event(t, "project_step_loop_scope", {
+            from: t.projectStep.itemId,
+            to: item.id,
+          });
+        }
         t.projectStep = {
           itemId: item.id,
           title: item.title,

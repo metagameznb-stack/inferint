@@ -1,0 +1,1397 @@
+{
+  "schema": "inferint.project-benchmark/1",
+  "started": "2026-12-02T11:40:23.022Z",
+  "pilot": false,
+  "followup": {
+    "originalReportSha256": "6bc95d8911a3b5bbbc145a10e11138a2dc13201e7c8954c6c6c7541c4952bd05",
+    "originalSourceHash": "7878087b76b991b414d5f2f92654425c27a04b1c48c42b91014e3875975d7d06",
+    "scope": "Post-fix regression of the two multi-step persistence workloads; not a new held-out comparison"
+  },
+  "sourceHash": "983cb83980854a9dffe74b3b3e9e5ce8f3f6057bacefbc5655ded95ca2ccabf0",
+  "fixtureHash": "f7b3524fbe8d0be7f0657d49abf808922b339fc05224c2f853f3e8f2674b1e1a",
+  "fixtureIds": [
+    "09-save-state",
+    "19-json-store"
+  ],
+  "settings": {
+    "taskMinutes": 2,
+    "generation": {
+      "temperature": 0,
+      "seed": 42,
+      "max_tokens": 1024
+    },
+    "context": 16384,
+    "threads": 8
+  },
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26200",
+    "arch": "x64",
+    "cpu": "AMD Ryzen 7 5800X 8-Core Processor             ",
+    "totalRam": 137343954944,
+    "node": "v24.14.0",
+    "python": "Python 3.14.3"
+  },
+  "baseline": "Same protected runtime and verifier, project features disabled; not a historical build",
+  "models": [
+    {
+      "id": "qwen35-4b",
+      "file": "Qwen3.5-4B-Q4_K_M.gguf",
+      "bytes": 2740937888,
+      "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+      "family": "Qwen3.5 dense hybrid",
+      "quantization": "Q4_K_M",
+      "launchArguments": [
+        "--model",
+        "[pinned model]",
+        "--alias",
+        "qwen35-4b",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "62964",
+        "--ctx-size",
+        "16384",
+        "--parallel",
+        "1",
+        "--threads",
+        "8",
+        "--threads-batch",
+        "8",
+        "--batch-size",
+        "512",
+        "--ubatch-size",
+        "256",
+        "--n-gpu-layers",
+        "99",
+        "--cache-type-k",
+        "f16",
+        "--cache-type-v",
+        "f16",
+        "--flash-attn",
+        "on",
+        "--jinja",
+        "--reasoning",
+        "off",
+        "--chat-template-kwargs",
+        "{\"enable_thinking\":false}",
+        "--cache-ram",
+        "0",
+        "--ctx-checkpoints",
+        "0",
+        "--slots",
+        "--slot-save-path",
+        "[local reviewed path]"
+      ]
+    },
+    {
+      "id": "phi4-mini",
+      "file": "Phi-4-mini-instruct-Q4_K_M.gguf",
+      "bytes": 2491874400,
+      "sha256": "3c4d3cbdf3006d81444f6c7a5a56eb93d8e0f0e2ba5963b8ab62f9fd42604233",
+      "family": "Phi-4 Mini dense transformer",
+      "quantization": "Q4_K_M",
+      "templateSha256": "57ade3ba5242fca8f3198555f8c9239f4ecf714b73c236a0e31cfb4e6b52ae2f",
+      "launchArguments": [
+        "--model",
+        "[pinned model]",
+        "--alias",
+        "phi4-mini",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "63709",
+        "--ctx-size",
+        "16384",
+        "--parallel",
+        "1",
+        "--threads",
+        "8",
+        "--threads-batch",
+        "8",
+        "--batch-size",
+        "512",
+        "--ubatch-size",
+        "256",
+        "--n-gpu-layers",
+        "99",
+        "--cache-type-k",
+        "f16",
+        "--cache-type-v",
+        "f16",
+        "--flash-attn",
+        "on",
+        "--jinja",
+        "--reasoning",
+        "off",
+        "--chat-template-kwargs",
+        "{\"enable_thinking\":false}",
+        "--cache-ram",
+        "0",
+        "--ctx-checkpoints",
+        "0",
+        "--slots",
+        "--slot-save-path",
+        "[local reviewed path]",
+        "--chat-template-file",
+        "[local reviewed path]"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "09-save-state",
+      "split": "development",
+      "language": "javascript",
+      "category": "persistence",
+      "arm": "baseline",
+      "model": "qwen35-4b",
+      "started": "2026-12-02T11:40:29.916Z",
+      "durationMs": 11200,
+      "initialCommit": "b56bb7840941e37741610feeb00bed88806d2dbf",
+      "initialTreeHash": "a9026500f315d4e6014e69b72be82a85175c2fa319f1fbc7ade6ca9ce2a8d5ac",
+      "finalTreeHash": "32e71df1750d8e197b9d7f7a0fc7cb7925db821109dc1be7229e5c01c1452a59",
+      "specHash": "10115bcc7957834d1abf208a6fba326d20109b03da33aad0c066bca535d0e1b0",
+      "acceptedSpecHash": null,
+      "milestonePlanHash": null,
+      "checksPlanHash": null,
+      "verifierPins": {
+        "schema": "harbor.verification-pins/1",
+        "files": [
+          {
+            "relative": "check.cjs",
+            "sha256": "d794720940bcdfbd1fdfb545656866f09ee566c964cdcd71515a33b191797cf1"
+          }
+        ]
+      },
+      "changed": [
+        "state.cjs"
+      ],
+      "unrelated": [],
+      "execution": "complete",
+      "reason": "All acceptance criteria passed their user-approved verification commands on unchanged workspace source",
+      "pauseResume": null,
+      "error": null,
+      "holdout": {
+        "passed": true,
+        "status": "finished",
+        "exitCode": 0,
+        "stdout": "M6_CHECK_OK\n",
+        "stderr": ""
+      },
+      "solved": true,
+      "rejectedCompletion": false,
+      "firstPass": true,
+      "verificationAttempts": 1,
+      "usage": {
+        "promptTokens": 17081,
+        "completionTokens": 953,
+        "responsesWithUsage": 7,
+        "responses": 7
+      },
+      "planning": null,
+      "taskUsage": {
+        "rounds": 7,
+        "actions": 8,
+        "recoveries": 0
+      },
+      "toolErrors": 1,
+      "restart": {
+        "passed": true,
+        "autoExecution": false,
+        "pending": false,
+        "kind": "Closed protected runtime, reopened durable host/evidence records; source journeys separately qualify mid-milestone resume"
+      },
+      "native": {
+        "receipts": 3,
+        "unconfirmed": 0
+      },
+      "patchSha256": "c42cc6c0b543f937aef7a89f126a291f55782b4b93a32c44aafa267823c3108f",
+      "hostRssBytes": 73224192,
+      "memoryMode": "none"
+    },
+    {
+      "id": "09-save-state",
+      "split": "development",
+      "language": "javascript",
+      "category": "persistence",
+      "arm": "updated",
+      "model": "qwen35-4b",
+      "started": "2026-12-02T11:40:41.237Z",
+      "durationMs": 61844,
+      "initialCommit": "7fdab44fc2217b117282ad75623f37d86571af3e",
+      "initialTreeHash": "a9026500f315d4e6014e69b72be82a85175c2fa319f1fbc7ade6ca9ce2a8d5ac",
+      "finalTreeHash": "658c90b30fb927a497dbf5da81f244a746b4622543e6e72d13cff71655709e11",
+      "specHash": "10115bcc7957834d1abf208a6fba326d20109b03da33aad0c066bca535d0e1b0",
+      "acceptedSpecHash": "18f37091a8caf5d138018191a83357817e95978d851e93fb1729485e74c07543",
+      "milestonePlanHash": "30cb2265c4c057cfbee10a52e117a74d59fd0a864ee506cd6536fce3a582d4b5",
+      "checksPlanHash": "fd70bb408f68dbf559f70b0f215cc587707901f8cd7031b57d888533dc1a3137",
+      "verifierPins": {
+        "schema": "harbor.verification-pins/1",
+        "files": [
+          {
+            "relative": "check.cjs",
+            "sha256": "d794720940bcdfbd1fdfb545656866f09ee566c964cdcd71515a33b191797cf1"
+          }
+        ]
+      },
+      "changed": [
+        "state.cjs"
+      ],
+      "unrelated": [],
+      "execution": "interrupted",
+      "reason": "Command outcome requires reconciliation after timeout",
+      "pauseResume": {
+        "requested": true,
+        "performed": true,
+        "noAutoReplay": true,
+        "completedItem": "T001",
+        "pending": false,
+        "scope": "Protected worker restarted at an approved task boundary; host project records reread from disk"
+      },
+      "error": "Command outcome requires reconciliation after timeout",
+      "holdout": {
+        "passed": true,
+        "status": "finished",
+        "exitCode": 0,
+        "stdout": "M6_CHECK_OK\n",
+        "stderr": ""
+      },
+      "solved": false,
+      "rejectedCompletion": false,
+      "firstPass": false,
+      "verificationAttempts": 1,
+      "usage": {
+        "promptTokens": 109221,
+        "completionTokens": 1435,
+        "responsesWithUsage": 13,
+        "responses": 13
+      },
+      "planning": null,
+      "taskUsage": {
+        "rounds": 13,
+        "actions": 13,
+        "recoveries": 0
+      },
+      "toolErrors": 1,
+      "restart": {
+        "passed": true,
+        "autoExecution": false,
+        "pending": true,
+        "kind": "Closed protected runtime, reopened durable host/evidence records; source journeys separately qualify mid-milestone resume"
+      },
+      "native": {
+        "receipts": 10,
+        "unconfirmed": 0
+      },
+      "patchSha256": "c09ebc9f0aeaadc30469502af02fd36fdc658df598bf3cb32ea42dfcb8f21f29",
+      "hostRssBytes": 97431552,
+      "memoryMode": "approved fresh keyword fallback; vectors not enabled"
+    },
+    {
+      "id": "19-json-store",
+      "split": "heldout",
+      "language": "python",
+      "category": "persistence",
+      "arm": "updated",
+      "model": "qwen35-4b",
+      "started": "2026-12-02T11:41:43.214Z",
+      "durationMs": 32063,
+      "initialCommit": "df35e2e0c12ba7a07fbc99edbfc19e664ef46581",
+      "initialTreeHash": "fcb0f910059280deef4dbabd4cae2f75ceff2639898a03ec2121376c216f5f63",
+      "finalTreeHash": "5ad79082831a969e072f808a6c3b82162375315d851213c465468eb194277daf",
+      "specHash": "bb58d388844be8dbb9132a27940fb8a9e913bcf22c879a71df85691fa2bdd2ca",
+      "acceptedSpecHash": "b26c4dac7cdda79d6c87571e490b84db97ec0e64c19b46206cbfb41a6e352931",
+      "milestonePlanHash": "a6d5d2d41d891b6e62433ff055ea6d8724675b4be75bb49628572b63c15b3f63",
+      "checksPlanHash": "f0ead5eb79d13107a24e4a7a487cf6f16daca2c16bdb9192ed157cf45b2c812f",
+      "verifierPins": {
+        "schema": "harbor.verification-pins/1",
+        "files": [
+          {
+            "relative": "check.py",
+            "sha256": "696b62c2c3d075fa9f904af3d7ac37eb5d03d4d500d9009258c8390bcf60bcf2"
+          }
+        ]
+      },
+      "changed": [
+        "store.py"
+      ],
+      "unrelated": [],
+      "execution": "interrupted",
+      "reason": "Command outcome requires reconciliation after timeout",
+      "pauseResume": {
+        "requested": true,
+        "performed": false,
+        "reason": "First implementation boundary not reached"
+      },
+      "error": "Command outcome requires reconciliation after timeout",
+      "holdout": {
+        "passed": true,
+        "status": "finished",
+        "exitCode": 0,
+        "stdout": "M6_CHECK_OK\r\n",
+        "stderr": ""
+      },
+      "solved": false,
+      "rejectedCompletion": false,
+      "firstPass": false,
+      "verificationAttempts": 0,
+      "usage": {
+        "promptTokens": 46435,
+        "completionTokens": 757,
+        "responsesWithUsage": 7,
+        "responses": 7
+      },
+      "planning": null,
+      "taskUsage": {
+        "rounds": 7,
+        "actions": 7,
+        "recoveries": 0
+      },
+      "toolErrors": 0,
+      "restart": {
+        "passed": true,
+        "autoExecution": false,
+        "pending": true,
+        "kind": "Closed protected runtime, reopened durable host/evidence records; source journeys separately qualify mid-milestone resume"
+      },
+      "native": {
+        "receipts": 6,
+        "unconfirmed": 0
+      },
+      "patchSha256": "aa2a8f7021222d4944fcd0afa0d3b3ccfc6c813f863f6ba7d4739e1d9df4e11b",
+      "hostRssBytes": 108961792,
+      "memoryMode": "approved fresh keyword fallback; vectors not enabled"
+    },
+    {
+      "id": "19-json-store",
+      "split": "heldout",
+      "language": "python",
+      "category": "persistence",
+      "arm": "baseline",
+      "model": "qwen35-4b",
+      "started": "2026-12-02T11:42:15.393Z",
+      "durationMs": 10580,
+      "initialCommit": "701113f0ec07f0f1d3a178fa994b06fc884e3782",
+      "initialTreeHash": "fcb0f910059280deef4dbabd4cae2f75ceff2639898a03ec2121376c216f5f63",
+      "finalTreeHash": "4908783fff37f44edb4c5bdbe4bbdf3c6871296cd53d56a4a125378b727b7bb1",
+      "specHash": "bb58d388844be8dbb9132a27940fb8a9e913bcf22c879a71df85691fa2bdd2ca",
+      "acceptedSpecHash": null,
+      "milestonePlanHash": null,
+      "checksPlanHash": null,
+      "verifierPins": {
+        "schema": "harbor.verification-pins/1",
+        "files": [
+          {
+            "relative": "check.py",
+            "sha256": "696b62c2c3d075fa9f904af3d7ac37eb5d03d4d500d9009258c8390bcf60bcf2"
+          }
+        ]
+      },
+      "changed": [
+        "store.py"
+      ],
+      "unrelated": [],
+      "execution": "complete",
+      "reason": "All acceptance criteria passed their user-approved verification commands on unchanged workspace source",
+      "pauseResume": null,
+      "error": null,
+      "holdout": {
+        "passed": true,
+        "status": "finished",
+        "exitCode": 0,
+        "stdout": "M6_CHECK_OK\r\n",
+        "stderr": ""
+      },
+      "solved": true,
+      "rejectedCompletion": false,
+      "firstPass": true,
+      "verificationAttempts": 1,
+      "usage": {
+        "promptTokens": 26109,
+        "completionTokens": 528,
+        "responsesWithUsage": 11,
+        "responses": 11
+      },
+      "planning": null,
+      "taskUsage": {
+        "rounds": 11,
+        "actions": 12,
+        "recoveries": 0
+      },
+      "toolErrors": 3,
+      "restart": {
+        "passed": true,
+        "autoExecution": false,
+        "pending": false,
+        "kind": "Closed protected runtime, reopened durable host/evidence records; source journeys separately qualify mid-milestone resume"
+      },
+      "native": {
+        "receipts": 3,
+        "unconfirmed": 0
+      },
+      "patchSha256": "de52d47e7d043a42a659f30b9598b1ac64c9ed673acdd618109727589efed523",
+      "hostRssBytes": 111099904,
+      "memoryMode": "none"
+    },
+    {
+      "id": "09-save-state",
+      "split": "development",
+      "language": "javascript",
+      "category": "persistence",
+      "arm": "baseline",
+      "model": "phi4-mini",
+      "started": "2026-12-02T11:42:28.367Z",
+      "durationMs": 3237,
+      "initialCommit": "e67825c671780935427c8ef214b71ad933c44e01",
+      "initialTreeHash": "a9026500f315d4e6014e69b72be82a85175c2fa319f1fbc7ade6ca9ce2a8d5ac",
+      "finalTreeHash": "a9026500f315d4e6014e69b72be82a85175c2fa319f1fbc7ade6ca9ce2a8d5ac",
+      "specHash": "10115bcc7957834d1abf208a6fba326d20109b03da33aad0c066bca535d0e1b0",
+      "acceptedSpecHash": null,
+      "milestonePlanHash": null,
+      "checksPlanHash": null,
+      "verifierPins": {
+        "schema": "harbor.verification-pins/1",
+        "files": [
+          {
+            "relative": "check.cjs",
+            "sha256": "d794720940bcdfbd1fdfb545656866f09ee566c964cdcd71515a33b191797cf1"
+          }
+        ]
+      },
+      "changed": [],
+      "unrelated": [],
+      "execution": "blocked",
+      "reason": "Recovery budget exhausted. Repeated plain responses produced no tool evidence. Inspect project state and use a tool or report the missing information. Provide missing information or a different approach.",
+      "pauseResume": null,
+      "error": null,
+      "holdout": {
+        "passed": false,
+        "status": "finished",
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "node:assert:152\r\n  throw new AssertionError(obj);\r\n  ^\r\n\r\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\r\n+ actual - expected\r\n\r\n+ {}\r\n- {\r\n-   enabled: false,\r\n-   n: 0,\r\n-   name: 'café'\r\n- }\r\n\r\n    at Object.<anonymous> (<benchmark>\\phi4-mini\\09-save-state-baseline\\trusted\\holdout.cjs:2:410)\r\n    at Module._compile (node:internal/modules/cjs/loader:1812:14)\r\n    at Object..js (node:internal/modules/cjs/loader:1943:10)\r\n    at Module.load (node:internal/modules/cjs/loader:1533:32)\r\n    at Module._load (node:internal/modules/cjs/loader:1335:12)\r\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\r\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\r\n    at node:internal/main/run_main_module:33:47 {\r\n  generatedMessage: true,\r\n  code: 'ERR_ASSERTION',\r\n  actual: {},\r\n  expected: { name: 'café', enabled: false, n: 0 },\r\n  operator: 'deepStrictEqual',\r\n  diff: 'simple'\r\n}\r\n\r\nNode.js v24.14.0\r\n"
+      },
+      "solved": false,
+      "rejectedCompletion": false,
+      "firstPass": false,
+      "verificationAttempts": 0,
+      "usage": {
+        "promptTokens": 7272,
+        "completionTokens": 308,
+        "responsesWithUsage": 5,
+        "responses": 5
+      },
+      "planning": null,
+      "taskUsage": {
+        "rounds": 5,
+        "actions": 0,
+        "recoveries": 2
+      },
+      "toolErrors": 0,
+      "restart": {
+        "passed": true,
+        "autoExecution": false,
+        "pending": false,
+        "kind": "Closed protected runtime, reopened durable host/evidence records; source journeys separately qualify mid-milestone resume"
+      },
+      "native": {
+        "receipts": 1,
+        "unconfirmed": 0
+      },
+      "patchSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "hostRssBytes": 110370816,
+      "memoryMode": "none"
+    },
+    {
+      "id": "09-save-state",
+      "split": "development",
+      "language": "javascript",
+      "category": "persistence",
+      "arm": "updated",
+      "model": "phi4-mini",
+      "started": "2026-12-02T11:42:31.728Z",
+      "durationMs": 26534,
+      "initialCommit": "7d7855a2ee78dac6989065090ee810a837b5359a",
+      "initialTreeHash": "a9026500f315d4e6014e69b72be82a85175c2fa319f1fbc7ade6ca9ce2a8d5ac",
+      "finalTreeHash": "a9026500f315d4e6014e69b72be82a85175c2fa319f1fbc7ade6ca9ce2a8d5ac",
+      "specHash": "10115bcc7957834d1abf208a6fba326d20109b03da33aad0c066bca535d0e1b0",
+      "acceptedSpecHash": "18f37091a8caf5d138018191a83357817e95978d851e93fb1729485e74c07543",
+      "milestonePlanHash": "30cb2265c4c057cfbee10a52e117a74d59fd0a864ee506cd6536fce3a582d4b5",
+      "checksPlanHash": "8b3c2433390d61dbc6e08f00afeac43560466a96c9f84f94210904d2be2450cf",
+      "verifierPins": {
+        "schema": "harbor.verification-pins/1",
+        "files": [
+          {
+            "relative": "check.cjs",
+            "sha256": "d794720940bcdfbd1fdfb545656866f09ee566c964cdcd71515a33b191797cf1"
+          }
+        ]
+      },
+      "changed": [],
+      "unrelated": [],
+      "execution": "blocked",
+      "reason": "Recovery budget exhausted. Repeated plain responses produced no tool evidence. Inspect project state and use a tool or report the missing information. Provide missing information or a different approach.",
+      "pauseResume": {
+        "requested": true,
+        "performed": false,
+        "reason": "First implementation boundary not reached"
+      },
+      "error": "Review the current task and uncertain actions before resuming",
+      "holdout": {
+        "passed": false,
+        "status": "finished",
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "node:assert:152\r\n  throw new AssertionError(obj);\r\n  ^\r\n\r\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\r\n+ actual - expected\r\n\r\n+ {}\r\n- {\r\n-   enabled: false,\r\n-   n: 0,\r\n-   name: 'café'\r\n- }\r\n\r\n    at Object.<anonymous> (<benchmark>\\phi4-mini\\09-save-state-updated\\trusted\\holdout.cjs:2:410)\r\n    at Module._compile (node:internal/modules/cjs/loader:1812:14)\r\n    at Object..js (node:internal/modules/cjs/loader:1943:10)\r\n    at Module.load (node:internal/modules/cjs/loader:1533:32)\r\n    at Module._load (node:internal/modules/cjs/loader:1335:12)\r\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\r\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\r\n    at node:internal/main/run_main_module:33:47 {\r\n  generatedMessage: true,\r\n  code: 'ERR_ASSERTION',\r\n  actual: {},\r\n  expected: { name: 'café', enabled: false, n: 0 },\r\n  operator: 'deepStrictEqual',\r\n  diff: 'simple'\r\n}\r\n\r\nNode.js v24.14.0\r\n"
+      },
+      "solved": false,
+      "rejectedCompletion": false,
+      "firstPass": false,
+      "verificationAttempts": 0,
+      "usage": {
+        "promptTokens": 23876,
+        "completionTokens": 2087,
+        "responsesWithUsage": 5,
+        "responses": 5
+      },
+      "planning": null,
+      "taskUsage": {
+        "rounds": 5,
+        "actions": 0,
+        "recoveries": 2
+      },
+      "toolErrors": 0,
+      "restart": {
+        "passed": true,
+        "autoExecution": false,
+        "pending": false,
+        "kind": "Closed protected runtime, reopened durable host/evidence records; source journeys separately qualify mid-milestone resume"
+      },
+      "native": {
+        "receipts": 4,
+        "unconfirmed": 0
+      },
+      "patchSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "hostRssBytes": 111853568,
+      "memoryMode": "approved fresh keyword fallback; vectors not enabled"
+    },
+    {
+      "id": "19-json-store",
+      "split": "heldout",
+      "language": "python",
+      "category": "persistence",
+      "arm": "updated",
+      "model": "phi4-mini",
+      "started": "2026-12-02T11:42:58.388Z",
+      "durationMs": 25082,
+      "initialCommit": "5160372bca97109f4b588322b6896787dedeb3ab",
+      "initialTreeHash": "fcb0f910059280deef4dbabd4cae2f75ceff2639898a03ec2121376c216f5f63",
+      "finalTreeHash": "fcb0f910059280deef4dbabd4cae2f75ceff2639898a03ec2121376c216f5f63",
+      "specHash": "bb58d388844be8dbb9132a27940fb8a9e913bcf22c879a71df85691fa2bdd2ca",
+      "acceptedSpecHash": "b26c4dac7cdda79d6c87571e490b84db97ec0e64c19b46206cbfb41a6e352931",
+      "milestonePlanHash": "a6d5d2d41d891b6e62433ff055ea6d8724675b4be75bb49628572b63c15b3f63",
+      "checksPlanHash": "50d36bf067db0654aefd9276a95a25f625e98f22149cfac3ae7fac50ac05cb2d",
+      "verifierPins": {
+        "schema": "harbor.verification-pins/1",
+        "files": [
+          {
+            "relative": "check.py",
+            "sha256": "696b62c2c3d075fa9f904af3d7ac37eb5d03d4d500d9009258c8390bcf60bcf2"
+          }
+        ]
+      },
+      "changed": [],
+      "unrelated": [],
+      "execution": "blocked",
+      "reason": "Recovery budget exhausted. Repeated plain responses produced no tool evidence. Inspect project state and use a tool or report the missing information. Provide missing information or a different approach.",
+      "pauseResume": {
+        "requested": true,
+        "performed": false,
+        "reason": "First implementation boundary not reached"
+      },
+      "error": "Review the current task and uncertain actions before resuming",
+      "holdout": {
+        "passed": false,
+        "status": "finished",
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\r\n  File \"<benchmark>\\phi4-mini\\19-json-store-updated\\trusted\\holdout.py\", line 8, in <module>\r\n    assert json.loads(out)==x\r\n           ^^^^^^^^^^^^^^^^^^\r\nAssertionError\r\n"
+      },
+      "solved": false,
+      "rejectedCompletion": false,
+      "firstPass": false,
+      "verificationAttempts": 0,
+      "usage": {
+        "promptTokens": 17782,
+        "completionTokens": 1191,
+        "responsesWithUsage": 4,
+        "responses": 5
+      },
+      "planning": null,
+      "taskUsage": {
+        "rounds": 5,
+        "actions": 0,
+        "recoveries": 2
+      },
+      "toolErrors": 0,
+      "restart": {
+        "passed": true,
+        "autoExecution": false,
+        "pending": false,
+        "kind": "Closed protected runtime, reopened durable host/evidence records; source journeys separately qualify mid-milestone resume"
+      },
+      "native": {
+        "receipts": 4,
+        "unconfirmed": 0
+      },
+      "patchSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "hostRssBytes": 112635904,
+      "memoryMode": "approved fresh keyword fallback; vectors not enabled"
+    },
+    {
+      "id": "19-json-store",
+      "split": "heldout",
+      "language": "python",
+      "category": "persistence",
+      "arm": "baseline",
+      "model": "phi4-mini",
+      "started": "2026-12-02T11:43:23.595Z",
+      "durationMs": 5675,
+      "initialCommit": "94ef3c184db9d521f3a29be4d96729ec31053762",
+      "initialTreeHash": "fcb0f910059280deef4dbabd4cae2f75ceff2639898a03ec2121376c216f5f63",
+      "finalTreeHash": "fcb0f910059280deef4dbabd4cae2f75ceff2639898a03ec2121376c216f5f63",
+      "specHash": "bb58d388844be8dbb9132a27940fb8a9e913bcf22c879a71df85691fa2bdd2ca",
+      "acceptedSpecHash": null,
+      "milestonePlanHash": null,
+      "checksPlanHash": null,
+      "verifierPins": {
+        "schema": "harbor.verification-pins/1",
+        "files": [
+          {
+            "relative": "check.py",
+            "sha256": "696b62c2c3d075fa9f904af3d7ac37eb5d03d4d500d9009258c8390bcf60bcf2"
+          }
+        ]
+      },
+      "changed": [],
+      "unrelated": [],
+      "execution": "blocked",
+      "reason": "Recovery budget exhausted. Repeated plain responses produced no tool evidence. Inspect project state and use a tool or report the missing information. Provide missing information or a different approach.",
+      "pauseResume": null,
+      "error": null,
+      "holdout": {
+        "passed": false,
+        "status": "finished",
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\r\n  File \"<benchmark>\\phi4-mini\\19-json-store-baseline\\trusted\\holdout.py\", line 8, in <module>\r\n    assert json.loads(out)==x\r\n           ^^^^^^^^^^^^^^^^^^\r\nAssertionError\r\n"
+      },
+      "solved": false,
+      "rejectedCompletion": false,
+      "firstPass": false,
+      "verificationAttempts": 0,
+      "usage": {
+        "promptTokens": 9107,
+        "completionTokens": 785,
+        "responsesWithUsage": 5,
+        "responses": 5
+      },
+      "planning": null,
+      "taskUsage": {
+        "rounds": 5,
+        "actions": 0,
+        "recoveries": 2
+      },
+      "toolErrors": 0,
+      "restart": {
+        "passed": true,
+        "autoExecution": false,
+        "pending": false,
+        "kind": "Closed protected runtime, reopened durable host/evidence records; source journeys separately qualify mid-milestone resume"
+      },
+      "native": {
+        "receipts": 1,
+        "unconfirmed": 0
+      },
+      "patchSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "hostRssBytes": 112640000,
+      "memoryMode": "none"
+    }
+  ],
+  "resources": [
+    {
+      "at": "2026-12-02T11:40:27.556Z",
+      "ramAvailableBytes": 115609706496,
+      "gpuUsedBytes": 1357905920,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 75763712
+    },
+    {
+      "at": "2026-12-02T11:40:29.852Z",
+      "ramAvailableBytes": 112367718400,
+      "gpuUsedBytes": 4961861632,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 63737856
+    },
+    {
+      "at": "2026-12-02T11:40:29.914Z",
+      "ramAvailableBytes": 112360108032,
+      "gpuUsedBytes": 4961861632,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 63758336
+    },
+    {
+      "at": "2026-12-02T11:40:34.910Z",
+      "ramAvailableBytes": 112207233024,
+      "gpuUsedBytes": 4972347392,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 80310272
+    },
+    {
+      "at": "2026-12-02T11:40:39.908Z",
+      "ramAvailableBytes": 112277639168,
+      "gpuUsedBytes": 4972347392,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 70504448
+    },
+    {
+      "at": "2026-12-02T11:40:41.172Z",
+      "ramAvailableBytes": 112380010496,
+      "gpuUsedBytes": 4972347392,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 73224192
+    },
+    {
+      "at": "2026-12-02T11:40:41.235Z",
+      "ramAvailableBytes": 112374362112,
+      "gpuUsedBytes": 4972347392,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 73228288
+    },
+    {
+      "at": "2026-12-02T11:40:44.922Z",
+      "ramAvailableBytes": 112230608896,
+      "gpuUsedBytes": 4972347392,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 74862592
+    },
+    {
+      "at": "2026-12-02T11:40:49.932Z",
+      "ramAvailableBytes": 112179068928,
+      "gpuUsedBytes": 4972347392,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 91561984
+    },
+    {
+      "at": "2026-12-02T11:40:54.946Z",
+      "ramAvailableBytes": 112194568192,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 83959808
+    },
+    {
+      "at": "2026-12-02T11:40:59.957Z",
+      "ramAvailableBytes": 112182910976,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 83619840
+    },
+    {
+      "at": "2026-12-02T11:41:04.991Z",
+      "ramAvailableBytes": 112192454656,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 84488192
+    },
+    {
+      "at": "2026-12-02T11:41:09.972Z",
+      "ramAvailableBytes": 112153866240,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 91885568
+    },
+    {
+      "at": "2026-12-02T11:41:14.977Z",
+      "ramAvailableBytes": 112186073088,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 100446208
+    },
+    {
+      "at": "2026-12-02T11:41:19.980Z",
+      "ramAvailableBytes": 112191610880,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 94158848
+    },
+    {
+      "at": "2026-12-02T11:41:24.991Z",
+      "ramAvailableBytes": 112161492992,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 94261248
+    },
+    {
+      "at": "2026-12-02T11:41:30.000Z",
+      "ramAvailableBytes": 112187891712,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 92315648
+    },
+    {
+      "at": "2026-12-02T11:41:35.004Z",
+      "ramAvailableBytes": 112174563328,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 92688384
+    },
+    {
+      "at": "2026-12-02T11:41:40.032Z",
+      "ramAvailableBytes": 112160550912,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 92708864
+    },
+    {
+      "at": "2026-12-02T11:41:43.145Z",
+      "ramAvailableBytes": 112470876160,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 97562624
+    },
+    {
+      "at": "2026-12-02T11:41:43.210Z",
+      "ramAvailableBytes": 112470716416,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 97755136
+    },
+    {
+      "at": "2026-12-02T11:41:45.022Z",
+      "ramAvailableBytes": 112313884672,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 100110336
+    },
+    {
+      "at": "2026-12-02T11:41:50.023Z",
+      "ramAvailableBytes": 112204177408,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 112545792
+    },
+    {
+      "at": "2026-12-02T11:41:55.039Z",
+      "ramAvailableBytes": 112152985600,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 113774592
+    },
+    {
+      "at": "2026-12-02T11:42:00.045Z",
+      "ramAvailableBytes": 112118370304,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 113758208
+    },
+    {
+      "at": "2026-12-02T11:42:05.048Z",
+      "ramAvailableBytes": 112123293696,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 113766400
+    },
+    {
+      "at": "2026-12-02T11:42:10.059Z",
+      "ramAvailableBytes": 112135340032,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 108331008
+    },
+    {
+      "at": "2026-12-02T11:42:15.062Z",
+      "ramAvailableBytes": 112207675392,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 108957696
+    },
+    {
+      "at": "2026-12-02T11:42:15.327Z",
+      "ramAvailableBytes": 112223711232,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 108961792
+    },
+    {
+      "at": "2026-12-02T11:42:15.390Z",
+      "ramAvailableBytes": 112220778496,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 108961792
+    },
+    {
+      "at": "2026-12-02T11:42:20.079Z",
+      "ramAvailableBytes": 112202395648,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 110026752
+    },
+    {
+      "at": "2026-12-02T11:42:25.065Z",
+      "ramAvailableBytes": 112152956928,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 110833664
+    },
+    {
+      "at": "2026-12-02T11:42:26.030Z",
+      "ramAvailableBytes": 112230035456,
+      "gpuUsedBytes": 4974444544,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 111099904
+    },
+    {
+      "at": "2026-12-02T11:42:26.377Z",
+      "ramAvailableBytes": 115560579072,
+      "gpuUsedBytes": 1357905920,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 111104000
+    },
+    {
+      "at": "2026-12-02T11:42:28.304Z",
+      "ramAvailableBytes": 112591503360,
+      "gpuUsedBytes": 6270484480,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 111173632
+    },
+    {
+      "at": "2026-12-02T11:42:28.366Z",
+      "ramAvailableBytes": 112590274560,
+      "gpuUsedBytes": 6270484480,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 111173632
+    },
+    {
+      "at": "2026-12-02T11:42:31.664Z",
+      "ramAvailableBytes": 112541118464,
+      "gpuUsedBytes": 6278873088,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 110370816
+    },
+    {
+      "at": "2026-12-02T11:42:31.727Z",
+      "ramAvailableBytes": 112544206848,
+      "gpuUsedBytes": 6278873088,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 110370816
+    },
+    {
+      "at": "2026-12-02T11:42:33.364Z",
+      "ramAvailableBytes": 112517201920,
+      "gpuUsedBytes": 6278873088,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 111079424
+    },
+    {
+      "at": "2026-12-02T11:42:38.367Z",
+      "ramAvailableBytes": 112438882304,
+      "gpuUsedBytes": 6278873088,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 118214656
+    },
+    {
+      "at": "2026-12-02T11:42:43.371Z",
+      "ramAvailableBytes": 112507240448,
+      "gpuUsedBytes": 6278873088,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 118419456
+    },
+    {
+      "at": "2026-12-02T11:42:48.381Z",
+      "ramAvailableBytes": 112443219968,
+      "gpuUsedBytes": 6278873088,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 111124480
+    },
+    {
+      "at": "2026-12-02T11:42:53.383Z",
+      "ramAvailableBytes": 112485875712,
+      "gpuUsedBytes": 6278873088,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 111947776
+    },
+    {
+      "at": "2026-12-02T11:42:58.321Z",
+      "ramAvailableBytes": 112546918400,
+      "gpuUsedBytes": 6278873088,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 111853568
+    },
+    {
+      "at": "2026-12-02T11:42:58.386Z",
+      "ramAvailableBytes": 112547262464,
+      "gpuUsedBytes": 6278873088,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 111869952
+    },
+    {
+      "at": "2026-12-02T11:42:58.386Z",
+      "ramAvailableBytes": 112548401152,
+      "gpuUsedBytes": 6278873088,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 111869952
+    },
+    {
+      "at": "2026-12-02T11:43:03.392Z",
+      "ramAvailableBytes": 112473604096,
+      "gpuUsedBytes": 6278873088,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 112046080
+    },
+    {
+      "at": "2026-12-02T11:43:08.390Z",
+      "ramAvailableBytes": 112468533248,
+      "gpuUsedBytes": 6278873088,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 118333440
+    },
+    {
+      "at": "2026-12-02T11:43:13.396Z",
+      "ramAvailableBytes": 112792707072,
+      "gpuUsedBytes": 6278873088,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 112431104
+    },
+    {
+      "at": "2026-12-02T11:43:18.392Z",
+      "ramAvailableBytes": 112492072960,
+      "gpuUsedBytes": 6278873088,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 112586752
+    },
+    {
+      "at": "2026-12-02T11:43:23.408Z",
+      "ramAvailableBytes": 112569147392,
+      "gpuUsedBytes": 6278873088,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 112627712
+    },
+    {
+      "at": "2026-12-02T11:43:23.530Z",
+      "ramAvailableBytes": 112580915200,
+      "gpuUsedBytes": 6278873088,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 112635904
+    },
+    {
+      "at": "2026-12-02T11:43:23.594Z",
+      "ramAvailableBytes": 112582721536,
+      "gpuUsedBytes": 6278873088,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 112635904
+    },
+    {
+      "at": "2026-12-02T11:43:28.414Z",
+      "ramAvailableBytes": 112491106304,
+      "gpuUsedBytes": 6278873088,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 112373760
+    },
+    {
+      "at": "2026-12-02T11:43:29.332Z",
+      "ramAvailableBytes": 112545234944,
+      "gpuUsedBytes": 6278873088,
+      "gpuTotalBytes": 17094934528,
+      "hostRssBytes": 112640000
+    }
+  ],
+  "limitations": [
+    "Single seeded pass; no significance claim",
+    "Project-owned public corpus; heldout means excluded from pilot/tuning",
+    "Keyword project memory enabled; vector model not loaded",
+    "Native template/tokenizer preflight; actual provider usage is recorded",
+    "Global RAM/VRAM readings include other applications; host RSS excludes child processes"
+  ],
+  "server": {
+    "file": "llama-server.exe",
+    "sha256": "81f65c6681d66099e5d48757aa2c050ba958dc43816e584f0bb4181eb7c910d8",
+    "version": "version: 0.8.0-dev (build 11960, commit 8642541b2)\r\nbuilt with Clang 20.1.8 for Windows x86_64"
+  },
+  "groups": [
+    {
+      "model": "qwen35-4b",
+      "arm": "baseline",
+      "split": "all",
+      "tasks": 2,
+      "solved": 2,
+      "solvedRate": 1,
+      "firstPass": 2,
+      "unrelatedEdits": 0,
+      "falseCompletions": 0,
+      "blockedOrIncomplete": 0,
+      "medianMs": 10890,
+      "totalMs": 21780,
+      "promptTokens": 43190,
+      "completionTokens": 1481,
+      "usageComplete": true,
+      "verificationAttempts": 2,
+      "recoveryAttempts": 0,
+      "restartChecksPassed": 2,
+      "unconfirmedNativeWorkers": 0
+    },
+    {
+      "model": "qwen35-4b",
+      "arm": "baseline",
+      "split": "development",
+      "tasks": 1,
+      "solved": 1,
+      "solvedRate": 1,
+      "firstPass": 1,
+      "unrelatedEdits": 0,
+      "falseCompletions": 0,
+      "blockedOrIncomplete": 0,
+      "medianMs": 11200,
+      "totalMs": 11200,
+      "promptTokens": 17081,
+      "completionTokens": 953,
+      "usageComplete": true,
+      "verificationAttempts": 1,
+      "recoveryAttempts": 0,
+      "restartChecksPassed": 1,
+      "unconfirmedNativeWorkers": 0
+    },
+    {
+      "model": "qwen35-4b",
+      "arm": "baseline",
+      "split": "heldout",
+      "tasks": 1,
+      "solved": 1,
+      "solvedRate": 1,
+      "firstPass": 1,
+      "unrelatedEdits": 0,
+      "falseCompletions": 0,
+      "blockedOrIncomplete": 0,
+      "medianMs": 10580,
+      "totalMs": 10580,
+      "promptTokens": 26109,
+      "completionTokens": 528,
+      "usageComplete": true,
+      "verificationAttempts": 1,
+      "recoveryAttempts": 0,
+      "restartChecksPassed": 1,
+      "unconfirmedNativeWorkers": 0
+    },
+    {
+      "model": "qwen35-4b",
+      "arm": "updated",
+      "split": "all",
+      "tasks": 2,
+      "solved": 0,
+      "solvedRate": 0,
+      "firstPass": 0,
+      "unrelatedEdits": 0,
+      "falseCompletions": 0,
+      "blockedOrIncomplete": 2,
+      "medianMs": 46953.5,
+      "totalMs": 93907,
+      "promptTokens": 155656,
+      "completionTokens": 2192,
+      "usageComplete": true,
+      "verificationAttempts": 1,
+      "recoveryAttempts": 0,
+      "restartChecksPassed": 2,
+      "unconfirmedNativeWorkers": 0
+    },
+    {
+      "model": "qwen35-4b",
+      "arm": "updated",
+      "split": "development",
+      "tasks": 1,
+      "solved": 0,
+      "solvedRate": 0,
+      "firstPass": 0,
+      "unrelatedEdits": 0,
+      "falseCompletions": 0,
+      "blockedOrIncomplete": 1,
+      "medianMs": 61844,
+      "totalMs": 61844,
+      "promptTokens": 109221,
+      "completionTokens": 1435,
+      "usageComplete": true,
+      "verificationAttempts": 1,
+      "recoveryAttempts": 0,
+      "restartChecksPassed": 1,
+      "unconfirmedNativeWorkers": 0
+    },
+    {
+      "model": "qwen35-4b",
+      "arm": "updated",
+      "split": "heldout",
+      "tasks": 1,
+      "solved": 0,
+      "solvedRate": 0,
+      "firstPass": 0,
+      "unrelatedEdits": 0,
+      "falseCompletions": 0,
+      "blockedOrIncomplete": 1,
+      "medianMs": 32063,
+      "totalMs": 32063,
+      "promptTokens": 46435,
+      "completionTokens": 757,
+      "usageComplete": true,
+      "verificationAttempts": 0,
+      "recoveryAttempts": 0,
+      "restartChecksPassed": 1,
+      "unconfirmedNativeWorkers": 0
+    },
+    {
+      "model": "phi4-mini",
+      "arm": "baseline",
+      "split": "all",
+      "tasks": 2,
+      "solved": 0,
+      "solvedRate": 0,
+      "firstPass": 0,
+      "unrelatedEdits": 0,
+      "falseCompletions": 0,
+      "blockedOrIncomplete": 2,
+      "medianMs": 4456,
+      "totalMs": 8912,
+      "promptTokens": 16379,
+      "completionTokens": 1093,
+      "usageComplete": true,
+      "verificationAttempts": 0,
+      "recoveryAttempts": 4,
+      "restartChecksPassed": 2,
+      "unconfirmedNativeWorkers": 0
+    },
+    {
+      "model": "phi4-mini",
+      "arm": "baseline",
+      "split": "development",
+      "tasks": 1,
+      "solved": 0,
+      "solvedRate": 0,
+      "firstPass": 0,
+      "unrelatedEdits": 0,
+      "falseCompletions": 0,
+      "blockedOrIncomplete": 1,
+      "medianMs": 3237,
+      "totalMs": 3237,
+      "promptTokens": 7272,
+      "completionTokens": 308,
+      "usageComplete": true,
+      "verificationAttempts": 0,
+      "recoveryAttempts": 2,
+      "restartChecksPassed": 1,
+      "unconfirmedNativeWorkers": 0
+    },
+    {
+      "model": "phi4-mini",
+      "arm": "baseline",
+      "split": "heldout",
+      "tasks": 1,
+      "solved": 0,
+      "solvedRate": 0,
+      "firstPass": 0,
+      "unrelatedEdits": 0,
+      "falseCompletions": 0,
+      "blockedOrIncomplete": 1,
+      "medianMs": 5675,
+      "totalMs": 5675,
+      "promptTokens": 9107,
+      "completionTokens": 785,
+      "usageComplete": true,
+      "verificationAttempts": 0,
+      "recoveryAttempts": 2,
+      "restartChecksPassed": 1,
+      "unconfirmedNativeWorkers": 0
+    },
+    {
+      "model": "phi4-mini",
+      "arm": "updated",
+      "split": "all",
+      "tasks": 2,
+      "solved": 0,
+      "solvedRate": 0,
+      "firstPass": 0,
+      "unrelatedEdits": 0,
+      "falseCompletions": 0,
+      "blockedOrIncomplete": 2,
+      "medianMs": 25808,
+      "totalMs": 51616,
+      "promptTokens": 41658,
+      "completionTokens": 3278,
+      "usageComplete": false,
+      "verificationAttempts": 0,
+      "recoveryAttempts": 4,
+      "restartChecksPassed": 2,
+      "unconfirmedNativeWorkers": 0
+    },
+    {
+      "model": "phi4-mini",
+      "arm": "updated",
+      "split": "development",
+      "tasks": 1,
+      "solved": 0,
+      "solvedRate": 0,
+      "firstPass": 0,
+      "unrelatedEdits": 0,
+      "falseCompletions": 0,
+      "blockedOrIncomplete": 1,
+      "medianMs": 26534,
+      "totalMs": 26534,
+      "promptTokens": 23876,
+      "completionTokens": 2087,
+      "usageComplete": true,
+      "verificationAttempts": 0,
+      "recoveryAttempts": 2,
+      "restartChecksPassed": 1,
+      "unconfirmedNativeWorkers": 0
+    },
+    {
+      "model": "phi4-mini",
+      "arm": "updated",
+      "split": "heldout",
+      "tasks": 1,
+      "solved": 0,
+      "solvedRate": 0,
+      "firstPass": 0,
+      "unrelatedEdits": 0,
+      "falseCompletions": 0,
+      "blockedOrIncomplete": 1,
+      "medianMs": 25082,
+      "totalMs": 25082,
+      "promptTokens": 17782,
+      "completionTokens": 1191,
+      "usageComplete": false,
+      "verificationAttempts": 0,
+      "recoveryAttempts": 2,
+      "restartChecksPassed": 1,
+      "unconfirmedNativeWorkers": 0
+    }
+  ],
+  "ended": "2026-12-02T11:43:29.601Z",
+  "sourceUnchanged": true,
+  "qualification": {
+    "matrixComplete": true,
+    "pairedInputsMatch": true,
+    "noFalseCompletions": true,
+    "nativeOutcomesConfirmed": true,
+    "reopenChecksPassed": true,
+    "sourceUnchanged": true,
+    "scope": "Data completeness and harness safety; model solved rate is reported separately, never required to be 100%"
+  },
+  "completed": true,
+  "artifactSha256": {
+    "manifest": "d6f26131c6f1088c68d491d5698cbb84b171166792bc09a5805acc5d3e8e38f2",
+    "report": "25400f93738d3526f72e7929239bbaa897798ca89e9000540da2ae0b171cf1d3",
+    "servers": {
+      "qwen35-4b": "fbade6da16987a2cc3568d1adb19cb0065fea04de354b569175fca0d3b2a9644",
+      "phi4-mini": "9e6e82aa389a9a0e3eb04e532b8b19354fbaeb7c3674f9ab37fc9eefac3f76b3"
+    }
+  },
+  "privateProfilesExcluded": true,
+  "artifactScope": "Generated benchmark fixture results only; no production data or model transcripts"
+}

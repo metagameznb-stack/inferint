@@ -1,9 +1,11 @@
 # Project coding workflow: specification and milestones
 
-Status: **contract accepted; M5 implemented in source for review**. On
+Status: **contract accepted; M1–M6 completed in source for review**. On
 2026-12-01 the user added this feature to the current alpha scope and then said
 “Continue” after specification review. The defaults below guide implementation.
-M1–M5 have been implemented and source-tested; M6 remains pending.
+M1–M5 have been implemented/source-tested. M6 now records the real-model comparison,
+negative outcomes, source qualification and a task-boundary guard correction.
+Its completion is not a claim of improved model quality or a shipped alpha.
 
 ## Purpose and user experience
 
@@ -299,6 +301,14 @@ smoke evidence, stale/completion gates, owner manual observations and visible
 waivers, evidence-backed blockers and durable answers, and the shared review UI.
 See [M5 acceptance](../qualification-0.54.0/PROJECT_CHECKS_M5.md) for P11–P12,
 native execution, interrupted-action recovery and source/restart evidence.
-Stop after M5 for review. M6 remains pending. Benchmark definitions and real-model comparison remain in the later
-qualification work; M0 review acceptance does not imply those are already done.
+M6 completes T21–T24: 20 project-owned tasks, two model families, 80 comparative
+runs and eight separate post-fix runs, published correctness/time/token/resource
+outcomes, native/source/restart acceptance and updated alpha documentation. See
+[M6 acceptance and limits](../qualification-0.54.0/PROJECT_CODING_M6.md).
+The initial comparison found no solved-rate gain and substantial added time;
+model/tool/planning failures and independently rejected public completions remain
+visible. A new graph item's inherited-stagnation defect was fixed while retaining
+cumulative budgets. M0's fixture-definition work is now supplied by the benchmark;
+its earlier review acceptance did not imply those definitions existed then.
+Stop after M6 for review. Fresh packaging and independent-PC qualification follow.
 Installed production and the alpha package remain unchanged.

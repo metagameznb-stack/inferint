@@ -30,6 +30,12 @@ and workflow smoke checks gate milestone boundaries. The panel shows current
 requirement results, logs, manual observations, explicit waivers and actionable
 blocker questions. See [the complete workflow](PROJECT_CHECKS.md).
 
+**Project coding M6 (unshipped):** [real-model measurements and source qualification](qualification-0.54.0/PROJECT_CODING_M6.md)
+are recorded. Coding remains experimental: a passing selected check can miss a
+required edge case, and some model/server combinations do not make usable tool
+calls. Review changes and test the behavior you need. The benchmark is a separate
+developer command; it does not run automatically in your conversations.
+
 ## 1. What Inferint does
 
 Inferint is the application around your AI models. It keeps conversations, routes

@@ -4,8 +4,19 @@
 [M4 project memory](PROJECT_MEMORY.md), with scoped local retrieval and a separate
 incremental vector cache. See [M4 acceptance](qualification-0.54.0/PROJECT_MEMORY_M4.md).
 [M5 checks and blockers](PROJECT_CHECKS.md) are now implemented and
-[source-qualified](qualification-0.54.0/PROJECT_CHECKS_M5.md). M6 and fresh
-expanded-alpha packaging/independent-PC qualification remain pending.
+[source-qualified](qualification-0.54.0/PROJECT_CHECKS_M5.md).
+[M6 measurement/source acceptance](qualification-0.54.0/PROJECT_CODING_M6.md) is complete
+for review. Fresh expanded-alpha packaging and independent-PC qualification remain
+pending. Coding quality remains experimental.
+
+The M6 source comparison on llama.cpp build 11960 / Windows / RTX 5070 Ti used
+Qwen3.5 4B Q4_K_M and Phi-4 Mini Q4_K_M. Qwen solved 14/20 in each first-pass arm;
+the updated workflow was slower. Phi did not execute reliable structured tools on
+this stack and is **not qualified for autonomous coding** by this evidence.
+Three Qwen public completions failed independent checks. This does not qualify
+other quantizations, templates, servers or hardware, nor establish general model
+quality. Source UI/native/restart checks passed; read the report's limits before
+choosing a coding model or treating a test pass as complete behavioral coverage.
 The older build evidence below is not qualification of the expanded source.
 
 Build 0.51.0. Windows 11 x64 pilot. Support is conditional on the installed server/model version and explicit ownership.

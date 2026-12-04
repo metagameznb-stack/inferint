@@ -1,4 +1,27 @@
-# Alpha scope expansion: M5 checks and blocker decisions
+# Alpha scope expansion: M6 measurement and source review
+
+2026-12-02: M6 / T21–T24 / P13–P14 is complete for source review. The
+[20-task coding benchmark](PROJECT_CODING_BENCHMARK.md) ran 80 comparisons with
+two real local model families and eight separately labelled post-fix checks.
+[Full results and limits](qualification-0.54.0/PROJECT_CODING_M6.md) retain all
+failed, blocked, interrupted and independently rejected outcomes.
+
+The first Qwen3.5 4B comparison solved 14/20 in both arms; updated median time
+was 36.72 s versus 9.37 s. Phi-4 Mini did not execute reliable structured actions
+on this stack. Four planning proposals were rejected, and three Qwen public
+completions failed independent checks. No general quality or speed gain is claimed.
+A task-boundary stagnation defect found during worker restart was corrected;
+cumulative execution budgets and evidence remain intact. Follow-up failures
+are retained and do not replace the original scores.
+
+Full regression passed 1,318 checks. Final focused checks passed 53; actual
+planning, milestone, CPU Qwen memory and full-browser source/restart journeys
+passed. Source controls/transport are qualified in that scope; model quality
+remains experimental. Stop after M6 for review. Next are a fresh standalone
+candidate, packaged qualification and independent-PC tests. Production remains
+0.50.0, the old source tag is unchanged, and no installer or push was performed.
+
+## Earlier M5 source checkpoint
 
 2026-12-02: M5 / T17–T20 / P11–P12 is implemented in unshipped source.
 [Checks and blockers](PROJECT_CHECKS.md) add owner-reviewed check plans, frozen
@@ -13,8 +36,8 @@ Full regression: 1,272 passed. Final focused checks and actual source-app/browse
 three-task milestone and restart evidence are recorded in
 [M5 acceptance](qualification-0.54.0/PROJECT_CHECKS_M5.md). Model outputs are scripted
 fixtures; native commands/process control, HTTP observations, browser rendering
-and storage are real. M6's real-model benchmark remains pending. Stop after M5
-for review. Installed production remains 0.50.0; no new installer, promotion,
+and storage are real. This checkpoint preceded the M6 measurements above.
+Installed production remains 0.50.0; no new installer, promotion,
 public tunnel or GitHub push is included.
 
 ## Earlier M1–M4 source checkpoints

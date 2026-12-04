@@ -108,8 +108,11 @@ the conversational planning and progress controls.
 The subsequent [M3 increment](PROJECT_CODE_MAP.md) adds mapping and related-change
 review. [M4 project memory](PROJECT_MEMORY.md) and
 [M5 check orchestration](PROJECT_CHECKS.md) are now implemented in source.
-New projects need an approved M5 check plan before building. The model-quality
-benchmark remains M6.
+New projects need an approved M5 check plan before building.
+[M6](qualification-0.54.0/PROJECT_CODING_M6.md) records real-model measurements and
+source qualification. Advancing to a different approved graph item now scopes
+repetition detection to that item, preserving cumulative budgets and evidence;
+the same interrupted item's review and history remain required.
 Project records are local; backup/export/redeployment support for the new library
 is still unqualified. No installer or production update is implied.
 

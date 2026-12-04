@@ -177,6 +177,96 @@ function fixture(t) {
     view: () => coordinator.view(id),
   };
 }
+test("a new approved graph task can reread earlier evidence without inheriting a completed task's stagnation", async (t) => {
+  const f = fixture(t),
+    read = () => {
+      f.tasks.beforeTool(f.chat.id, {
+        callId: "read-" + require("node:crypto").randomUUID(),
+        name: "read_file",
+        args: { path: "greeting.txt" },
+        effect: "read",
+      });
+      const pending = f.chat.taskRecord.pending;
+      f.tasks.afterTool(f.chat.id, {
+        callId: pending.callId,
+        result: JSON.stringify({
+          path: "greeting.txt",
+          sha256: "1".repeat(64),
+          content: "Welcome",
+        }),
+      });
+    };
+  f.setHook(() => {
+    f.tasks.begin(f.chat.id);
+    f.tasks.change(f.chat.id, (r) => {
+      r.limits.noProgressLimit = 3;
+      r.usage.rounds = 4;
+      r.usage.recoveries = 1;
+    });
+    read();
+    for (let i = 0; i < 2; i++) {
+      const callId = "control-" + i;
+      f.tasks.beforeTool(f.chat.id, {
+        callId,
+        name: "update_plan",
+        args: { i },
+        effect: "control",
+      });
+      f.tasks.afterTool(f.chat.id, { callId, result: "update_plan" });
+    }
+  });
+  await f.coordinator.run({ chatId: f.chat.id, policy: "task" });
+  const before = structuredClone(f.chat.taskRecord);
+  assert.equal(before.progress.noProgress, 2);
+  let entered, observed;
+  f.setHook(() => {
+    entered = structuredClone(f.chat.taskRecord);
+    f.tasks.begin(f.chat.id);
+    read();
+    observed = structuredClone(f.chat.taskRecord);
+  });
+  await f.coordinator.run({ chatId: f.chat.id, policy: "task" });
+  assert.equal(entered.progress.noProgress, 0);
+  assert.deepEqual(entered.progress.seen, []);
+  assert.equal(entered.progress.generation, before.progress.generation);
+  assert.deepEqual(entered.progress.evidence, before.progress.evidence);
+  assert.deepEqual(entered.usage, before.usage);
+  assert.equal(observed.status, "active");
+  assert.equal(observed.usage.recoveries, before.usage.recoveries);
+  assert.equal(observed.progress.noProgress, 0);
+});
+test("resuming the same interrupted graph task preserves its loop history and cumulative budgets", async (t) => {
+  const f = fixture(t);
+  f.setHook(() => {
+    f.tasks.change(f.chat.id, (r) => {
+      r.status = "interrupted";
+      r.progress.noProgress = 2;
+      r.progress.repeat = 1;
+      r.progress.seen = ["earlier-observation"];
+      r.progress.trail = [{ action: "earlier-action", key: "earlier-key" }];
+      r.usage = { rounds: 4, actions: 5, recoveries: 1 };
+    });
+    return false;
+  });
+  await f.coordinator.run({ chatId: f.chat.id, policy: "task" });
+  f.tasks.resume({
+    chatId: f.chat.id,
+    approach:
+      "Explicitly continue the interrupted task within its existing authority and remaining budget",
+  });
+  const before = structuredClone(f.chat.taskRecord);
+  let entered;
+  f.setHook(() => {
+    entered = structuredClone(f.chat.taskRecord);
+    f.tasks.change(f.chat.id, (r) => {
+      r.status = "interrupted";
+    });
+    return false;
+  });
+  await f.coordinator.run({ chatId: f.chat.id, policy: "task" });
+  assert.deepEqual(entered.progress, before.progress);
+  assert.deepEqual(entered.usage, before.usage);
+});
 test("plan validation rejects cycles, unknown requirements, omissions and duplicate IDs", (t) => {
   const f = fixture(t),
     s = f.view().spec;

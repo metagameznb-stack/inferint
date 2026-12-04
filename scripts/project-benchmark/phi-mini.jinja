@@ -1,0 +1,24 @@
+{# Benchmark-only template, written from Microsoft's documented tool-token
+   interface. Both arms use it. See docs/PROJECT_CODING_BENCHMARK.md. #}
+{%- for message in messages -%}
+{{- '<|' + message['role'] + '|>' -}}
+{%- if message['role'] == 'assistant' and message.tool_calls is defined and message.tool_calls -%}
+{{- '<|tool_call|>[' -}}
+{%- for call in message.tool_calls -%}
+{{- ',' if not loop.first else '' -}}
+{{- {'name': call.function.name, 'arguments': call.function.arguments}|tojson -}}
+{%- endfor -%}
+{{- ']' -}}
+{%- else -%}
+{{- message.content if message.content is string else '' -}}
+{%- endif -%}
+{%- if message.role == 'system' and tools is defined and tools -%}
+{{- '<|tool|>[' -}}
+{%- for tool in tools -%}
+{{- ',' if not loop.first else '' -}}{{- tool.function|tojson -}}
+{%- endfor -%}
+{{- ']<|/tool|>' -}}
+{%- endif -%}
+{{- '<|end|>' -}}
+{%- endfor -%}
+{%- if add_generation_prompt -%}{{- '<|assistant|>' -}}{%- endif -%}

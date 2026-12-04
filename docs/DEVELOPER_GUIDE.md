@@ -7,6 +7,7 @@ support (the maintained workspace uses Node 24), npm, Git and the Windows .NET
 Framework C# compiler. Electron and JavaScript dependencies are pinned in
 `package-lock.json`. Optional media/model preparation needs additional disk,
 download access and the dependencies named by the corresponding scripts.
+The M6 benchmark reference/workflow tests also require a local Python 3 executable.
 
 The source repository is private and `UNLICENSED`. It does not contain model
 weights, generated native executables, node_modules, local profiles or releases.
@@ -86,6 +87,13 @@ not turn a permission failure into a passing mock result without labelling the
 coverage change. Some explicit app/native fixtures are not `*.test.cjs` and are
 run separately. Source code changes after a passing run need appropriate renewed
 checks; a test count refers to the source and scope actually exercised.
+
+The [M6 coding comparison](PROJECT_CODING_BENCHMARK.md) is a separate explicit
+real-model command. It uses generated repositories and disposable data under
+`.cache`, never the installed profile. Validate the 20 reference/holdout pairs
+and actual component workflows with `node --test test/project-benchmark.test.cjs`
+before running models. The source-app planning/milestone/map/memory/full-browser
+journeys remain separate from the model-quality matrix.
 
 ## 6. Run recovery/startup application qualification
 

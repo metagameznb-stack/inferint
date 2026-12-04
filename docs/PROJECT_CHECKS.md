@@ -4,7 +4,9 @@ Status: implemented in unshipped 0.54.0 source. Installed production is still
 0.50.0. This completes T17–T20 / P11–P12 of the
 [accepted coding plan](plans/2026-12-01-project-coding-workflow.md).
 [Qualification and limits](qualification-0.54.0/PROJECT_CHECKS_M5.md) distinguish
-real execution from scripted model fixtures. M6's coding benchmark is pending.
+real execution from scripted model fixtures. The subsequent
+[M6 benchmark](qualification-0.54.0/PROJECT_CODING_M6.md) now records actual model
+outcomes and their quality limits; selected public tests can still miss behavior.
 
 ## Set up checks before building
 
