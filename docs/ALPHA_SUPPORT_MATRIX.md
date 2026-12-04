@@ -1,5 +1,11 @@
 # Alpha support matrix
 
+**Later unshipped 0.54.0 source:** the expanded coding workflow now includes
+[M4 project memory](PROJECT_MEMORY.md), with scoped local retrieval and a separate
+incremental vector cache. See [M4 acceptance](qualification-0.54.0/PROJECT_MEMORY_M4.md).
+M5–M6 and fresh expanded-alpha packaging/independent-PC qualification remain pending.
+The older build evidence below is not qualification of the expanded source.
+
 Build 0.51.0. Windows 11 x64 pilot. Support is conditional on the installed server/model version and explicit ownership.
 
 | Server | Pilot tier | Discovery | Stage | Request apply | Owned restart | Native controls | Deployment provider |

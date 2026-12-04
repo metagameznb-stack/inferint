@@ -828,6 +828,7 @@
         call,
         reviews: p.relatedReviews || [],
       });
+      window.InferintProjectMemory?.mount(body, {chatId, call});
       button(body, "Refresh project", load);
       button(body, "Close planning", close);
       if (p.busy)

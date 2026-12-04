@@ -103,7 +103,7 @@ class CapabilityRuntime {
       const socket = net.createConnection(this.endpoint), chunks = []; let size = 0, settled = false;
       const abort=()=>finish(signal.reason||Error('Runtime request cancelled'));
       const finish = (error, result) => { if (settled) return; settled = true; signal?.removeEventListener('abort',abort);socket.destroy(); error ? reject(error) : resolve(result); };
-      socket.setTimeout(method.startsWith('vision')||method.startsWith('speech')&&method!=='speechFrame'?180000:method==='memoryEmbeddingProbe'?180000:method==='memoryTool'?75000:['webTool','webContinue'].includes(method)?330000:method==='webShare'?30000:5000, () => finish(Error('Capability runtime request timed out; inspect operation state before retrying')));
+      socket.setTimeout(method.startsWith('vision')||method.startsWith('speech')&&method!=='speechFrame'?180000:['memoryEmbeddingProbe','memoryProjectEmbed'].includes(method)?180000:method==='memoryTool'?75000:['webTool','webContinue'].includes(method)?330000:method==='webShare'?30000:5000, () => finish(Error('Capability runtime request timed out; inspect operation state before retrying')));
       signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted){abort();return;}
       socket.on('connect', () => socket.write(frame));
       socket.on('error', () => finish(Error('Capability runtime connection failed')));

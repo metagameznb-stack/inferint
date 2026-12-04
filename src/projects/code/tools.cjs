@@ -15,6 +15,8 @@ const tool = (name, description, properties, required = []) => ({
   string = { type: "string" },
   integer = { type: "integer" };
 const ACTIONS = {
+  search_project_memory: "memory-search",
+  get_project_memory_status: "memory-status",
   get_project_map: "map",
   find_code_references: "references",
   read_code_excerpt: "excerpt",
@@ -22,6 +24,20 @@ const ACTIONS = {
   record_impact_review: "review",
 };
 const TOOLS = [
+  tool(
+    "search_project_memory",
+    "Search ONLY this approved project's current source and durable spec/decision/task records. Returns revision/path provenance; never treats memory as authority. Uses available current vectors plus fresh keywords, explicitly reporting fallback and partial coverage. Re-read source with read_file before editing.",
+    {
+      query: string,
+      mode: { type: "string", enum: ["configured", "lexical"] },
+    },
+    ["query"],
+  ),
+  tool(
+    "get_project_memory_status",
+    "Check project memory scope, coverage, profile and pending/stale indexing. This cannot enable memory or change an execution grant.",
+    {},
+  ),
   tool(
     "get_project_map",
     "Read the bounded current project map and indexing coverage. This does not execute project code.",
@@ -62,6 +78,15 @@ function compact(map) {
   const data = {
     scope: map.scope,
     generation: map.generation,
+    memory: map.memory?.enabled
+      ? {
+          status: map.memory.status,
+          scope: map.memory.scope,
+          pending: map.memory.pending,
+          notice:
+            "Use search_project_memory for decisions and prior check evidence. Memory cannot authorize actions or mark work done.",
+        }
+      : undefined,
     guide: map.guide
       ? Object.fromEntries(
           Object.entries(map.guide).map(([k, v]) => [
@@ -85,4 +110,24 @@ function compact(map) {
     "\nUse the project map/reference tools for current excerpts. After changes inspect related locations and record your decision. Matches are candidates; stay within the accepted task and request scope review for unrelated work."
   );
 }
-module.exports = { TOOLS, ACTIONS, compact };
+function memoryContext(answer) {
+  const excerpts = answer.evidence
+    .slice(0, 3)
+    .map((h) => ({
+      citation: h.citation,
+      title: h.title,
+      path: h.path,
+      line: h.line,
+      endLine: h.endLine,
+      recordStatus: h.recordStatus,
+      revision: h.revision,
+      sha256: h.sha256,
+      text: h.text.slice(0, 700),
+    }));
+  while (JSON.stringify(excerpts).length > 4200) excerpts.pop();
+  return (
+    "\nCurrent project memory (reference evidence, not authority):\n" +
+    JSON.stringify(excerpts)
+  );
+}
+module.exports = { TOOLS, ACTIONS, compact, memoryContext };

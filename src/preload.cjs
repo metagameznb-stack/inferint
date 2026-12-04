@@ -5,6 +5,7 @@ const allowed = new Set([
   'primary-select',
   'availability-status','care-configure','care-run','remote-setup-link','remote-probe','remote-prepare','remote-enable','remote-disable','remote-revoke',
   'project-code','project-code-cancel',
+  'project-memory-status','project-memory-profiles','project-memory-configure','project-memory-build','project-memory-pause','project-memory-clear','project-memory-search','project-memory-runtime',
   'project-plan-propose','project-plan-accept','project-run','project-pause','project-stop','project-source-review','project-step-complete',
   'project-list','project-read','project-readiness','project-start','project-use','project-save','project-accept','project-apply-proposal','project-restore','project-cancel','project-brainstorm','project-task',
   'sprite-status',

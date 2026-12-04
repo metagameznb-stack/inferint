@@ -16,6 +16,13 @@ downloaded. Chat approvals appear in the browser. Host administration stays loca
 Existing restricted-text grants stay restricted until locally reviewed with a
 new password. See [full-client qualification](qualification-0.54.0/REMOTE_FULL_CHAT.md).
 
+**Project coding M4 (unshipped):** open the project's **Project memory and
+retrieved evidence** panel after approving a mapped coding workspace. Review
+its worktree/exclusions, optionally choose the existing local embedding provider,
+and refresh/search the bounded project index. Keyword fallback remains available;
+notebooks and execution permissions keep their existing rules. See
+[setup, limits and freshness](PROJECT_MEMORY.md).
+
 ## 1. What Inferint does
 
 Inferint is the application around your AI models. It keeps conversations, routes

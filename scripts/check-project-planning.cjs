@@ -7,16 +7,19 @@ const fs = require("node:fs"),
 const { spawn } = require("node:child_process");
 async function main() {
   const milestones = process.argv.includes("--milestones");
-  const codeMap = process.argv.includes("--code-map");
+  const memory = process.argv.includes("--memory");
+  const codeMap = memory || process.argv.includes("--code-map");
   const cwd = path.resolve(__dirname, ".."),
     root = path.join(
       cwd,
       ".cache",
-      (codeMap
-        ? "project-code-"
-        : milestones
-          ? "project-milestones-"
-          : "project-planning-") + crypto.randomUUID(),
+      (memory
+        ? "project-memory-"
+        : codeMap
+          ? "project-code-"
+          : milestones
+            ? "project-milestones-"
+            : "project-planning-") + crypto.randomUUID(),
     );
   fs.mkdirSync(root, { recursive: true });
   fs.writeFileSync(
@@ -55,22 +58,26 @@ async function main() {
             : milestones
               ? "--project-milestones-self-test"
               : "--project-spec-self-test",
+          ...(memory ? ["--project-memory-self-test"] : []),
           ...(restart ? ["--project-spec-restart"] : []),
         ],
         { cwd, env, windowsHide: true, stdio: ["ignore", fd, fd] },
       );
       let timedOut = false;
-      const timer = setTimeout(() => {
-        timedOut = true;
-        if (process.platform === "win32" && child.pid) {
-          const killer = spawn(
-            path.join(process.env.SystemRoot, "System32", "taskkill.exe"),
-            ["/PID", String(child.pid), "/T", "/F"],
-            { windowsHide: true, stdio: "ignore" },
-          );
-          killer.on("error", () => child.kill());
-        } else child.kill("SIGKILL");
-      }, 180000);
+      const timer = setTimeout(
+        () => {
+          timedOut = true;
+          if (process.platform === "win32" && child.pid) {
+            const killer = spawn(
+              path.join(process.env.SystemRoot, "System32", "taskkill.exe"),
+              ["/PID", String(child.pid), "/T", "/F"],
+              { windowsHide: true, stdio: "ignore" },
+            );
+            killer.on("error", () => child.kill());
+          } else child.kill("SIGKILL");
+        },
+        memory ? 360000 : 180000,
+      );
       child.once("error", (error) => {
         clearTimeout(timer);
         fs.closeSync(fd);

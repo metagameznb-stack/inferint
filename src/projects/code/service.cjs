@@ -328,6 +328,7 @@ class ProjectCode {
     });
   }
   invalidate(s) {
+    this.memory?.invalidate(s.chatId);
     s.stale = true;
     s.epoch++;
     s.status = "stale";
@@ -505,6 +506,7 @@ class ProjectCode {
           this.makeReport(s, p, previous.get(p));
       }
       this.saveCache(s);
+      this.memory?.changed(s);
       this.onUpdate();
       return s;
     })()
@@ -853,6 +855,16 @@ class ProjectCode {
     return report;
   }
   async act(chatId, action, args = {}, origin = "model", signal) {
+    if (["memory-search", "memory-status"].includes(action)) {
+      if (!this.memory) throw Error("Project memory is unavailable");
+      require("../spec.cjs").exact(
+        args,
+        action === "memory-search" ? ["query", "mode"] : [],
+      );
+      return action === "memory-search"
+        ? this.memory.search(chatId, args, signal)
+        : this.memory.status(chatId);
+    }
     const keys = {
       map: [],
       references: ["query"],
@@ -886,7 +898,14 @@ class ProjectCode {
         signal?.throwIfAborted();
       }
     }
-    if (action === "map") return this.summary(s);
+    if (action === "map") {
+      const map = this.summary(s);
+      if (this.memory)
+        try {
+          map.memory = await this.memory.status(chatId);
+        } catch {}
+      return map;
+    }
     if (action === "references") return this.references(s, args.query);
     if (action === "excerpt") {
       const p = normal(args.path),

@@ -1,9 +1,9 @@
 # Project coding workflow: specification and milestones
 
-Status: **contract accepted for implementation; M2 ready for review**. On
+Status: **contract accepted; M4 implemented in source for review**. On
 2026-12-01 the user added this feature to the current alpha scope and then said
 “Continue” after specification review. The defaults below guide implementation.
-M1 and M2 have been implemented and source-tested; later milestones remain pending.
+M1–M4 have been implemented and source-tested; M5–M6 remain pending.
 
 ## Purpose and user experience
 
@@ -283,12 +283,17 @@ M3 completes T09–T12 for review: bounded approved-source maps/read tools,
 JS/TS and Python syntax analysis, edit/external-change freshness and related
 searches, and a reference/impact panel with durable follow-up decisions. See
 [M3 evidence](../qualification-0.54.0/PROJECT_CODE_M3.md) for P07–P08 coverage,
-explicit candidate semantics and resource limits. Stop here for M3 review.
+explicit candidate semantics and resource limits. M3 was reviewed before the
+subsequent availability/remote-client increments.
 
 Defaults accepted by continuing: pause at each milestone, use JS/TS and Python
 as the first enhanced indexing adapters, keep other languages usable with
 explicit fallback coverage, reuse the accepted embedding engine in a separate
-bounded project cache, and preserve existing notebook behavior. M4–M6 remain
-pending. Benchmark definitions and real-model comparison remain in the later
+bounded project cache, and preserve existing notebook behavior. M4 now completes
+T13–T16: reviewed project/worktree binding, existing-provider reuse, a separate
+encrypted incremental cache, resource/freshness handling and a provenance panel.
+See [M4 evidence](../qualification-0.54.0/PROJECT_MEMORY_M4.md) for P09–P10,
+cross-project exclusion and actual CPU Qwen retrieval/restart. Stop after M4
+for review. M5–M6 remain pending. Benchmark definitions and real-model comparison remain in the later
 qualification work; M0 review acceptance does not imply those are already done.
 Installed production and the alpha package remain unchanged.

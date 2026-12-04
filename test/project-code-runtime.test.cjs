@@ -101,6 +101,18 @@ test("protected runtime uses current map tools, attaches edit impacts and record
       }),
     }),
   });
+  const memory =
+    new (require("../src/projects/memory/service.cjs").ProjectMemory)({
+      root: store.root,
+      code: index,
+      projects,
+      provider: { profiles: async () => [] },
+      seal: (v) => v,
+      open: (v) => v,
+      auto: false,
+    });
+  index.memory = memory;
+  await memory.configure(chat.id, await memory.review(chat.id, {}));
   let requests = 0,
     reviewId,
     impactAttached = false;
@@ -111,6 +123,10 @@ test("protected runtime uses current map tools, attaches edit impacts and record
     requests++;
     assert.ok(input.tools.some((t) => t.function.name === "get_project_map"));
     assert.match(input.messages[0].content, /Current local project map/);
+    assert.match(input.messages[0].content, /Current project memory/);
+    assert.ok(
+      input.tools.some((t) => t.function.name === "search_project_memory"),
+    );
     let name, args;
     const last = [...input.messages].reverse().find((m) => m.role === "tool");
     if (requests === 1) {
@@ -124,14 +140,24 @@ test("protected runtime uses current map tools, attaches edit impacts and record
           (r) => r.path === "view.cjs" && r.kind === "resolved-import",
         ),
       );
+      name = "search_project_memory";
+      args = { query: "score", mode: "lexical" };
+    }
+    if (requests === 3) {
+      const r = JSON.parse(last.content);
+      assert.ok(
+        r.evidence.some(
+          (r) => r.path === "view.cjs" && r.projectId === p.id && r.sha256,
+        ),
+      );
       name = "read_file";
       args = { path: "util.cjs" };
     }
-    if (requests === 3) {
+    if (requests === 4) {
       name = "edit_file";
       args = { path: "util.cjs", oldText: "value + 1", newText: "value + 2" };
     }
-    if (requests === 4) {
+    if (requests === 5) {
       const r = JSON.parse(last.content);
       impactAttached = r.relatedChanges.reports.some((r) =>
         r.locations.some((l) => l.path === "view.cjs"),
@@ -139,7 +165,7 @@ test("protected runtime uses current map tools, attaches edit impacts and record
       name = "get_related_changes";
       args = { path: "util.cjs" };
     }
-    if (requests === 5) {
+    if (requests === 6) {
       reviewId = JSON.parse(last.content).reports.find(
         (r) => r.path === "util.cjs",
       ).id;
@@ -150,7 +176,7 @@ test("protected runtime uses current map tools, attaches edit impacts and record
         note: "Caller signature is unchanged; no caller edit required within this task",
       };
     }
-    if (requests >= 6) {
+    if (requests >= 7) {
       name = "finish_task";
       args = { summary: "Ready for the approved check" };
     }
@@ -183,6 +209,7 @@ test("protected runtime uses current map tools, attaches edit impacts and record
   });
   await controls.start();
   t.after(async () => {
+    memory.close();
     index.close();
     await controls.close();
     server.closeAllConnections();
@@ -220,7 +247,7 @@ test("protected runtime uses current map tools, attaches edit impacts and record
     signal: new AbortController().signal,
   });
   assert.equal(result.status, "complete");
-  assert.equal(requests, 6);
+  assert.equal(requests, 7);
   assert.equal(impactAttached, true);
   assert.equal(chat.taskRecord.criteria[0].evidence.source, "command");
   assert.equal(projects.get(p.id).relatedReviews[0].reportId, reviewId);

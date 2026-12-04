@@ -262,4 +262,4 @@ The test window uses a trustworthy loopback origin as an HTTPS-termination
 surrogate; that is not qualification of a real Internet Funnel or another PC.
 See [full-client evidence](qualification-0.54.0/REMOTE_FULL_CHAT.md) and the
 [earlier restricted-portal evidence](qualification-0.54.0/AVAILABILITY_REMOTE.md) for results
-and remaining hardware/platform/release gates. M4 project memory is not included.
+and remaining hardware/platform/release gates. The later [M4 project memory](PROJECT_MEMORY.md) increment uses this same full-chat transport.

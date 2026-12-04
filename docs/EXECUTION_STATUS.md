@@ -1,4 +1,4 @@
-# Alpha scope expansion: M3 and pre-M4 availability work
+# Alpha scope expansion: M4 project memory
 
 2026-12-01: the user added a pre-coding spec/brainstorming phase, durable
 milestones/tasks, code mapping and edit-impact search, project embedding memory,
@@ -17,8 +17,19 @@ including one later cache-quota check). Source-app mapping/restart and a real
 repository scan passed with zero inference; protected-runtime integration uses
 scripted model requests with actual edits and native verification. See
 [M3 evidence and limits](qualification-0.54.0/PROJECT_CODE_M3.md).
-Project embeddings, full evidence orchestration and comparative benchmarks remain
-pending. Stop here for M3 review; M4 has not started.
+M4 now adds [project embedding memory](PROJECT_MEMORY.md): approved worktree
+scopes, bounded encrypted derived vectors, current source/record provenance,
+incremental dirty-unit updates and resource-aware fresh keyword fallback using
+the existing verified local provider. Source acceptance includes real CPU Qwen
+retrieval and cache reuse after restart; notebook settings are unchanged. See
+[M4 evidence](qualification-0.54.0/PROJECT_MEMORY_M4.md). Stop after M4 for review.
+M4 validation: 1,254 regression checks, 121 final focused checks (118 overlapping,
+three additional record/cache/media-priority fixtures), and 23 final record/provider/renderer/runtime
+checks (overlapping) passed. Real CPU Qwen retrieval and restart reuse passed;
+seven document units were embedded initially and zero after restart. Both the
+keyword and hybrid smoke query found the expected document; this is not the M6
+coding-quality benchmark. M5 evidence orchestration and M6 comparative coding
+benchmarks remain pending.
 
 The user subsequently requested three prerequisites before M4:
 [early startup prompting, scheduled care and a password-only remote portal](AVAILABILITY_AND_REMOTE_CHAT.md).
@@ -30,8 +41,8 @@ Existing restricted-text grants never expand without a new password and local
 review. See [full-client evidence](qualification-0.54.0/REMOTE_FULL_CHAT.md) and
 [earlier restricted-client evidence](qualification-0.54.0/AVAILABILITY_REMOTE.md).
 The existing Windows watchdog is an after-sign-in supervisor, not a pre-sign-in
-system service. M4 remains on hold; no public tunnel or production update is
-silently enabled by building this feature.
+system service. The M4 hold ended when the user requested its execution; no public
+tunnel or production update is silently enabled by building this feature.
 Validation: 1,218 full regression checks and 60 final focused checks passed
 (overlapping, including one later revocation fixture). The actual browser and
 restart journey passed with scripted model/tunnel responses; real Internet Funnel

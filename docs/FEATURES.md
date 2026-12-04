@@ -9,7 +9,7 @@ included in 0.50.0. See [installed qualification and limits](qualification-0.50.
 
 ## 1. What support labels mean
 
-**Unshipped 0.54.0 source, before M4:** [Availability and remote chat](AVAILABILITY_AND_REMOTE_CHAT.md)
+**Unshipped 0.54.0 source, availability/remote increment:** [Availability and remote chat](AVAILABILITY_AND_REMOTE_CHAT.md)
 offers watchdog/sign-in setup during first run, opt-in scheduled maintenance and
 proof-based reply repair, and the existing optimization-review schedule in one
 panel. An optional Tailscale Funnel portal serves the same chat workspace with
@@ -30,8 +30,12 @@ run-through controls, pause, stop and durable guarded resume. New Coding convers
 use planning; legacy tasks retain their workflow. [Project mapping](PROJECT_CODE_MAP.md)
 adds bounded JS/TS and Python syntax analysis, a compact source guide, hash-checked
 excerpts and related-change decisions. Possible references are labelled as candidates;
-coverage limits remain visible. Project embeddings, full check orchestration and
-real-model benchmarks remain pending.
+coverage limits remain visible. [M4 project memory](PROJECT_MEMORY.md) adds
+explicit worktree scope, existing local-provider reuse, a separate encrypted
+incremental cache, resource deferral, fresh keyword fallback and retrieved
+provenance. Protected coding receives current project evidence without changing
+execution authority or notebook defaults. Full check orchestration and comparative
+coding benchmarks remain M5–M6.
 
 **Unshipped 0.54.0 source:** [avatar controls](AVATAR_GENERATION.md) include three
 starter avatars, static pictures, [documented sheet imports](SPRITE_SHEET_FORMAT.md),

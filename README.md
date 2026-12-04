@@ -46,7 +46,10 @@ stopping boundaries and safe restart/resume through the existing coding runtime.
 [M3 project mapping](docs/PROJECT_CODE_MAP.md) adds a compact source guide,
 JS/TS and Python syntax analysis, current-source excerpts and edit-triggered
 related-location review. [M3 source acceptance](docs/qualification-0.54.0/PROJECT_CODE_M3.md)
-is ready for review. Project memory, full check orchestration and benchmarks remain pending.
+is recorded for review. [M4 project memory](docs/PROJECT_MEMORY.md) now reuses the
+local embedding engine with approved worktree scopes, a bounded incremental
+vector cache, fresh keyword fallback and source/decision/check provenance. Full
+check orchestration and comparative coding benchmarks remain in M5–M6.
 The standalone alpha build
 is deferred until this expanded scope has been implemented and qualified.
 

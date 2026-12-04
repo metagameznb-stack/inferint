@@ -1,5 +1,11 @@
 # Windows alpha preparation
 
+**Later unshipped 0.54.0 source:** the expanded coding workflow now includes
+[M4 project memory](PROJECT_MEMORY.md), with scoped local retrieval and a separate
+incremental vector cache. See [M4 acceptance](qualification-0.54.0/PROJECT_MEMORY_M4.md).
+M5–M6 and fresh expanded-alpha packaging/independent-PC qualification remain pending.
+The older build evidence below is not qualification of the expanded source.
+
 Source version: **0.51.0**, portable build **0.51.0-alpha.1**. The installed production
 copy remains **0.50.0**. Building an alpha does not promote production or enable startup.
 

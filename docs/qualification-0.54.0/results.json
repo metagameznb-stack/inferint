@@ -607,5 +607,176 @@
     "githubPushed": false,
     "privateProfilesExcluded": true,
     "nextMilestone": "M4 - project embedding memory; not started"
+  },
+  "projectMemoryM4": {
+    "date": "2026-12-01",
+    "sourceOnly": true,
+    "production": "0.50.0",
+    "parentCommit": "50f022a2caf0753e593c1093476f1e2e8ba90006",
+    "milestone": "M4 - T13\u2013T16 / P09\u2013P10",
+    "regression": {
+      "passed": 1254,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 259163.4385,
+      "logSha256": "b4abaaea20c7d56778d00aa53dde2e76a99e2195a359808fd79e7acf41b8f667",
+      "command": "node --test --test-concurrency=4 --test-timeout=120000 test/*.test.cjs",
+      "phase": "Before final record invalidation/projection, bounded context and media/resource priority refinements; final focused/records and app checks cover later changes"
+    },
+    "focused": {
+      "passed": 121,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 27456.3316,
+      "logSha256": "5e2f0d7e4cb7d10770c39d85fdac20237d514038d6586598e8c26e93121bdd41",
+      "command": "node --test --test-concurrency=4 test/project-memory.test.cjs test/project-memory-provider.test.cjs test/project-memory-renderer.test.cjs test/project-code.test.cjs test/project-code-runtime.test.cjs test/project-coordinator.test.cjs test/project-spec.test.cjs test/memory-semantic.test.cjs test/memory.test.cjs test/qwen-memory.test.cjs test/remote-full.test.cjs",
+      "overlapsRegression": 118,
+      "additionalRecordCorruptCacheAndMediaPriorityFixtures": 3
+    },
+    "finalRecords": {
+      "passed": 23,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 24120.9808,
+      "logSha256": "24055374c4108414f0412d91653d8aa2823ec57e46f0413975ba586a534bb373",
+      "command": "node --test --test-concurrency=3 test/project-memory.test.cjs test/project-memory-provider.test.cjs test/project-memory-renderer.test.cjs test/project-code-runtime.test.cjs",
+      "overlapsFocused": true
+    },
+    "desktop": {
+      "passed": true,
+      "sourceApp": true,
+      "restart": false,
+      "modelInferenceCalls": 0,
+      "staleResultsMarked": true,
+      "staleDecisionControlsDisabled": true,
+      "externalEditChecked": true,
+      "staleExcerptRejected": true,
+      "renameDeleteFresh": true,
+      "relatedDecisionSaved": true,
+      "projectMemory": {
+        "realQwen": true,
+        "compute": "cpu",
+        "dimension": 1024,
+        "hybridRetrieval": true,
+        "notebooksUnchanged": true,
+        "documentEmbeddings": 7,
+        "queryEmbeddings": 2,
+        "restartCacheReused": false,
+        "sourceProvenanceRendered": true,
+        "deletedSourceExcluded": true,
+        "mainChatModelLoaded": false,
+        "embeddingStartedExplicitly": true,
+        "downloadedModels": false,
+        "recipe": "inferint.project-memory/1:current-text-1600",
+        "comparison": {
+          "fixture": "score documentation and current project records",
+          "lexicalMs": 552,
+          "hybridMs": 1587,
+          "lexicalPaths": [
+            "README.md",
+            "relatedReview",
+            "spec",
+            "task",
+            "pkg/util.py",
+            "pkg/view.py"
+          ],
+          "hybridPaths": [
+            "README.md",
+            "task",
+            "relatedReview",
+            "spec",
+            "pkg/view.py",
+            "pkg/util.py"
+          ],
+          "lexicalFoundExpected": true,
+          "hybridFoundExpected": true,
+          "scope": "Single live retrieval smoke comparison, not a general coding-quality benchmark"
+        }
+      },
+      "nativeFileReads": true,
+      "sourceFiles": 5
+    },
+    "restart": {
+      "passed": true,
+      "sourceApp": true,
+      "restart": true,
+      "modelInferenceCalls": 0,
+      "decisionsRestored": true,
+      "deletedSourceNotReintroduced": true,
+      "hashMatchedCacheReused": true,
+      "projectMemory": {
+        "realQwen": true,
+        "compute": "cpu",
+        "dimension": 1024,
+        "hybridRetrieval": true,
+        "notebooksUnchanged": true,
+        "documentEmbeddings": 0,
+        "queryEmbeddings": 2,
+        "restartCacheReused": true,
+        "sourceProvenanceRendered": true,
+        "deletedSourceExcluded": true,
+        "mainChatModelLoaded": false,
+        "embeddingStartedExplicitly": true,
+        "downloadedModels": false,
+        "recipe": "inferint.project-memory/1:current-text-1600",
+        "comparison": {
+          "fixture": "score documentation and current project records",
+          "lexicalMs": 506,
+          "hybridMs": 1511,
+          "lexicalPaths": [
+            "README.md",
+            "relatedReview",
+            "spec",
+            "task",
+            "pkg/util.py",
+            "pkg/view.py"
+          ],
+          "hybridPaths": [
+            "README.md",
+            "task",
+            "relatedReview",
+            "spec",
+            "pkg/view.py",
+            "pkg/util.py"
+          ],
+          "lexicalFoundExpected": true,
+          "hybridFoundExpected": true,
+          "scope": "Single live retrieval smoke comparison, not a general coding-quality benchmark"
+        }
+      },
+      "changedSpecBlocksMapping": true,
+      "nativeFileReads": true,
+      "sourceFiles": 4
+    },
+    "localEmbedding": {
+      "actualQwen": true,
+      "compute": "cpu",
+      "model": "Qwen3 Embedding 0.6B Q8",
+      "dimension": 1024,
+      "maxTokens": 2048,
+      "modelSha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+      "downloadedModels": false,
+      "mainChatModelLoaded": false,
+      "realChatQualityMeasured": false,
+      "broaderCodingBenchmarkComplete": false,
+      "gpuM4RetrievalQualified": false
+    },
+    "logs": {
+      "sourceSha256": "3b71aa62535ff017c381b0ed514fff2b8cb176f54c83fc799da5ad82a9fa01d9",
+      "restartSha256": "efdaaf4d5ce4cd880c3f7c9ee5f505365a74d464c4ada05f9dcf1b42826e4df9",
+      "memoryScreenshotSha256": "c2897031f53338d61432b92724ce16dbd8c82df449ead23c05a5a51ec40e1592",
+      "memoryRestartScreenshotSha256": "fd8f5bb258cb4cd1c2a9780d492e9a55d8f1d730b6ab771746eaa17a4ed0e35b"
+    },
+    "productionStateSha256": "9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30",
+    "productionStateUnchanged": true,
+    "installerBuilt": false,
+    "publicTunnelCreated": false,
+    "githubPushed": false,
+    "privateProfilesExcluded": true,
+    "nextMilestone": "M5 - evidence orchestration; not started",
+    "sourceAppCommand": "node scripts/check-project-planning.cjs --memory"
   }
 }

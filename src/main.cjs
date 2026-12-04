@@ -64,7 +64,7 @@ const {
 } = require('./web/continuation.cjs');
 let webContinuation;
 const { RecoveryService } = require('./execution/recovery-service.cjs');
-let recoveryService, lifecycleDesktop, availabilityDesktop, spriteDesktop, projectSpecs, projectDesktop, projectCoordinator, projectCode;
+let recoveryService, lifecycleDesktop, availabilityDesktop, spriteDesktop, projectSpecs, projectDesktop, projectCoordinator, projectCode, projectMemory;
 // 2. Refresh authoritative tool outcomes before accepting a new conversation action.
 async function ensureRecovery(chatId) {
   if (capabilityControls?.snapshot.available)
@@ -250,8 +250,10 @@ async function initializeExecutionRuntime() {
       if (!feature || feature.startsWith('speech.')) speechDesktop?.revoke();
       if (!feature || feature === 'memory' || feature === 'web')
         reviewScheduler?.cancel();
-      if (!feature || feature === 'memory')
+      if (!feature || feature === 'memory') {
+        projectMemory?.revoke();
         memoryRuntime?.stop().catch(() => {});
+      }
       if (!feature || feature === 'web') {
         capabilityBridge?.cancelBound();
         browserHelper?.close();
@@ -466,6 +468,7 @@ function snapshot() {
     taskRepositories: repositories?.summary() || {},
     projectPlans: projectSpecs?.summary() || [],
     projectCodeStatus:projectCode?.statuses()||{},
+    projectMemoryStatus: projectMemory?.statuses() || {},
     notificationStatus,
     taskAttention: taskAttention?.list() || [],
     connections: store.state.connections.map(publicConnection),
@@ -493,6 +496,7 @@ function snapshot() {
   };
 }
 function emit() {
+  projectMemory?.recordsChanged();
   webContinuation?.kick();
   voiceDesktop?.reconcile();
   taskAttention?.scan();
@@ -2570,6 +2574,7 @@ async function main() {
       };
     },
     pauseBackground: async () => {
+      projectMemory?.defer();
       reviewScheduler?.cancel();
       await capabilityControls.client
         .call('memoryEmbeddingPauseBackground', {})
@@ -2587,6 +2592,7 @@ async function main() {
       busy:()=>!!optimizer?.active||!!baseline?.active||!!baseline?.controller||restarting.size>0||!!runnerSettings?.transactions.locks.size||!!sessionService?.locks.size||!!runnerCompatibility?.jobs.size||!!backupDestination?.snapshots.active,
       startManaged:async p=>{await preflightAutomaticRunner(p);spawnRunner(p,{avatarRestore:true});},
       pauseBackground:async()=>{
+        projectMemory?.defer();
         reviewScheduler?.cancel();await voiceDesktop?.stop();
         await capabilityControls.client.call('memoryEmbeddingPauseBackground',{});
         await capabilityControls.client.call('modelResourcesNeed',{owner:'sprite'});
@@ -2618,6 +2624,7 @@ async function main() {
       };
     },
     pauseBackground: async () => {
+      projectMemory?.defer();
       reviewScheduler?.cancel();
       await capabilityControls.client
         .call('memoryEmbeddingPauseBackground', {})
@@ -2971,6 +2978,43 @@ async function main() {
         profileId,
       }),
     onChange: emit,
+  });
+  const projectMemoryProvider =
+    require('./projects/memory/runtime-provider.cjs').runtimeProvider(
+      capabilityControls,
+      memoryRuntime,
+    );
+  projectMemory = new (require('./projects/memory/service.cjs').ProjectMemory)({
+    root: store.root,
+    code: projectCode,
+    projects: projectSpecs,
+    provider: projectMemoryProvider,
+    seal: (value) => {
+      if (!safeStorage.isEncryptionAvailable())
+        throw Error('Protected project memory storage is unavailable');
+      return {
+        encrypted: safeStorage
+          .encryptString(JSON.stringify(value))
+          .toString('base64'),
+      };
+    },
+    open: (value) =>
+      JSON.parse(
+        safeStorage.decryptString(Buffer.from(value.encrypted, 'base64')),
+      ),
+    allowed: () => !!capabilityControls.feature('memory')?.effective,
+    isBusy: () => reviewBusy() || !!optimizer?.active,
+    onUpdate: emit,
+  });
+  projectCode.memory = projectMemory;
+  require('./projects/memory/desktop.cjs').register({
+    memory: projectMemory,
+    provider: projectMemoryProvider,
+    handle,
+    controls: capabilityControls,
+    qwen: memoryRuntime,
+    dialog,
+    window: () => win,
   });
   require('./memory/desktop.cjs').registerMemory({
     handle,
@@ -5253,7 +5297,7 @@ async function main() {
       app.quit();return;
     }
     if(process.argv.includes('--project-code-self-test')){
-      try{await require('./testing/project-code.cjs').run({app,win,store,dialog,projectCode,renderErrors});}
+      try{await require('./testing/project-code.cjs').run({app,win,store,dialog,projectCode,projectMemory,renderErrors});}
       catch(error){console.error(error);app.exit(1);return;}
       app.quit();return;
     }
@@ -5599,6 +5643,7 @@ app.on('before-quit', (event) => {
   quitting = true;
   lifecycleDesktop?.close();
   projectDesktop?.close();
+  projectMemory?.close();
   projectCode?.close();
   webContinuation?.close();
   voiceDesktop?.stop().catch(() => {});

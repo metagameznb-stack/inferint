@@ -5,7 +5,15 @@ const fs = require("node:fs"),
   path = require("node:path"),
   http = require("node:http"),
   assert = require("node:assert/strict");
-async function run({ app, win, store, dialog, projectCode, renderErrors }) {
+async function run({
+  app,
+  win,
+  store,
+  dialog,
+  projectCode,
+  projectMemory,
+  renderErrors,
+}) {
   const root = store.root,
     restart = process.argv.includes("--project-spec-restart"),
     result = {
@@ -245,7 +253,10 @@ async function run({ app, win, store, dialog, projectCode, renderErrors }) {
         "export function score(value: number) { return value + 3; }\n",
       );
       await wait(
-        () => js('document.querySelector(".project-code-panel").dataset.stale==="true" && [...document.querySelectorAll(".impact-review")].every(b=>b.disabled)'),
+        () =>
+          js(
+            'document.querySelector(".project-code-panel").dataset.stale==="true" && [...document.querySelectorAll(".impact-review")].every(b=>b.disabled)',
+          ),
         "stale follow-up controls disabled",
       );
       result.staleDecisionControlsDisabled = true;
@@ -308,6 +319,18 @@ async function run({ app, win, store, dialog, projectCode, renderErrors }) {
       path.join(root, restart ? "code-restart.png" : "code-map.png"),
       (await win.webContents.capturePage()).toPNG(),
     );
+    if (process.argv.includes("--project-memory-self-test"))
+      await require("./project-memory.cjs").run({
+        root,
+        win,
+        chatId,
+        call,
+        js,
+        dialog,
+        memory: projectMemory,
+        result,
+        restart,
+      });
     if (restart) {
       const project = store.state.chats.find((c) => c.id === chatId).projectId;
       const p = await call("project-read", project);
@@ -323,7 +346,7 @@ async function run({ app, win, store, dialog, projectCode, renderErrors }) {
       result.changedSpecBlocksMapping = true;
     }
     assert.equal(result.modelInferenceCalls, 0);
-    assert.equal(renderErrors.length, 0);
+    assert.equal(renderErrors.length, 0, JSON.stringify(renderErrors.slice(0, 8)));
     Object.assign(result, {
       passed: true,
       nativeFileReads: true,
