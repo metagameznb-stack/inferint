@@ -44,6 +44,7 @@ function validateChat(chat, config) {
           'connectionId',
           'model',
           'observationOnly',
+          'spokenAnswer',
           'input',
           'sourceTools',
           'requestToken',
@@ -56,6 +57,7 @@ function validateChat(chat, config) {
       (!uuid(config.requestToken) || config.action !== 'send')) ||
     (config.sourceTools !== undefined &&
       typeof config.sourceTools !== 'boolean') ||
+    (config.spokenAnswer !== undefined && typeof config.spokenAnswer !== 'boolean') ||
     (config.observationOnly !== undefined &&
       typeof config.observationOnly !== 'boolean') ||
     typeof config.trackTask !== 'boolean' ||

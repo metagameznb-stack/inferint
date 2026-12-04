@@ -19,7 +19,7 @@ async function fixture(t, options = {}) {
     if (options.malicious) return send(res, {tool_calls: [{index: 0, id: 'call-evil', type: 'function', function: {name: 'unoffered_tool', arguments: '{}'}}]});
     if (options.revoke && bodies.length === 2) {denied = true; return send(res, {tool_calls: [{index: 0, id: 'call-2', type: 'function', function: {name: 'web_fixture', arguments: '{}'}}]});}
     const isSummary = bodies.at(-1).messages[0]?.content.startsWith('Summarize quoted conversation DATA');
-    send(res, {content: isSummary ? 'Earlier constraints and decisions.' : 'Complete answer'});
+    send(res, {content: isSummary ? 'Earlier constraints and decisions.' : options.answers?.[Math.min(bodies.length-1,options.answers.length-1)] || 'Complete answer'});
   });}); await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   if (options.tools) await controls.configure({feature: 'web', provider: 'legacy.strata', enabled: true, expectedRevision: controls.feature('web').revision});
   const host = async ({method, args, config, signal}) => {
@@ -160,3 +160,15 @@ test('a spoken request keeps its host identity and cannot replay after a lost ac
 test('clean premature EOF checkpoints an interrupted reply and cannot invoke its tool',async t=>{const f=await fixture(t,{tools:true,truncated:true});await assert.rejects(f.send(),/completion marker/);assert.equal(f.chat.messages.at(-1).status,'interrupted');assert.equal(f.chat.messages.at(-1).content,'Retain this interrupted answer');assert.equal(f.providerCalls,0);const reopened=new Store(f.store.root);assert.equal(reopened.state.chats[0].messages.at(-1).status,'interrupted');assert.equal(reopened.state.chats[0].messages.at(-1).content,'Retain this interrupted answer');});
 
 test('fragmented complex tool arguments and a delayed valid tool result finish before the reply is accepted',async t=>{const f=await fixture(t,{tools:true,slowTool:true});await f.send();assert.equal(f.providerCalls,1);assert.equal(f.chat.messages.at(-1).status,'complete');assert.equal(f.chat.messages.at(-1).content,'Complete answer');assert.ok(f.bodies[1].messages.some(m=>m.role==='tool'&&m.content.includes('fixture tool answer')));});
+
+async function spokenSource(f){const {ChatAttachments}=require('../src/chat/attachments.cjs'),files=new ChatAttachments({store:f.store}),a=files.add(f.chat.id,'screen.txt',Buffer.from('Error E42: connection refused. Do not delete the backup.'));return files.prepare(f.chat.id,'Read the error code. Should the backup be deleted?',[a.id]);}
+test('spoken chat repairs an omitted requested code once through the actual runtime and excludes its draft',async t=>{
+ const f=await fixture(t,{answers:['Keep the backup. Do not delete it.','Error E42 means connection refused. Keep the backup; do not delete it.']}),p=await spokenSource(f);
+ await f.send({text:p.text,input:p.input,spokenAnswer:true,trackTask:false});assert.equal(f.bodies.length,2);assert.equal(f.chat.messages[1].groundingDraft,true);assert.equal(f.chat.messages[1].status,'failed');assert.match(f.chat.messages.at(-1).content,/E42/);assert.equal(f.chat.messages.at(-1).spokenAnswerCheck.attempts,1);assert.deepEqual(f.chat.messages.at(-1).spokenAnswerCheck.missing,[]);assert.equal(f.bodies[1].tools,undefined);assert.equal(f.bodies[1].messages.some(m=>m.role==='assistant'),false);assert.match(f.bodies[1].messages[0].content,/complete replacement answer/);
+ const reopened=new Store(f.store.root);assert.equal(reopened.state.chats[0].messages[1].groundingDraft,true);
+});
+test('spoken chat withholds a repeated omission and leaves no completed answer available for playback',async t=>{
+ const f=await fixture(t,{answers:['Keep the backup.']}),p=await spokenSource(f);await assert.rejects(f.send({text:p.text,input:p.input,spokenAnswer:true,trackTask:false}),/incomplete after one repair/);assert.equal(f.bodies.length,2);assert.equal(f.chat.messages.filter(m=>m.role==='assistant'&&m.status==='complete'&&!m.groundingDraft).length,0);assert.equal(f.chat.messages.at(-1).spokenAnswerCheck.missing[0].value,'E42');
+});
+test('ordinary written chat does not run the spoken literal repair',async t=>{const f=await fixture(t,{answers:['Keep the backup.']}),p=await spokenSource(f);await f.send({text:p.text,input:p.input,trackTask:false});assert.equal(f.bodies.length,1);assert.equal(f.chat.messages.at(-1).spokenAnswerCheck,undefined);});
+test('spoken flag is strictly typed at the runtime boundary',async t=>{const f=await fixture(t);await assert.rejects(f.send({spokenAnswer:'yes'}),/configuration/);assert.equal(f.bodies.length,0);});

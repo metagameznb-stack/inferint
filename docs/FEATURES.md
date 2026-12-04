@@ -158,6 +158,8 @@ Details: [composer](PROMPT_CODING_FLOW.md), [conversation states](SESSION_STATES
 
 ## 4. Speech, image and multimodal work
 
+Chat includes **Voice & sample**: load speaking voices, choose one, preview/stop a sample and retain that choice for replies. Spoken Chat answers also have a bounded requested-code omission repair; see [scope and limits](CONVERSATIONAL_VOICE.md#spoken-answer-completeness).
+
 Implemented: local/configured recognition and synthesis, editable dictation,
 push-to-talk conversational turns, read-aloud, explicit stop/unload, speech source/
 device/voice settings, image preview/orientation/crop, OCR and image description.

@@ -13,6 +13,8 @@ See [release status](docs/EXECUTION_STATUS.md) and
 [qualification and deployment](docs/qualification-0.54.1/DEPLOYMENT.md) and the
 [functionality and unfinished-work review](docs/FUNCTIONALITY_AUDIT.md).
 
+The latest source adds [spoken-answer completeness checks and an in-chat voice picker](docs/CONVERSATIONAL_VOICE.md#spoken-answer-completeness), with saved model voices and stoppable samples. These changes do not update the installed 0.54.1 package.
+
 **0.54.1** repairs premature stream completion and adds [portable projects and
 avatars](docs/PORTABLE_PROJECTS_AND_AVATARS.md), including real uploaded sources,
 historical receipts and display settings. Imported work requires destination

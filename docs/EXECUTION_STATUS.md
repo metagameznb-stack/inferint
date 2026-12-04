@@ -1,4 +1,21 @@
-# Coding reliability source follow-up
+# Spoken answers and voice selection source follow-up
+
+2026-12-02: conversational Chat now instructs complete multi-part answers, checks
+requested unambiguous source error/status codes, and allows one tool-free repair.
+Repeated omissions withhold playback. English synthesis spells labelled codes;
+**E42** is spoken **E four two**. Chat now offers **Voice & sample**, with TTS-only
+voice loading, saved model/provider selection, Play/Stop and stale-binding guards.
+
+The corrected **35B/32K multimodal replay passed 11/11**. The final source
+regression passed **1,385 tests**, zero failures. Native speech
+retranscription retained E42 and backup preservation; no OOM occurred. A separate one-case voice-chain recheck passed after final input hardening. Desktop
+voice selection/sample and portal/restart checks passed. Earlier omission and
+pronunciation failures remain recorded. Full qualification counts,
+UI/portal scopes and limits are in [the follow-up report](qualification-spoken-answers/REPORT.md).
+Installed production remains **0.54.1**; no installer, production profile,
+startup policy, frozen alpha tag, public tunnel or GitHub push changed.
+
+## Previous coding reliability source follow-up
 
 Multimodal follow-up: **10/11 real 35B checks passed** with its matching vision
 projector. A spoken reply omitted a requested error code despite correct visual

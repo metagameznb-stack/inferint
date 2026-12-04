@@ -464,7 +464,7 @@ class FullClient {
   resourceAction(action, session) {
     const kind = /^voice-(start|capture-start)$/.test(action)
       ? "voice"
-      : /^speech-(capture-start|speak|preview|speak-cowork)$/.test(action)
+      : /^speech-(capture-start|speak|preview|speak-cowork|voices)$/.test(action)
         ? "speech"
         : /^cowork-camera-(start|select)$/.test(action)
           ? "camera"

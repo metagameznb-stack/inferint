@@ -28,6 +28,7 @@ class ChatExecutor {
     const tasks = trackTask ? new TaskService({store: this.store, externalOwner: () => true}) : null;
     const invoke = (name, ...args) => tasks?.[name](chatId, ...args);
     const grounding = this.config.input ? new (require('./attachment-grounding.cjs').AttachmentAnswerGrounding)(this.config.input.attachments,{chat,question:this.config.input.text,sourceTools:this.config.sourceTools===true}) : this.config.observationOnly ? new (require('./visual-grounding.cjs').VisualAnswerGrounding)() : new AnswerGrounding(chat, this.config.text);
+    const spoken = new (require('./spoken-answer.cjs').SpokenAnswer)(this.config);
     let beganReply = false, user, journal, runId;
     const perform = async (call, context, {automatic = false, purpose = 'context'} = {}) => {
       signal.throwIfAborted();
@@ -90,7 +91,7 @@ class ChatExecutor {
       let context = await this.ask('resolve', {});
       const system = context.system + (invoke('instructions') || '');
       if (this.config.action === 'compact') return {compression: await this.compact(chat, context, system, signal)};
-      const nativeOptions = await this.ask('sessionOptions', {system: system + '\n' + grounding.instructions()});
+      const nativeOptions = await this.ask('sessionOptions', {system: system + '\n' + grounding.instructions() + '\n' + spoken.instructions()});
       user = {id: this.config.requestToken||crypto.randomUUID(), role: 'user', content: this.config.text, status: 'complete', ...(this.config.hostContinuation?{hostContinuation:true}:{}), ...(this.config.input?{displayText:this.config.input.text,attachments:this.config.input.attachments}:{}), ...(grounding.active ? {groundingQuestion: grounding.question.slice(0, 500)} : {})};
       chat.messages.push(user); chat.lastSystem = system; chat.lastExecutionMode = 'chat'; this.store.save();
       if (grounding.active && context.tools.some(t => t.function.name === 'cap_memory_search')) {
@@ -103,10 +104,10 @@ class ChatExecutor {
         if (invoke('round') === false) throw Error(tasks.record(chatId).reason);
         // Revalidate changes to provider, tools and runner controls each round.
         context = await this.ask('resolve', {});
-        context = {...context, tools: grounding.tools(context.tools)};
+        context = {...context, tools: spoken.attempts ? [] : grounding.tools(context.tools)};
         const {connection: c, key, tools, generation, compression: policy} = context;
         const reply = core.chatBudget([], this.config.text, c.context, system, generation.max_tokens).maxTokens;
-        const build = () => [{role: 'system', content: system + (invoke('guidance') || '') + '\n' + grounding.instructions()}, ...core.conversationHistory(chat)];
+        const build = () => [{role: 'system', content: system + (invoke('guidance') || '') + '\n' + grounding.instructions() + '\n' + spoken.instructions()}, ...core.conversationHistory(chat)];
         let messages = build(), count = await this.ask('measure', {messages, tools});
         if (c.context && policy.enabled && count.tokens + reply >= c.context * policy.threshold && chat.messages.filter(m => m.role === 'user' && m.status === 'complete').length > 1) {
           await this.compact(chat, context, system, signal); messages = build(); count = await this.ask('measure', {messages, tools});
@@ -128,7 +129,7 @@ class ChatExecutor {
               if (Date.now() - lastSave > 500) {this.store.save(); lastSave = Date.now();}
             }});
         } catch (error) {message.status = signal.aborted || error.code === 'INFERENCE_INCOMPLETE' ? 'interrupted' : 'failed'; message.error = error.message; this.store.save(); throw error;}
-        Object.assign(message, {status: 'complete', usage: result.usage, timings: result.timings, clientDecodeTokensPerSecond: result.clientDecodeTokensPerSecond, inputMeasurement: count});
+        Object.assign(message, {status: spoken.active && !result.tool_calls.length ? 'writing' : 'complete', usage: result.usage, timings: result.timings, clientDecodeTokensPerSecond: result.clientDecodeTokensPerSecond, inputMeasurement: count});
         if (result.tool_calls.length) message.tool_calls = result.tool_calls;
         this.store.save();
         if (!result.tool_calls.length) {
@@ -137,6 +138,18 @@ class ChatExecutor {
             message.groundingDraft = true; message.status = 'failed'; message.error = 'Unverified draft replaced while checking sources'; this.store.save();
             grounding.rescue(); const waiting = await automaticChecks(); if (waiting) return waiting;
             continue;
+          }
+          if (spoken.active) {
+            const missing = spoken.missing(message.content);
+            message.spokenAnswerCheck = spoken.metadata(missing);
+            if (missing.length) {
+              message.groundingDraft = true; message.status = 'failed';
+              message.error = 'Spoken answer omitted a requested source field'; this.store.save();
+              if (!spoken.attempts) {spoken.repair(missing); continue;}
+              const error = Error('The spoken answer is incomplete after one repair. Review the question and source before retrying; no incomplete answer was played.');
+              error.code = 'SPOKEN_ANSWER_INCOMPLETE'; throw error;
+            }
+            message.status = 'complete'; this.store.save();
           }
           const provenance = grounding.finish(message.content);
           if (provenance) {

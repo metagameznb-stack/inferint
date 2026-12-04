@@ -10,7 +10,7 @@ class ResidentRecognizer{
 }
 class ResidentSynthesizer{
  constructor(config){this.config=config;this.pending=null;}
- async start(){this.info={ready:true,resident:true,warmed:true,model:this.config.model,speakers:this.config.voices?.length||1};return this.info;}
+ async start(){this.info={ready:true,resident:true,warmed:true,model:this.config.model,speakers:this.config.voices?.length||1,voices:this.config.voices};return this.info;}
  async synthesize(text,{speaker=0,id}={}){if(this.pending)throw Error('Resident speech queue is full');const pending={controller:new AbortController()};this.pending=pending;try{return await this.config.host({method:'speechResidentSynthesize',...this.config.binding,text,speaker,segmentId:id},pending.controller.signal);}finally{if(this.pending===pending)this.pending=null;}}
  close(){this.pending?.controller.abort();this.pending=null;this.info=null;}
 }

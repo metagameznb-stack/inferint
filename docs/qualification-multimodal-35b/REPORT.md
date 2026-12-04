@@ -1,5 +1,7 @@
 # 35B multimodal setup qualification
 
+> Historical pre-fix result. The later [spoken-answer and voice-selection increment](../qualification-spoken-answers/REPORT.md) retains these failures and records a separate successful 11/11 replay after repair and pronunciation changes. Installed production remains unchanged.
+
 2026-12-02 local date, completed 2026-12-03 UTC. **Mixed result: 10 of 11 real-model
 backend checks passed.** A spoken-answer completeness failure was reproduced and
 retained. Separate desktop, portal/restart, decoder and focused source checks

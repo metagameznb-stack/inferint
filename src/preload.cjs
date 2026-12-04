@@ -89,6 +89,7 @@ const allowed = new Set([
   'vision-clear',
   'speech-status',
   'speech-voice',
+  'speech-voices',
   'speech-enable',
   'speech-prepare',
   'speech-select',

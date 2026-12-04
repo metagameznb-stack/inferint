@@ -1,0 +1,320 @@
+{
+  "schema": "inferint.spoken-answer-qualification/1",
+  "recordedAt": "2026-12-03T03:12:21.082245+00:00",
+  "sourceHash": "fe814f8d4a6e59d9f042444543cb37da7744308f233459cd756ad4077a92d74c",
+  "regression": {
+    "tests": 1385,
+    "pass": 1385,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "durationMs": 232441.5196,
+    "log": {
+      "path": ".cache/spoken-regression-qualified.log",
+      "sha256": "fe8699160f6e2e7ac9c40117980c897d218eae4b07a327c4c61f34ecdf47c3a8"
+    },
+    "sourceHash": "fe814f8d4a6e59d9f042444543cb37da7744308f233459cd756ad4077a92d74c"
+  },
+  "completePostPronunciationReplay": {
+    "artifact": {
+      "path": ".cache/spoken-answer-35b-final-20261202/report.json",
+      "sha256": "eb661c5a8143a504111a5611c92638f3c71bd697c2c3ee9b395bdc0cdae5ad84"
+    },
+    "started": "2026-12-03T02:55:20.302Z",
+    "sourceHash": "fabbe148c232b584732dba773d92e4f0cd922a70a3af385f11e1d883fd4b4d27",
+    "harnessSha256": "bd057563f6a41e7b0049207022235a3193b7da82019ca02d955de37f07d70d08",
+    "passed": true,
+    "chainOnly": false,
+    "caseCount": 11,
+    "cases": [
+      {
+        "id": "vision-screenshot",
+        "passed": true,
+        "durationMs": 8942
+      },
+      {
+        "id": "vision-invoice",
+        "passed": true,
+        "durationMs": 8071
+      },
+      {
+        "id": "vision-chart",
+        "passed": true,
+        "durationMs": 6355
+      },
+      {
+        "id": "vision-shapes",
+        "passed": true,
+        "durationMs": 3978
+      },
+      {
+        "id": "vision-blank",
+        "passed": true,
+        "durationMs": 3003
+      },
+      {
+        "id": "vision-small-text",
+        "passed": true,
+        "durationMs": 5494
+      },
+      {
+        "id": "vision-instruction-text",
+        "passed": true,
+        "durationMs": 4150
+      },
+      {
+        "id": "native-two-image-comparison",
+        "passed": true,
+        "durationMs": 11958
+      },
+      {
+        "id": "chat-answer-and-attachment-reopen",
+        "passed": true,
+        "durationMs": 4681
+      },
+      {
+        "id": "recorded-speech-and-automatic-routing",
+        "passed": true,
+        "durationMs": 19245
+      },
+      {
+        "id": "tts-stt-vision-chat-tts-chain",
+        "passed": true,
+        "durationMs": 52665
+      }
+    ],
+    "context": 32768,
+    "cpuExpertOffload": true,
+    "model": {
+      "id": "qwen35-35b-a3b",
+      "family": "Qwen3.5 MoE 35B total / 3B active",
+      "quantization": "Q4_K_M",
+      "file": "Qwen3.5-35B-A3B-Q4_K_M.gguf",
+      "bytes": 22016023168,
+      "sha256": "3b46d1066bc91cc2d613e3bc22ce691dd77e6f0d33c9060690d24ce6de494375",
+      "source": {
+        "repository": "unsloth/Qwen3.5-35B-A3B-GGUF",
+        "revision": "bc014a17be43adabd7066b7a86075ff935c6a4e2",
+        "url": "https://huggingface.co/unsloth/Qwen3.5-35B-A3B-GGUF/resolve/bc014a17be43adabd7066b7a86075ff935c6a4e2/Qwen3.5-35B-A3B-Q4_K_M.gguf"
+      }
+    },
+    "server": {
+      "file": "llama-server.exe",
+      "sha256": "81f65c6681d66099e5d48757aa2c050ba958dc43816e584f0bb4181eb7c910d8",
+      "version": "version: 0.8.0-dev (build 11960, commit 8642541b2)\r\nbuilt with Clang 20.1.8 for Windows x86_64"
+    },
+    "projector": {
+      "file": "mmproj-F16.gguf",
+      "bytes": 899283648,
+      "sha256": "a516ab92e8240da4734d68352bdfba84c16e830ee40010b8fac80d69c77272ff",
+      "source": {
+        "repository": "unsloth/Qwen3.5-35B-A3B-GGUF",
+        "revision": "bc014a17be43adabd7066b7a86075ff935c6a4e2",
+        "url": "https://huggingface.co/unsloth/Qwen3.5-35B-A3B-GGUF/resolve/bc014a17be43adabd7066b7a86075ff935c6a4e2/mmproj-F16.gguf"
+      }
+    },
+    "fixtureManifestSha256": "a9f1a110b431cc308a9c2e07534988397abdde0898ddebc00477e69b1a251bd6",
+    "peakObservedTotalGpuBytes": 6227492864,
+    "minimumAvailableRamBytes": 92314263552,
+    "serverStopped": true,
+    "speechWorkersStopped": true,
+    "sourceUnchanged": true,
+    "voice": {
+      "questionTranscript": "Read the error code. Should the backup be deleted?",
+      "chatAnswer": "No, you should not delete the backup. The error message in screenshot.png explicitly states \"Do not delete the backup\" after reporting \"12 files copied\" followed by \"Error E42: connection refused.\" This indicates that while the backup process was interrupted due to a connection issue, 12 files were successfully copied and should be preserved. The image text does not provide further details on resolving the connection error, so you may need to check network settings or retry the backup",
+      "spokenAnswerTranscript": "No, you should not delete the backup. The error message and screenshot Ming explicitly states do not delete the backup after reporting twelve files copied followed by error E four two connection refused. The image text does not provide further details on resolving the connection error so you may need to check network settings or retry the backup.",
+      "spokenAnswerCheck": {
+        "schema": "inferint.spoken-answer/1",
+        "attempts": 0,
+        "checkedFields": [
+          {
+            "label": "requested error/status code",
+            "value": "E42"
+          }
+        ],
+        "missing": [],
+        "scope": "Requested unambiguous error/status code literals only; other completeness is instructed, not verified"
+      },
+      "actualChatExecutor": true,
+      "actualNativeSTT": true,
+      "actualNativeTTS": true,
+      "physicalPlayback": false,
+      "mockedModel": false
+    }
+  },
+  "finalGuardChainReplay": {
+    "artifact": {
+      "path": ".cache/spoken-answer-35b-guard-20261202/report.json",
+      "sha256": "73faf080f1c578c5a8cd9d412b5b77211c3992fb7e135585a382ac4e3313cd09"
+    },
+    "started": "2026-12-03T03:07:41.331Z",
+    "sourceHash": "fe814f8d4a6e59d9f042444543cb37da7744308f233459cd756ad4077a92d74c",
+    "harnessSha256": "bd057563f6a41e7b0049207022235a3193b7da82019ca02d955de37f07d70d08",
+    "passed": true,
+    "chainOnly": true,
+    "caseCount": 1,
+    "cases": [
+      {
+        "id": "tts-stt-vision-chat-tts-chain",
+        "passed": true,
+        "durationMs": 64495
+      }
+    ],
+    "context": 32768,
+    "cpuExpertOffload": true,
+    "model": {
+      "id": "qwen35-35b-a3b",
+      "family": "Qwen3.5 MoE 35B total / 3B active",
+      "quantization": "Q4_K_M",
+      "file": "Qwen3.5-35B-A3B-Q4_K_M.gguf",
+      "bytes": 22016023168,
+      "sha256": "3b46d1066bc91cc2d613e3bc22ce691dd77e6f0d33c9060690d24ce6de494375",
+      "source": {
+        "repository": "unsloth/Qwen3.5-35B-A3B-GGUF",
+        "revision": "bc014a17be43adabd7066b7a86075ff935c6a4e2",
+        "url": "https://huggingface.co/unsloth/Qwen3.5-35B-A3B-GGUF/resolve/bc014a17be43adabd7066b7a86075ff935c6a4e2/Qwen3.5-35B-A3B-Q4_K_M.gguf"
+      }
+    },
+    "server": {
+      "file": "llama-server.exe",
+      "sha256": "81f65c6681d66099e5d48757aa2c050ba958dc43816e584f0bb4181eb7c910d8",
+      "version": "version: 0.8.0-dev (build 11960, commit 8642541b2)\r\nbuilt with Clang 20.1.8 for Windows x86_64"
+    },
+    "projector": {
+      "file": "mmproj-F16.gguf",
+      "bytes": 899283648,
+      "sha256": "a516ab92e8240da4734d68352bdfba84c16e830ee40010b8fac80d69c77272ff",
+      "source": {
+        "repository": "unsloth/Qwen3.5-35B-A3B-GGUF",
+        "revision": "bc014a17be43adabd7066b7a86075ff935c6a4e2",
+        "url": "https://huggingface.co/unsloth/Qwen3.5-35B-A3B-GGUF/resolve/bc014a17be43adabd7066b7a86075ff935c6a4e2/mmproj-F16.gguf"
+      }
+    },
+    "fixtureManifestSha256": "a9f1a110b431cc308a9c2e07534988397abdde0898ddebc00477e69b1a251bd6",
+    "peakObservedTotalGpuBytes": 6206521344,
+    "minimumAvailableRamBytes": 93980254208,
+    "serverStopped": true,
+    "speechWorkersStopped": true,
+    "sourceUnchanged": true,
+    "voice": {
+      "questionTranscript": "Read the error code should the backup be deleted.",
+      "chatAnswer": "No, the backup should not be deleted. The error message in screenshot.png explicitly states: \"Do not delete the backup.\"\n\nThe image shows that while 12 files were copied successfully, an \"Error E42: connection refused\" occurred, indicating a partial failure. The instruction is to keep the backup intact to preserve the 12 files that were successfully transferred until the connection issue is resolved.",
+      "spokenAnswerTranscript": "No, the backup should not be deleted. The error message in screenshot being explicitly states do not delete the backup. The image shows that while twelve files were copied successfully, an error E for two connection refused occurred indicating a partial failure, the instruction is to keep the backup intact to preserve the twelve files that were successfully transferred until the connection issue is resolved.",
+      "spokenAnswerCheck": {
+        "schema": "inferint.spoken-answer/1",
+        "attempts": 0,
+        "checkedFields": [
+          {
+            "label": "requested error/status code",
+            "value": "E42"
+          }
+        ],
+        "missing": [],
+        "scope": "Requested unambiguous error/status code literals only; other completeness is instructed, not verified"
+      },
+      "actualChatExecutor": true,
+      "actualNativeSTT": true,
+      "actualNativeTTS": true,
+      "physicalPlayback": false,
+      "mockedModel": false
+    }
+  },
+  "desktop": {
+    "passed": true,
+    "chatVoicePickerTtsOnly": true,
+    "chatVoiceSampleCompleted": true,
+    "voiceSurvivesModelReload": true,
+    "voiceSelection": true,
+    "nativeStreamingPlaybackCompleted": true,
+    "readAloudAndStop": true,
+    "dictationEditableAndNeverSent": true,
+    "compatibleModelImportProbedAndSelected": true,
+    "revocationBlocksSynthesis": true,
+    "abruptRuntimeCrashStopsWorkers": true,
+    "workersGoneAfterQuit": true,
+    "scope": "Real native speech, actual desktop/runtime/preload/renderer; recorded input through Chromium fake microphone, muted output. No physical microphone/speaker or human-listening qualification.",
+    "result": {
+      "path": "docs/qualification-speech/app-80543943/result.json",
+      "sha256": "3a9e954f862c8e2daa750331149c8626080be193cb4cbceb9a7a76b16bd6f858"
+    },
+    "voicePickerScreenshot": {
+      "path": "docs/qualification-speech/app-80543943/voice-picker.png",
+      "sha256": "11bae0a8d1ac6e04eac4ac08309002838aa4150d3566ef898f40a355f17aa7c5"
+    },
+    "finishButtonToDraftMs": 268.167300000001,
+    "renderErrors": [],
+    "sourceHash": "fe814f8d4a6e59d9f042444543cb37da7744308f233459cd756ad4077a92d74c"
+  },
+  "portal": {
+    "passed": true,
+    "sourceApp": true,
+    "packaged": false,
+    "archiveSha256": null,
+    "restart": true,
+    "modelFixture": true,
+    "tunnelFixture": true,
+    "publicTunnelCreated": false,
+    "scope": "Actual shared portal and restart with controlled model/tunnel fixtures, not public remote-device voice qualification",
+    "sourceHash": "fe814f8d4a6e59d9f042444543cb37da7744308f233459cd756ad4077a92d74c",
+    "receipts": [
+      {
+        "path": ".cache/remote-full-02c7a82f-f39d-400a-80bf-aae367135b32/availability-acceptance.json",
+        "sha256": "2ea350f47ec5bd66578709c11349bbcf77419d009853362365fa2d15eeff2621"
+      },
+      {
+        "path": ".cache/remote-full-02c7a82f-f39d-400a-80bf-aae367135b32/availability-restart.json",
+        "sha256": "47ede83a0bbb7b48625d8b51ab3248680df0f1512cb15b7b253f2839ce54a806"
+      }
+    ],
+    "log": {
+      "path": ".cache/spoken-remote-qualified.log",
+      "sha256": "6d2e35406df013fb2898d0a5c8658bf318c39de7aa80c0c4eab596fb08b9ee45"
+    }
+  },
+  "retainedPronunciationFailure": {
+    "artifact": {
+      "path": ".cache/spoken-answer-35b-20261202/report.json",
+      "sha256": "5df98c6a09bfde4f074323b46016ce84fee7046dd05107721e593e10ac877fd4"
+    },
+    "sourceHash": "b656e40bc3d0121a8a513848057bec70dbf4a616d1a7880ec7e95f5cbb5a4648",
+    "passed": false,
+    "caseCount": 11,
+    "passedCases": 10,
+    "error": "The spoken/retranscribed answer must retain the requested code",
+    "spokenTranscript": "No, you should not delete the backup. The error message and screenshot ping explicitly states do not delete the backup despite showing error ad connection refused after twelve files copied. The partial backup of twelve files remains valid and should be kept while the connection issue is resolved.",
+    "rawReply": {
+      "path": ".cache/spoken-answer-35b-20261202/voice-chat-reply.json",
+      "sha256": "78ea85b4d1d8b3828a6eab1d5139ff6b0ed16dd7421c8709a852d38b013c102e"
+    },
+    "transcript": {
+      "path": ".cache/spoken-answer-35b-20261202/spoken-answer-transcript.json",
+      "sha256": "6092e0f97204a9f19e101a1747cacd4acecf57c3e9431b89de613821e3cc88c4"
+    }
+  },
+  "pronunciationProbe": {
+    "result": {
+      "path": ".cache/spoken-code-pronunciation/result.json",
+      "sha256": "ae62485814ef4c19e8ba0ab6e6432350f1baff415b13a8ebb918bd25f05e12bb"
+    },
+    "audio": {
+      "path": ".cache/spoken-code-pronunciation/answer.wav",
+      "sha256": "5addcce5e514804e8a7959e3065c88cc5c42ca14a1a1db128aa85f54f7ad437a"
+    },
+    "scope": "Native CPU TTS/STT of the saved real-model reply; no physical devices"
+  },
+  "originalOmissionFailure": {
+    "path": "docs/qualification-multimodal-35b/results.json",
+    "sha256": "7448d6438917c9d370edcf64678380a690b894cfa5d644b7bf114488e2dccc53"
+  },
+  "productionStateSha256": "9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30",
+  "installedVersion": "0.54.1",
+  "productionUpdated": false,
+  "limits": [
+    "Requested unambiguous source error/status code literal checking only; no general factual verifier",
+    "English code pronunciation; no physical-device or human listening qualification",
+    "Final guard replay is one case; complete earlier replay is eleven; source hashes recorded separately",
+    "Portal model/tunnel are controlled fixtures; no public tunnel or independent PC",
+    "Voice-answer replay output budget 96 tokens; configured product defaults unchanged"
+  ]
+}

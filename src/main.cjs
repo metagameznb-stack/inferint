@@ -943,6 +943,7 @@ async function runtimeChat(
     trackTask = true,
     action = 'send',
     observationOnly = false,
+    spokenAnswer = false,
     input,
     sourceTools = false,
     requestToken,
@@ -993,6 +994,7 @@ async function runtimeChat(
         ...(sourceTools ? { sourceTools: true } : {}),
         ...(requestToken ? { requestToken } : {}),
         ...(observationOnly ? { observationOnly: true } : {}),
+        ...(spokenAnswer ? { spokenAnswer: true } : {}),
         ...(input ? { input } : {}),
       },
     });
@@ -1164,6 +1166,8 @@ async function submitPrompt(
   }
   const completion = sendChat(id, prepared?.text || text, {
     trackTask: false,
+    spokenAnswer: options.spokenAnswer === true,
+    propagateErrors: options.spokenAnswer === true,
     sourceTools,
     requestToken:
       chat.pendingVoiceInput?.text === text
@@ -2722,6 +2726,7 @@ async function main() {
         },
         {
           wait: true,
+          spokenAnswer: true,
           signal: options.signal,
           expectedRefs: options.input.refs,
           previousVisual: options.previousVisual,
