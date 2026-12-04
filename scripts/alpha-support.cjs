@@ -1,6 +1,7 @@
 "use strict";
 const registry = require("../src/runner-adapters.cjs");
-function inventory() {
+function inventory({ version = require("../package.json").version } = {}) {
+  const id = require("./alpha-metadata.cjs").identity(version);
   const primary = new Set(["llama.cpp", "ollama", "lmstudio"]),
     subset = new Set(["llama.cpp", "ollama", "lmstudio", "strata"]);
   const rows = Object.keys(registry.CATALOG)
@@ -42,7 +43,8 @@ function inventory() {
   });
   return {
     schema: "inferint.alpha-support/1",
-    version: require("../package.json").version,
+    version: id.version,
+    build: id.build,
     platform: "Windows 11 x64 pilot",
     rows,
     features: [
@@ -160,7 +162,7 @@ function inventory() {
 function markdown(m = inventory()) {
   return (
     "# Alpha support matrix\n\nBuild " +
-    m.version +
+    (m.build || m.version) +
     ". Windows 11 x64 pilot. Support is conditional on the installed server/model version and explicit ownership.\n\n| Server | Pilot tier | Discovery | Stage | Request apply | Owned restart | Native controls | Deployment provider |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n" +
     m.rows
       .map(

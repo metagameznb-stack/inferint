@@ -32,7 +32,9 @@ alternative; the built-in workflow generates the facial variants themselves.
 
 Alpha preparation is proceeding one reviewed step at a time. The
 [0.54 source-freeze checkpoint](docs/qualification-0.54.0/SOURCE_FREEZE.md) records
-the candidate identity and the remaining packaging and acceptance gates.
+the candidate identity and the remaining packaging and acceptance gates. The
+[step 2 packaging review](docs/qualification-0.54.0/PACKAGING_REVIEW.md) records
+starter-resource integrity and the generated alpha build/profile identity.
 
 The **0.50.0 release** adds [automatic first-run server discovery and executable setup](docs/AUTOMATIC_SERVER_SETUP.md).
 It finds running servers on known, saved and OS-reported local listening ports.

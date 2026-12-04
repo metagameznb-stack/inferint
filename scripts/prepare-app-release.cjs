@@ -2,6 +2,15 @@
 const fs=require('node:fs/promises'),path=require('node:path'),{artifact}=require('../src/memory/embedding-provider.cjs');
 const root=path.resolve(__dirname,'..'),version=require('../package.json').version,stage=path.join(root,'.cache/release-'+version),extraResources=[],inventory=[];
 const read=async file=>JSON.parse(await fs.readFile(file,'utf8'));
+// The generated builder configuration replaces package.json's resource list.
+// Carry validated starter files into both that list and its integrity inventory.
+async function starters(){
+ const pins=await require('./sprite-release.cjs').starterResources(root);
+ for(const p of pins){
+  extraResources.push({from:path.join(root,'resources',p.bundle,p.file),to:p.bundle+'/'+p.file});
+  inventory.push(p);
+ }
+}
 async function bundle(kind){const input=await read(path.join(root,'.cache',kind,'bundle.json')),mapping=new Map(),files=new Map();
  const map=(from,to)=>{from=path.resolve(from);if(mapping.has(from)&&mapping.get(from)!==to)throw Error('Conflicting bundle path');mapping.set(from,to);};
  const pin=(p,to)=>{map(p.path,to);const prior=files.get(to);if(prior&&prior.sha256!==p.sha256)throw Error('Resource filename collision');files.set(to,p);};
@@ -22,5 +31,5 @@ async function bundle(kind){const input=await read(path.join(root,'.cache',kind,
  for(const [to,p]of files){const current=await artifact(p.path);if(current.sha256!==p.sha256||current.bytes!==p.bytes)throw Error('Resource differs from qualified asset: '+p.path);extraResources.push({from:p.path,to:kind+'/'+to.slice(2)});inventory.push({bundle:kind,file:to.slice(2),sha256:p.sha256,bytes:p.bytes});}
  const manifest={...rewrite(input),relativePaths:true};await fs.writeFile(path.join(stage,kind+'-bundle.json'),JSON.stringify(manifest,null,2));extraResources.push({from:path.join(stage,kind+'-bundle.json'),to:kind+'/bundle.json'});
 }
-async function main(){await fs.mkdir(stage,{recursive:true});await bundle('vision');await bundle('speech');const motionRoot=path.join(root,'.cache/motion'),motion=await require('../src/cowork/motion-assets.cjs').assets(motionRoot);for(const pin of motion.manifest.files){await motion.read(pin.file);extraResources.push({from:path.join(motionRoot,pin.file),to:'motion/'+pin.file});inventory.push({bundle:'motion',file:pin.file,sha256:pin.sha256,bytes:pin.bytes});}extraResources.push({from:path.join(motionRoot,'bundle.json'),to:'motion/bundle.json'});extraResources.push({from:'.cache/qwen-memory/bundle',to:'embeddings/qwen3'});await fs.writeFile(path.join(stage,'electron-builder.json'),JSON.stringify({...JSON.parse(await fs.readFile(path.join(root,'package.json'),'utf8')).build,extraResources},null,2));await fs.writeFile(path.join(stage,'resource-inventory.json'),JSON.stringify({schema:1,files:inventory,totalBytes:inventory.reduce((n,p)=>n+p.bytes,0)},null,2));console.log('Prepared relocatable release resources: '+inventory.length+' files, '+(inventory.reduce((n,p)=>n+p.bytes,0)/1024**3).toFixed(2)+' GiB');}
+async function main(){await fs.mkdir(stage,{recursive:true});await starters();await bundle('vision');await bundle('speech');const motionRoot=path.join(root,'.cache/motion'),motion=await require('../src/cowork/motion-assets.cjs').assets(motionRoot);for(const pin of motion.manifest.files){await motion.read(pin.file);extraResources.push({from:path.join(motionRoot,pin.file),to:'motion/'+pin.file});inventory.push({bundle:'motion',file:pin.file,sha256:pin.sha256,bytes:pin.bytes});}extraResources.push({from:path.join(motionRoot,'bundle.json'),to:'motion/bundle.json'});extraResources.push({from:'.cache/qwen-memory/bundle',to:'embeddings/qwen3'});await fs.writeFile(path.join(stage,'electron-builder.json'),JSON.stringify({...JSON.parse(await fs.readFile(path.join(root,'package.json'),'utf8')).build,extraResources},null,2));await fs.writeFile(path.join(stage,'resource-inventory.json'),JSON.stringify({schema:1,files:inventory,totalBytes:inventory.reduce((n,p)=>n+p.bytes,0)},null,2));console.log('Prepared relocatable release resources: '+inventory.length+' files, '+(inventory.reduce((n,p)=>n+p.bytes,0)/1024**3).toFixed(2)+' GiB');}
 main().catch(error=>{console.error(error);process.exitCode=1;});

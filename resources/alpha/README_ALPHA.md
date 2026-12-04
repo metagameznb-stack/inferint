@@ -1,4 +1,4 @@
-# Inferint Windows alpha 0.51.0-alpha.1
+# Inferint Windows alpha @@ALPHA_BUILD@@
 
 This is a portable evaluation copy. Extract the entire ZIP into a writable folder,
 then open **Start-Alpha.cmd**. Keep the `app` folder beside the launcher. Do not run
@@ -24,7 +24,7 @@ resources travel with this copy. Hardware and model compatibility still apply.
 
 ## Data and isolation
 
-Your alpha conversations/settings live in `%LOCALAPPDATA%\Inferint-Alpha\0.51.0-alpha.1`.
+Your alpha conversations/settings live in `%LOCALAPPDATA%\Inferint-Alpha\@@ALPHA_BUILD@@`.
 The alpha does not import production data, register the production notification shortcut,
 enable startup or reboot Windows. Stop owned runners before removing an alpha profile.
 To reset the alpha, close it and rename that data folder; keep it if you want your history.

@@ -16,10 +16,14 @@ native KV snapshot before continuing the conversation. That check simulated the
 memory-pressure trigger and reused the generated atlas for validation.
 
 No new installer was built or installed. Production data stayed unchanged.
-Alpha step 1 now freezes the source on `codex/alpha-0.54.0`, with the immutable
+Alpha step 1 froze the source on `codex/alpha-0.54.0`, with the immutable
 `v0.54.0-alpha.1-source` review tag. The complete freeze regression passed
-1,145 tests; work stops before packaging for user review. See the
+1,145 tests. See the
 [source checkpoint](qualification-0.54.0/SOURCE_FREEZE.md).
+Step 2 now includes and verifies all 10 starter resource files and generates
+consistent alpha build/profile labels. Resource preparation and 42 targeted
+checks passed. Work stops before the standalone build for user review; see the
+[packaging checkpoint](qualification-0.54.0/PACKAGING_REVIEW.md).
 See [avatar controls](AVATAR_GENERATION.md), [format](SPRITE_SHEET_FORMAT.md), and
 [test scope and limits](qualification-0.54.0/AVATAR_ACCEPTANCE.md).
 

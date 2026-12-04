@@ -7,18 +7,21 @@ const fs = require("node:fs"),
 const { ZipFile } = require("yazl"),
   yauzl = require("yauzl"),
   a = require("./alpha-files.cjs");
-const project = path.resolve(__dirname, ".."),
-  version = require("../package.json").version,
-  build = version + "-alpha.1";
-const source = path.join(project, "dist-" + version, "win-unpacked"),
-  qualification = path.join(project, "docs/qualification-" + version);
+const PROJECT = path.resolve(__dirname, "..");
 function fresh(root) {
   root = path.resolve(root);
   if (fs.existsSync(root)) throw Error("Choose a new output folder: " + root);
   fs.mkdirSync(root, { recursive: true });
   return root;
 }
-async function stage(output) {
+async function stage(output, { projectRoot = PROJECT } = {}) {
+  const project = path.resolve(projectRoot),
+    { version, build, profileDirectory } =
+      require("./alpha-metadata.cjs").identity(
+        JSON.parse(fs.readFileSync(path.join(project, "package.json"))).version,
+      );
+  const source = path.join(project, "dist-" + version, "win-unpacked"),
+    qualification = path.join(project, "docs/qualification-" + version);
   const code = JSON.parse(
       fs.readFileSync(path.join(qualification, "package-integrity.json")),
     ),
@@ -30,10 +33,20 @@ async function stage(output) {
     !resources.passed ||
     code.version !== version ||
     resources.version !== version ||
+    resources.spriteStarterPinsIncluded !== true ||
     (await a.hash(path.join(source, "resources/app.asar"))) !==
       code.archiveSha256
   )
     throw Error("Qualify the current archive/resources before staging");
+  const starterPins =
+    await require("./sprite-release.cjs").verifyStarterResources(
+      project,
+      path.join(source, "resources"),
+    );
+  if (resources.spriteStarterFiles !== starterPins.length)
+    throw Error(
+      "Qualify the current starter resource inventory before staging",
+    );
   const parent = path.dirname(path.resolve(output));
   fs.mkdirSync(parent, { recursive: true });
   const disk = fs.statfsSync(parent),
@@ -59,11 +72,16 @@ async function stage(output) {
     errorOnExist: true,
     force: false,
   });
+  require("./alpha-metadata.cjs").writeAlphaMetadata(root, version);
   const support = require("./alpha-support.cjs");
-  fs.writeFileSync(path.join(root, "SUPPORT_MATRIX.md"), support.markdown());
+  const matrix = support.inventory({ version });
+  fs.writeFileSync(
+    path.join(root, "SUPPORT_MATRIX.md"),
+    support.markdown(matrix),
+  );
   fs.writeFileSync(
     path.join(root, "SUPPORT_MATRIX.json"),
-    JSON.stringify(support.inventory(), null, 2),
+    JSON.stringify(matrix, null, 2),
   );
   // Preserve supplied notices from the exact downloaded native distributions.
   const notices = path.join(root, "THIRD_PARTY_NOTICES");
@@ -101,6 +119,7 @@ async function stage(output) {
     schema: "inferint.alpha-package/1",
     version,
     build,
+    profileDirectory,
     platform: "win32-x64",
     archiveSha256: code.archiveSha256,
     configuredUserDataIncluded: false,
@@ -116,7 +135,7 @@ async function stage(output) {
     (await a.hash(path.join(root, "package-manifest.json"))) +
       "  package-manifest.json\n",
   );
-  console.log(JSON.stringify({ root, ...(await a.verify(root, manifest)) }));
+  return { root, ...(await a.verify(root, manifest)) };
 }
 async function zip(root, artifact, evidence) {
   root = path.resolve(root);
@@ -214,12 +233,20 @@ async function extract(artifact, output) {
     }),
   );
 }
-const [operation, ...args] = process.argv.slice(2);
-if (!{ stage, zip, extract }[operation])
-  throw Error(
-    "Use stage OUTPUT | zip ROOT ZIP EVIDENCE_PROFILE | extract ZIP OUTPUT",
-  );
-({ stage, zip, extract })[operation](...args).catch((e) => {
-  console.error(e.stack);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  const [operation, ...args] = process.argv.slice(2);
+  if (!{ stage, zip, extract }[operation])
+    throw Error(
+      "Use stage OUTPUT | zip ROOT ZIP EVIDENCE_PROFILE | extract ZIP OUTPUT",
+    );
+  ({ stage, zip, extract })
+    [operation](...args)
+    .then((result) => {
+      if (result) console.log(JSON.stringify(result));
+    })
+    .catch((e) => {
+      console.error(e.stack);
+      process.exitCode = 1;
+    });
+}
+module.exports = { stage, zip, extract };
