@@ -1,12 +1,18 @@
-# Optional sprite display — source 0.53.0
+# Optional sprite display — source 0.54.0
+
+Start with [Avatar controls and generation](AVATAR_GENERATION.md) for included
+avatars, static pictures, CPU/Vulkan generation, model handoff/recovery and the
+three display layouts. The current [PNG/JSON contract](SPRITE_SHEET_FORMAT.md)
+and [machine-readable schema](../schemas/sprite-sheet.schema.json) are public.
+The ComfyUI sections below document the retained advanced alternative.
 
 The **Avatar** button in the main chat opens an optional local display. It is off
 by default. A saved sprite atlas supplies every animation frame. Chatting and
 playback never call an image model. Disabling it releases the decoded sheet and
 stops the frame timer; other chat and tool behavior remains the same.
 
-The display was added in source 0.52.0; source 0.53.0 adds a ready local creation
-workflow. Installed production remains 0.50.0.
+The display was added in source 0.52.0; source 0.54.0 adds starter/static choices,
+native local generation and expanded layouts. Installed production remains 0.50.0.
 The earlier 0.51.0 alpha ZIP is a separate frozen artifact and does not contain it.
 
 For a developer source preview, use a separate data home from the repository root:
@@ -24,22 +30,30 @@ dependencies and staged local assets are required, as described in the developer
 1. Open **Avatar → Import sprite sheet…** and choose its JSON manifest. Keep the
    referenced PNG in the same folder when importing. Import copies both into the
    current Inferint data home and selects the new avatar.
-2. Enable **Show avatar in chat**. Choose Corner, Ambient background or Side panel,
-   then adjust size and opacity. No mouse click or keyboard input goes to the avatar.
+2. Check **Enable avatar display**. Choose a frame beside the prompt, separate
+   resizable window or transparent conversation background, then adjust size,
+   opacity and sharp/smooth upscaling. The in-chat avatar ignores pointer input.
 3. Use the six Preview buttons to inspect transitions. Switch the active avatar
    from the list. Importing another valid sheet hot-swaps it without restarting.
 4. Turn the display off whenever desired. Your sheet/settings remain saved for next
    time. **Reload active sheet** reloads the selected stored asset explicitly;
    there is no continuous filesystem watcher or background image generation.
 
-Defaults: corner, 192 pixels, opacity 0.16. Size range is 64–384 pixels; opacity is
-0–0.35 and ambient backgrounds are capped at 0.20. The layer sits behind chat
-content and ignores pointer events. Side mode reserves room on wider windows and
+Defaults: prompt frame, 192 pixels, opacity 0.90. Size range is 64–384 pixels;
+opacity is 0–1 and conversation backgrounds are capped at 0.20. Images always use
+aspect-preserving containment. The separate native window resizes from 160×180 to
+1920×1920, saves its dimensions and returns to prompt mode when closed. Enlargement
+uses existing pixels; it does not run an AI upscaler. Legacy corner and side modes
+remain available. Side mode reserves room on wider windows and
 collapses to a corner on narrow screens. Reduced-motion preferences use static
 frames. Hidden tabs/views, first-run onboarding and disabled displays stop scheduling
 animation frames. Switching conversations does not change their text or settings.
 
-## Create an avatar locally
+## Advanced alternative: existing local ComfyUI workflows
+
+The recommended built-in path is documented in [Avatar generation](AVATAR_GENERATION.md).
+The following setup, resource and cancellation behavior applies to custom ComfyUI
+profiles, which do not use the native Klein resource handoff.
 
 For a ready workflow, follow [Small local sprite workflow](TINY_SPRITE_WORKFLOW.md).
 It uses pinned BK-SDM-Tiny weights to stylize one reference anchor and an offline
@@ -52,7 +66,7 @@ provider. This feature adds a separate generation adapter boundary, initially fo
 an already installed/running local **ComfyUI** instance. It does not claim the vision
 description model can generate images.
 
-Choose **Set up local generator…** and select a configured reference-image workflow
+Choose **Import advanced ComfyUI workflow…** and select a configured reference-image workflow
 profile. Review its local server, reference count and declared RAM/VRAM budget.
 Then choose **Choose references and create…**, select 1–4 PNG/JPEG images matching
 that workflow's reference count, and optionally enter style hints. The result is
@@ -85,7 +99,7 @@ and a passing API fixture do not establish artistic quality or character fidelit
 
 ## Atlas and manifest
 
-The default generation target is **one 1024×512 PNG**, with 8 columns × 4 rows of
+The legacy direct-atlas ComfyUI target is **one 1024×512 PNG**, with 8 columns × 4 rows of
 128×128 cells. Number cells from zero, left to right, then top to bottom.
 
 | Sequence | Frames | FPS | Loop |
@@ -149,7 +163,10 @@ reloads the active stored asset rather than granting arbitrary filesystem access
 `SpriteService` receives a registry of adapters. An adapter implements:
 
 - `validate(profile)` → canonical local profile.
-- `generate(profile, {references, style, prompt, manifest, signal, progress})` → PNG bytes.
+- `generate(profile, {references, style, prompt, manifest, signal, progress})` → PNG bytes
+  for the legacy target, or `{image: PNG bytes, manifest}` for a provider-owned layout.
+- Optional `prepare(profile, {references, signal, progress})` → validate inputs and
+  verify assets before acquiring inference resources.
 - Optional `describe(profile)` → plain-text configuration summary for native review.
 
 Display code never imports a generator. Adding another local adapter does not change

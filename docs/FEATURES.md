@@ -9,11 +9,12 @@ included in 0.50.0. See [installed qualification and limits](qualification-0.50.
 
 ## 1. What support labels mean
 
-**Unshipped 0.53.0 source:** an optional [sprite display](SPRITE_DISPLAY.md) adds
-saved-frame chat ambience and separate on-demand local generation adapters.
-A ready [small local workflow](TINY_SPRITE_WORKFLOW.md) uses BK-SDM-Tiny and an
-offline rig; actual one/two-reference requests passed on a simple test character.
-Arbitrary-reference quality remains unqualified and can need guide adjustments.
+**Unshipped 0.54.0 source:** [avatar controls](AVATAR_GENERATION.md) include three
+starter avatars, static pictures, [documented sheet imports](SPRITE_SHEET_FORMAT.md),
+and optional CPU/Vulkan Klein generation with resource admission, authorized model
+handoff and recovery. Layouts: frame beside the prompt, resizable separate window
+with sharp/smooth enlargement, and proportional transparent conversation background.
+Artistic quality still needs preview; broad hardware/server qualification is limited.
 Installed 0.50.0 and the frozen 0.51.0 alpha package do not include this source increment.
 
 | Label | What it proves |

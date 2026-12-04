@@ -17,14 +17,22 @@ verification and bounded onboarding/restart acceptance. It does not replace the
 installed 0.50.0 product. See [alpha preparation and remaining gates](docs/ALPHA_RELEASE.md)
 and the [alpha support matrix](docs/ALPHA_SUPPORT_MATRIX.md).
 
-**Source 0.53.0** includes an optional [sprite display](docs/SPRITE_DISPLAY.md) in the
-main chat: local sheet import/playback, display controls, harness/audio/output
-signals and a separate on-demand local generation-adapter boundary. It is off by
-default. A ready [small local creation workflow](docs/TINY_SPRITE_WORKFLOW.md)
-uses pinned BK-SDM-Tiny weights and an offline animation rig through ComfyUI.
-It supports one to four references by selecting one anchor, with six simple
-animation states. The existing image-analysis service is not an image generator. This
-source change has not replaced the installed product or frozen 0.51.0 alpha ZIP.
+**Source 0.54.0** adds complete [avatar controls](docs/AVATAR_GENERATION.md): three
+included fictional avatars, static reference pictures, validated PNG/JSON imports
+and optional local Klein generation on CPU or an available Vulkan GPU. Choose a
+frame beside the prompt, a separate resizable window with sharp/smooth upscaling,
+or a transparent conversation background. Every layout preserves proportions.
+Generation saves affected conversations, releases authorized models when needed,
+then verifies restoration; interrupted handoffs have a durable recovery action.
+The [published sheet format](docs/SPRITE_SHEET_FORMAT.md) lets people share avatars
+without downloading image models. Display is off by default and uses saved frames.
+This source change has not replaced installed 0.50.0 or the frozen alpha ZIP.
+The earlier [tiny ComfyUI workflow](docs/TINY_SPRITE_WORKFLOW.md) remains an advanced
+alternative; the built-in workflow generates the facial variants themselves.
+
+Alpha preparation is proceeding one reviewed step at a time. The
+[0.54 source-freeze checkpoint](docs/qualification-0.54.0/SOURCE_FREEZE.md) records
+the candidate identity and the remaining packaging and acceptance gates.
 
 The **0.50.0 release** adds [automatic first-run server discovery and executable setup](docs/AUTOMATIC_SERVER_SETUP.md).
 It finds running servers on known, saved and OS-reported local listening ports.

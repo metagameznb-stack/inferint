@@ -1,6 +1,6 @@
 {
   "name": "inferint-local-harness",
-  "version": "0.53.0",
+  "version": "0.54.0",
   "description": "A desktop harness for OpenAI-compatible model servers",
   "main": "src/main.cjs",
   "author": "Inferint contributors",
@@ -21,7 +21,7 @@
     "appId": "local.inferint.harness",
     "productName": "Inferint",
     "directories": {
-      "output": "dist-0.53.0"
+      "output": "dist-0.54.0"
     },
     "files": [
       "src/**/*",
@@ -29,6 +29,10 @@
       "schemas/**/*"
     ],
     "extraResources": [
+      {
+        "from": "resources/sprite/starters",
+        "to": "sprite/starters"
+      },
       {
         "from": ".cache/qwen-memory/bundle",
         "to": "embeddings/qwen3"

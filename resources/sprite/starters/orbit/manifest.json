@@ -1,0 +1,68 @@
+{
+  "schema": "inferint.sprite-sheet/1",
+  "name": "Orbit",
+  "image": "sheet.png",
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "columns": 4,
+  "rows": 2,
+  "sequences": {
+    "idle": {
+      "frames": [
+        0,
+        7,
+        0,
+        7
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "talk": {
+      "frames": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    "blink": {
+      "frames": [
+        0,
+        3,
+        3,
+        0
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "thinking": {
+      "frames": [
+        4,
+        7,
+        4
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "success": {
+      "frames": [
+        0,
+        5,
+        5
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "error": {
+      "frames": [
+        0,
+        6,
+        6
+      ],
+      "fps": 4,
+      "loop": false
+    }
+  }
+}

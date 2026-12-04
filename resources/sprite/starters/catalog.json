@@ -1,0 +1,23 @@
+{
+  "schema": "inferint.starter-avatars/1",
+  "avatars": [
+    {
+      "id": "relay",
+      "name": "Relay",
+      "file": "relay/manifest.json",
+      "sheetSha256": "d216383d56ed345aed65e1ffe03da80985617b349ab1179cd1dd5faa89cf8c31"
+    },
+    {
+      "id": "orbit",
+      "name": "Orbit",
+      "file": "orbit/manifest.json",
+      "sheetSha256": "2eea2d228b43f736b5e393add3a0eb5d3af9576342ab8ebea6d5c49ef424aec2"
+    },
+    {
+      "id": "scout",
+      "name": "Scout",
+      "file": "scout/manifest.json",
+      "sheetSha256": "b097dc57d7956339bddf29f7d43ec242b47d21fffc069d60f170ae59edc2d452"
+    }
+  ]
+}

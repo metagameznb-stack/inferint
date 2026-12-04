@@ -1,0 +1,73 @@
+{
+  "version": "0.54.0",
+  "date": "2026-12-01",
+  "sourceOnly": true,
+  "production": "0.50.0",
+  "regression": {
+    "passed": 1144,
+    "failed": 0,
+    "skipped": 0
+  },
+  "finalTargeted": {
+    "passed": 30,
+    "failed": 0,
+    "overlapsRegression": true
+  },
+  "desktop": {
+    "passed": true,
+    "restart": true,
+    "layouts": [
+      "prompt",
+      "window",
+      "background"
+    ],
+    "staticNoTimer": true,
+    "windowResize": true,
+    "isolatedBridge": true,
+    "hiddenChatUpdates": true,
+    "windowReopenedAtRestart": true
+  },
+  "generation": {
+    "passed": true,
+    "backend": "Vulkan0",
+    "seconds": 151.86,
+    "frames": 12,
+    "size": {
+      "width": 1024,
+      "height": 768
+    },
+    "gpuFreeBefore": 15966666752,
+    "gpuFreeAfter": 15966666752,
+    "modelsReleased": 0,
+    "privateReferencePublished": false
+  },
+  "physicalRestore": {
+    "passed": true,
+    "server": "llama.cpp b11960",
+    "model": "Qwen3.5 0.8B",
+    "native": {
+      "status": "saved",
+      "bytes": 40859796,
+      "tokens": 37
+    },
+    "restoredMode": "native",
+    "conversationUnchanged": true,
+    "ownedEndpointVerified": true,
+    "resourcePressureSimulated": true,
+    "validatedAtlasReused": true
+  },
+  "privateArtifactsExcluded": true,
+  "sourceFreeze": {
+    "candidate": "0.54.0-alpha.1",
+    "sourceTag": "v0.54.0-alpha.1-source",
+    "branch": "codex/alpha-0.54.0",
+    "scope": "source-only",
+    "passed": 1145,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 245662.9468,
+    "logSha256": "692ff8ef3a4c79ff09f947b3c64e8cf41eb81a30588539b498f94b81f6f5e046",
+    "command": "node --test --test-concurrency=4 --test-timeout=120000 test/*.test.cjs"
+  }
+}

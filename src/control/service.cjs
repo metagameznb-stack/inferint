@@ -30,7 +30,7 @@ class ControlService{
 
  summary(){return Object.values(this.store.state.runnerControls).map(b=>this.view(b.base,b.model));}
 
- assertCanSend(base,model){const b=this.binding(base,model);if(this.locks.has(base))throw new Error('Model reload is in progress');if(b&&['unloaded','recovery-required'].includes(b.status))throw new Error('Model is '+b.status+'. Review runner controls before sending; conversation retained.');}
+ assertCanSend(base,model){const hold=this.inferenceHold?.();if(hold)throw new Error(hold);const b=this.binding(base,model);if(this.locks.has(base))throw new Error('Model reload is in progress');if(b&&['unloaded','recovery-required'].includes(b.status))throw new Error('Model is '+b.status+'. Review runner controls before sending; conversation retained.');}
 
  generation(base,model){const b=this.binding(base,model),native=b?.nativeRequest,budget=native?.values.num_predict??b?.overrides?.max_tokens??b?.authority.nativeSettingsModel?.parameters.num_predict;return {...(b?.overrides||{}),...(native?{nativeSettings:native}:{}),...(budget!=null?{max_tokens:budget}:{})};}
 

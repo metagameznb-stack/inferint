@@ -1,0 +1,152 @@
+{
+  "model": "black-forest-labs/FLUX.2-klein-4B",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "usesUserReferences": false,
+  "frames": [
+    {
+      "avatar": "relay",
+      "state": "neutral",
+      "prompt": "Detailed original pixel-art adventure-game avatar, fine crisp pixel clusters, delicate outlines, rich controlled shading, clear readable facial features, front-facing centered upper-body portrait, head upright, full silhouette inside square canvas, plain flat dark charcoal background, no text, no grid, no collage, no photograph. A friendly original small retro robot with a rounded pale titanium head, expressive turquoise screen eyes, an amber small mouth display, compact teal jacket-like torso panels, warm approachable proportions. No human skin. Neutral friendly expression, eyes open, mouth relaxed.",
+      "seconds": 0.8827850000016042
+    },
+    {
+      "avatar": "relay",
+      "state": "talk-small",
+      "prompt": "Edit this exact original pixel-art character portrait. Change only the mouth to a small natural speaking opening. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.2145006999999168
+    },
+    {
+      "avatar": "relay",
+      "state": "talk-open",
+      "prompt": "Edit this exact original pixel-art character portrait. Change only the mouth to a modest open speaking shape. Preserve its proportions. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.199517699998978
+    },
+    {
+      "avatar": "relay",
+      "state": "blink",
+      "prompt": "Edit this exact original pixel-art character portrait. Close both eyes completely with natural closed eyelids or closed light-eye lines. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.2011321000027237
+    },
+    {
+      "avatar": "relay",
+      "state": "thinking",
+      "prompt": "Edit this exact original pixel-art character portrait. Thoughtful concentrated expression, gaze slightly to one side. Keep head position fixed. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.2011794999998529
+    },
+    {
+      "avatar": "relay",
+      "state": "success",
+      "prompt": "Edit this exact original pixel-art character portrait. Warm delighted happy smile, eyes open. Natural proportions. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.1957696999998007
+    },
+    {
+      "avatar": "relay",
+      "state": "error",
+      "prompt": "Edit this exact original pixel-art character portrait. Mild concern or attentive warning expression, slightly raised inner brows. Do not add symbols or text. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.2045197000006738
+    },
+    {
+      "avatar": "relay",
+      "state": "idle",
+      "prompt": "Edit this exact original pixel-art character portrait. Relaxed friendly expression with a very slight breathing change. Keep framing and silhouette stable. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.2042532000014035
+    },
+    {
+      "avatar": "orbit",
+      "state": "neutral",
+      "prompt": "Detailed original pixel-art adventure-game avatar, fine crisp pixel clusters, delicate outlines, rich controlled shading, clear readable facial features, front-facing centered upper-body portrait, head upright, full silhouette inside square canvas, plain flat dark charcoal background, no text, no grid, no collage, no photograph. An original softly glowing turquoise and amber orb floating above a small circular base, two tiny friendly light eyes and a small light mouth, subtle concentric luminous rings, calm science-fiction desk companion. No human body. Neutral friendly expression, eyes open, mouth relaxed.",
+      "seconds": 0.697655300002225
+    },
+    {
+      "avatar": "orbit",
+      "state": "talk-small",
+      "prompt": "Edit this exact original pixel-art character portrait. Change only the mouth to a small natural speaking opening. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.2123150000006717
+    },
+    {
+      "avatar": "orbit",
+      "state": "talk-open",
+      "prompt": "Edit this exact original pixel-art character portrait. Change only the mouth to a modest open speaking shape. Preserve its proportions. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.2053383999991638
+    },
+    {
+      "avatar": "orbit",
+      "state": "blink",
+      "prompt": "Edit this exact original pixel-art character portrait. Close both eyes completely with natural closed eyelids or closed light-eye lines. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.2156637000007322
+    },
+    {
+      "avatar": "orbit",
+      "state": "thinking",
+      "prompt": "Edit this exact original pixel-art character portrait. Thoughtful concentrated expression, gaze slightly to one side. Keep head position fixed. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.2050416999991285
+    },
+    {
+      "avatar": "orbit",
+      "state": "success",
+      "prompt": "Edit this exact original pixel-art character portrait. Warm delighted happy smile, eyes open. Natural proportions. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.205561900002067
+    },
+    {
+      "avatar": "orbit",
+      "state": "error",
+      "prompt": "Edit this exact original pixel-art character portrait. Mild concern or attentive warning expression, slightly raised inner brows. Do not add symbols or text. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.2114992000024358
+    },
+    {
+      "avatar": "orbit",
+      "state": "idle",
+      "prompt": "Edit this exact original pixel-art character portrait. Relaxed friendly expression with a very slight breathing change. Keep framing and silhouette stable. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.2059037999970315
+    },
+    {
+      "avatar": "scout",
+      "state": "neutral",
+      "prompt": "Detailed original pixel-art adventure-game avatar, fine crisp pixel clusters, delicate outlines, rich controlled shading, clear readable facial features, front-facing centered upper-body portrait, head upright, full silhouette inside square canvas, plain flat dark charcoal background, no text, no grid, no collage, no photograph. An original fictional adult adventurer with medium brown skin, short wavy teal hair, warm brown eyes, a rust-orange scarf and dark navy practical jacket. Friendly and approachable. No glasses, no resemblance to a specific real person. Neutral friendly expression, eyes open, mouth relaxed.",
+      "seconds": 0.6882713999984844
+    },
+    {
+      "avatar": "scout",
+      "state": "talk-small",
+      "prompt": "Edit this exact original pixel-art character portrait. Change only the mouth to a small natural speaking opening. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.2125067000015406
+    },
+    {
+      "avatar": "scout",
+      "state": "talk-open",
+      "prompt": "Edit this exact original pixel-art character portrait. Change only the mouth to a modest open speaking shape. Preserve its proportions. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.200015499998699
+    },
+    {
+      "avatar": "scout",
+      "state": "blink",
+      "prompt": "Edit this exact original pixel-art character portrait. Close both eyes completely with natural closed eyelids or closed light-eye lines. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.2003038999973796
+    },
+    {
+      "avatar": "scout",
+      "state": "thinking",
+      "prompt": "Edit this exact original pixel-art character portrait. Thoughtful concentrated expression, gaze slightly to one side. Keep head position fixed. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.201207299996895
+    },
+    {
+      "avatar": "scout",
+      "state": "success",
+      "prompt": "Edit this exact original pixel-art character portrait. Warm delighted happy smile, eyes open. Natural proportions. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.199572800000169
+    },
+    {
+      "avatar": "scout",
+      "state": "error",
+      "prompt": "Edit this exact original pixel-art character portrait. Mild concern or attentive warning expression, slightly raised inner brows. Do not add symbols or text. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.2018797000018822
+    },
+    {
+      "avatar": "scout",
+      "state": "idle",
+      "prompt": "Edit this exact original pixel-art character portrait. Relaxed friendly expression with a very slight breathing change. Keep framing and silhouette stable. Preserve identity, all body and face proportions, hairstyle or head design, clothing, lighting, palette, canvas, position, fine pixel-art style and dark charcoal background. One portrait only.",
+      "seconds": 1.199268199998187
+    }
+  ],
+  "status": "complete"
+}

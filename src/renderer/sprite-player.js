@@ -66,6 +66,7 @@
         this.tick(this.epoch);
       }
       play_sequence(name, { priority = 0, durationMs = null } = {}) {
+        if (this.sheet?.manifest.presentation === "static") return false;
         name = { working: "thinking", warning: "error" }[name] || name;
         if (!this.sheet?.manifest.sequences[name]) return false;
         const time = this.now();
@@ -115,8 +116,13 @@
           width: m.frameWidth,
           height: m.frameHeight,
           name: this.name,
+          presentation: m.presentation || "animated",
         });
-        if (!this.reducedMotion) {
+        if (
+          !this.reducedMotion &&
+          m.presentation !== "static" &&
+          !(s.frames.length === 1 && this.name === "idle")
+        ) {
           this.timer = this.schedule(
             () => {
               this.timer = null;

@@ -69,6 +69,16 @@ async function run({ app, win, store, dialog, sprite, renderErrors }) {
         "restored avatar",
       );
       result.activeId = before.activeId;
+      assert.equal(sprite.service.config.windowWidth, 512);
+      assert.equal(sprite.service.config.windowHeight, 580);
+      assert.equal(sprite.service.config.upscaling, "smooth");
+      if (before.windowModeAtExit) {
+        assert.equal(sprite.service.config.position, "window");
+        await wait(
+          () => !!sprite.display.window()?.isVisible(),
+          "restored separate window",
+        );
+      }
       result.restored = true;
       result.passed = true;
       return;
@@ -80,7 +90,7 @@ async function run({ app, win, store, dialog, sprite, renderErrors }) {
       path.join(root, "manifest.json"),
       JSON.stringify(M.target()),
     );
-    fs.writeFileSync(path.join(root, "reference.png"), kit.png(128, 128));
+    fs.writeFileSync(path.join(root, "reference.png"), kit.png(128, 64));
     server = http.createServer(async (req, res) => {
       const chunks = [];
       for await (const c of req) chunks.push(c);
@@ -152,7 +162,7 @@ async function run({ app, win, store, dialog, sprite, renderErrors }) {
       filePaths: [
         path.join(
           root,
-          o.title.includes("reference images")
+          o.title.includes("reference image")
             ? "reference.png"
             : o.title.includes("workflow profile")
               ? "generator.json"
@@ -167,10 +177,11 @@ async function run({ app, win, store, dialog, sprite, renderErrors }) {
           JSON.stringify(text) +
           ").click()",
       );
+    const initialAvatars = sprite.service.status().avatars.length;
     await click("Avatar");
     await click("Import sprite sheet…");
     await wait(
-      () => sprite.service.status().avatars.length === 1,
+      () => sprite.service.status().avatars.length === initialAvatars + 1,
       "native import",
     );
     assert.equal(await js("window.InferintSprite.status().enabled"), false);
@@ -200,6 +211,121 @@ async function run({ app, win, store, dialog, sprite, renderErrors }) {
       ),
       true,
     );
+    // Real native pickers/IPC plus aspect-preserving layout in all three modes.
+    await click("View sprite-sheet JSON requirements");
+    await wait(
+      () =>
+        js(
+          '[...document.querySelectorAll("dialog[open] pre")].some(p=>p.textContent.includes("inferint.sprite-sheet/1"))',
+        ),
+      "published JSON example",
+    );
+    await click("Close format");
+    await click("Choose reference image…");
+    await wait(
+      () => sprite.service.status().reference?.ready,
+      "reference chosen",
+    );
+    await click("Use reference as static avatar");
+    await wait(
+      () =>
+        js(
+          "window.InferintSprite.status().sheetLoaded&&!window.InferintSprite.status().animating",
+        ),
+      "static picture without timer",
+    );
+    await call("sprite-settings", { position: "prompt", opacity: 0.9 });
+    await wait(
+      () =>
+        js(
+          'document.querySelector(".sprite-with-prompt > .sprite-ambient")!==null',
+        ),
+      "prompt frame",
+    );
+    assert.equal(
+      await js(
+        'getComputedStyle(document.querySelector(".sprite-ambient canvas")).objectFit',
+      ),
+      "contain",
+    );
+    await call("sprite-settings", { position: "background" });
+    await wait(
+      () =>
+        js(
+          'document.querySelector(".sprite-with-background > .sprite-ambient")!==null',
+        ),
+      "conversation background",
+    );
+    assert.ok(
+      await js(
+        'Number(getComputedStyle(document.querySelector(".sprite-ambient")).opacity)<=.2',
+      ),
+    );
+    assert.ok(
+      await js(
+        '(()=>{const a=document.querySelector(".sprite-message-stage").getBoundingClientRect(),b=document.querySelector(".sprite-message-stage>.sprite-ambient").getBoundingClientRect();return Math.abs(a.width-b.width)<2&&Math.abs(a.height-b.height)<2})()',
+      ),
+    );
+    await call("sprite-settings", { position: "window", upscaling: "smooth" });
+    await wait(
+      () => !!sprite.display.window()?.isVisible(),
+      "detached avatar window",
+    );
+    const detached = sprite.display.window();
+    await wait(
+      () =>
+        detached.webContents.executeJavaScript(
+          'document.querySelector("canvas").width===128&&document.querySelector("canvas").height===64',
+        ),
+      "detached static decoding",
+    );
+    assert.equal(
+      await detached.webContents.executeJavaScript("typeof window.inferint"),
+      "undefined",
+      "Detached display has no harness bridge",
+    );
+    assert.equal(
+      await detached.webContents.executeJavaScript(
+        'getComputedStyle(document.querySelector("canvas")).objectFit',
+      ),
+      "contain",
+    );
+    assert.equal(
+      await detached.webContents.executeJavaScript(
+        'getComputedStyle(document.querySelector("canvas")).imageRendering',
+      ),
+      "auto",
+    );
+    detached.setSize(512, 580);
+    await wait(
+      () =>
+        sprite.service.config.windowWidth === 512 &&
+        sprite.service.config.windowHeight === 580,
+      "persisted window resizing",
+    );
+    fs.writeFileSync(
+      path.join(root, "sprite-window.png"),
+      (await detached.webContents.capturePage()).toPNG(),
+    );
+    detached.close();
+    await wait(
+      () => sprite.service.config.position === "prompt",
+      "closing window returns avatar beside prompt",
+    );
+    await call("sprite-settings", {
+      activeId: sprite.service
+        .status()
+        .avatars.find((a) => a.presentation !== "static").id,
+    });
+    await wait(
+      () => js("window.InferintSprite.status().animating"),
+      "animated sheet after static picture",
+    );
+    result.displayLayouts = ["prompt", "window", "background"];
+    result.staticNoTimer = true;
+    result.windowResizePersisted = true;
+    result.windowBridgeIsolated = true;
+    result.publishedJson = true;
     const connection = store.state.connections.find(
       (c) => c.base === "http://127.0.0.1:" + server.address().port,
     );
@@ -256,7 +382,7 @@ async function run({ app, win, store, dialog, sprite, renderErrors }) {
       'window.dispatchEvent(new CustomEvent("inferint-playback",{detail:{scope:"voice",active:false}}))',
     );
     assert.equal(await js("window.InferintSprite.status().sequence"), "idle");
-    await click("Set up local generator…");
+    await click("Import advanced ComfyUI workflow…");
     await wait(
       () => !!sprite.service.status().generator,
       "local generator configuration",
@@ -264,7 +390,7 @@ async function run({ app, win, store, dialog, sprite, renderErrors }) {
     await click("Choose references and create…");
     await wait(
       () =>
-        sprite.service.status().avatars.length === 2 &&
+        sprite.service.status().avatars.length === initialAvatars + 3 &&
         !sprite.service.status().job,
       "local protocol generation",
     );
@@ -305,8 +431,38 @@ async function run({ app, win, store, dialog, sprite, renderErrors }) {
     result.hiddenAndDisabledNoTimer = true;
     result.audioHint = true;
     result.localWorkflowProtocol = true;
+    await call("sprite-settings", { position: "window" });
+    await wait(
+      () => !!sprite.display.window()?.isVisible(),
+      "separate window saved at exit",
+    );
+    await js('document.getElementById("view-chat").hidden=true');
+    await wait(
+      () => js("!window.InferintSprite.status().animating"),
+      "main player suspended while detached display remains available",
+    );
+    await js('window.InferintSprite.play_sequence("thinking")');
+    await wait(
+      () =>
+        sprite.display
+          .window()
+          .webContents.executeJavaScript(
+            'document.querySelector("canvas").dataset.sequence==="thinking"',
+          ),
+      "detached state while chat is hidden",
+    );
+    await js(
+      'window.InferintSprite.stop();document.getElementById("view-chat").hidden=false',
+    );
+    result.detachedStateWhileChatHidden = true;
+    result.windowModeAtExit = true;
     result.passed = true;
   } catch (e) {
+    console.error(
+      "Avatar diagnostics",
+      sprite.status(),
+      sprite.display?.window()?.webContents.getURL(),
+    );
     result.error = e.stack;
     throw e;
   } finally {

@@ -9,9 +9,12 @@ const { atomic } = require("../core.cjs"),
   { header } = require("../vision/image.cjs");
 const DEFAULT = Object.freeze({
   enabled: false,
-  opacity: 0.16,
-  position: "corner",
+  opacity: 0.9,
+  position: "prompt",
   size: 192,
+  upscaling: "pixelated",
+  windowWidth: 384,
+  windowHeight: 448,
   activeId: null,
 });
 const idValid = (id) =>
@@ -31,13 +34,22 @@ function settings(patch, previous = DEFAULT) {
     Object.keys(patch).some((k) => !Object.hasOwn(DEFAULT, k))
   )
     throw Error("Invalid avatar display settings");
-  const next = { ...previous, ...patch };
+  const next = { ...DEFAULT, ...previous, ...patch };
   if (
     typeof next.enabled !== "boolean" ||
     !Number.isFinite(next.opacity) ||
     next.opacity < 0 ||
-    next.opacity > 0.35 ||
-    !["corner", "background", "side"].includes(next.position) ||
+    next.opacity > 1 ||
+    !["prompt", "window", "corner", "background", "side"].includes(
+      next.position,
+    ) ||
+    !["pixelated", "smooth"].includes(next.upscaling) ||
+    !Number.isInteger(next.windowWidth) ||
+    next.windowWidth < 160 ||
+    next.windowWidth > 1920 ||
+    !Number.isInteger(next.windowHeight) ||
+    next.windowHeight < 180 ||
+    next.windowHeight > 1920 ||
     !Number.isInteger(next.size) ||
     next.size < 64 ||
     next.size > 384 ||
@@ -47,7 +59,14 @@ function settings(patch, previous = DEFAULT) {
   return next;
 }
 class SpriteService {
-  constructor({ root, decode, changed = () => {}, generators = {} }) {
+  constructor({
+    root,
+    decode,
+    changed = () => {},
+    generators = {},
+    handoff = null,
+    builtins = [],
+  }) {
     this.root = path.join(root, "sprite-display");
     this.decode = decode;
     this.changed = (s) => {
@@ -56,10 +75,13 @@ class SpriteService {
       } catch {}
     };
     this.generators = generators;
+    this.handoff = handoff;
+    this.builtins = builtins;
     this.config = { ...DEFAULT };
     this.warning = null;
     this.job = null;
     this.generationProfile = null;
+    this.builtinIndex = {};
     fs.mkdirSync(path.join(this.root, "avatars"), { recursive: true });
     if (
       fs.lstatSync(this.root).isSymbolicLink() ||
@@ -96,6 +118,18 @@ class SpriteService {
     } catch {
       this.warning =
         "The previous avatar-generation receipt needs review; no job was resumed.";
+    }
+    try {
+      this.builtinIndex = JSON.parse(
+        read(path.join(this.root, "starter-index.json"), 8192),
+      );
+    } catch {}
+    if (!this.config.activeId && this.builtins.length && !this.list().length) {
+      try {
+        this.selectBuiltin(this.builtins[0].id);
+      } catch (e) {
+        this.warning = "Starter avatar unavailable: " + e.message;
+      }
     }
   }
   adapter(profile) {
@@ -147,7 +181,9 @@ class SpriteService {
                 read(path.join(dir, "manifest.json"), M.LIMITS.manifestBytes),
               ),
             );
-          return [{ id, name: m.name }];
+          return [
+            { id, name: m.name, presentation: m.presentation || "animated" },
+          ];
         } catch {
           return [];
         }
@@ -162,10 +198,21 @@ class SpriteService {
         ? {
             adapter: this.generationProfile.adapter,
             endpoint: this.generationProfile.endpoint,
+            backend: this.generationProfile.backend,
             configured: true,
           }
         : null,
       job: this.job ? { id: this.job.id, phase: this.job.phase } : null,
+      builtins: this.builtins.map(({ id, name }) => ({ id, name })),
+      handoff: this.handoff?.status() || null,
+      reference: (() => {
+        try {
+          const r = this.reference();
+          return { name: r.name, key: r.id, ready: true };
+        } catch {
+          return null;
+        }
+      })(),
     };
   }
   save(patch) {
@@ -215,12 +262,76 @@ class SpriteService {
     return this.status();
   }
   importFile(file) {
+    if (this.job)
+      throw Error("Finish or cancel creation before importing an avatar");
     const m = JSON.parse(read(file, M.LIMITS.manifestBytes));
     M.leaf(m.image);
     return this.importBytes(
       m,
       read(path.join(path.dirname(file), m.image), M.LIMITS.imageBytes),
     );
+  }
+  importStatic(png, name = "Static avatar") {
+    if (this.job)
+      throw Error("Finish or cancel creation before choosing a static avatar");
+    const info = header(png);
+    return this.importBytes(M.still(name, info.width, info.height), png);
+  }
+  selectBuiltin(id) {
+    if (this.job)
+      throw Error("Finish or cancel creation before choosing an avatar");
+    const entry = this.builtins.find((a) => a.id === id);
+    if (!entry) throw Error("Unknown starter avatar");
+    const existing = this.builtinIndex?.[id];
+    if (idValid(existing)) {
+      try {
+        this.load(existing);
+        return this.save({ activeId: existing });
+      } catch {}
+    }
+    const result = this.importFile(entry.file);
+    this.builtinIndex[id] = result.settings.activeId;
+    atomic(path.join(this.root, "starter-index.json"), this.builtinIndex);
+    return result;
+  }
+  setReference(png, name = "Reference image") {
+    if (this.job)
+      throw Error("Finish or cancel creation before changing references");
+    const info = header(png);
+    if (
+      info.mime !== "image/png" ||
+      info.width > 512 ||
+      info.height > 512 ||
+      !this.decode(png, info)
+    )
+      throw Error("Reference normalization failed");
+    const temp = path.join(
+      this.root,
+      "reference-" + crypto.randomUUID() + ".tmp",
+    );
+    try {
+      fs.writeFileSync(temp, png, { flag: "wx", mode: 0o600 });
+      fs.renameSync(temp, path.join(this.root, "reference.png"));
+    } finally {
+      fs.rmSync(temp, { force: true });
+    }
+    atomic(path.join(this.root, "reference.json"), {
+      id: crypto.randomUUID(),
+      name: String(name).slice(0, 100),
+    });
+    this.changed(this.status());
+    return this.status();
+  }
+  reference() {
+    const bytes = read(
+      path.join(this.root, "reference.png"),
+      M.LIMITS.imageBytes,
+    );
+    header(bytes);
+    return {
+      bytes,
+      ...JSON.parse(read(path.join(this.root, "reference.json"), 8192)),
+    };
   }
   configure(profile) {
     if (this.job)
@@ -233,7 +344,16 @@ class SpriteService {
     this.changed(this.status());
     return this.status();
   }
-  async generate(references, style = "") {
+  generate(references, style = "") {
+    if (this.job || this.running)
+      return Promise.reject(Error("Avatar creation is already running"));
+    const running = this.performGeneration(references, style);
+    this.running = running;
+    return running.finally(() => {
+      if (this.running === running) this.running = null;
+    });
+  }
+  async performGeneration(references, style = "") {
     if (this.job) throw Error("Avatar creation is already running");
     if (!this.generationProfile)
       throw Error("Configure a local reference-image workflow first");
@@ -246,6 +366,13 @@ class SpriteService {
     )
       throw Error("Choose 1-4 reference images and up to 500 style characters");
     for (const r of references) header(r.bytes);
+    if (
+      fs.readdirSync(path.join(this.root, "avatars")).filter(idValid).length >=
+      M.LIMITS.avatars
+    )
+      throw Error(
+        "Avatar library is full; archive an older sheet before generating",
+      );
     const controller = new AbortController(),
       job = { id: crypto.randomUUID(), phase: "preparing", controller };
     atomic(path.join(this.root, "generation.json"), {
@@ -259,8 +386,19 @@ class SpriteService {
     this.job = job;
     this.changed(this.status());
     try {
-      const adapter = this.adapter(this.generationProfile),
-        image = await adapter.generate(this.generationProfile, {
+      const adapter = this.adapter(this.generationProfile);
+      if (adapter.prepare)
+        await adapter.prepare(this.generationProfile, {
+          references,
+          signal: controller.signal,
+          progress: (phase) => {
+            job.phase = phase;
+            this.changed(this.status());
+          },
+        });
+      controller.signal.throwIfAborted();
+      const perform = async () => {
+        const result = await adapter.generate(this.generationProfile, {
           references,
           style,
           prompt: M.GENERATION_PROMPT,
@@ -273,12 +411,32 @@ class SpriteService {
             }
           },
         });
-      controller.signal.throwIfAborted();
-      if (this.job !== job) throw Error("Avatar creation cancelled");
-      const result = this.importBytes(
-        { ...M.target(), name: "Generated avatar" },
-        image,
-      );
+        controller.signal.throwIfAborted();
+        if (this.job !== job) throw Error("Avatar creation cancelled");
+        const imported = this.importBytes(
+          Buffer.isBuffer(result)
+            ? { ...M.target(), name: "Generated avatar" }
+            : result.manifest,
+          Buffer.isBuffer(result) ? result : result.image,
+        );
+        return imported;
+      };
+      const result =
+        this.handoff &&
+        (this.handoff.supports?.(this.generationProfile) ?? true)
+          ? await this.handoff.run(
+              {
+                jobId: job.id,
+                profile: this.generationProfile,
+                signal: controller.signal,
+                progress: (phase) => {
+                  job.phase = phase;
+                  this.changed(this.status());
+                },
+              },
+              perform,
+            )
+          : await perform();
       outcome = "completed";
       return result;
     } catch (e) {
@@ -305,13 +463,14 @@ class SpriteService {
   cancel() {
     this.job?.controller.abort(
       Error(
-        "Avatar creation cancelled. The local server may still finish an already-running job.",
+        "Avatar creation cancelled. Waiting for owned work to stop and model restoration. External custom workflows may still finish running work.",
       ),
     );
     return this.status();
   }
   close() {
     this.cancel();
+    return this.running?.catch(() => {});
   }
 }
 module.exports = { SpriteService, settings, DEFAULT, read };

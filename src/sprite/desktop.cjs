@@ -1,6 +1,8 @@
 "use strict";
-// Native pickers are the only import boundary. Renderer requests never supply
-// arbitrary paths, execute workflow scripts, or enable a cloud image provider.
+// Native pickers own paths. Renderer actions choose catalog IDs and bounded text.
+const fs = require("node:fs"),
+  path = require("node:path"),
+  crypto = require("node:crypto");
 function registerSpriteDesktop({
   root,
   handle,
@@ -9,14 +11,73 @@ function registerSpriteDesktop({
   push,
   nativeImage,
   generators,
+  host,
+  BrowserWindow,
+  ipcMain,
+  builtinRoot = path.join(__dirname, "../../resources/sprite/starters"),
+  assetOptions = {},
 }) {
-  const { SpriteService, read } = require("./service.cjs");
-  let service;
+  const { SpriteService, read } = require("./service.cjs"),
+    { LocalAssets } = require("./local-assets.cjs"),
+    { Handoff } = require("./handoff.cjs");
+  const assets = new LocalAssets({ root, ...assetOptions });
+  let service,
+    setupController = null,
+    setupPromise = null,
+    setupReview = false,
+    choices = { options: [] },
+    customProfile = null;
+  let builtins = [];
+  try {
+    const catalog = JSON.parse(
+      read(path.join(builtinRoot, "catalog.json"), 65536),
+    );
+    builtins = catalog.avatars.map((a) => {
+      if (!/^[a-z0-9-]{1,40}$/.test(a.id) || a.file !== a.id + "/manifest.json")
+        throw Error("Invalid starter catalog");
+      return { id: a.id, name: a.name, file: path.join(builtinRoot, a.file) };
+    });
+  } catch {}
+  const local = require("./generators/klein.cjs").create({
+    assets,
+    nativeImage,
+    root,
+    styleFile: path.join(builtinRoot, "style.png"),
+  });
+  const status = () => ({
+    ...service.status(),
+    customGeneratorConfigured: !!customProfile,
+    localGenerator: assets.status(),
+    generationChoices: choices.options || [],
+    generationWarning: choices.warning || null,
+  });
+  let display = null;
+  const changed = () => {
+    if (service) {
+      push("sprite", { kind: "status", status: status() });
+      display?.sync();
+    }
+  };
+  const handoff = host
+    ? new Handoff({
+        root,
+        host,
+        resources: () => assets.hardware(),
+        budget: (p) => local.budget(p),
+        cleanupConfirmed: (r) => local.cleanupConfirmed(r),
+        onChange: changed,
+      })
+    : null;
+  if (handoff) handoff.supports = (p) => p.adapter === "klein-local";
   try {
     service = new SpriteService({
       root,
-      generators: generators || {
+      builtins,
+      handoff,
+      generators: {
         comfyui: require("./generators/comfyui.cjs").create(),
+        "klein-local": local,
+        ...generators,
       },
       decode: (bytes, info) => {
         const image = nativeImage.createFromBuffer(bytes);
@@ -24,7 +85,7 @@ function registerSpriteDesktop({
         const size = image.getSize();
         return size.width === info.width && size.height === info.height;
       },
-      changed: (status) => push("sprite", { kind: "status", status }),
+      changed,
     });
   } catch (e) {
     handle("sprite-status", () => ({
@@ -32,11 +93,99 @@ function registerSpriteDesktop({
       avatars: [],
       warning: "Avatar display unavailable: " + e.message,
     }));
-    return { close() {} };
+    return { close() {}, busy: () => false };
   }
-  handle("sprite-status", () => service.status());
+  if (BrowserWindow && ipcMain) {
+    display = require("./display-window.cjs").createDisplayWindow({
+      BrowserWindow,
+      ipcMain,
+      service: () => service,
+      onError: (e) => {
+        service.warning = "Avatar window: " + e.message;
+        push("sprite", { kind: "status", status: status() });
+      },
+    });
+    display.sync();
+    window()?.once("closed", () => {
+      display?.close();
+      display = null;
+    });
+  }
+  handle("sprite-window-sequence", (name) => {
+    display?.sequence(name);
+    return true;
+  });
+  if (service.generationProfile?.adapter === "comfyui")
+    customProfile = service.generationProfile;
+  try {
+    const p = JSON.parse(
+      read(path.join(service.root, "custom-generator.json"), 512 * 1024),
+    );
+    customProfile = service.adapter(p).validate(p);
+  } catch {}
+  async function refreshOptions() {
+    choices = await local.options();
+    changed();
+    return { ...choices, ...status() };
+  }
+  function referencePng(bytes) {
+    require("../vision/image.cjs").header(bytes);
+    let im = nativeImage.createFromBuffer(bytes);
+    if (im.isEmpty()) throw Error("Reference could not be decoded");
+    const s = im.getSize(),
+      scale = Math.min(1, 512 / s.width, 512 / s.height);
+    if (scale < 1)
+      im = im.resize({
+        width: Math.max(1, Math.round(s.width * scale)),
+        height: Math.max(1, Math.round(s.height * scale)),
+        quality: "best",
+      });
+    return im.toPNG();
+  }
+  async function chooseReference() {
+    const pick = await dialog.showOpenDialog(window(), {
+      title: "Choose an avatar reference image",
+      properties: ["openFile"],
+      filters: [{ name: "PNG and JPEG", extensions: ["png", "jpg", "jpeg"] }],
+    });
+    if (pick.canceled) return { cancelled: true };
+    const file = pick.filePaths[0];
+    service.setReference(
+      referencePng(read(file, 5 * 1024 ** 2)),
+      path.basename(file),
+    );
+    return status();
+  }
+  async function nativeProfile(backend) {
+    await refreshOptions();
+    if (!choices.options.some((o) => o.id === backend && o.available))
+      throw Error("Choose an available CPU or Vulkan backend");
+    return local.validate({
+      schema: "inferint.sprite-generator/1",
+      adapter: "klein-local",
+      backend,
+    });
+  }
+  handle("sprite-status", status);
   handle("sprite-active", () => service.active());
   handle("sprite-settings", (p) => service.save(p));
+  handle("sprite-starter", (id) => service.selectBuiltin(id));
+  handle("sprite-reference", chooseReference);
+  handle("sprite-reference-preview", () => {
+    try {
+      return {
+        imageData:
+          "data:image/png;base64," +
+          service.reference().bytes.toString("base64"),
+      };
+    } catch {
+      return null;
+    }
+  });
+  handle("sprite-use-static", () => {
+    const r = service.reference();
+    return service.importStatic(r.bytes, r.name + " (static)");
+  });
   handle("sprite-import", async () => {
     const pick = await dialog.showOpenDialog(window(), {
       title: "Choose a sprite-sheet manifest",
@@ -46,6 +195,79 @@ function registerSpriteDesktop({
     if (pick.canceled) return { cancelled: true };
     return service.importFile(pick.filePaths[0]);
   });
+  handle("sprite-format", () => ({
+    schema: require("../../schemas/sprite-sheet.schema.json"),
+    example: require("./workflow.cjs").manifest("My avatar"),
+    requirements:
+      "PNG plus a sibling JSON file. All six sequences are required. Grid cells are equal sized, no gutters. Up to 128 cells, 512 pixels per cell edge and 4096 pixels per sheet edge. Frames are numbered from zero, left to right then top to bottom. PNG up to 5 MiB; JSON up to 64 KiB. The importer checks actual dimensions, frame bounds and decoding. See docs/SPRITE_SHEET_FORMAT.md.",
+  }));
+  handle("sprite-generation-options", refreshOptions);
+  handle("sprite-generation-plan", async (p) => {
+    const profile = await nativeProfile(p?.backend);
+    return handoff
+      ? handoff.preview(profile)
+      : {
+          requirement: local.budget(profile),
+          hardware: await assets.hardware(),
+          targets: [],
+          needsRelease: false,
+        };
+  });
+  handle("sprite-generator-setup", async () => {
+    if (service.job || setupPromise || setupReview)
+      throw Error("Finish the current avatar operation first");
+    const s = assets.status();
+    if (!s.supported) throw Error(s.reason);
+    setupReview = true;
+    let answer;
+    try {
+      answer = await dialog.showMessageBox(window(), {
+        type: "question",
+        title: "Set up optional local avatar generation",
+        message: "Prepare the local Klein image generator?",
+        detail:
+          "About " +
+          (s.bytes / 1e9).toFixed(2) +
+          " GB of pinned model/runtime files will be downloaded unless verified local copies are available. Models: Apache-2.0; runtime: MIT with included notices. CPU and Vulkan generation are local and optional. Nothing is unloaded during setup. Saved sheets and static images work without this download.",
+        buttons: ["Cancel", "Prepare local generator"],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+      });
+    } finally {
+      setupReview = false;
+    }
+    if (answer.response !== 1) return { cancelled: true };
+    if (service.job || setupPromise)
+      throw Error("Another avatar operation started during setup review");
+    setupController = new AbortController();
+    service.job = {
+      id: crypto.randomUUID(),
+      phase: "Preparing optional generator",
+      controller: setupController,
+    };
+    changed();
+    setupPromise = assets.install({
+      signal: setupController.signal,
+      progress: (phase) => {
+        service.job.phase = phase;
+        changed();
+      },
+    });
+    try {
+      await setupPromise;
+      service.warning = null;
+      return await refreshOptions();
+    } catch (e) {
+      service.warning = e.message;
+      throw e;
+    } finally {
+      setupPromise = null;
+      setupController = null;
+      service.job = null;
+      changed();
+    }
+  });
   handle("sprite-generator-import", async () => {
     const pick = await dialog.showOpenDialog(window(), {
       title: "Choose a local sprite-generation workflow profile",
@@ -53,47 +275,108 @@ function registerSpriteDesktop({
       filters: [{ name: "Local workflow JSON", extensions: ["json"] }],
     });
     if (pick.canceled) return { cancelled: true };
-    const profile = JSON.parse(read(pick.filePaths[0], 512 * 1024)),
-      adapter = service.adapter(profile),
-      validated = adapter.validate(profile);
-    const answer = await dialog.showMessageBox(window(), {
-      type: "question",
-      title: "Use this local avatar workflow?",
-      message: "Save this local sprite-generation workflow?",
-      detail:
-        (adapter.describe?.(validated) ||
-          "Local workflow adapter: " + profile.adapter) +
-        "\n\nUse a reference-conditioned workflow you trust. No models, plugins or servers will be installed or started. Generation runs only after you choose reference images and request it.",
-      buttons: ["Cancel", "Save local workflow"],
-      defaultId: 0,
-      cancelId: 0,
-      noLink: true,
-    });
+    const profile = JSON.parse(read(pick.filePaths[0], 512 * 1024));
+    if (profile.adapter !== "comfyui")
+      throw Error(
+        "Custom profile imports use the local ComfyUI adapter; choose built-in CPU/Vulkan options for Klein",
+      );
+    const adapter = service.adapter(profile),
+      validated = adapter.validate(profile),
+      answer = await dialog.showMessageBox(window(), {
+        type: "question",
+        title: "Use this local avatar workflow?",
+        message: "Save this local sprite-generation workflow?",
+        detail:
+          (adapter.describe?.(validated) ||
+            "Local workflow adapter: " + profile.adapter) +
+          "\n\nCustom ComfyUI workflows need their local server running. They retain their own cancellation/queue policy and do not temporarily unload inference models.",
+        buttons: ["Cancel", "Save local workflow"],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+      });
     if (answer.response !== 1) return { cancelled: true };
-    return service.configure(validated);
+    const configured = service.configure(validated);
+    customProfile = validated;
+    require("../core.cjs").atomic(
+      path.join(service.root, "custom-generator.json"),
+      validated,
+    );
+    return configured;
   });
   handle("sprite-generate", async (p) => {
     if (!p || typeof p.style !== "string" || p.style.length > 500)
       throw Error("Use up to 500 style characters");
-    if (!service.generationProfile)
-      throw Error("Set up a local reference-image workflow first");
-    const pick = await dialog.showOpenDialog(window(), {
-      title: "Choose 1–4 avatar reference images for the local workflow",
-      properties: ["openFile", "multiSelections"],
-      filters: [{ name: "PNG and JPEG", extensions: ["png", "jpg", "jpeg"] }],
-    });
-    if (pick.canceled) return { cancelled: true };
-    if (pick.filePaths.length < 1 || pick.filePaths.length > 4)
-      throw Error("Choose 1–4 reference images");
-    const references = pick.filePaths.map((file) => ({
-      bytes: read(file, 5 * 1024 ** 2),
-    }));
-    return service.generate(references, p.style);
+    let refs;
+    if (p.backend && p.backend !== "custom") {
+      const profile = await nativeProfile(p.backend);
+      refs = [{ bytes: service.reference().bytes }];
+      service.configure(profile);
+    } else {
+      if (customProfile) service.configure(customProfile);
+      if (service.generationProfile?.adapter !== "comfyui")
+        throw Error("Choose a generation backend and reference image first");
+      const pick = await dialog.showOpenDialog(window(), {
+        title: "Choose 1–4 avatar reference images for the local workflow",
+        properties: ["openFile", "multiSelections"],
+        filters: [{ name: "PNG and JPEG", extensions: ["png", "jpg", "jpeg"] }],
+      });
+      if (pick.canceled) return { cancelled: true };
+      if (pick.filePaths.length < 1 || pick.filePaths.length > 4)
+        throw Error("Choose 1–4 reference images");
+      refs = pick.filePaths.map((f) => ({ bytes: read(f, 5 * 1024 ** 2) }));
+    }
+    try {
+      return await service.generate(refs, p.style);
+    } finally {
+      await refreshOptions().catch(() => {});
+    }
   });
-  handle("sprite-cancel", () => service.cancel());
+  handle("sprite-cancel", () => {
+    setupController?.abort(Error("Generator setup cancelled"));
+    service.cancel();
+    return status();
+  });
+  handle("sprite-recover", async () => {
+    if (!handoff) return status();
+    await handoff.recover();
+    service.warning = null;
+    changed();
+    return status();
+  });
   return {
-    close: () => service.close(),
     service,
+    assets,
+    local,
+    handoff,
+    status,
+    display,
+    busy: () => !!handoff?.active || !!handoff?.pending(),
+    inferenceHeld: () =>
+      !!handoff?.pending() && handoff.record?.stage !== "waiting",
+    assertAction(name) {
+      if (
+        !this.busy() ||
+        name.startsWith("sprite-") ||
+        name.endsWith("-status")
+      )
+        return;
+      if (
+        /^(send|submit-prompt|prompt-|task-(?:start|answer|resume|run|create)|runner|save-profile|control-|config-native-|optimization-|session-|deployment-|backup-|lifecycle-|master-prompt-|memory-|worker-|connect|refresh|new-chat|delete-chat|chat-|voice-|speech-|vision-|cowork-)/.test(
+          name,
+        )
+      )
+        throw Error(
+          "Avatar generation is holding inference resources; finish, cancel or recover it first",
+        );
+    },
+    async close() {
+      display?.close();
+      display = null;
+      setupController?.abort(Error("Inferint is closing"));
+      await service.close();
+      await setupPromise?.catch(() => {});
+    },
     play_sequence(name) {
       if (
         !service.config.enabled ||
@@ -115,9 +398,7 @@ function registerSpriteDesktop({
     stop() {
       push("sprite", { kind: "stop" });
     },
-    set_sheet(file) {
-      return service.importFile(file);
-    },
+    set_sheet: (file) => service.importFile(file),
   };
 }
 module.exports = { registerSpriteDesktop };

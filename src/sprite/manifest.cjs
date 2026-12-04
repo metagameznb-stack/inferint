@@ -25,6 +25,9 @@ function manifest(input, dimensions) {
     Array.isArray(input)
   )
     throw Error("Use an inferint.sprite-sheet/1 manifest");
+  const presentation = input.presentation ?? "animated";
+  if (!["animated", "static"].includes(presentation))
+    throw Error("Use animated or static presentation");
   for (const k of ["frameWidth", "frameHeight", "columns", "rows"])
     if (
       !Number.isInteger(input[k]) ||
@@ -73,6 +76,13 @@ function manifest(input, dimensions) {
   for (const name of REQUIRED)
     if (!Object.hasOwn(sequences, name))
       throw Error("Missing sequence: " + name);
+  if (
+    presentation === "static" &&
+    (input.columns !== 1 ||
+      input.rows !== 1 ||
+      Object.values(sequences).some((s) => s.frames.some((n) => n !== 0)))
+  )
+    throw Error("Static avatars must contain one image cell");
   return {
     schema: "inferint.sprite-sheet/1",
     name:
@@ -85,7 +95,23 @@ function manifest(input, dimensions) {
     columns: input.columns,
     rows: input.rows,
     sequences,
+    ...(presentation === "static" ? { presentation } : {}),
   };
+}
+function still(name, width, height) {
+  return manifest({
+    schema: "inferint.sprite-sheet/1",
+    name,
+    image: "sheet.png",
+    frameWidth: width,
+    frameHeight: height,
+    columns: 1,
+    rows: 1,
+    presentation: "static",
+    sequences: Object.fromEntries(
+      REQUIRED.map((name) => [name, { frames: [0], fps: 1, loop: true }]),
+    ),
+  });
 }
 function target() {
   let offset = 0;
@@ -128,4 +154,5 @@ module.exports = {
   LIMITS,
   GENERATION_PROMPT,
   ANCHOR_PROMPT,
+  still,
 };

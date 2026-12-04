@@ -1,3 +1,30 @@
+# Avatar controls and display layouts: unshipped 0.54.0 source
+
+2026-12-01: three bundled fictional avatars, static reference images, published
+PNG/JSON imports, native CPU/Vulkan Klein setup and generation, authorized resource
+handoff and durable recovery are implemented. Display layouts include a prompt
+frame, a separate resizable window with sharp/smooth upscaling, and a proportional
+transparent message-field background. Installed production remains 0.50.0.
+
+Full regression: 1,144 passed. Final targeted avatar checks: 30 passed, including
+the added optimization/configuration concurrency guard. Source-app controls and
+restart passed, including non-square images, all layouts, window resizing, window
+reopening, static playback without timers, imports and JSON help. A real 12-frame
+Vulkan generation completed in 151.86 seconds. A separate real llama.cpp b11960 /
+Qwen3.5 0.8B check saved/stopped/restarted the owned server and restored its 37-token
+native KV snapshot before continuing the conversation. That check simulated the
+memory-pressure trigger and reused the generated atlas for validation.
+
+No new installer was built or installed. Production data stayed unchanged.
+Alpha step 1 now freezes the source on `codex/alpha-0.54.0`, with the immutable
+`v0.54.0-alpha.1-source` review tag. The complete freeze regression passed
+1,145 tests; work stops before packaging for user review. See the
+[source checkpoint](qualification-0.54.0/SOURCE_FREEZE.md).
+See [avatar controls](AVATAR_GENERATION.md), [format](SPRITE_SHEET_FORMAT.md), and
+[test scope and limits](qualification-0.54.0/AVATAR_ACCEPTANCE.md).
+
+---
+
 # Small local sprite workflow: unshipped 0.53.0 source
 
 2026-12-01: the optional sprite display now has a real local generation recipe:

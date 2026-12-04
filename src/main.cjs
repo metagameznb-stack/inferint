@@ -511,6 +511,7 @@ function assertSender(event) {
 function handle(name, fn) {
   ipcMain.handle(name, async (event, ...args) => {
     assertSender(event);
+    spriteDesktop?.assertAction?.(name);
     if(runnerCompatibility?.jobs.size&&/^(?:send|runner|save-profile|control-(?:enable|disable|apply|action)|config-native-apply|optimization-(?:start|apply|baseline-start)|task-(?:start|answer)|session-restore)$/.test(name))
       throw Error('Finish or cancel inference-server compatibility testing first');
     baseline?.assertAction(name);
@@ -918,6 +919,7 @@ async function runtimeChat(
     signal: parentSignal,
   } = {},
 ) {
+  if(spriteDesktop?.busy())throw Error('Avatar generation is holding inference resources; finish, cancel or recover it first');
   if (
     typeof text !== 'string' ||
     text.length > 500000 ||
@@ -1547,7 +1549,8 @@ async function preflightAutomaticRunner(profile) {
     );
 }
 
-function spawnRunner(profile) {
+function spawnRunner(profile, {avatarRestore=false} = {}) {
+  if(!avatarRestore&&spriteDesktop?.busy())throw Error('Avatar generation is holding inference resources');
   if (running.has(profile.id))
     throw new Error('This runner is already managed and running');
   audit('runner.start.requested', {
@@ -1736,6 +1739,7 @@ async function main() {
   resourcePlanner.suggestions = suggestions;
   const reviewBusy = () =>
     quitting ||
+    !!spriteDesktop?.busy() ||
     !!runnerCompatibility?.jobs.size ||
     controllers.size > 0 ||
     !!executionBridge?.running() ||
@@ -2381,9 +2385,23 @@ async function main() {
     },
   });
   spriteDesktop = require('./sprite/desktop.cjs').registerSpriteDesktop({
-    root:store.root, handle, window:()=>win, dialog, push,
+    root:store.root, handle, window:()=>win, dialog, push, BrowserWindow, ipcMain,
     nativeImage:require('electron').nativeImage,
+    builtinRoot:app.isPackaged?path.join(process.resourcesPath,'sprite/starters'):path.join(__dirname,'../resources/sprite/starters'),
+    assetOptions:{reuse:app.isPackaged?[]:[path.join(__dirname,'../.cache/klein-cpu-vulkan')]},
+    host:require('./sprite/host.cjs').createHost({
+      store,control:runnerControl,sessions:sessionService,controllers,
+      bridge:()=>executionBridge,managed:()=>running,stopManaged:stopRunner,
+      busy:()=>!!optimizer?.active||!!baseline?.active||!!baseline?.controller||restarting.size>0||!!runnerSettings?.transactions.locks.size||!!sessionService?.locks.size||!!runnerCompatibility?.jobs.size||!!backupDestination?.snapshots.active,
+      startManaged:async p=>{await preflightAutomaticRunner(p);spawnRunner(p,{avatarRestore:true});},
+      pauseBackground:async()=>{
+        reviewScheduler?.cancel();await voiceDesktop?.stop();
+        await capabilityControls.client.call('memoryEmbeddingPauseBackground',{});
+        await capabilityControls.client.call('modelResourcesNeed',{owner:'sprite'});
+      },emit,
+    }),
   });
+  runnerControl.inferenceHold=()=>spriteDesktop?.inferenceHeld()?'Avatar generation is holding inference resources; finish, cancel or recover it first':null;
   speechDesktop = require('./speech/desktop.cjs').registerSpeechDesktop({
     handle,
     controls: capabilityControls,
@@ -5227,7 +5245,6 @@ app.on('before-quit', (event) => {
   lifecycleDesktop?.close();
   webContinuation?.close();
   voiceDesktop?.stop().catch(() => {});
-  spriteDesktop?.close();
   clearInterval(environmentTimer);
   deploymentDesktop?.close();
   for (const c of controllers.values()) c.abort();
@@ -5241,6 +5258,7 @@ app.on('before-quit', (event) => {
   audioAttachments?.close().catch(() => {});
   // Let the optimizer finish restoration while the app still owns its process tree.
   (async () => {
+    await spriteDesktop?.close();
     await optimizer?.close();
     const restore = [...running.values()]
       .filter((e) => e.profile.desiredRunning)

@@ -22,6 +22,7 @@
 !/docs/**/
 !/docs/**/*.md
 !/docs/milestones.json
+!/docs/qualification-0.54.0/results.json
 !/docs/reference/*.docx
 
 # Generated dependencies, native binaries and downloaded model weights.

@@ -52,7 +52,7 @@ test("disabled is the default; validated immutable imports persist while malform
     /dimensions/,
   );
   assert.equal(f.s.status().settings.activeId, before);
-  assert.throws(() => f.s.save({ opacity: 1 }));
+  assert.throws(() => f.s.save({ opacity: 1.1 }));
   assert.equal(
     new SpriteService({ root: f.root, decode: () => true }).active().id,
     before,

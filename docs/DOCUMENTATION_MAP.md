@@ -26,7 +26,7 @@
 | Prompt, files and coding | [Composer](PROMPT_CODING_FLOW.md), [task records](TASK_CONTROLLER.md), [autonomous coding](AUTONOMOUS_CODING.md) |
 | Conversation durability | [States](SESSION_STATES.md), [bundles](SESSION_BUNDLES.md), [recovery/startup](RECOVERY_AND_STARTUP.md) |
 | Speech and vision | [Speech](SPEECH_MODELS.md), [voice conversation](CONVERSATIONAL_VOICE.md), [vision](VISION_MODELS.md), [visual voice](VISUAL_VOICE.md) |
-| Optional chat avatar and local creation | [Sprite display](SPRITE_DISPLAY.md), [small local workflow](TINY_SPRITE_WORKFLOW.md), [acceptance](qualification-0.53.0/TINY_WORKFLOW_ACCEPTANCE.md) |
+| Optional avatars, display layouts and local generation | [Avatar controls](AVATAR_GENERATION.md), [PNG/JSON format](SPRITE_SHEET_FORMAT.md), [player/custom workflow](SPRITE_DISPLAY.md), [0.54 acceptance](qualification-0.54.0/AVATAR_ACCEPTANCE.md) |
 | Shared observation/action | [Co-work](COWORK.md), [long video](LONG_VIDEO.md), [motion](MOTION_VIDEO.md) |
 | Memory and retrieval | [Memory Spaces](TOPIC_MEMORY.md), [semantic retrieval](TOPIC_MEMORY_SEMANTIC.md), [Qwen](QWEN_MEMORY.md), [answer grounding](ANSWER_GROUNDING.md) |
 | Browser research | [Web research and helper setup](WEB_RESEARCH.md) |

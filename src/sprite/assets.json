@@ -1,0 +1,49 @@
+{
+  "schema": "inferint.sprite-local-assets/1",
+  "id": "klein-q4-0915ceb",
+  "platform": "win32",
+  "architecture": "x64",
+  "license": "Apache-2.0 model components; MIT runtime; see included notices",
+  "release": "master-1163-0915ceb",
+  "files": [
+    {
+      "file": "flux-2-klein-4b-Q4_0.gguf",
+      "bytes": 2460378560,
+      "sha256": "d1023499ef3f2f82ff7c50e6778495195c1b6cc34835741778868428111f9ff4",
+      "repository": "leejet/FLUX.2-klein-4B-GGUF",
+      "revision": "3b1f5a9dc3abb32238b053aeb3d823c30afdacbd",
+      "url": "https://huggingface.co/leejet/FLUX.2-klein-4B-GGUF/resolve/3b1f5a9dc3abb32238b053aeb3d823c30afdacbd/flux-2-klein-4b-Q4_0.gguf",
+      "role": "diffusion"
+    },
+    {
+      "file": "Qwen3-4B-Q4_K_M.gguf",
+      "bytes": 2497281312,
+      "sha256": "f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a",
+      "repository": "unsloth/Qwen3-4B-GGUF",
+      "revision": "22c9fc8a8c7700b76a1789366280a6a5a1ad1120",
+      "url": "https://huggingface.co/unsloth/Qwen3-4B-GGUF/resolve/22c9fc8a8c7700b76a1789366280a6a5a1ad1120/Qwen3-4B-Q4_K_M.gguf",
+      "role": "text"
+    },
+    {
+      "file": "sd-master-0915ceb-bin-win-cpu-x64.zip",
+      "bytes": 19177692,
+      "sha256": "d614a3e70b6f4bce6a8d0232deb1b4dee63b2e77601dfb2c8882eecfa3bdc3e7",
+      "url": "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1163-0915ceb/sd-master-0915ceb-bin-win-cpu-x64.zip",
+      "role": "runtime-cpu"
+    },
+    {
+      "file": "sd-master-0915ceb-bin-win-vulkan-x64.zip",
+      "bytes": 31201602,
+      "sha256": "d80bee487de133f62f8fff672030791cca8b8c8a8cc9e2dfc18c956a5e0f0512",
+      "url": "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1163-0915ceb/sd-master-0915ceb-bin-win-vulkan-x64.zip",
+      "role": "runtime-vulkan"
+    },
+    {
+      "file": "flux2-vae.safetensors",
+      "role": "vae",
+      "bytes": 168120878,
+      "sha256": "ca70d2202afe6415bdbcb8793ba8cd99fd159cfe6192381504d6c4d3036e0f04",
+      "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B/resolve/e7b7dc27f91deacad38e78976d1f2b499d76a294/vae/diffusion_pytorch_model.safetensors"
+    }
+  ]
+}

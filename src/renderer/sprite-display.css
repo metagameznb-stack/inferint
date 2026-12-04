@@ -17,11 +17,74 @@
 #view-chat > .sprite-ambient[hidden] {
   display: none;
 }
+#view-chat > .sprite-ambient.sprite-corner {
+  opacity: min(var(--sprite-opacity, 0.9), 0.35);
+}
 #view-chat > .sprite-ambient canvas {
   width: 100%;
   height: 100%;
   object-fit: contain;
   image-rendering: pixelated;
+}
+.sprite-composer-row {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.sprite-composer-row.sprite-with-prompt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 10px max(28px, calc((100% - 880px) / 2)) 0;
+}
+.sprite-with-prompt #composer {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.sprite-with-prompt > .sprite-ambient {
+  flex: 0 0 min(var(--sprite-size, 192px), 25%);
+  width: min(var(--sprite-size, 192px), 25%);
+  height: var(--sprite-size, 192px);
+  max-height: 240px;
+  border: 1px solid var(--edge, #293441);
+  border-radius: 12px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--sprite-opacity, 0.9);
+}
+.sprite-ambient canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.sprite-message-stage {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sprite-message-stage #messages {
+  position: relative;
+  z-index: 1;
+  min-height: 0;
+}
+.sprite-message-stage > .sprite-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  width: 100%;
+  height: 100%;
+  opacity: min(var(--sprite-opacity, 0.16), 0.2);
+}
+.sprite-message-stage > .sprite-ambient canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 #view-chat > .sprite-ambient.sprite-background {
   right: 50%;
@@ -70,6 +133,18 @@
 }
 .sprite-options button {
   padding: 8px 12px;
+}
+.sprite-reference-preview {
+  max-width: 180px;
+  max-height: 180px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.sprite-options pre {
+  font-size: 11px;
+  white-space: pre-wrap;
+  max-height: 45vh;
+  overflow: auto;
 }
 @media (max-width: 900px) {
   #view-chat.sprite-reserve-side {
