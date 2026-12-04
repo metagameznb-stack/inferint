@@ -9,14 +9,15 @@ local evidence files are not uploaded.
 
 ## Snapshot status
 
-The source candidate is 0.40.0; the local production release remains 0.38.0.
-Crash recovery reporting/reconciliation and opt-in Windows user-session supervision
-are implemented. The final backend suite passes 956 checks, with separate actual
-desktop/runtime, native-supervisor/task and packaged-startup checks. Real reboot,
-pre-sign-in headless service, power-cut and native Linux acceptance remain open.
-See [qualification](qualification-0.40.0/REPORT.md),
-[execution status](EXECUTION_STATUS.md), [the user guide](USER_GUIDE.md) and
-[the full developer instructions](DEVELOPER_GUIDE.md).
+The application manifest and current Windows package version are **0.54.4**.
+The checkout also includes qualified performance source improvements that have
+not been promoted into a new installed package. The latest source suite passes
+1,505 tests, with separate actual desktop/portal/restart, native hands-free voice
+and real Qwen4 coding qualification. Physical-device, independent-PC, pre-sign-in
+headless service and native Linux acceptance remain separate work.
+See [performance qualification](PERFORMANCE_PASS_2026-12-04.md),
+[the user guide](USER_GUIDE.md) and
+[the developer instructions](DEVELOPER_GUIDE.md).
 
 ## Development
 
@@ -34,5 +35,4 @@ scripts currently reference the original development machine's paths or local
 assets; adapt those before building on another computer. Optional models and
 third-party runtimes must be obtained separately with their license requirements.
 
-The repository is private and the package is UNLICENSED. No public redistribution
-license is granted by this snapshot.
+The package is UNLICENSED. Repository visibility does not change its license status.

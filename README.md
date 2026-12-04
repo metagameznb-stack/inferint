@@ -1,279 +1,432 @@
 # Inferint
 
-Inferint is a desktop workspace for using and managing local or remote AI models.
-It connects to an inference server, keeps your conversations and sources together,
-routes speech and images through suitable services, and helps you review, optimize
-and recover work.
+**Version 0.54.4 · Windows x64 desktop preview**
 
-**Local production release: 0.54.4. Previous production 0.54.3 remains available for rollback.** This
-repository contains source, tests and documentation. It does not include model
-weights, generated executables, installers, credentials or private conversations.
-Committing source does not update an existing installation.
+Inferint is a local-first workspace for connecting to AI inference servers,
+chatting with models, working with files and media, running reviewed coding tasks,
+and managing the resources, settings and recovery of your AI setup.
 
-**Qwen4 functional test:** installed 0.54.4 passed **18/19** bounded checks with
-real Qwen4-35B-A3B at 32K context, including chat, tools, restart and vision/speech.
-The coding implementation passed independent assertions; its full workflow hit
-the ten-minute test budget. This is not a clean workflow qualification or a new
-production model selection. [Results and limits](docs/qualification-qwen4-35b-2026-12-04/REPORT.md).
+The application version in `package.json` is **0.54.4**. This repository includes
+qualified source improvements beyond the packaged installation; those are listed
+under [Recent improvements](#recent-improvements). Updating a checkout does not
+update an installed application. Planned features are identified separately.
 
-The subsequent [source performance pass](docs/PERFORMANCE_PASS_2026-12-04.md)
-investigates the coding timeout and measures prompt reuse, durable saves and
-desktop/portal update overhead. It is separate from the installed 0.54.4 release.
-See [release status](docs/EXECUTION_STATUS.md) and
-[qualification and deployment](docs/qualification-0.54.4/DEPLOYMENT.md) and the
-[functionality and unfinished-work review](docs/FUNCTIONALITY_AUDIT.md).
+## Feature inventory
 
-**0.54.3** introduced [optional hands-free conversation](docs/HANDS_FREE_VOICE.md): speak, pause to send and hear replies without holding Talk. Headphones support spoken interruptions. Stop voice or Escape closes the microphone. Recorded-input tests passed with native speech services; physical acoustics remain a hardware acceptance check. See [installation and qualification](docs/qualification-0.54.3/DEPLOYMENT.md).
+### Environment discovery and inference-server connections
 
-**Installed 0.54.4:** [review reminders, scheduled read-only reports
-and existing project checks](docs/AUTOMATIONS.md), then read results in the shared
-desktop/browser inbox. Schedules require approval and preserve interrupted runs
-for review. This release also includes reviewed skills, queued input and selected-chat recall. [Release verification](docs/qualification-0.54.4/DEPLOYMENT.md).
+- Discover the local hardware/software environment, running inference servers,
+  available models and reported capabilities.
+- Inspect known, saved and operating-system-reported local listening ports.
+- Select a server executable and create a reviewed managed launch when no server
+  is running, including model-file selection for supported runners.
+- Connect to local loopback or explicit HTTPS endpoints with supported credentials.
+- Use native detection definitions for **llama.cpp, Strata, LM Studio, Ollama,
+  Halogen, vLLM, SGLang, TabbyAPI, KoboldCpp and TGI**.
+- Use explicitly declared launch adapters for **MLX-LM and LMDeploy**.
+- Attach through generic **OpenAI-compatible or Anthropic-compatible APIs**.
+- Fit an unknown server against stored capability definitions offline; optionally
+  use the primary local model and web research to propose a custom data adapter.
+  Proposals require testing and activation, rather than executing downloaded code.
+- Import upstream setting declarations with provenance, shared validation and
+  server-specific overrides.
+- Distinguish reported, unknown, stageable, controllable and verified features.
+  Connection support does not imply complete native control or deployment support.
 
-**Installed usability improvements:** [clearer interface labels and shared tooltips](docs/INTERFACE_HELP.md), with a saved **Tooltips: on/off** button. The desktop model picker preserves the current conversation and draft. These improvements are included in 0.54.4.
+[Discovery](docs/AUTOMATIC_SERVER_SETUP.md) ·
+[Adapter system](docs/RUNNER_ATTACHMENT_ADAPTERS.md) ·
+[Adaptive compatibility](docs/ADAPTIVE_INFERENCE_ADAPTERS.md) ·
+[Coverage](docs/INFERENCE_SERVER_COVERAGE.md)
 
-**0.54.2** adds [spoken-answer completeness checks and an in-chat voice picker](docs/CONVERSATIONAL_VOICE.md#spoken-answer-completeness), with saved model voices and stoppable samples. The exact packaged executable passed recorded-input voice chat with native CPU STT/TTS and a fixture chat model. See [installation and qualification](docs/qualification-0.54.2/DEPLOYMENT.md).
+### Model controls, context and measured optimization
 
-**0.54.1** repairs premature stream completion and adds [portable projects and
-avatars](docs/PORTABLE_PROJECTS_AND_AVATARS.md), including real uploaded sources,
-historical receipts and display settings. Imported work requires destination
-review. Complex commands support reviewed deadlines up to 30 minutes; existing
-approved limits are retained. See the [fix qualification](docs/qualification-0.54.1/REPORT.md).
+- Inspect CPU, RAM, available GPU evidence, model metadata and resource estimates.
+- Compare native model context limits with configured or extended context;
+  inspect output limits, thinking controls, sampling, KV settings and reported
+  MTP/speculative-decoding capabilities where the adapter exposes them.
+- Stage mapped request, startup, configuration and environment settings, including
+  validated nested settings and reviewed full launch-argument proposals.
+- Apply supported request presets, owned-server restarts and separate Ollama
+  model profiles through the appropriate control path.
+- Review concrete changes, retain a restoration baseline and verify supported
+  readback before accepting a change.
+- Measure time to first token, prefill, decode and resource use through logs,
+  diagnostics, calibration and admitted optimization trials.
+- Explore supported context sizing, KV precision, CPU/GPU placement, YaRN and
+  speculative methods within model/server-specific evidence and resource limits.
+- Retain known-good results and run optional recurring optimization reviews.
+- Manage conversation context with native or estimated token measurement,
+  bounded compression, archives and explicit context-full handling.
 
-The separate **0.51.0 alpha source** adds an isolated portable launcher, package
-verification and bounded onboarding/restart acceptance. It does not replace the
-installed 0.54.4 product. See [alpha preparation and remaining gates](docs/ALPHA_RELEASE.md)
-and the [alpha support matrix](docs/ALPHA_SUPPORT_MATRIX.md).
+Optimization coverage is narrower than attachment coverage. A declared flag is
+not proof that a server honors it, and no configuration is universally best.
+Management requires ownership and authorization; discovery alone grants neither.
 
-**Installed 0.54.4** includes [avatar controls](docs/AVATAR_GENERATION.md): three
-included fictional avatars, static reference pictures, validated PNG/JSON imports
-and optional local Klein generation on CPU or an available Vulkan GPU. Choose a
-frame beside the prompt, a separate resizable window with sharp/smooth upscaling,
-or a transparent conversation background. Every layout preserves proportions.
-Generation saves affected conversations, releases authorized models when needed,
-then verifies restoration; interrupted handoffs have a durable recovery action.
-The [published sheet format](docs/SPRITE_SHEET_FORMAT.md) lets people share avatars
-without downloading image models. Display is off by default and uses saved frames.
-The local launchers now select 0.54.4; the frozen alpha ZIP remains unchanged.
-The earlier [tiny ComfyUI workflow](docs/TINY_SPRITE_WORKFLOW.md) remains an advanced
-alternative; the built-in workflow generates the facial variants themselves.
+[Settings inventory](docs/MODEL_SETTINGS_DISCOVERY.md) ·
+[Native application](docs/NATIVE_SETTINGS_APPLY.md) ·
+[Resource assessment](docs/HARDWARE_OPTIMIZATION.md) ·
+[Context](docs/CONTEXT_MEMORY.md) · [YaRN](docs/YARN_COMPATIBILITY.md)
 
-Alpha preparation is proceeding one reviewed step at a time. The
-[0.54 source-freeze checkpoint](docs/qualification-0.54.0/SOURCE_FREEZE.md) records
-the candidate identity and the remaining packaging and acceptance gates. The
-[step 2 packaging review](docs/qualification-0.54.0/PACKAGING_REVIEW.md) records
-starter-resource integrity and the generated alpha build/profile identity.
+### Universal chat and files
 
-The alpha scope now also includes the [project coding workflow](docs/plans/2026-12-01-project-coding-workflow.md):
-specification and brainstorming before coding, resumable milestones, code mapping,
-project memory and requirement-linked verification. Its first milestone adds
-[project planning](docs/PROJECT_PLANNING.md): natural-language spec building,
-pasted/uploaded existing specs, versioned drafts and explicit acceptance.
-[M2 milestones](docs/PROJECT_MILESTONES.md) add reviewed task graphs, selected
-stopping boundaries and safe restart/resume through the existing coding runtime.
-[M3 project mapping](docs/PROJECT_CODE_MAP.md) adds a compact source guide,
-JS/TS and Python syntax analysis, current-source excerpts and edit-triggered
-related-location review. [M3 source acceptance](docs/qualification-0.54.0/PROJECT_CODE_M3.md)
-is recorded for review. [M4 project memory](docs/PROJECT_MEMORY.md) now reuses the
-local embedding engine with approved worktree scopes, a bounded incremental
-vector cache, fresh keyword fallback and source/decision/check provenance.
-[M5 checks and blockers](docs/PROJECT_CHECKS.md) add approved pre-edit baselines,
-requirement-linked focused/regression/workflow smoke evidence, currentness gates,
-visible manual exceptions and durable blocker answers. [M6 measured the coding
-workflow](docs/qualification-0.54.0/PROJECT_CODING_M6.md) with 20 tasks and two real
-model families, plus source/restart qualification. The first comparison found no
-solved-rate improvement and substantial overhead; coding quality remains experimental.
-See the [benchmark method](docs/PROJECT_CODING_BENCHMARK.md) and
-[M5 acceptance](docs/qualification-0.54.0/PROJECT_CHECKS_M5.md).
-The expanded source is now packaged and qualified for this local Windows update.
-A standalone alpha distribution and independent-PC acceptance remain pending.
+- Multiple conversations, streamed answers, cancellation, preserved drafts and
+  transcript export.
+- One composer with **Auto, Chat and Coding** workflow choices.
+- Supported text/code, PDF, Office, image and audio attachments, with attributed
+  extracted content and visible processing/coverage limits.
+- Large-PDF ingestion with a **2 GiB admission ceiling**, plus independent page,
+  text, time, memory and disk budgets. Admission does not mean every page fits
+  into model context or that every document of that size is qualified.
+- Office extraction without executing macros or promising exact page layout.
+- Route inputs to configured specialist services; the main chat model does not
+  need to implement every modality itself.
+- Show the latest 80 messages initially and load earlier history on demand,
+  retaining the complete saved conversation.
+- Save drafts and runtime conversation updates durably without rewriting the
+  entire profile for each such update.
+- Switch the primary model on desktop while preserving the thread, draft and
+  project links. Remote chat follows that selection.
+- Submit **Adjust this task** corrections at safe boundaries, or queue **Do this
+  next** follow-ups. Queued text survives interruptions and uncertain dispatch
+  requires review.
 
-The pre-M4 source increment adds [availability and remote chat](docs/AVAILABILITY_AND_REMOTE_CHAT.md):
-an early watchdog/sign-in setup offer, scheduled maintenance and safe repair,
-the existing improvement-review controls, and an optional password-protected
-Tailscale Funnel portal serving the same chat workspace and primary model.
-Remote devices need only a browser, URL and password. Files, speech, vision, web,
-co-work and approved coding reuse the existing services and controls. This is
-shared owner access, including desktop history, not per-person accounts. Existing
-text-only grants require a new password and local review to expand access.
-The Windows supervisor still starts after sign-in; it is not a pre-sign-in service.
+[Composer](docs/PROMPT_CODING_FLOW.md) ·
+[Model switching](docs/MODEL_SWITCHING.md) ·
+[Long chats and durable updates](docs/CHAT_PERFORMANCE_AND_REMOTE_ASSISTANCE.md) ·
+[Queued input](docs/WORKFLOWS_AND_RECALL.md)
 
-The **0.50.0 release** adds [automatic first-run server discovery and executable setup](docs/AUTOMATIC_SERVER_SETUP.md).
-It finds running servers on known, saved and OS-reported local listening ports.
-When no server is running, the first-run screen can select its executable and
-reuse the existing reviewed managed-launch flow, including a llama.cpp model picker.
-It retains the **0.49.0** shared [model limits and settings inventory](docs/MODEL_SETTINGS_DISCOVERY.md):
-MTP/speculation, native versus configured/extended context, output limits, thinking,
-sampling and other controls, with evidence and existing review/staging. Read-only
-discovery does not enable features or claim their effects are verified. It retains
-the **0.48.0** [three-stage server compatibility](docs/ADAPTIVE_INFERENCE_ADAPTERS.md):
-included native adapters first, offline fitting for unknown OpenAI/Anthropic APIs,
-then optional web/local-model proposals tested before activation. Saved data
-definitions route normal chat without installing executable adapter code. It retains
-the **0.47.0** expanded inference-server catalogs, nested validation,
-and reviewed full launch-array restarts for owned servers. It adds TabbyAPI,
-KoboldCpp and TGI detection, plus declared MLX-LM/LMDeploy launch adapters. The
-[16-family research and coverage report](docs/INFERENCE_SERVER_COVERAGE.md) explains
-native reload opportunities and controller limits. It retains
-[reviewed native-settings application](docs/NATIVE_SETTINGS_APPLY.md):
-request presets, managed startup/config/environment restarts, and separate Ollama
-model profiles. It preserves ownership, resource checks and explicit confirmation.
-It extends [upstream setting imports and shared inference
-adapter contracts](docs/ADAPTER_MAINTENANCE.md), reducing central server-specific
-dispatch while preserving native control and verification gates. Imported definitions
-record provenance without claiming verified effects. It retains the
-[editable master prompt](docs/MASTER_PROMPT.md)
-with version history and rollback. Active instructions travel in private GitHub
-setup snapshots; full offline deployment carries the history. Backend and actual
-source-app checks cover the editor, routing and restore flows using simulated
-inference/GitHub services. These features are included in the installed 0.50.0 update;
-the [deployment record](docs/qualification-0.50.0/DEPLOYMENT.md) states its acceptance scope.
-The [GitHub setup backup](docs/GITHUB_BACKUP.md) flow retains reviewed uploads,
-exact readback and restore, with model weights and personal data excluded.
+### Speech and conversational voice
 
-**Harness workflow source follow-up:** [queued corrections, safe skill import/build
-and selected-history recall](docs/WORKFLOWS_AND_RECALL.md) are available in source. Imports and AI
-workflow proposals stay inactive until reviewed; no downloaded skill scripts run.
-On-demand optional-tool discovery remains experimental and off by default.
-Installed production stays 0.54.3.
+- Configured/local speech-to-text and text-to-speech, editable dictation,
+  read-aloud and push-to-talk conversation.
+- Optional hands-free conversation: speak, pause to send, hear the answer and
+  automatically listen for the next turn.
+- Speaker mode pauses detection during replies; headphones mode supports spoken
+  interruptions. Stop voice or Escape closes the microphone.
+- In-chat voice selection, stoppable voice samples and saved reply-voice choices.
+- Bounded spoken-answer completeness repair for supported requested-code cases.
+- Speech source, device, voice, stop and unload controls with independent service
+  availability and resource handling.
 
-## Start reading here
+[Hands-free voice](docs/HANDS_FREE_VOICE.md) ·
+[Conversational voice](docs/CONVERSATIONAL_VOICE.md) ·
+[Speech services](docs/SPEECH_MODELS.md)
 
-| You want to… | Read |
-| --- | --- |
-| Use Inferint without reading code | [User guide](docs/USER_GUIDE.md) |
-| See what each feature supports and where its limits are | [Feature reference](docs/FEATURES.md) |
-| Recover a crash, arrange automatic restart, or launch a related server | [Recovery and startup](docs/RECOVERY_AND_STARTUP.md) |
-| Understand the code section by section | [Code walkthrough](docs/CODE_WALKTHROUGH.md) |
-| Build, test or extend the project | [Developer guide](docs/DEVELOPER_GUIDE.md) |
-| Read long chats or help blocked research from a phone (source follow-up) | [Chat history and remote assistance](docs/CHAT_PERFORMANCE_AND_REMOTE_ASSISTANCE.md) |
-| Find every component manual, plan and evidence report | [Documentation map](docs/DOCUMENTATION_MAP.md) |
+### Vision, co-work, camera and video
 
-## What you can do
+- Image preview, orientation/crop, OCR and descriptions through configured
+  resident/local/custom services.
+- Selected-window, camera and isolated co-browser observations with bounded
+  visual/page-structure evidence.
+- Proposed co-work actions with explicit review and scoped target controls.
+- Sampled local-video analysis, audio excerpts, segmented analysis and a retained
+  text timeline for longer media.
+- Short-clip CPU object/motion heuristics with visible estimation limits.
+- Visual context can accompany supported chat/voice workflows through existing
+  routing rather than requiring a second conversation.
 
-- **Connect and discover:** inspect a bounded local environment or explicitly add
-  a compatible HTTPS/loopback endpoint. Native adapters distinguish server/model
-  facts from unsupported or unknown capabilities.
-- **Use one conversation:** type, attach supported text/code/PDF/Office/image/audio
-  files, dictate, talk, read answers aloud, or select supported visual inputs.
-  Auto, Chat and Coding choose the execution workflow.
-- **Work with media:** reuse configured resident/local/custom speech and vision
-  services; inspect OCR, descriptions, selected windows/cameras and sampled video.
-- **Keep knowledge:** create Memory Spaces, import selected sources and use scoped
-  keyword or local semantic/hybrid retrieval with attributed evidence.
-- **Research the web:** use built-in research without a required paid search API
-  key; hand blocked pages to the user and continue through a scoped browser helper
-  or explicit manual share/resume.
-- **Run bounded coding tasks:** define acceptance criteria, approve a workspace
-  and fixed command recipes, review results and require verification evidence.
-- **Manage and optimize:** separately authorize owned runner controls, inspect
-  hardware/resource evidence, stage settings and run admitted measured trials.
-- **Recover clearly:** retain partial output, distinguish restored data from
-  rebuilt context, and reconcile uncertain tool effects before continuing.
-- **Stay available:** optionally use a model-free Windows user-session supervisor,
-  sign-in startup, bounded retries and a separately reviewed managed runner.
-- **Move a configured setup:** export supported local components/settings/assets
-  into a verified Windows deployment package with destination planning and rollback.
+Video is sampled, motion is estimated, and reviewed co-work is not unrestricted
+unattended control of the computer.
 
-These are scoped capabilities, not a promise that every model, server flag,
-website, document or hardware combination is fully supported.
-[Coverage details](docs/FEATURES.md) state the important differences.
+[Vision](docs/VISION_MODELS.md) · [Visual voice](docs/VISUAL_VOICE.md) ·
+[Co-work](docs/COWORK.md) · [Long video](docs/LONG_VIDEO.md) ·
+[Motion](docs/MOTION_VIDEO.md)
 
-## Use the existing installation
+### Web research and human assistance
 
-On the original development PC, **Start-Inferint.cmd** launches the qualified
-production build with its persistent data folder. **Start-Inferint-Source.ps1**
-is a separate development launcher. In a fresh GitHub checkout, packaged launchers
-will not work until their referenced release exists.
+- Built-in research without a required paid search API key or subscription.
+- Bounded page fetching/extraction, source attribution and coverage records.
+- Blocked-page handoff for the user to complete a login, challenge or required step.
+- Manual text sharing/resume and an optional paired helper that watches an
+  explicitly selected page and resumes the unchanged waiting task once ready.
+- Authenticated **Help from this device** in the browser portal to share readable
+  page text and continue the original research task.
+- Expiring, scoped helper grants; protected websites may still remain inaccessible.
+  The feature does not promise CAPTCHA bypass or permanently valid sessions.
 
-Start your model server, choose **Discover environment**, review the detected
-endpoint/model and confirm it. Then open **Prompt**. Use **Connections** for an
-explicit endpoint or authentication setup. Remote endpoints require HTTPS.
-Discovery is read-only; management needs additional permission.
+[Web research](docs/WEB_RESEARCH.md) ·
+[Remote assistance](docs/CHAT_PERFORMANCE_AND_REMOTE_ASSISTANCE.md)
 
-For automatic availability, open **Managed runners → Configure automatic
-startup**, or ask in Auto mode: **Set up Inferint as a service**. Review and confirm
-the form. It configures a current-user supervisor **after Windows sign-in**.
-It does not install a pre-sign-in system service. Closing a supervised window
-keeps the app available in the notification area; Pause/Resume and Quit are explicit.
+### Project planning, coding and verification
 
-## Develop from source
+- Build a specification through natural-language brainstorming, or submit an
+  existing pasted/uploaded specification.
+- Versioned requirements, explicit acceptance of what done means, constraints
+  and reviewed plans before execution.
+- Milestones and dependency-linked tasks with run-one, run-to and run-through
+  controls, chosen stopping points, pause and guarded restart/resume.
+- Compact project maps and guides, JS/TS and Python syntax analysis, current
+  source excerpts and edit-triggered related-location review.
+- Scoped file listing, reading, searching, writing and localized edits with
+  read revisions and pre-edit checkpoints.
+- Approved fixed command recipes, bounded execution, native process receipts,
+  output-loop checks and preserved interrupted work.
+- Git repository/worktree review, diffs, controlled acceptance and guarded undo
+  while protecting unrelated work and uncommitted changes.
+- Requirement-linked baseline, focused, regression and HTTP/workflow smoke checks.
+- Source/spec/configuration-linked evidence, stale-result detection, visible
+  manual acceptance/waivers and durable blocker questions and answers.
+- Host-managed completion gates: a model saying it is finished does not prove
+  the checks passed. Uncertain commands are reconciled before continuation.
+- A developer coding benchmark with retained successes, failures and limitations.
 
-Windows x64 is the currently qualified native development target. Use Node.js with
-built-in SQLite support, npm and the Windows .NET Framework C# compiler.
+Autonomous coding quality remains experimental and workload-dependent. Current
+source maps are syntax/reference tools, not a semantic language-server service.
+
+[Planning](docs/PROJECT_PLANNING.md) · [Milestones](docs/PROJECT_MILESTONES.md) ·
+[Project maps](docs/PROJECT_CODE_MAP.md) · [Checks](docs/PROJECT_CHECKS.md) ·
+[Coding](docs/AUTONOMOUS_CODING.md) ·
+[Benchmark](docs/PROJECT_CODING_BENCHMARK.md)
+
+### Memory, recall and standing instructions
+
+- Named Memory Spaces with notes and selected file/web-source imports.
+- Explicit conversation scopes, keyword search and optional local
+  embedding/hybrid retrieval with attributed references.
+- Resumable vector generations, incremental caches and resource-aware background
+  work; missing semantic resources remain visible rather than silently fabricated.
+- Project-scoped memory for source, decisions and check evidence, with freshness
+  checks, hashes and keyword fallback.
+- Opt-in recall from selected earlier conversations with exact message provenance.
+- An editable master prompt with version history, rollback and backup/deployment
+  portability.
+- Keep retrieved material separate from instructions and execution authority.
+
+[Memory Spaces](docs/TOPIC_MEMORY.md) ·
+[Semantic retrieval](docs/TOPIC_MEMORY_SEMANTIC.md) ·
+[Project memory](docs/PROJECT_MEMORY.md) ·
+[History recall](docs/WORKFLOWS_AND_RECALL.md) ·
+[Master prompt](docs/MASTER_PROMPT.md)
+
+### Skills, reusable guidance and tool discovery
+
+- Import supported instruction-only `SKILL.md` content from local folders,
+  pasted text or inspected public repositories, including bounded references.
+- Point the primary model at inspected repository/article evidence to draft a
+  new workflow with source references, prerequisites and limitations.
+- Scan imported sources and candidate instructions for recognized credential
+  material, risky commands and privilege-related patterns; quarantine high-risk
+  candidates. Scanning is heuristic, not a safety certificate.
+- Review inactive drafts before activation; pin selected versions/artifact hashes,
+  inspect history, roll back and disable workflows.
+- Opt in to reusable-workflow proposals from tasks with actual verification evidence.
+- Use approved declarative HTTP connectors and hosted MCP tool mappings through
+  the capability registry and existing authorization/recovery controls.
+- Optional on-demand tool search/schema discovery is experimental and off by default.
+- Imported skill scripts are not automatically executed or granted permissions.
+
+[Workflows and recall](docs/WORKFLOWS_AND_RECALL.md) ·
+[Capabilities](docs/FEATURES.md)
+
+### Scheduled work, maintenance and results
+
+- Review and approve reminders, scheduled read-only reports and approved project
+  checks, with explicit time zones and supported schedule controls.
+- Preview a schedule, run it now, pause, cancel or remove it.
+- Shared desktop/browser results inbox with durable run and delivery records.
+- Interactive chat has resource priority; interrupted or uncertain work stays
+  visible for review. Missed intervals coalesce into one catch-up run.
+- Optional scheduled maintenance, proof-based safe reply repair and optimization
+  reviews reuse their existing bounded workflows.
+
+Scheduled work requires Inferint and its services to be running. General
+executable pipelines and event-triggered workflows are planned separately.
+
+[Automations](docs/AUTOMATIONS.md) ·
+[Availability and maintenance](docs/AVAILABILITY_AND_REMOTE_CHAT.md)
+
+### Browser access from another computer or phone
+
+- Optional password-protected Tailscale Serve/Funnel access to the shared chat
+  workspace and primary model.
+- Remote access through a compatible browser, URL and password; no Inferint app
+  installation is required on the remote device.
+- Shared composer, file upload/download, speech, voice, vision, web assistance,
+  co-work and approved coding through the existing services and controls.
+- Responsive layouts, browser/session-bound approvals and explicit uncertain-action
+  review. Device functions depend on browser permissions and platform support.
+- Host administration and primary-model selection stay on desktop.
+
+This is shared owner access, including desktop history, not separate employee
+accounts. Mobile browser and live public-tunnel acceptance remain device-specific.
+
+[Remote workspace](docs/AVAILABILITY_AND_REMOTE_CHAT.md) ·
+[Interface help](docs/INTERFACE_HELP.md)
+
+### Optional avatars and sprite display
+
+- Three included fictional avatars, static reference images and validated PNG/JSON
+  sprite-sheet imports using the published manifest format.
+- Optional reference-driven local FLUX.2 Klein generation using the supported CPU
+  or Vulkan path. Generation is not required to use an avatar.
+- Resource checks, authorized model handoff, affected-conversation checkpoints,
+  restoration verification and recovery for interrupted generation.
+- Idle, talk, blink, working, success and warning/error state sequences played
+  from saved frames without generation cost during display.
+- A frame beside the prompt, a resizable separate window with sharp/smooth
+  enlargement, or a transparent chat background; proportional scaling preserves
+  the image. Visibility, size, position and opacity controls keep text readable.
+
+[Avatar controls](docs/AVATAR_GENERATION.md) ·
+[Published sheet format](docs/SPRITE_SHEET_FORMAT.md)
+
+### Recovery, startup, privacy and diagnostics
+
+- Durable conversations, drafts, attachments, task state, tool results and runtime
+  ownership/receipts.
+- Recovery reports distinguish restored data, rebuilt context and interrupted work.
+- Optional native KV snapshots only under the verified server/model conditions;
+  otherwise rebuild context from saved conversation data.
+- Reconcile uncertain external effects before continuing; restoring history does
+  not replay historical tools or undo external actions.
+- Optional model-free Windows watchdog, heartbeat/process checks, bounded restart,
+  sign-in startup and separately approved related inference-server launch.
+- Notification-area controls, Pause/Resume and explicit Quit for supervised operation.
+- OS-protected credentials, scoped execution policies and supported isolation options.
+- Component logs, activity/diagnostic records, timing/resource evidence and health views.
+- Plain interface labels and shared help across desktop views and the browser
+  workspace, with a saved **Tooltips: on/off** control.
+
+Windows supervision runs **after user sign-in**, not as a pre-sign-in system
+service. Generic mid-stream resume, portable KV across arbitrary backends and
+power-cut durability are not promised.
+
+[Recovery and startup](docs/RECOVERY_AND_STARTUP.md) ·
+[Session states](docs/SESSION_STATES.md) · [Security](docs/SECURITY.md) ·
+[Logging](docs/LOGGING.md) · [Observability](docs/OBSERVABILITY.md)
+
+### Backup and configured deployment
+
+- Portable conversation/session bundles and relocatable Windows releases.
+- Export a configured setup with supported local applications/backends, model
+  assets, settings, skills/workflows, standing instructions and selected knowledge.
+- Include project specifications, uploaded originals, historical check records,
+  avatars and display settings under the export's privacy choices.
+- Check component dependencies, disk admission and supported reproduction providers;
+  plan destination paths, hardware, ports and account-specific setup.
+- Destination review, fresh identities where required, retained historical evidence
+  and installation/data rollback rather than automatic execution of imported work.
+- Optional **private GitHub setup snapshots** with reviewed upload/restore previews,
+  exact remote readback and interrupted-upload verification. This is a separate
+  backup destination, not this public application-source repository.
+
+Deployment reproduction is provider-specific; attaching to a server does not
+prove that its complete installation can be reproduced. Credentials, process
+ownership and execution/startup grants are not blindly copied to another PC.
+
+[Configured deployment](docs/CONFIGURED_DEPLOYMENT.md) ·
+[Portable projects and avatars](docs/PORTABLE_PROJECTS_AND_AVATARS.md) ·
+[Session bundles](docs/SESSION_BUNDLES.md) ·
+[Private setup backups](docs/GITHUB_BACKUP.md)
+
+## Recent improvements
+
+The current source includes these qualified improvements:
+
+- **Faster coding requests:** changing project observations follow history while
+  trusted scope/tool rules stay in a stable prefix, allowing supported runners
+  to reuse context rather than repeatedly processing the whole prompt.
+- **Measured Qwen4 coding completion:** the real Qwen4-35B-A3B 32K-context fixture
+  completed in **5 minutes 1 second**. With the same tuned CUDA server settings,
+  the system-message layout took **9 minutes 17 seconds**: a **46% reduction** in
+  that replay. Different model decisions also contributed; this is not a universal
+  coding-speed or quality guarantee.
+- **Measured inference tuning:** sequential CUDA/Vulkan, checkpoint and expert-layer
+  placement probes established a working candidate on the test hardware. Coding
+  decode was approximately **35 tokens/second** against approximately **22** in
+  the untuned functional run. No resource guard stopped the tests.
+- **Faster durable saves:** reuse the already size-checked serialized checkpoint
+  without removing checksums, fsync or atomic replacement. Interleaved warm tests
+  on a 10,000-message conversation measured **22–29% lower save time**.
+- **Less display/portal overhead:** batch repeated display snapshots, share redacted
+  metadata/hashing across authorized browser streams, and flush state before
+  ordered events and action acknowledgements.
+- **Correct portal ordering:** delayed state patches cannot overwrite a newer
+  bootstrap at the same sequence.
+- **Accurate interruption diagnostics:** runtime deadlines remain timeouts rather
+  than being mislabeled as user cancellation; output-loop aborts retain their cause.
+- **Complete answers and clearer operation:** interrupted model streams remain
+  interrupted, supported slow operations retain their reviewed budgets, spoken
+  answers have completeness checks, and voice samples/model switching preserve drafts.
+- **Qualified recovery and assistance:** paged long chats, separate durable draft/
+  conversation updates, remote blocked-page sharing, reviewed workflow import,
+  selected-history recall, queued steering and the shared automation inbox.
+
+Latest source qualification: **1,505 tests passed**, with zero failures or skipped
+checks, plus actual desktop/portal/restart and native CPU STT/TTS hands-free checks
+using recorded microphone input. The real coding replay passed verification and
+restart/resume with no unrelated edits, tool errors or unconfirmed process exits.
+Physical audio devices, all mobile browsers, independent PCs and every server/model
+combination are not covered by those results.
+
+The performance source follow-up has **not been promoted into a new installed
+package**. See [measurements, method and qualification](docs/PERFORMANCE_PASS_2026-12-04.md)
+and its [machine-readable summary](docs/PERFORMANCE_PASS_2026-12-04.results.json).
+
+## Selected next work — not implemented
+
+1. Semantic coding diagnostics for newly introduced type/name/import errors.
+2. Personal preference/correction memory with review, edit and forget controls.
+3. Reviewed executable workflows with durable steps and approval/resume gates.
+4. Event triggers that launch those approved workflows through existing controls.
+
+These targets reinforce the current coding, memory and automation systems.
+[Scope, architecture and completion criteria](docs/plans/2026-12-04-existing-feature-reinforcement.md).
+Messaging integrations, delegated agents, editor integration and additional native
+platform qualification are not claimed as shipped features.
+
+## Run from source
+
+The qualified native development target is **Windows x64**. Use Node.js 24 with
+built-in SQLite, npm, Git and the Windows .NET Framework C# compiler. Some coding
+benchmark/workflow checks also need Python 3.
 
 ```powershell
+git clone https://github.com/metagameznb-stack/inferint.git
+cd inferint
 npm ci
 npm run build:native
 $env:INFERINT_DATA_DIR = Join-Path (Get-Location) '.cache/my-development-profile'
 npm start
 ```
 
-Use a separate development profile. Optional speech, vision, desktop-observation
-and embedding features need their documented native builds and pinned resources.
-They are not downloaded or installed merely by cloning this repository.
-See [the complete development instructions](docs/DEVELOPER_GUIDE.md).
+Start an inference server, choose **Discover environment**, review its model and
+connection, then open the prompt workspace. A managed server launch is a separate
+reviewed action. Use a dedicated development profile.
+
+A fresh checkout contains source, not model weights, native binaries, installers
+or a configured user deployment. Optional speech, vision, embeddings and avatar
+models have separate preparation/build requirements. Some packaging paths and
+qualification fixtures are specific to the development machine; follow the
+[developer guide](docs/DEVELOPER_GUIDE.md) before building elsewhere. Packaged
+launchers require their referenced release directory to exist.
 
 ```powershell
 npm test
 ```
 
-The complete suite includes native process/permission checks. Application and
-native supervisor qualification also have explicit fixture entry points; see
-[the qualification report](docs/qualification-0.40.0/REPORT.md). A passing fixture
-does not qualify every third-party model or replace physical-machine/reboot tests.
+The suite includes native process, permission and worktree tests. Actual app,
+media and real-model qualification are separate from ordinary unit tests.
 
-## Important distinctions
+## Documentation
 
-**A connection is not ownership.** Inferint does not stop, restart or adopt a
-foreign server merely because its endpoint responds.
+| Purpose | Guide |
+| --- | --- |
+| Everyday operation | [User guide](docs/USER_GUIDE.md) |
+| Detailed feature coverage and limitations | [Feature reference](docs/FEATURES.md) |
+| Installation availability and interrupted work | [Recovery and startup](docs/RECOVERY_AND_STARTUP.md) |
+| Source architecture and annotated reading paths | [Code walkthrough](docs/CODE_WALKTHROUGH.md) |
+| Building, testing and extension | [Developer guide](docs/DEVELOPER_GUIDE.md) |
+| All manuals, plans and qualification reports | [Documentation map](docs/DOCUMENTATION_MAP.md) |
 
-**Staging is not applying.** Definitions and proposed values do not prove a server
-honors them. Applying requires the mapped control path, authority and checks.
+## Data and licensing
 
-**Restoring data is not replaying actions.** Saved conversation/tool results are
-retained. Unknown external effects remain paused for review. A restored KV file is
-not proof of actual cache reuse.
+Keep personal deployments separate from this source repository. Version control
+excludes runtime profiles, conversations, credentials, caches, downloaded models,
+generated executables and release directories. Source documentation and bounded
+content-free qualification summaries are included. Exported setup/session packages
+may contain selected private sources and should be handled as private data.
 
-**A size limit is not a resource guarantee.** PDFs have a 2 GiB admission ceiling,
-plus independent page/text/time/disk/memory budgets. Files are not all sent whole
-to the model. Coverage must be checked.
-
-**A desktop supervisor is not a pre-sign-in service.** The current Windows
-mechanism starts in the signed-in user's session. Native Linux service/media/
-deployment acceptance and a separate headless pre-sign-in architecture remain open.
-
-**Optimization is measured and bounded.** Current empirical coverage is narrower
-than server attachment support; dense/MoE and speculative methods cannot be assumed
-equivalent. Logs suggest candidates but do not establish universal best settings.
-
-## Data, privacy and portability
-
-Runtime data includes private transcripts, attachments, knowledge, logs and
-protected keys. Source control excludes local profiles, caches, backups, downloaded
-models, generated binaries and release directories. Qualification Markdown reports
-are retained; raw databases, screenshots and local receipts are not uploaded.
-
-Back up the complete data folder while the app is closed. Use **Export setup…**
-for moving a configured deployment and portable session bundles for supported
-conversation transfers. Keys, process ownership, execution approval and startup
-grants are account/machine-specific; they are not blindly reproduced on another PC.
-
-Selected export assets and knowledge can be plaintext package content. Protect
-packages as you would the source data. Remote model providers, websites and
-connectors have their own data handling and account requirements.
-Read [security](docs/SECURITY.md), [logging](docs/LOGGING.md) and
-[deployment](docs/CONFIGURED_DEPLOYMENT.md).
-
-## Project status and license
-
-This remains an unsigned desktop preview with explicitly bounded qualification.
-The versioned [execution status](docs/EXECUTION_STATUS.md),
-[development plan](docs/DEVELOPMENT_PLAN.md) and
-[milestones](docs/milestones.json) distinguish implemented work from remaining
-acceptance. Historical feature delivery documents are indexed in the
-[documentation map](docs/DOCUMENTATION_MAP.md).
-
-The project package is **UNLICENSED**. This private source snapshot grants no
-public redistribution license. Third-party dependencies and model assets retain
-their respective licenses and notices.
+The package is **UNLICENSED**; publishing the source does not change that license
+status. Bundled original starter-avatar assets have their own stated terms, and
+third-party software/model assets retain their respective licenses and notices.

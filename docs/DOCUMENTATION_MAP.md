@@ -56,6 +56,10 @@ Source follow-up: [coding diagnosis, measured tuning and harness performance pas
 
 ## Comparative research and proposed work
 
+Current selected targets: [coding diagnostics, personal memory, executable
+workflows and event-triggered automation](plans/2026-12-04-existing-feature-reinforcement.md).
+This is the next implementation plan; multi-agent work is deferred.
+
 [Hermes, OpenClaw, NemoClaw and Pi comparison](research/2026-12-03-harness-comparison.md)
 records upstream sources, source snapshots and actual Inferint gaps. The
 [proposed harness expansion](plans/2026-12-03-harness-capability-expansion.md)

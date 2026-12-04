@@ -5,6 +5,12 @@ H5–H10 remain proposals. No production update or general coding-quality claim.
 Baseline: Inferint `1570f74`. See the
 [comparison and primary sources](../research/2026-12-03-harness-comparison.md).
 
+Owner priority update, 2026-12-04: the next targets are coding diagnostics,
+personal memory, executable workflows and event triggers. See the
+[selected scope and staged acceptance plan](2026-12-04-existing-feature-reinforcement.md).
+Multi-agent work is deferred; the historical H5–H10 sequence below is not the
+current next-work order.
+
 ## First-tranche implementation
 
 H0–H3 now use explicit action inventories, sealed runtime inputs, the existing

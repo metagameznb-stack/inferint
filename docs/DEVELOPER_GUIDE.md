@@ -9,7 +9,7 @@ Framework C# compiler. Electron and JavaScript dependencies are pinned in
 download access and the dependencies named by the corresponding scripts.
 The M6 benchmark reference/workflow tests also require a local Python 3 executable.
 
-The source repository is private and `UNLICENSED`. It does not contain model
+The source repository contains the application and is `UNLICENSED`. It does not contain model
 weights, generated native executables, node_modules, local profiles or releases.
 Third-party assets have their own licenses. Do not add downloaded binaries or
 private runtime data merely to make a checkout look complete.
