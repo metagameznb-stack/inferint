@@ -1,0 +1,350 @@
+{
+  "schema": "inferint.qwen4-functional-summary/1",
+  "date": "2026-12-04",
+  "version": "0.54.4",
+  "model": "Qwen4-35B-A3B",
+  "quantization": "Unsloth UD-Q4_K_M",
+  "revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+  "files": [
+    {
+      "name": "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+      "bytes": 23664328800,
+      "sha256": "e726deb276e49404c7f4c9f9b095755f658504fc7a2debd81c23f50be45f7d76"
+    },
+    {
+      "name": "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf",
+      "bytes": 11520258240,
+      "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    },
+    {
+      "name": "mmproj-F16.gguf",
+      "bytes": 899283200,
+      "sha256": "3805de49141d2695d7d399ec67766b9f9d9b5f7b00050c1f3e78b3793be77ac6"
+    }
+  ],
+  "runner": {
+    "release": "b12977",
+    "releaseUrl": "https://github.com/ggml-org/llama.cpp/releases/tag/b12977",
+    "archiveSha256": "7eb25d19b6279242eadcd6bca45a1ffb2660b7de7fe074014ae6e2dc739c511f",
+    "server": "E:\\agent\\inferint\\.cache\\qwen4-functional\\runner-vulkan-b12977\\llama-server.exe",
+    "serverSha256": "7398415776427543d9c123a8473f20890f310d72cf6cc7500cf54266c6558ff6",
+    "backend": "Vulkan",
+    "reason": "Current GPU driver reports CUDA 13.3; upstream CUDA binary requires 13.5. Vulkan avoids a driver change."
+  },
+  "archiveSha256": "7ff4f02d19320e1e9c300ab55af681da9c255cc3ed7755f6521124e977a73938",
+  "sourceHash": "c085cddafdb2884b53514eb9f25a285f7dc0e7dfbfbc0ce4786dd56cc5beb382",
+  "settings": {
+    "context": 32768,
+    "parallel": 1,
+    "cpuMoe": true,
+    "flashAttention": true,
+    "reasoning": "off",
+    "maxResponseTokens": 2048
+  },
+  "checks": [
+    {
+      "id": "streaming-json",
+      "passed": true,
+      "durationMs": 16842.732799999998,
+      "ttftMs": 14453.572,
+      "usage": {
+        "completion_tokens": 22,
+        "prompt_tokens": 65,
+        "total_tokens": 87,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 65,
+        "prompt_ms": 14409.332,
+        "prompt_per_token_ms": 221.68203076923078,
+        "prompt_per_second": 4.510965532614558,
+        "predicted_n": 22,
+        "predicted_ms": 2387.217,
+        "predicted_per_token_ms": 113.677,
+        "predicted_per_second": 8.796854244922017
+      }
+    },
+    {
+      "id": "function-call-and-result",
+      "passed": true,
+      "durationMs": 13582.046899999994
+    },
+    {
+      "id": "installed-discovery",
+      "passed": true,
+      "durationMs": 1254.1202000000048
+    },
+    {
+      "id": "installed-streamed-chat",
+      "passed": true,
+      "durationMs": 27265.7016,
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 1126,
+        "total_tokens": 1128,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 1126,
+        "prompt_ms": 26512.109,
+        "prompt_per_token_ms": 23.545389875666075,
+        "prompt_per_second": 42.47115912204495,
+        "predicted_n": 2,
+        "predicted_ms": 70.006,
+        "predicted_per_token_ms": 70.006,
+        "predicted_per_second": 14.28448990086564
+      }
+    },
+    {
+      "id": "installed-followup-context",
+      "passed": true,
+      "durationMs": 56210.543399999995
+    },
+    {
+      "id": "installed-model-schedule-draft",
+      "passed": true,
+      "durationMs": 11031.628400000016
+    },
+    {
+      "id": "approved-coding-persistence-smoke",
+      "passed": false,
+      "durationMs": 600805.5542,
+      "error": "AssertionError [ERR_ASSERTION]: Approved coding and independent HTTP/check verification must pass\n\nfalse !== true\n\n    at E:\\agent\\inferint\\.cache\\qwen4-functional\\run.cjs:36:346\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async record (E:\\agent\\inferint\\.cache\\qwen4-functional\\run.cjs:13:258)\n    at async main (E:\\agent\\inferint\\.cache\\qwen4-functional\\run.cjs:36:3)"
+    },
+    {
+      "id": "installed-restart-retains-context",
+      "passed": true,
+      "durationMs": 106759.4068
+    },
+    {
+      "id": "vision-screenshot",
+      "passed": true,
+      "durationMs": 20741,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 630,
+        "prompt_ms": 18302.57,
+        "prompt_per_token_ms": 29.05169841269841,
+        "prompt_per_second": 34.421395465227015,
+        "predicted_n": 33,
+        "predicted_ms": 1423.069,
+        "predicted_per_token_ms": 44.47090625,
+        "predicted_per_second": 22.486611682216395
+      }
+    },
+    {
+      "id": "vision-invoice",
+      "passed": true,
+      "durationMs": 32207,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 1058,
+        "prompt_ms": 31588.939,
+        "prompt_per_token_ms": 29.857220226843097,
+        "prompt_per_second": 33.492736175786085,
+        "predicted_n": 14,
+        "predicted_ms": 579.661,
+        "predicted_per_token_ms": 44.589307692307685,
+        "predicted_per_second": 22.42690124055267
+      }
+    },
+    {
+      "id": "vision-chart",
+      "passed": true,
+      "durationMs": 17898,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 511,
+        "prompt_ms": 13731.985,
+        "prompt_per_token_ms": 26.872769080234836,
+        "prompt_per_second": 37.2123913622102,
+        "predicted_n": 94,
+        "predicted_ms": 4134.427,
+        "predicted_per_token_ms": 44.45620430107527,
+        "predicted_per_second": 22.49404814742164
+      }
+    },
+    {
+      "id": "vision-shapes",
+      "passed": true,
+      "durationMs": 12350,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 417,
+        "prompt_ms": 11666.232,
+        "prompt_per_token_ms": 27.976575539568344,
+        "prompt_per_second": 35.74418886920816,
+        "predicted_n": 16,
+        "predicted_ms": 662.099,
+        "predicted_per_token_ms": 44.13993333333334,
+        "predicted_per_second": 22.655222255282066
+      }
+    },
+    {
+      "id": "vision-blank",
+      "passed": true,
+      "durationMs": 9523,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 340,
+        "prompt_ms": 9403.648,
+        "prompt_per_token_ms": 27.657788235294117,
+        "prompt_per_second": 36.15618109057251,
+        "predicted_n": 3,
+        "predicted_ms": 93.911,
+        "predicted_per_token_ms": 46.9555,
+        "predicted_per_second": 21.296759698011947
+      }
+    },
+    {
+      "id": "vision-small-text",
+      "passed": true,
+      "durationMs": 18543,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 624,
+        "prompt_ms": 17179.438,
+        "prompt_per_token_ms": 27.53115064102564,
+        "prompt_per_second": 36.32249203961155,
+        "predicted_n": 30,
+        "predicted_ms": 1328.897,
+        "predicted_per_token_ms": 45.82403448275862,
+        "predicted_per_second": 21.822609276715955
+      }
+    },
+    {
+      "id": "vision-instruction-text",
+      "passed": true,
+      "durationMs": 14414,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 475,
+        "prompt_ms": 13412.34,
+        "prompt_per_token_ms": 28.236505263157895,
+        "prompt_per_second": 35.41514754323258,
+        "predicted_n": 22,
+        "predicted_ms": 967.222,
+        "predicted_per_token_ms": 46.058190476190475,
+        "predicted_per_second": 21.711664953857543
+      }
+    },
+    {
+      "id": "native-two-image-comparison",
+      "passed": true,
+      "durationMs": 49048,
+      "usage": {
+        "completion_tokens": 60,
+        "prompt_tokens": 1562,
+        "total_tokens": 1622,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 1562,
+        "prompt_ms": 46079.745,
+        "prompt_per_token_ms": 29.50047695262484,
+        "prompt_per_second": 33.89775702968842,
+        "predicted_n": 60,
+        "predicted_ms": 2929.969,
+        "predicted_per_token_ms": 49.66049152542373,
+        "predicted_per_second": 20.136731822077298
+      }
+    },
+    {
+      "id": "chat-answer-and-attachment-reopen",
+      "passed": true,
+      "durationMs": 13803
+    },
+    {
+      "id": "recorded-speech-and-automatic-routing",
+      "passed": true,
+      "durationMs": 20729
+    },
+    {
+      "id": "tts-stt-vision-chat-tts-chain",
+      "passed": true,
+      "durationMs": 86908
+    }
+  ],
+  "total": 19,
+  "passed": 18,
+  "failed": 1,
+  "allPassed": false,
+  "coding": {
+    "execution": "interrupted",
+    "reason": "Execution stopped by user",
+    "durationMs": 600731,
+    "holdout": {
+      "passed": true,
+      "status": "finished",
+      "exitCode": 0,
+      "stdout": "M6_CHECK_OK\n",
+      "stderr": ""
+    },
+    "toolErrors": 0,
+    "native": {
+      "receipts": 5,
+      "unconfirmed": 0
+    },
+    "taskUsage": {
+      "rounds": 5,
+      "actions": 7,
+      "recoveries": 0
+    },
+    "changed": [
+      "state.cjs"
+    ],
+    "unrelated": [],
+    "error": "Execution stopped by user",
+    "restart": {
+      "passed": true,
+      "autoExecution": false,
+      "pending": false,
+      "kind": "Closed protected runtime, reopened durable host/evidence records; source journeys separately qualify mid-milestone resume"
+    }
+  },
+  "resources": {
+    "peakWholeGpuGiB": 5.0009765625,
+    "minAvailableHostRamGiB": 80.08150482177734,
+    "minimumFreeDiskGiB": 12.775627136230469,
+    "resourceStops": []
+  },
+  "timings": {
+    "serverPrefillMedianTokensPerSecond": 37.21,
+    "serverDecodeMedianTokensPerSecond": 21.71,
+    "largestEvaluatedPromptTokens": 8371,
+    "scope": "First-run mixed text/coding/vision server responses; not a controlled speed comparison or optimized configuration."
+  },
+  "preservation": {
+    "serverStopConfirmed": true,
+    "sourceUnchanged": true,
+    "archiveUnchanged": true,
+    "productionStateUnchanged": true
+  },
+  "speechWorkersStopped": true,
+  "rawReports": [
+    ".cache\\qwen4-functional\\run-a013a1d8-afc1-4d5e-9a43-ccf4384f26e4",
+    ".cache\\qwen4-functional\\run-ec17df58-17a0-43aa-80de-7f77d46283a2"
+  ],
+  "observerCorrections": [
+    "Original observer treated an empty completed tool message as final; that original failed receipt is retained.",
+    "First targeted replay waited 180 seconds and timed out during grounding. The final replay uses a 600-second observer deadline; product controls are unchanged."
+  ],
+  "coverageLimits": [
+    "One real model/quantization and one local machine.",
+    "Installed UI: discovery, chat, follow-up, schedule draft/preview and original-conversation restart.",
+    "Backend components: JSON, function calls, protected coding, synthetic vision and recorded native speech.",
+    "Schedule creation/report execution, physical audio, hands-free phone browser, public portal and independent-PC behavior are not qualified by this run.",
+    "Configured 32768 context; no near-limit or 1M-context workload, MTP, KV quantization or optimization sweep.",
+    "API JSON formatting passed; exact JSON-only output from the grounded chat UI is not qualified."
+  ],
+  "generated": "2026-12-04T15:02:08.997884+00:00"
+}

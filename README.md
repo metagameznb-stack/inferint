@@ -9,6 +9,12 @@ and recover work.
 repository contains source, tests and documentation. It does not include model
 weights, generated executables, installers, credentials or private conversations.
 Committing source does not update an existing installation.
+
+**Qwen4 functional test:** installed 0.54.4 passed **18/19** bounded checks with
+real Qwen4-35B-A3B at 32K context, including chat, tools, restart and vision/speech.
+The coding implementation passed independent assertions; its full workflow hit
+the ten-minute test budget. This is not a clean workflow qualification or a new
+production model selection. [Results and limits](docs/qualification-qwen4-35b-2026-12-04/REPORT.md).
 See [release status](docs/EXECUTION_STATUS.md) and
 [qualification and deployment](docs/qualification-0.54.4/DEPLOYMENT.md) and the
 [functionality and unfinished-work review](docs/FUNCTIONALITY_AUDIT.md).
