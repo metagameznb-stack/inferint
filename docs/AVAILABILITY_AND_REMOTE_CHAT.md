@@ -116,6 +116,8 @@ Inferint, chat is unavailable even if the Funnel address still exists.
 Open the URL, sign in, and use the same Prompt view as the desktop. The portal
 uses the **primary model**, not a separately selected remote chat model. Select
 that model on the desktop; connected model changes propagate to the browser.
+The [desktop switching follow-up](MODEL_SWITCHING.md) preserves the current
+thread and keeps portal selection read-only, including its RPC permissions.
 Speech, embeddings and local vision retain their existing specialized model
 routes. Availability still depends on installed services, capability grants,
 hardware and the selected model; remote access does not create missing services.

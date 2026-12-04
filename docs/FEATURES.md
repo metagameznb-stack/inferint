@@ -14,6 +14,11 @@ includes uploaded originals and historical evidence, fresh IDs, safe conflicts,
 disk admission and destination review. Owner-reviewed command deadlines can be
 extended up to 30 minutes. [Verification](qualification-0.54.1/REPORT.md).
 
+**Desktop model-selection source follow-up:** [switch models in the current
+thread](MODEL_SWITCHING.md), preserving draft, messages and project links. Voice
+pauses and native context routing is rebuilt. The portal follows the desktop
+and cannot initiate a swap. This source change is not yet in installed 0.54.3.
+
 ## 1. What support labels mean
 
 **Installed 0.54.1, availability/remote increment:** [Availability and remote chat](AVAILABILITY_AND_REMOTE_CHAT.md)

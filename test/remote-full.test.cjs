@@ -524,3 +524,5 @@ test("authenticated event stream preserves speech audio and camera frame request
   assert.equal(frame.status, 200);
   assert.equal(frame.value.called, "cowork-camera-frame");
 });
+
+test('model switching remains desktop-only even for a full authenticated portal',async t=>{const f=await fixture(t);await f.login();assert.equal(Catalog.permits('primary-select'),false);const before=Primary.current(f.store);const response=await f.rpc('primary-select',{connectionId:f.id,model:'secondary'});assert.equal(response.status,400);assert.deepEqual(Primary.current(f.store),before);});

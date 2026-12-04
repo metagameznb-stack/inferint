@@ -141,7 +141,23 @@ async function run({
     assert.equal(content, "FILE_FROM_REMOTE_CHAT");
     result.realBrowserDownload = true;
     result.nativeChatFileTool = true;
-    await call("primary-select", { connectionId, model: "portal-secondary" });
+    // Model choice belongs to the desktop; the portal follows it read-only.
+    assert.equal(await web('document.getElementById("model").disabled'),true);
+    assert.equal(await web('document.getElementById("connection").disabled'),true);
+    const denied = await api('primary-select',{connectionId,model:'portal-secondary'}).then(()=>false,()=>true);
+    assert.equal(denied,true);
+    const desktop = source => win.webContents.executeJavaScript(source,true);
+    await desktop('activateSession('+JSON.stringify({chatId})+')');
+    await wait(() => desktop('!document.getElementById("model").disabled'), 'desktop model picker ready');
+    const beforeSwap = store.state.chats.find(c => c.id === chatId).messages.length;
+    await desktop('document.getElementById("input").value="Unsent model-switch draft";document.getElementById("input").dispatchEvent(new Event("input",{bubbles:true}));document.getElementById("model").value="portal-secondary";document.getElementById("model").dispatchEvent(new Event("change",{bubbles:true}))');
+    await wait(() => store.state.chats.find(c => c.id === chatId).model === 'portal-secondary', 'desktop same-thread model switch');
+    assert.equal(await desktop('window.InferintSpeechChat()'),chatId);
+    assert.equal(await desktop('document.getElementById("input").value'),'Unsent model-switch draft');
+    assert.equal(store.state.chats.find(c => c.id === chatId).messages.length,beforeSwap);
+    result.desktopSameThreadModelSwitch = true;
+    result.desktopModelSwitchDraftPreserved = true;
+    result.remoteModelSwitchDenied = true;
     await wait(
       () => web('document.getElementById("model").value==="portal-secondary"'),
       "primary model selection propagated",

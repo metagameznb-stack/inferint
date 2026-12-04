@@ -4,6 +4,7 @@ const $=id=>document.getElementById(id),api=window.inferint;
 function renderRecovery(){const report=state.recoveryReports?.[chatId];window.InferintRecovery?.render($('conversation-recovery'),{report,chatId,call:action,refresh:async()=>{state=await action('bootstrap');render();},openCapabilities:()=>setView('extensions')});if(report&&!report.canContinue){$('send').disabled=true;$('compose-hint').textContent='Review recovery before continuing this conversation';}}
 
 window.InferintSpeechChat=()=>chatId;
+let modelSwitching=false;
 let lastSpeechIdentity='';
 let lastVisionIdentity='';
 let state={connections:[],chats:[],profiles:[],extensions:{},logs:[]},view='chat',chatId=null,connectionId=null,working=false;
@@ -26,7 +27,7 @@ function setView(name){view=name;window.InferintConversationVoice?.selection({vi
 
 for(const button of document.querySelectorAll('nav button'))button.onclick=()=>setView(button.dataset.view);
 
-function renderSelectors(){const c=connection();if(c)connectionId=c.id;$('connection').replaceChildren(...availableConnections().map(c=>{const n=el('option',null,c.kind+' · '+new URL(c.base).host);n.value=c.id;return n;}));if(c)$('connection').value=c.id;const previous=api.remote?state.primarySelection?.model:chat()?.model||$('model').value;$('model').replaceChildren(...(c?.models||[]).map(m=>{const n=el('option',null,m.id);n.value=m.id;return n;}));if(c?.models?.some(m=>m.id===previous))$('model').value=previous;$('connection').disabled=!!api.remote;$('model').disabled=!!api.remote;$('context-label').textContent=c?.context?Math.round(c.context/1024)+'K context':'Context not reported';$('server-count').textContent=availableConnections().length;renderEnvironmentStatus();$('send').disabled=!c||working||(!state.advancedMode&&state.environment?.connectionState!=='connected');}
+function renderSelectors(){const c=connection();if(c)connectionId=c.id;$('connection').replaceChildren(...availableConnections().map(c=>{const n=el('option',null,c.kind+' · '+new URL(c.base).host);n.value=c.id;return n;}));if(c)$('connection').value=c.id;const previous=api.remote?state.primarySelection?.model:chat()?.model||$('model').value;$('model').replaceChildren(...(c?.models||[]).map(m=>{const n=el('option',null,m.id);n.value=m.id;return n;}));if(c?.models?.some(m=>m.id===previous))$('model').value=previous;$('connection').disabled=!!api.remote||modelSwitching||working;$('model').disabled=!!api.remote||modelSwitching||working;$('context-label').textContent=c?.context?Math.round(c.context/1024)+'K context':'Context not reported';$('server-count').textContent=availableConnections().length;renderEnvironmentStatus();$('send').disabled=!c||working||modelSwitching||(!state.advancedMode&&state.environment?.connectionState!=='connected');}
 
 function renderTaskAttention(){if(window.InferintWeb)InferintWeb.attention($('web-chat-status'),{jobs:state.capabilityRuntime?.web?.jobs||[],chatId,open:()=>setView('web')});const panel=$('task-attention');panel.replaceChildren();const items=state.taskAttention||[],remote=(state.capabilities||[]).filter(c=>c.pendingCall?.status==='needs_review');const capabilityAttention=[...(state.capabilityRuntime?.attention||[]),...(state.capabilityRuntime?.queues?.attention||[]).map(item=>({...item,reason:'Saved reply delivery needs review; no automatic resend.'}))];const ownership=(state.executionOwnership||[]).filter(item=>!item.running);panel.hidden=!items.length&&!remote.length&&!capabilityAttention.length&&!ownership.length;for(const item of ownership){const row=el('div','task-attention-item');row.append(el('strong',null,'Runtime checkpoint needs review'),el('p',null,item.reason||'Execution ownership could not be handed back safely. Recover the checkpoint before continuing.'));const button=el('button',null,'Review runtime checkpoint');button.onclick=async()=>{try{await action('execution-recover',{chatId:item.chatId});state=await action('bootstrap');render();}catch(e){notice(e.message);}};row.append(button);panel.append(row);}for(const item of capabilityAttention){const row=el('div','task-attention-item');row.append(el('strong',null,'Capability needs review: '+item.feature),el('p',null,item.state+' · '+item.reason));const button=el('button',null,'Review capability operation');button.onclick=()=>setView('extensions');row.append(button);panel.append(row);}for(const item of remote){const row=el('div','task-attention-item');row.append(el('strong',null,'Remote MCP outcome needs review: '+item.name),el('p',null,'Inspect remote state and reconcile the call in Capabilities before retrying.'));const button=el('button',null,'Review remote MCP call');button.onclick=()=>setView('extensions');row.append(button);panel.append(row);}if(items.length&&state.notificationStatus?.available===false&&state.notificationStatus.reason)panel.append(el('p',null,'Desktop alerts unavailable: '+state.notificationStatus.reason+'. Your task stays listed here.'));for(const item of items){const row=el('div','task-attention-item');row.append(el('strong',null,'Needs your input: '+item.objective),el('p',null,item.question||item.reason));const button=el('button',null,item.repositoryReview?'Review Git operation':item.retry?'Resume task':'Review and reply');button.disabled=!!state.busyChatIds?.includes(item.chatId);button.onclick=()=>openTaskAttention(item);row.append(button);panel.append(row);}}
 async function openTaskAttention(item){state=await action('bootstrap');const current=state.taskAttention?.find(x=>x.id===item.id);if(!current)return;chatId=current.chatId;connectionId=chat()?.connectionId||connectionId;render();setView('chat');if(current.repositoryReview){return InferintRepositories.review({chat:chat(),repository:state.taskRepositories?.[current.taskId],call:action,refresh:async()=>{state=await action('bootstrap');render();}});}if(current.retry){try{await action('task-run',chatId);state=await action('bootstrap');render();}catch(e){notice(e.message);}return;}InferintTasks.reply({chat:chat(),item:current,call:action,refresh:async()=>{state=await action('bootstrap');render();}});}
@@ -108,13 +109,28 @@ $('lifecycle-setup').onclick=()=>InferintLifecycle.open({call:action,profiles:st
 
 function bindSuggestions(){for(const b of document.querySelectorAll('[data-prompt]'))b.onclick=()=>{$('input').value=b.dataset.prompt;$('input').focus();};}
 
-$('connection').onchange=()=>{connectionId=$('connection').value;chatId=null;render();const c=connection();if(c?.models[0])action('primary-select',{connectionId:c.id,model:$('model').value||c.models[0].id}).catch(()=>{});};
-$('model').onchange=()=>{const c=connection(),model=$('model').value;if(c&&!api.remote){chatId=null;action('primary-select',{connectionId:c.id,model}).catch(()=>{});render();}};
+// A model choice applies to this thread and the shared primary selection.
+// Keep the composer owner stable so drafts, attachments and project links survive.
+async function switchModel(targetConnectionId,model){
+ if(api.remote||modelSwitching)return;
+ const owner=chatId,voiceWasActive=!!window.InferintConversationVoice?.state?.()?.active;
+ if(working){notice('Finish or stop the active work before changing models.');renderSelectors();return;}
+ modelSwitching=true;renderSelectors();notice('Switching to '+model+'…');
+ try{
+  await window.InferintConversationVoice?.stop();
+  await window.InferintSpeech?.stopPlayback();
+  await action('primary-select',{connectionId:targetConnectionId,model,...(owner?{chatId:owner}:{})});
+  if(chatId===owner)connectionId=targetConnectionId;state=await action('bootstrap');
+  notice('Using '+model+'. Conversation retained.'+(voiceWasActive?' Voice paused; start voice again when ready.':''));
+ }catch(error){notice(error.message.replace(/^Error invoking remote method '[^']+': Error: /,''));}finally{modelSwitching=false;render();}
+}
+$('connection').onchange=()=>{const id=$('connection').value,c=availableConnections().find(c=>c.id===id);if(c?.models[0])switchModel(id,c.models[0].id);else renderSelectors();};
+$('model').onchange=()=>{const c=connection();if(c)switchModel(c.id,$('model').value);};
 
-$('new-chat').onclick=async()=>{const c=connection();if(!c){setView('servers');notice('Discover a running server or add its URL first.');return;}try{chatId=await action('new-chat',{connectionId:c.id,model:$('model').value||c.models[0]?.id});setView('chat');state=await action('bootstrap');render();$('input').focus();}catch{}};
+$('new-chat').onclick=async()=>{if(modelSwitching)return;const c=connection();if(!c){setView('servers');notice('Discover a running server or add its URL first.');return;}try{chatId=await action('new-chat',{connectionId:c.id,model:$('model').value||c.models[0]?.id});setView('chat');state=await action('bootstrap');render();$('input').focus();}catch{}};
 
 $('composer').onsubmit=async e=>{
- e.preventDefault();const text=$('input').value.trim();if(!text||working)return;let owner=chatId;
+ e.preventDefault();const text=$('input').value.trim();if(!text||working||modelSwitching)return;let owner=chatId;
  try{
   const capture=window.InferintSpeech?.captureState();if(capture?.active||capture?.pending||capture?.finishing)throw Error('Finish or cancel dictation before sending');
   if(!chatId){const c=connection();if(!c)throw Error('Connect a model server first.');chatId=await action('new-chat',{connectionId:c.id,model:$('model').value||c.models[0]?.id});}

@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "tests": 1410,
+  "pass": 1410,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "durationMs": 233122.6146,
+  "sourceHash": "ceacc4e8d7261a94e5ae73d8539cf778b3c0d89cebe5f4ded0bd651bf50fe1d6",
+  "log": {
+    "file": ".cache/model-selection-desktop-regression.log",
+    "sha256": "bd4c067f06ba090fd6c7bd5cac0e95c2a629e6f5e32f2c8a14e6e41197b499e8"
+  }
+}

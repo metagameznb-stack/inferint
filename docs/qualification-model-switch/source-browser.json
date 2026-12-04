@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "scope": "Actual source desktop picker and authenticated shared portal over loopback, controlled model/tunnel fixtures, disposable profile; restart. No real model weight loading, public tunnel, physical devices or production update.",
+  "sourceHash": "ceacc4e8d7261a94e5ae73d8539cf778b3c0d89cebe5f4ded0bd651bf50fe1d6",
+  "desktopSameThreadModelSwitch": true,
+  "desktopDraftPreserved": true,
+  "remoteModelSwitchDenied": true,
+  "portalPrimaryPropagated": true,
+  "restart": true,
+  "receipts": [
+    {
+      "file": ".cache/remote-full-65cf2cb6-e379-4ed5-9db6-27209ea5ea5c/availability-acceptance.json",
+      "sha256": "7696acccc3aab2dc83518cd064463dfb67e2e91045a9fcc37e3f1465ef350cab"
+    },
+    {
+      "file": ".cache/remote-full-65cf2cb6-e379-4ed5-9db6-27209ea5ea5c/availability-restart.json",
+      "sha256": "47ede83a0bbb7b48625d8b51ab3248680df0f1512cb15b7b253f2839ce54a806"
+    }
+  ]
+}

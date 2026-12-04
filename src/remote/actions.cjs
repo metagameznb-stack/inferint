@@ -23,7 +23,6 @@ const GROUPS = {
     "session-delete",
     "session-status",
     "session-show-attachment",
-    "primary-select",
     "chat-history",
   ],
   files: [

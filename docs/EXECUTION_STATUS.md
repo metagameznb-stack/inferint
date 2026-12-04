@@ -15,6 +15,16 @@ remain open. No reboot or startup-policy change; first normal production launch
 is pending. See [qualification and installation](qualification-0.54.3/DEPLOYMENT.md)
 and [usage and limits](HANDS_FREE_VOICE.md).
 
+## Desktop-only model switching source follow-up
+
+2026-12-03: the desktop model selector preserves the current conversation, draft,
+sources and project link. Voice pauses; active work/recovery blocks switching.
+The portal follows the desktop and cannot call primary-select. **1,410 source
+regressions**, the actual desktop/shared-portal UI journey and restart passed.
+Model/tunnel responses were fixtures; real weight-loading latency remains
+unbenchmarked. Installed production stays **0.54.3** pending a qualified app
+update. [Usage](MODEL_SWITCHING.md) and [qualification](qualification-model-switch/REPORT.md).
+
 ## Previous installed production 0.54.2
 
 # Installed production 0.54.2 — spoken answers and voice samples

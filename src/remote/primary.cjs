@@ -21,7 +21,7 @@ function current(store) {
       }
     : null;
 }
-function select(store, p) {
+function select(store, p, { busy = () => false } = {}) {
   if (
     !p ||
     !store.state.connections.some(
@@ -29,6 +29,20 @@ function select(store, p) {
     )
   )
     throw Error("Select an available primary model");
+  // Changing the active chat preserves its durable content. Runtime/native
+  // state belongs to the previous model and must be rebuilt for the new one.
+  if (p.chatId !== undefined) {
+    const chat = store.state.chats.find(c => c.id === p.chatId);
+    if (!chat) throw Error('Conversation not found');
+    const changed = chat.connectionId !== p.connectionId || chat.model !== p.model;
+    if (changed && (busy(chat.id) || chat.messages.some(m => m.status === 'writing')))
+      throw Error('Finish or stop the active work before changing models');
+    if (changed) {
+      chat.connectionId = p.connectionId;
+      chat.model = p.model;
+      chat.lastSessionRestore = { at: new Date().toISOString(), mode: 'rebuild', message: 'Model changed. Conversation retained; context will be rebuilt for the selected model.' };
+    }
+  }
   store.state.primarySelection = {
     connectionId: p.connectionId,
     model: p.model,

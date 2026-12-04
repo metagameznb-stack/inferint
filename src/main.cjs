@@ -4505,8 +4505,23 @@ async function main() {
     emit();
     return publicConnection(c);
   });
-  handle('primary-select', (p) => {
-    const selected = PrimaryModel.select(store, p);
+  handle('primary-select', async (p) => {
+    const target = store.state.connections.find(c => c.id === p?.connectionId && c.models?.some(m => m.id === p.model));
+    if (!target) throw Error('Select an available primary model');
+    const busy = id => {
+      const active = store.state.chats.find(c => c.id === id);
+      return controllers.has(id) || executionBridge.owns(id) || !!projectCoordinator?.owns(id) || !!projectChecks?.locked(id) ||
+        sessionService.isBusy(target.base) || !!active && sessionService.isBusy(connection(active.connectionId).base);
+    };
+    const chat = p.chatId === undefined ? null : store.state.chats.find(c => c.id === p.chatId);
+    if (p.chatId !== undefined && !chat) throw Error('Conversation not found');
+    if (chat && busy(chat.id))
+      throw Error('Finish or stop the active work before changing models');
+    const changed = chat && (chat.connectionId !== p.connectionId || chat.model !== p.model);
+    if (changed && voiceDesktop?.state().chatId === chat.id) await voiceDesktop.stop();
+    const selected = PrimaryModel.select(store, p, { busy });
+    if (changed) sessionService.routes.delete(chat.id);
+    voiceDesktop?.reconcile();
     emit();
     return selected;
   });
