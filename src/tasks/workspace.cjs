@@ -4,7 +4,7 @@ const {spawn,execFile}=require('node:child_process');
 const core=require('../core.cjs');
 const {hash}=require('./service.cjs');
 const {executionPolicy,environmentFor}=require('../execution/policy.cjs');
-const {runNative,helperPath}=require('../execution/native-runner.cjs');
+const {runNative,helperPath,nativePlatform}=require('../execution/native-runner.cjs');
 const {projectOperation}=require('../execution/native-files.cjs');
 const {assertVerification}=require('../execution/verification-integrity.cjs');
 const {IsolatedProject}=require('../execution/isolated-project.cjs');
@@ -81,7 +81,7 @@ class CodingWorkspace {
  async command(name,{signal,callId=null}={}){
   const recipe=this.config.commands.find(c=>c.name===name);if(!recipe)throw Error('Command recipe was not approved');signal?.throwIfAborted();noLinks(this.root);
   if(this.isolated)return this.isolated.command(recipe,{signal,callId});
-  if(process.platform==='win32'&&fs.existsSync(helperPath())){const report=await runNative({recipe,cwd:this.root,environment:environmentFor(this.policy),policy:this.policy,dataRoot:this.dataRoot,taskId:this.taskId,callId,signal,onStart:this.onProcess});this.onProcess(report);return report;}
+  if(nativePlatform()){const report=await runNative({recipe,cwd:this.root,environment:environmentFor(this.policy),policy:this.policy,dataRoot:this.dataRoot,taskId:this.taskId,callId,signal,onStart:this.onProcess});this.onProcess(report);return report;}
   const id=crypto.randomUUID(),log=path.join(this.dataRoot,'task-processes',this.taskId,id+'.json');
   const child=spawn(recipe.executable,recipe.args,{cwd:this.root,env:environmentFor(this.policy),windowsHide:true,shell:false,detached:process.platform!=='win32',stdio:['ignore','pipe','pipe']});
   const completion=new Promise(resolve=>{child.once('error',error=>resolve({exitCode:null,error:error.message}));child.once('close',(exitCode,exitSignal)=>resolve({exitCode,exitSignal}));});

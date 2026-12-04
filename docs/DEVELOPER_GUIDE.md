@@ -3,11 +3,16 @@
 ## 1. Scope and prerequisites
 
 Current native qualification is Windows x64. Use Node.js with built-in SQLite
-support (the maintained workspace uses Node 24), npm, Git and the Windows .NET
-Framework C# compiler. Electron and JavaScript dependencies are pinned in
+support (the maintained workspace uses Node 24), npm, Git and the .NET 8 SDK
+(or newer) for the command worker. The separate Windows startup supervisor still
+uses the Windows .NET Framework C# compiler. Electron and JavaScript dependencies are pinned in
 `package-lock.json`. Optional media/model preparation needs additional disk,
 download access and the dependencies named by the corresponding scripts.
 The M6 benchmark reference/workflow tests also require a local Python 3 executable.
+The benchmark resolves `python3` on Linux and `python` on Windows, including the
+real target of interpreter symlinks. The TLS transport fixture requires OpenSSL:
+use the command on PATH, Git's bundled Windows executable, or set
+`INFERINT_TEST_OPENSSL` to an executable path.
 
 The source repository contains the application and is `UNLICENSED`. It does not contain model
 weights, generated native executables, node_modules, local profiles or releases.
@@ -20,11 +25,15 @@ From the checkout root:
 
 ```powershell
 npm ci
-npm run build:native
+npm run build:native -- --test-fixtures
 ```
 
-`build:native` compiles the model-free startup supervisor and protected command
-worker. Additional native adapters are built by:
+`build:native` publishes the self-contained .NET 8 command worker and, on Windows,
+compiles the model-free startup supervisor. Set `INFERINT_DOTNET` to an SDK's
+`dotnet` executable if it is not on PATH. Linux x64 command execution uses a
+systemd user manager and cgroup v2; Windows account/AppContainer providers stay
+Windows-only. See [worker build and compatibility](DOTNET_WORKER.md), including
+cross-publishing and native parity tests. Additional native adapters are built by:
 
 ```powershell
 node scripts/build-desktop.cjs

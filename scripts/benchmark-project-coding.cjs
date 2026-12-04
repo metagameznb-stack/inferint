@@ -112,11 +112,7 @@ async function main() {
     "Owned disposable project benchmark",
   );
   const platform = new PlatformAdapter(),
-    python =
-      config.python ||
-      execFileSync("python", ["-c", "import sys;print(sys.executable)"], {
-        encoding: "utf8",
-      }).trim(),
+    python = require('./project-benchmark/harness.cjs').pythonExecutable(config.python),
     settings = {
       taskMinutes: 2,
       generation: { temperature: 0, seed: 42, max_tokens: 1024 },

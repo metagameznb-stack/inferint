@@ -53,7 +53,7 @@
     },
     "asarUnpack": [
       "src/native/*.exe",
-      "src/native/*.exe.config"
+      "src/native/InferintWorker"
     ],
     "electronDist": "E:/agent/inferint/node_modules/electron/dist",
     "npmRebuild": false

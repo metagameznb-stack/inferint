@@ -1,5 +1,30 @@
 # Alpha support matrix
 
+## Current platform status
+
+The source command worker targets **.NET 8** and supports Windows x64 and Linux
+x64. `scripts/build-native.cjs` routes both targets through `dotnet publish`;
+the worker no longer uses the Framework compiler or a custom Windows manifest.
+Windows-specific worker sources are excluded from the Linux build.
+
+| Component | Windows x64 | Linux x64 |
+| --- | --- | --- |
+| Command worker | Native Job Object execution; existing AppContainer/account providers | Current-user execution through a systemd user manager and cgroup v2; no unrestricted fallback |
+| Runtime crash recovery | Named-pipe restart checks pass | Abstract Unix socket is released on crash; restart, exclusive writer and authentication checks pass |
+| Source regression suite | 1,516 passed, 4 Linux-only skips, zero failures | 1,498 passed, 22 platform-specific skips, zero failures; tested under Ubuntu WSL |
+| Full desktop, media and hardware qualification | Windows/NVIDIA pilot evidence below; source desktop/portal/restart checks pass | Not qualified by the worker/source tests |
+| Packaging and launchers | Existing Windows NSIS and PowerShell/CMD paths | No Linux installer, launcher or startup-supervisor port in this scope |
+
+Packaging still uses `electron-builder --win nsis --x64` and development-machine
+Electron paths. The separate Windows startup supervisor still uses its Framework
+compiler. Those components were deliberately left outside the worker port.
+Linux worker support does **not** establish Linux desktop/installer support,
+macOS support, or AMD/Intel acceleration qualification.
+See [worker build and requirements](DOTNET_WORKER.md) and the
+[current qualification results](WORKER_NET8_QUALIFICATION.md).
+
+## Earlier pilot evidence
+
 **Later unshipped 0.54.0 source:** the expanded coding workflow now includes
 [M4 project memory](PROJECT_MEMORY.md), with scoped local retrieval and a separate
 incremental vector cache. See [M4 acceptance](qualification-0.54.0/PROJECT_MEMORY_M4.md).
@@ -65,7 +90,7 @@ Build 0.51.0. Windows 11 x64 pilot. Support is conditional on the installed serv
 - MTP/speculative decoding: model weights, native implementation and runtime effect require separate proof
 - YaRN/context extension: declared ceiling is not quality or memory qualification
 - Native KV restore: qualified llama.cpp conditions only
-- Linux/macOS and AMD/Intel acceleration: not qualified by this Windows/NVIDIA pilot
+- Full Linux/macOS desktop deployments and AMD/Intel acceleration: not qualified by this Windows/NVIDIA pilot; Linux command-worker/source qualification is recorded separately above
 - Native server installation/deployment is provider-specific
 - Windows toast activation is not registered by the isolated alpha launcher
 

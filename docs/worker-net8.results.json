@@ -1,0 +1,151 @@
+{
+  "schema": "inferint.worker-net8-qualification/1",
+  "created": "2026-12-04T22:59:16.317Z",
+  "packageVersion": "0.54.4",
+  "baseCommit": "85d16fb4dfbc6a73e0f3dd8fda555e06c32a7299",
+  "scope": "Source .NET 8 worker, Linux runtime crash recovery and portable fixtures; no production promotion or full Linux desktop/installer qualification",
+  "sdk": "8.0.428",
+  "target": "net8.0",
+  "includedRuntime": "8.0.34",
+  "node": "v24.14.0",
+  "platforms": [
+    "Windows x64",
+    "Ubuntu WSL x64 with systemd 255.4 and cgroup v2"
+  ],
+  "windows": {
+    "tests": 1520,
+    "passed": 1516,
+    "failed": 0,
+    "skipped": 4,
+    "cancelled": 0,
+    "durationMs": 250658.1856,
+    "logSha256": "b59c76031d21fe3bb75a5e239cd988a86ba38535f8da5d09288e033379020100"
+  },
+  "linux": {
+    "tests": 1520,
+    "passed": 1498,
+    "failed": 0,
+    "skipped": 22,
+    "cancelled": 0,
+    "durationMs": 199846.269991,
+    "logSha256": "01a34dee9ff6d8dddb5c10f826a1fa899e31b898203f7d0becc8c62a7959b712"
+  },
+  "linuxWorkerParity": {
+    "tests": 12,
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "durationMs": 7217.131037,
+    "logSha256": "a7113794cf87b03ec5411b4c1652ef444e5c0d6294df9de311586da3bc3525a8"
+  },
+  "linuxBaselineComparison": {
+    "baselineCommit": "85d16fb4dfbc6a73e0f3dd8fda555e06c32a7299",
+    "originalFailures": 26,
+    "remainingFailures": 0,
+    "status": "resolved; Windows-only capabilities retain explicit platform gates"
+  },
+  "wire": {
+    "cases": 10,
+    "byteIdentical": true,
+    "legacySha256": "d6ac93071175a5fafbadfc18662865837e951fbcc5fbf3bb38165a9d244a13f7",
+    "net8Sha256": "88782fa2b7dd6b99890e6f49f4872c707aa1723d097ca31f3d38d04f72bc37f3",
+    "syntheticGoldenCases": 4
+  },
+  "workerSha256": {
+    "windows": "88782fa2b7dd6b99890e6f49f4872c707aa1723d097ca31f3d38d04f72bc37f3",
+    "linux": "ed10873608b90c0afbf40e959610c04dcd21b1155b7378a5dbec42695c588e60"
+  },
+  "sourceSha256": {
+    "src/native/InferintWorker.csproj": "e63d1fc2f2c211469ff8362fbe9b84aca24693862bb6257889fc077674610209",
+    "src/native/WorkerHost.cs": "0577f01a5916d100f264fd55bf7dc1332d06b30e26eaf47363390b0074596d26",
+    "src/native/WorkerAccounts.cs": "870899d247f60e4e934dca59a7e99592516a193fc1b5fc0762f5162a01b1e7da",
+    "src/native/WorkerSecurity.cs": "9c0c62d7aaf24d84e148c6a203dd11ca5114e54ef1679ca56d47223d82a493e9",
+    "src/native/WorkerFiles.cs": "e44ee94078a1f95b973197708fcb3aca5b105f8a2e0b98c402a826223ff5abb9",
+    "src/native/WorkerJson.cs": "63d5028c44be4f6de76ed5253b407ce638b9644ad29cea248e5c19b3b8ebda0f",
+    "src/native/WorkerDialogs.Windows.cs": "1618af97a72195d1a104efa1c4811aac3e1cfca28bc484f22f00ddd9fe43e27e",
+    "src/native/WorkerLinux.cs": "0c29ec9c943a892f7d15091993ae0586fc57746bd591425bb90cc7db9d60817a",
+    "src/execution/native-runner.cjs": "cda6b99a0e2786688d30e52ee638bb80992c472e224d365f271c37f8017fe22c",
+    "src/tasks/workspace.cjs": "0fa2c4c72e7afe3bab367d312c3759540855802cac33b23fc67901bfe7ba37dc",
+    "scripts/build-native.cjs": "3669a91a2571fad320578675e738389562f199aad74436505b887d0b0efd2fd4",
+    "src/runtime/worker.cjs": "4a317efcbef1c0590dfa8cfe3ad931ecd4fb943931bc32d6af9627973fe363d8",
+    "src/deployment/capture.cjs": "ce7032591196b4827f14aa6019c5a91762a238954525bdb54efcdfd56b84ba80",
+    "src/deployment/install.cjs": "e5f3973da51c76830a4a50800176be45901734b700422eba4c2c29482816510e",
+    "scripts/benchmark-project-coding.cjs": "6134a50cbb07410636ef1d22ad986f1948042a4e5a61620e7bfff5d5128f3771",
+    "scripts/project-benchmark/harness.cjs": "f23e47f8aa9332e3ba0306f96732f5834199467e3c2c3b2ac5a0531cc708d2a5",
+    "test/runtime-endpoint.test.cjs": "9b5ec1c519c211f8a2dcc481adab8adc192192d95fae52c331b4c79264e73598"
+  },
+  "sourceDesktopPortalRestart": {
+    "passed": true,
+    "sourceApp": true,
+    "packaged": false,
+    "archiveSha256": null,
+    "restart": true,
+    "modelFixture": true,
+    "tunnelFixture": true,
+    "publicTunnelCreated": false
+  },
+  "preservation": {
+    "productionStateSha256": "9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30",
+    "installedArchiveSha256": "7ff4f02d19320e1e9c300ab55af681da9c255cc3ed7755f6521124e977a73938",
+    "reboot": false,
+    "productionPromoted": false
+  },
+  "limits": [
+    "Linux is current-user execution with cgroup resource controls, not a namespace sandbox",
+    "Windows-specific account/AppContainer/file providers stay gated to Windows",
+    "Linux testing used WSL; no physical Linux desktop/installer acceptance",
+    "New Windows account provisioning was not performed",
+    "Deployment transaction tests use explicit simulated Windows destination hosts; real Linux installers remain unsupported"
+  ],
+  "beforeLinuxRepairs": {
+    "windows": {
+      "tests": 1517,
+      "passed": 1514,
+      "failed": 0,
+      "skipped": 3,
+      "cancelled": 0,
+      "durationMs": 258051.7585,
+      "logSha256": "0a3be1861ef262aafc3e999efab83b36df478c567dec3b84e601c22198526a3f"
+    },
+    "linux": {
+      "tests": 1475,
+      "passed": 1429,
+      "failed": 26,
+      "skipped": 20,
+      "cancelled": 0,
+      "durationMs": 199423.644951,
+      "logSha256": "8c134cfd8cbd82ad8e749cf0a54274fe2a148af82bb5ed70f4f1c926467ee997"
+    },
+    "baselineComparison": {
+      "baselineCommit": "85d16fb4dfbc6a73e0f3dd8fda555e06c32a7299",
+      "currentFailures": 26,
+      "baselineFailures": 26,
+      "newFailures": [],
+      "resolvedFailures": [],
+      "files": [
+        "capability-transport",
+        "deployment",
+        "executor",
+        "optimization-portfolio-native",
+        "project-benchmark",
+        "runtime-execution",
+        "runtime-queue"
+      ]
+    }
+  },
+  "linuxAffectedTests": {
+    "tests": 153,
+    "passed": 150,
+    "failed": 0,
+    "skipped": 3,
+    "cancelled": 0,
+    "durationMs": 92444.925724,
+    "logSha256": "cf549b5f38528a94330f3dbb96892eaf6fec5cf37d1b38531b57de188bb56a7e"
+  },
+  "linuxCodingFixtures": {
+    "tests": 43,
+    "includedInFullSuite": true,
+    "pythonDiscovery": "Native python3; canonical executable path; no temporary alias"
+  }
+}

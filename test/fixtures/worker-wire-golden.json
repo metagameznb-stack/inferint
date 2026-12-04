@@ -1,0 +1,21 @@
+{
+  "source": "Legacy .NET Framework JavaScriptSerializer; synthetic values only; CRLF and BOM-free UTF-8",
+  "cases": [
+    {
+      "input": "{\"schema\":\"harbor.native-worker/1\",\"ownerSid\":\"fixture-owner\",\"isolation\":\"none\",\"profile\":null,\"status\":\"finished\",\"pid\":123,\"terminationConfirmed\":true,\"exitCode\":0}",
+      "expectedBase64": "eyJzY2hlbWEiOiJoYXJib3IubmF0aXZlLXdvcmtlci8xIiwib3duZXJTaWQiOiJmaXh0dXJlLW93bmVyIiwiaXNvbGF0aW9uIjoibm9uZSIsInByb2ZpbGUiOm51bGwsInN0YXR1cyI6ImZpbmlzaGVkIiwicGlkIjoxMjMsInRlcm1pbmF0aW9uQ29uZmlybWVkIjp0cnVlLCJleGl0Q29kZSI6MH0NCg=="
+    },
+    {
+      "input": "{\"text\":\"quotes \\\" apostrophe ' slash / backslash \\\\ <>& + 漢字 😀 café\\n\\r\\t\\b\\f\\u0001  \",\"empty\":\"\",\"array\":[null,true,false,{},[]]}",
+      "expectedBase64": "eyJ0ZXh0IjoicXVvdGVzIFwiIGFwb3N0cm9waGUgXHUwMDI3IHNsYXNoIC8gYmFja3NsYXNoIFxcIFx1MDAzY1x1MDAzZVx1MDAyNiArIOa8ouWtlyDwn5iAIGNhZsOpXG5cclx0XGJcZlx1MDAwMVx1MDA4NVx1MjAyOFx1MjAyOSIsImVtcHR5IjoiIiwiYXJyYXkiOltudWxsLHRydWUsZmFsc2Use30sW11dfQ0K"
+    },
+    {
+      "input": "{\"i\":-2147483648,\"u\":4294967295,\"large\":1234567890123,\"fraction\":0.125,\"tiny\":1e-07}",
+      "expectedBase64": "eyJpIjotMjE0NzQ4MzY0OCwidSI6NDI5NDk2NzI5NSwibGFyZ2UiOjEyMzQ1Njc4OTAxMjMsImZyYWN0aW9uIjowLjEyNSwidGlueSI6MUUtMDd9DQo="
+    },
+    {
+      "input": "{\"zero\":0,\"decimal\":1.25,\"more\":1.2345678901234567e+50,\"exponent\":1e-20,\"huge\":1e+100}",
+      "expectedBase64": "eyJ6ZXJvIjowLCJkZWNpbWFsIjoxLjI1LCJtb3JlIjoxLjIzNDU2Nzg5MDEyMzQ1NjdFKzUwLCJleHBvbmVudCI6MUUtMjAsImh1Z2UiOjFFKzEwMH0NCg=="
+    }
+  ]
+}

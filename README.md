@@ -378,17 +378,23 @@ platform qualification are not claimed as shipped features.
 ## Run from source
 
 The qualified native development target is **Windows x64**. Use Node.js 24 with
-built-in SQLite, npm, Git and the Windows .NET Framework C# compiler. Some coding
+built-in SQLite, npm, Git, the .NET 8 SDK (or newer) for the command worker, and
+the Windows .NET Framework C# compiler for the separate startup supervisor. Some coding
 benchmark/workflow checks also need Python 3.
 
 ```powershell
 git clone https://github.com/metagameznb-stack/inferint.git
 cd inferint
 npm ci
-npm run build:native
+npm run build:native -- --test-fixtures
 $env:INFERINT_DATA_DIR = Join-Path (Get-Location) '.cache/my-development-profile'
 npm start
 ```
+
+The command worker also supports Linux x64 with a systemd user manager and
+cgroup v2. Its Linux build uses `node scripts/build-native.cjs --rid linux-x64
+--test-fixtures`; this does not qualify the other native adapters or the full
+Linux desktop application. See [worker build, protocol and platform support](docs/DOTNET_WORKER.md).
 
 Start an inference server, choose **Discover environment**, review its model and
 connection, then open the prompt workspace. A managed server launch is a separate

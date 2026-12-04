@@ -29,6 +29,10 @@ function same(a, b) {
   return crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 }
 function endpoint(root) {
+  // Linux abstract sockets are exclusive and released by the kernel on crash.
+  // No stale pathname is unlinked, and no second worker can open the database.
+  // Requests retain the same per-launch random-token authentication.
+  if (process.platform === 'linux') return '\0inferint-runtime-' + crypto.createHash('sha256').update(process.getuid()+':'+fs.realpathSync(root)).digest('hex');
   return process.platform === 'win32' ? '\\\\.\\pipe\\inferint-runtime-' + crypto.createHash('sha256').update(path.resolve(root).toLowerCase()).digest('hex').slice(0, 28) : path.join(root, 'runtime.sock');
 }
 async function boot(value) {
@@ -103,7 +107,7 @@ async function boot(value) {
   });
   server.maxConnections = 16;
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(address, resolve); });
-  if (process.platform !== 'win32') fs.chmodSync(address, 0o600);
+  if (process.platform !== 'win32' && process.platform !== 'linux') fs.chmodSync(address, 0o600);
   require('../observability/journal.cjs').journal(path.basename(root)==='runtime'?path.dirname(root):root).keepOpen();
   store = new RuntimeStore({root, policy, assetKey: value.assetKey});store.modelIdle=new (require('./model-idle.cjs').ModelIdle)({notify});store.motionResources=new (require('../cowork/motion-resources.cjs').MotionResources)({idle:store.modelIdle,host,onError:error=>console.error('Motion unload failed:',error.message)});
   const embedding=require('../memory/embedding-provider.cjs');embedding.LlamaEmbeddingProvider=require('../observability/embeddings.cjs').embeddingClass(embedding.LlamaEmbeddingProvider,path.basename(root)==='runtime'?path.dirname(root):root);

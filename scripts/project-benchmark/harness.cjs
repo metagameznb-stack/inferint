@@ -21,6 +21,16 @@ const { cases, verifier, workflow } = require("./fixtures.cjs");
 const S = require("../../src/projects/spec.cjs");
 const core = require("../../src/core.cjs");
 const sha = (x) => crypto.createHash("sha256").update(x).digest("hex");
+// Linux commonly supplies python3 without a python alias. Resolve the real
+// executable so the native worker never has to traverse an interpreter symlink.
+function pythonExecutable(override) {
+  const candidates = override ? [override] : process.platform === 'win32' ? ['python', 'python3'] : ['python3', 'python'];
+  for (const candidate of candidates) {
+    try { return fs.realpathSync(execFileSync(candidate, ['-c', 'import sys;print(sys.executable)'], {encoding:'utf8',windowsHide:true,timeout:10000}).trim()); }
+    catch (error) { if (override) throw error; }
+  }
+  throw Error('Python 3 is required for the coding benchmark; install python3 or configure its executable');
+}
 function write(file, text) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, text);
@@ -755,4 +765,4 @@ async function runCase({ c, arm, root, connection, python, settings, sample, wor
   await sample?.();
   return result;
 }
-module.exports = { runCase, tree, materialize, spec, freePort, sha };
+module.exports = { runCase, tree, materialize, spec, freePort, sha, pythonExecutable };

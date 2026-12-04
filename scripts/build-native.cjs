@@ -1,8 +1,23 @@
 'use strict';
-// Build the independent, model-free restart monitor alongside the tool worker.
-require('./build-supervisor.cjs');
+// Publish only the worker with .NET 8. The independent Windows supervisor keeps
+// its existing build; Linux does not attempt to build that Windows component.
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
-if(process.platform!=='win32')throw Error('Build Windows native workers on Windows; no placeholder binary is permitted');
-const root=path.resolve(__dirname,'..'),compiler=path.join(process.env.SystemRoot||'C:\\Windows','Microsoft.NET','Framework64','v4.0.30319','csc.exe');
-if(!fs.existsSync(compiler))throw Error('The .NET Framework C# compiler is required to build the Windows worker');
-execFileSync(compiler,['/nologo','/target:exe','/out:'+path.join(root,'src','native','InferintWorker.exe'),'/win32manifest:'+path.join(root,'src','native','worker.manifest'),'/reference:System.Web.Extensions.dll','/reference:System.Windows.Forms.dll',path.join(root,'src','native','WorkerHost.cs'),path.join(root,'src','native','WorkerAccounts.cs'),path.join(root,'src','native','WorkerSecurity.cs'),path.join(root,'src','native','WorkerFiles.cs')],{cwd:root,stdio:'inherit',windowsHide:true});
+const root=path.resolve(__dirname,'..'),at=process.argv.indexOf('--rid');
+const rid=at>=0?process.argv[at+1]:({win32:'win-x64',linux:'linux-x64'})[process.platform];
+if(!['win-x64','linux-x64'].includes(rid)||process.arch!=='x64')throw Error('Worker builds support Windows x64 and Linux x64 only');
+if(process.platform==='win32'&&rid==='win-x64'&&!process.argv.includes('--worker-only'))require('./build-supervisor.cjs');
+const cache=path.join(root,'.cache','worker-build'),publish=path.join(cache,rid),sdk=process.env.INFERINT_DOTNET||'dotnet';
+fs.mkdirSync(cache,{recursive:true});
+const nuget=path.join(cache,'NuGet.Config');
+fs.writeFileSync(nuget,'<configuration><packageSources><clear/><add key="nuget.org" value="https://api.nuget.org/v3/index.json"/></packageSources></configuration>');
+const env={...process.env,DOTNET_CLI_HOME:path.join(cache,'cli'),NUGET_PACKAGES:path.join(cache,'packages'),DOTNET_CLI_TELEMETRY_OPTOUT:'1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE:'1',DOTNET_GENERATE_ASPNET_CERTIFICATE:'false',DOTNET_ADD_GLOBAL_TOOLS_TO_PATH:'0'};
+let version;try{version=execFileSync(sdk,['--version'],{env,encoding:'utf8',windowsHide:true}).trim();}catch{throw Error('Install the .NET 8 SDK or set INFERINT_DOTNET to its dotnet executable');}
+if(!/^\d+\./.test(version)||Number(version.split('.')[0])<8)throw Error('The .NET 8 SDK or newer is required; the worker targets net8.0');
+execFileSync(sdk,['publish',path.join(root,'src/native/InferintWorker.csproj'),'-c','Release','-r',rid,'-o',publish,'--nologo',
+ '-p:RestoreConfigFile='+nuget,'-p:BaseIntermediateOutputPath='+path.join(cache,'obj',rid)+path.sep,'-p:BaseOutputPath='+path.join(cache,'bin',rid)+path.sep],{cwd:root,env,stdio:'inherit',windowsHide:true});
+const name='InferintWorker'+(rid==='win-x64'?'.exe':''),source=path.join(publish,name),target=path.join(root,'src/native',name);
+if(!fs.existsSync(source))throw Error('dotnet publish did not produce the worker executable');
+fs.copyFileSync(source,target);if(process.platform!=='win32')fs.chmodSync(target,0o755);
+console.log('Published '+rid+' .NET 8 worker: '+path.relative(root,target));
+if(process.argv.includes('--test-fixtures'))execFileSync(sdk,['publish',path.join(root,'test/fixtures/WorkerCodecProbe.csproj'),'-c','Release','-r',rid,'-o',path.join(cache,'codec',rid),'--nologo',
+ '-p:RestoreConfigFile='+nuget,'-p:BaseIntermediateOutputPath='+path.join(cache,'codec-obj',rid)+path.sep,'-p:BaseOutputPath='+path.join(cache,'codec-bin',rid)+path.sep],{cwd:root,env,stdio:'inherit',windowsHide:true});

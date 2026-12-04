@@ -26,6 +26,7 @@
 !/docs/qualification-0.54.0/coding-benchmark-initial.json
 !/docs/qualification-0.54.0/coding-benchmark-followup.json
 !/docs/PERFORMANCE_PASS_2026-12-04.results.json
+!/docs/worker-net8.results.json
 !/docs/reference/*.docx
 
 # Generated dependencies, native binaries and downloaded model weights.
@@ -33,6 +34,7 @@ node_modules/
 __pycache__/
 *.pyc
 *.exe
+/src/native/InferintWorker
 *.dll
 *.pdb
 *.node

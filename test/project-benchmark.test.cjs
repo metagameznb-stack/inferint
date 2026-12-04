@@ -20,11 +20,7 @@ const {
 } = require("../scripts/project-benchmark/report.cjs");
 const { guard } = require("../scripts/benchmark-project-coding.cjs");
 const { selectFixtures } = require("../scripts/benchmark-project-coding.cjs");
-const python = execFileSync(
-  "python",
-  ["-c", "import sys;print(sys.executable)"],
-  { encoding: "utf8" },
-).trim();
+const python = require('../scripts/project-benchmark/harness.cjs').pythonExecutable();
 for (const c of cases)
   test("reference component workflow really serves " + c.id, async (t) => {
     const root = fs.mkdtempSync(

@@ -2,10 +2,12 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {spawn}=require('node:child_process');
 const {atomic}=require('../core.cjs');
-function helperPath(){return path.resolve(__dirname,'../native/InferintWorker.exe').replace('app.asar'+path.sep,'app.asar.unpacked'+path.sep);}
+function nativePlatform(platform=process.platform,arch=process.arch){return ['win32','linux'].includes(platform)&&arch==='x64';}
+function helperPath(platform=process.platform){return path.resolve(__dirname,'../native/InferintWorker'+(platform==='win32'?'.exe':'')).replace('app.asar'+path.sep,'app.asar.unpacked'+path.sep);}
 async function runNative({recipe,cwd,environment,policy,dataRoot,taskId,callId,signal,runtimeRoot=null,responseLimit=32768,onStart=()=>{}}){
  if(!Number.isSafeInteger(responseLimit)||responseLimit<1||responseLimit>1024**2)throw Error('Invalid native response limit');
- const helper=helperPath();if(process.platform!=='win32'||!fs.existsSync(helper))throw Error('Native worker launcher is unavailable; no execution fallback is allowed');signal?.throwIfAborted();
+ const helper=helperPath();if(!nativePlatform()||!fs.existsSync(helper))throw Error('Native worker launcher is unavailable; no execution fallback is allowed');signal?.throwIfAborted();
+ if(process.platform==='linux'&&(policy.runtime.identity!=='current-user'||policy.runtime.isolation!=='none'))throw Error('Selected worker identity or isolation is unavailable on Linux; no fallback is allowed');
  if(policy.runtime.identity==='scoped-account'&&policy.runtime.isolation!=='none')throw Error('Account and AppContainer composition is unavailable; no fallback is allowed');
  const id=crypto.randomUUID(),directory=path.join(dataRoot,'task-processes',taskId);fs.mkdirSync(directory,{recursive:true});const log=path.join(directory,id+'.json'),receipt=path.join(directory,id+'.native.json');
  const child=spawn(helper,[policy.runtime.identity==='scoped-account'?'run-account':'run'],{windowsHide:true,shell:false,env:environment,stdio:['pipe','pipe','pipe']});
@@ -22,4 +24,4 @@ async function runNative({recipe,cwd,environment,policy,dataRoot,taskId,callId,s
   const report={...started,...exit,status,native,stdout,stderr,ended:new Date().toISOString()};atomic(log,report);return {...report,log,stdout:stdout.slice(-responseLimit),stderr:stderr.slice(-responseLimit),truncated:totalOutput>1024**2||stdout.length>responseLimit||stderr.length>responseLimit};
  }catch(e){child.kill();throw e;}finally{clearTimeout(timeout);clearTimeout(watchdog);signal?.removeEventListener('abort',abort);}
 }
-module.exports={runNative,helperPath};
+module.exports={runNative,helperPath,nativePlatform};
