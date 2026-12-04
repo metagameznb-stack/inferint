@@ -19,6 +19,20 @@ test('completion waits for the current related-location review before running ve
  await agent.run({chatId:f.chat.id});assert.equal(rounds,3);assert.equal(reviewed,true);assert.equal(f.chat.taskRecord.status,'complete');assert.ok(f.chat.messages.some(m=>m.role==='tool'&&m.content.includes('relatedReviewRequired')));
 });
 
+test('changing project observations keep the trusted prefix stable and remain current data after history',async t=>{
+ const f=fixture(t),systems=[],notes=[];let round=0,generation=0;
+ const agent=executor(f,async(_c,_k,messages)=>{
+  systems.push(messages[0].content);notes.push(messages.at(-1));
+  assert.equal(messages.at(-1).role,'user');assert.match(messages.at(-1).content,/reference data|observations/i);
+  assert.ok(messages.at(-1).content.includes('map-'+generation));
+  return ++round===1?call('write_file',{path:'answer.txt',content:'42',expectedSha256:null}):call('finish_task',{summary:'Verify'});
+ });
+ agent.projectCode=async action=>action==='map'?{generation:'map-'+(++generation),files:[],coverage:{},scope:'fixture'}:{pendingReviews:[]};
+ await agent.run({chatId:f.chat.id});assert.equal(f.chat.taskRecord.status,'complete');assert.equal(systems.length,2);
+ assert.equal(systems[0],systems[1]);assert.match(systems[0],/Approved workspace:/);assert.match(systems[0],/untrusted data/);
+ assert.notEqual(notes[0].content,notes[1].content);assert.ok(!f.chat.messages.some(m=>m.content?.includes('map-')));
+});
+
 test('a model request for a related scope amendment pauses without granting it',async t=>{
  const f=fixture(t);const agent=executor(f,async()=>call('record_impact_review',{reportId:'report',decision:'needs_scope_review',note:'Caller changes exceed the accepted task'}));agent.projectCode=async action=>action==='map'?{files:[],coverage:{},scope:'fixture'}:{recorded:true,review:{path:'caller.cjs',note:'Caller changes exceed the accepted task'}};
  await agent.run({chatId:f.chat.id});assert.equal(f.chat.taskRecord.status,'blocked');assert.equal(f.chat.taskRecord.blocker.kind,'requirement');assert.match(f.chat.taskRecord.blocker.question,/caller.cjs/);assert.equal(f.chat.taskRecord.events.some(e=>e.type==='verification_started'),false);
@@ -159,7 +173,7 @@ test('stopping a running task cancels the managed command and leaves its uncerta
 });
 test('autonomous execution invokes context compression between completed tool rounds when needed',async t=>{
  const f=fixture(t);let calls=0,compacted=false;
- const agent=new TaskExecutor({tasks:f.tasks,store:f.store,resolve:async()=>({connection:{base:'http://127.0.0.1:1',model:'model',kind:'generic',context:4096},system:'fixture',generation:{max_tokens:128}}),measure:async()=>({tokens:compacted?100:3500}),compact:async()=>{compacted=true;},complete:async()=>++calls===1?call('write_file',{path:'answer.txt',content:'42',expectedSha256:null}):call('finish_task',{summary:'Verify'})});
+ const agent=new TaskExecutor({tasks:f.tasks,store:f.store,projectCode:async action=>action==='map'?{generation:'compaction-notes',files:[],coverage:{},scope:'fixture'}:{pendingReviews:[]},resolve:async()=>({connection:{base:'http://127.0.0.1:1',model:'model',kind:'generic',context:4096},system:'fixture',generation:{max_tokens:128}}),measure:async(_c,messages)=>{assert.ok(messages.at(-1).content.includes('compaction-notes'));return {tokens:compacted?100:3500};},compact:async(_chat,_context,_signal,system,_tools,observations)=>{assert.ok(!system.includes('compaction-notes'));assert.ok(observations.at(-1).content.includes('compaction-notes'));compacted=true;},complete:async()=>++calls===1?call('write_file',{path:'answer.txt',content:'42',expectedSha256:null}):call('finish_task',{summary:'Verify'})});
  await agent.run({chatId:f.chat.id});assert.equal(compacted,true);assert.equal(f.chat.taskRecord.status,'complete');
 });
 test('isolated Node commands apply validated source patches but cannot alter host files outside the project',{skip:process.platform!=='win32'},async t=>{

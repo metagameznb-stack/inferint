@@ -24,6 +24,10 @@ server executable SHA-256 `7398415776427543d9c123a8473f20890f310d72cf6cc7500cf54
 The device probe detected the RTX 5070 Ti. The current driver reports CUDA 13.3;
 this release's CUDA artifact targets 13.5, so Vulkan avoided a driver change.
 
+Follow-up: [direct CUDA execution and the performance investigation](../PERFORMANCE_PASS_2026-12-04.md)
+subsequently established that the CUDA build works on this driver through minor-version
+compatibility. The version-string mismatch alone was not grounds to exclude it.
+
 The inference slot was configured at **32,768 tokens**, one slot, eight threads,
 512 batch / 128 microbatch, F16 K/V, flash attention and reasoning off. All MoE
 expert weights and the vision projector stayed on CPU; dense layers used Vulkan.

@@ -202,8 +202,12 @@ test("protected runtime uses current map tools, attaches edit impacts and record
     const input = JSON.parse(Buffer.concat(chunks));
     requests++;
     assert.ok(input.tools.some((t) => t.function.name === "get_project_map"));
-    assert.match(input.messages[0].content, /Current local project map/);
-    assert.match(input.messages[0].content, /Current project memory/);
+    // Current references travel after history; the trusted system prefix stays
+    // stable between ordinary tool rounds and never promotes source evidence.
+    assert.equal(input.messages.at(-1).role, 'user');
+    assert.match(input.messages.at(-1).content, /Current local project map/);
+    assert.match(input.messages.at(-1).content, /Current project memory/);
+    assert.doesNotMatch(input.messages[0].content, /Current local project map|Current project memory/);
     assert.ok(
       input.tools.some((t) => t.function.name === "search_project_memory"),
     );

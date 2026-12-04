@@ -428,7 +428,10 @@ function audit(action, details) {
   store.audit(action, JSON.parse(clean));
   push('logs', store.logs());
 }
+const stateNotifier=new (require('./state-notifier.cjs').StateNotifier)({snapshot,publish:data=>push('state',data)});
 function push(type, data) {
+  // A newly created message must reach clients before its delta/progress event.
+  if(type!=='state')stateNotifier.flush();
   availabilityDesktop?.full?.publish({type,data});
   if (win && !win.isDestroyed()) win.webContents.send('event', { type, data });
 }
@@ -523,7 +526,7 @@ function emit() {
         !!executionBridge?.summary().some((row) => row.running),
     )
     .catch(() => {});
-  push('state', snapshot());
+  stateNotifier.request();
 }
 function connection(id) {
   const c = store.state.connections.find((c) => c.id === id);
@@ -623,10 +626,13 @@ function handle(name, fn) {
       },
     );
   };
-  remoteActions.set(name, dispatch);
+  // Action callers may immediately open another view from returned state.
+  // Finish its pending display projection before acknowledging the action.
+  const invoke=async(...args)=>{try{return await dispatch(...args);}finally{stateNotifier.flush();}};
+  remoteActions.set(name, invoke);
   ipcMain.handle(name, (event, ...args) => {
     assertSender(event);
-    return dispatch(...args);
+    return invoke(...args);
   });
 }
 const fileSchema = {
@@ -5772,6 +5778,7 @@ app.on('before-quit', (event) => {
   if (quitting) return;
   event.preventDefault();
   quitting = true;
+  stateNotifier.dispose();
   lifecycleDesktop?.close();
   projectDesktop?.close();
   projectChecks?.close();

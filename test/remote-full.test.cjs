@@ -18,6 +18,20 @@ test('an overlapping bootstrap retains its original sequence and cannot acknowle
  const f=await fixture(t);await f.login();let release;const gate=new Promise(resolve=>release=resolve),before=new Map([['sentinel','original']]),row={session:f.session(),stateSignatures:before};f.full.streams.add(row);
  const snapshot={chats:[]};f.full.invoke=()=>gate;const pending=f.full.bootstrap(f.session());f.full.stateSequence++;release(snapshot);const result=await pending;assert.equal(result._remoteSequence,0);assert.equal(row.stateSignatures,before);f.full.streams.delete(row);
 });
+test('state projection is shared while stream cursors, authorization and transcript redaction stay independent',async t=>{
+ const f=await fixture(t);await f.login();const projection=require('../src/remote/projection.cjs');
+ const original=projection.signatures;let hashes=0;projection.signatures=(state)=>{hashes++;return original(state);};
+ const rows=[],writes=[[],[]];let revoked=0;
+ for(let i=0;i<2;i++){const row={session:f.session(),res:{writableLength:0,write:text=>writes[i].push(JSON.parse(text.slice(6))),destroy:()=>{},end:()=>{}}};rows.push(row);f.full.streams.add(row);}
+ const invalid={session:{},res:{destroy:()=>{revoked++;}}};f.full.streams.add(invalid);
+ t.after(()=>{projection.signatures=original;for(const row of [...rows,invalid])f.full.streams.delete(row);});
+ const state={chats:[{id:'chat',messages:[{id:'message',role:'assistant',content:'PRIVATE_TRANSCRIPT',status:'complete'}]}],busyChatIds:[]};
+ f.full.publish({type:'state',data:state});assert.equal(hashes,1);assert.equal(revoked,1);
+ assert.equal(writes[0][0].sequence,writes[1][0].sequence);assert.ok(!JSON.stringify(writes).includes('PRIVATE_TRANSCRIPT'));
+ rows[1].stateSignatures=new Map();f.full.publish({type:'state',data:state});
+ assert.equal(hashes,2);assert.equal(writes[0].length,1);assert.equal(writes[1].length,2);assert.equal(revoked,2);
+});
+
 async function port() {
   const n = net.createServer();
   await new Promise((r) => n.listen(0, "127.0.0.1", r));

@@ -392,7 +392,8 @@ class ExecutionBridge {
     const onAbort = () => {
       if (entry.epoch)
         this.client
-          .call('executionStop', { chatId, epoch: entry.epoch })
+          .call('executionStop', { chatId, epoch: entry.epoch,
+            cause: combined.reason?.name==='TimeoutError'||combined.reason?.code==='EXECUTION_TIMEOUT'?'deadline':'cancelled' })
           .catch(() => {});
     };
     combined.addEventListener('abort', onAbort);

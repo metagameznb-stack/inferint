@@ -2,7 +2,14 @@
 const crypto=require('node:crypto'),{performance}=require('node:perf_hooks');
 const {current,hash}=require('./journal.cjs');
 const count=n=>Number.isSafeInteger(n)&&n>=0?n:null;
-function failureCode(error,signal){return signal?.aborted?'cancelled':error.code==='OUTPUT_LOOP'?'output_loop':/out of memory|\bOOM\b/i.test(error.message)?'out_of_memory':/timeout|timed out/i.test(error.message)?'timeout':/context.*(?:full|exceed|limit)/i.test(error.message)?'context_limit':/HTTP\s+[45]\d\d/.test(error.message)?'http_error':'request_failed';}
+function failureCode(error,signal){
+ const causes=[error,signal?.reason];
+ if(causes.some(e=>e?.code==='OUTPUT_LOOP'))return 'output_loop';
+ if(causes.some(e=>e?.name==='TimeoutError'||e?.code==='EXECUTION_TIMEOUT'))return 'timeout';
+ if(signal?.aborted)return 'cancelled';
+ const message=String(error?.message||'');
+ return /out of memory|\bOOM\b/i.test(message)?'out_of_memory':/timeout|timed out/i.test(message)?'timeout':/context.*(?:full|exceed|limit)/i.test(message)?'context_limit':/HTTP\s+[45]\d\d/.test(message)?'http_error':'request_failed';
+}
 function observedComplete(complete) {
   return async function(connection,key,messages,options={}) {
     const active=current();if(!active)return complete(connection,key,messages,options);

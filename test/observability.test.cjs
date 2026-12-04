@@ -27,6 +27,16 @@ test('failed/cancelled requests leave a durable failed span and never invent tok
  await assert.rejects(within(dir,{chatId:'chat'},()=>observedComplete(async()=>{throw Error('PRIVATE_REMOTE_ERROR');})({model:'m'},'k',[],{signal:c.signal})),/PRIVATE_REMOTE_ERROR/);
  const rows=journal(dir).events();assert.equal(rows[1].kind,'model.request.failed');assert.equal(rows[1].detail.code,'cancelled');assert.ok(!JSON.stringify(rows).includes('PRIVATE_REMOTE_ERROR'));
 });
+test('timeout and output-loop aborts retain their diagnostic cause instead of appearing cancelled',async t=>{
+ const dir=root(t),{observedComplete}=require('../src/observability/model.cjs');
+ for(const [reason,code] of [[new DOMException('PRIVATE_DEADLINE','TimeoutError'),'timeout'],[Object.assign(Error('PRIVATE_LOOP'),{code:'OUTPUT_LOOP'}),'output_loop']]){
+  const c=new AbortController();c.abort(reason);
+  await assert.rejects(within(dir,{chatId:'chat'},()=>observedComplete(async()=>{throw Error('Transport aborted');})({model:'m'},'',[],{signal:c.signal})));
+  assert.equal(journal(dir).events().at(-1).detail.code,code);
+ }
+ assert.ok(!JSON.stringify(journal(dir).events()).includes('PRIVATE_'));
+});
+
 test('engine allocation parsing is typed and arbitrary output never becomes retained content',t=>{
  const dir=root(t),c=new Collector(dir);assert.equal(allocation('llama_kv_cache: CUDA0 KV buffer size = 1024.50 MiB').bytes,1074266112);assert.equal(allocation('PRIVATE_PROMPT'),null);
  const stream=c.stream({profileId:'runner'},'stderr');stream.write(Buffer.from('llama_memory_recurrent: CUDA0 RS buffer size = 96.00 '));stream.write(Buffer.from('MiB\nPRIVATE_PROMPT Bearer SECRET\n'));stream.end();

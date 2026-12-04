@@ -42,6 +42,17 @@ test('main-process stale writes cannot overwrite a live runtime-owned task', asy
   stop.abort();await assert.rejects(run,/stopped|abort/i);assert.notEqual(f.chat.taskRecord.status,'complete');assert.equal(f.bridge.owns(f.chat.id),false);
 });
 
+test('an external deadline remains a timeout across the protected runtime boundary', async t=>{
+  const f=await fixture(t,{pause:true}),deadline=new AbortController(),run=f.bridge.run(f.chat.id,{signal:deadline.signal});
+  const failed=assert.rejects(run,/time budget|timed out/i);await wait(()=>f.requests===1);
+  deadline.abort(new DOMException('Fixture deadline','TimeoutError'));await failed;
+  assert.equal(f.chat.taskRecord.status,'interrupted');assert.match(f.chat.taskRecord.reason,/time budget|timed out/i);
+  assert.doesNotMatch(f.chat.taskRecord.reason,/by user/i);assert.equal(f.requests,1);assert.equal(f.bridge.owns(f.chat.id),false);
+  assert.equal((await f.controls.client.call('executionList')).at(0).owner,'host');
+  const saved=require('../src/storage/profile.cjs').read(f.store.file).chats[0];
+  assert.equal(saved.taskRecord.status,'interrupted');assert.equal(saved.taskRecord.pending,null);
+});
+
 test('runtime loss preserves its authoritative checkpoint and recovery never calls the model again', async t=>{
   const f=await fixture(t,{pause:true}),run=f.bridge.run(f.chat.id,{signal:new AbortController().signal});const failed=assert.rejects(run,/Runtime|runtime/);await wait(()=>f.requests===1);
   await new Promise(resolve=>{f.controls.client.child.once('exit',resolve);f.controls.client.child.kill('SIGKILL');});await failed;

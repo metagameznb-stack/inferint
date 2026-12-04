@@ -419,6 +419,9 @@ class FullClient {
   }
   publish(event, only = null) {
     if(event.type==='state')this.stateSequence++;
+    // Every authorized stream sees the same redacted workspace. Compute its
+    // metadata/hashes once, retaining each stream's own cursor and live check.
+    let projected, signatures;
     for (const row of this.streams) {
       if (only && row.session !== only) continue;
       try {
@@ -426,7 +429,10 @@ class FullClient {
         let e=event;
         if(event.type==='delta')e={type:'chat-refresh',data:{chatId:event.data.chatId}};
         else if(event.type==='state'){
-          const projection=require('./projection.cjs'),next=projection.patch(projection.metadata(event.data),row.stateSignatures);
+          const projection=require('./projection.cjs');
+          projected ||= projection.metadata(event.data);
+          signatures ||= projection.signatures(projected);
+          const next=projection.patch(projected,row.stateSignatures,signatures);
           row.stateSignatures=next.after;
           if(!Object.keys(next.value).length)continue;
           e={type:'state-patch',data:next.value,sequence:this.stateSequence};

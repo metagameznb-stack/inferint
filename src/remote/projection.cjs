@@ -25,9 +25,8 @@ function signatures(state) {
     ]),
   );
 }
-function patch(state, before) {
-  const after = signatures(state),
-    value = {};
+function patch(state, before, after = signatures(state)) {
+  const value = {};
   for (const [k, h] of after) if (before?.get(k) !== h) value[k] = state[k];
   return { value, after };
 }

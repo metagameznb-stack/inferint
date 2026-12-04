@@ -63,9 +63,9 @@ class RuntimeExecutionService {
       projectChecks:chat.projectChecksRequired&&chat.projectId?(action,args)=>ask('projectChecks',{action,args}):null,
       onDelta: data => this.notify({type: 'execution-delta', chatId, epoch, revision: entry.meta.revision, data}),
       onUpdate: () => emit('execution-changed'),
-      compact: async (_chat, context, signal, system, tools) => {
+      compact: async (_chat, context, signal, system, tools, observations=[]) => {
         tools ||= [...require('../tasks/executor.cjs').CODING_TOOLS, ...capabilities.tools({network: config.execution?.network !== 'deny'})];
-        const result = await compress({chat, connection: context.connection, history: core.conversationHistory, system,
+        const result = await compress({chat, connection: context.connection, history: c=>[...core.conversationHistory(c),...observations], system,
           measure: (messages, currentTools) => measure(context.connection, messages, currentTools),
           complete: (messages, options) => core.complete(context.connection, context.key, messages, {...options, generation: {temperature: .2,...(context.generation?.nativeSettings?{nativeSettings:context.generation?.nativeSettings}:{})}, reasoningEffort: 'none'}),
           checkpoint: () => repo.archive({chat, config}), signal, tools, reservedReply: context.generation?.max_tokens || 2048,
@@ -109,7 +109,12 @@ class RuntimeExecutionService {
       this.active.delete(chatId); this.notify({type: 'execution-stopped', chatId, epoch, revision: entry.meta.revision, failure, result});
     }
   }
-  stop({chatId, epoch}) { const entry = this.active.get(chatId); if (!entry || entry.meta.epoch !== epoch) return {stopping: false}; entry.controller.abort(Error('Execution stopped by user')); return {stopping: true}; }
+  stop({chatId, epoch, cause='cancelled'}) {
+    if(!['cancelled','deadline'].includes(cause))throw Error('Invalid execution stop cause');
+    const entry=this.active.get(chatId);if(!entry||entry.meta.epoch!==epoch)return {stopping:false};
+    entry.controller.abort(cause==='deadline'?new DOMException('Execution time budget exhausted','TimeoutError'):Error('Execution stopped by user'));
+    return {stopping:true};
+  }
   async close() { const entries = [...this.active.values()]; for (const entry of entries) entry.controller.abort(Error('Runtime shutting down')); await Promise.allSettled(entries.map(e => e.done)); }
 }
 module.exports = {RuntimeExecutionService};

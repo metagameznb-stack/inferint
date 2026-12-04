@@ -1,6 +1,8 @@
 'use strict';
 const fs=require('node:fs'); const path=require('node:path'); const crypto=require('node:crypto'); const os=require('node:os');
-function atomic(file,value){fs.mkdirSync(path.dirname(file),{recursive:true});const temp=file+'.'+crypto.randomUUID()+'.tmp';try{const fd=fs.openSync(temp,'wx',0o600);try{fs.writeFileSync(fd,JSON.stringify(value,null,2));fs.fsyncSync(fd);}finally{fs.closeSync(fd);}fs.renameSync(temp,file);}finally{fs.rmSync(temp,{force:true});}}
+// Trusted checkpoint writers may reuse the exact JSON they just size-checked.
+// This avoids serializing large conversations twice; fsync/rename is unchanged.
+function atomic(file,value,serialized){if(serialized!==undefined&&typeof serialized!=='string')throw TypeError('Serialized checkpoint must be JSON text');fs.mkdirSync(path.dirname(file),{recursive:true});const temp=file+'.'+crypto.randomUUID()+'.tmp';try{const fd=fs.openSync(temp,'wx',0o600);try{fs.writeFileSync(fd,serialized===undefined?JSON.stringify(value,null,2):serialized);fs.fsyncSync(fd);}finally{fs.closeSync(fd);}fs.renameSync(temp,file);}finally{fs.rmSync(temp,{force:true});}}
 class Store{
  constructor(root,{recoverWriting=true}={}){this.root=root;this.file=path.join(root,'state.json');fs.mkdirSync(root,{recursive:true});this.state={connections:[],chats:[],profiles:[],extensions:{files:false,web:false},recovery:true};
   if(fs.existsSync(this.file)){try{this.state={...this.state,...JSON.parse(fs.readFileSync(this.file,'utf8'))};}catch(e){fs.copyFileSync(this.file,this.file+'.unreadable-'+Date.now());throw new Error('Saved state could not be read. Original preserved at '+this.file);}}

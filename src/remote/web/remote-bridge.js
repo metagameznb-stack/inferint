@@ -321,7 +321,9 @@
       else if(row.type==='chat-refresh')scheduleChat(row.data.chatId);
       else if(row.type==='state-patch'){
         if(!lastState)return scheduleRefresh();
-        if(row.sequence<lastState._remoteSequence)return;
+        // A bootstrap already includes this sequence. An equal-sequence SSE
+        // packet may have been queued before that newer snapshot was read.
+        if(row.sequence<=lastState._remoteSequence)return;
         lastState=window.InferintChatState.metadata(lastState,row.data);lastState._remoteSequence=row.sequence;
         emit({type:'state',data:lastState});
         const id=window.InferintSpeechChat?.();if(id)scheduleChat(id);

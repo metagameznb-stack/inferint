@@ -1,0 +1,1472 @@
+{
+  "preservation": {
+    "productionStateSha256": "9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30",
+    "installedArchiveSha256": "7ff4f02d19320e1e9c300ab55af681da9c255cc3ed7755f6521124e977a73938"
+  },
+  "schema": "inferint.performance-qualification/1",
+  "created": "2026-12-04T16:24:33.666Z",
+  "sourceOnly": true,
+  "installedVersion": "0.54.4",
+  "sourceWorktreeSha256": "bdb28020c348d818ecfe32a98ac60198c41c742948ffdc101a3cb83b16c87ed2",
+  "hardware": {
+    "cpu": "AMD Ryzen 7 5800X 8-Core Processor             ",
+    "gpu": "NVIDIA RTX 5070 Ti (16 GiB)",
+    "node": "v24.14.0"
+  },
+  "limits": [
+    "One replay per layout, no statistical workload distribution",
+    "Same CUDA server settings between coding replays; prompt changes also change model decisions",
+    "Original Vulkan functional run included a CPU projector; these coding runs are text-only",
+    "Host timings are synthetic warm-cache fsync/atomic writes; renderer uses LinkeDOM",
+    "App/portal journeys use model/tunnel fixtures; voice uses native CPU STT/TTS and a recorded microphone, not physical devices",
+    "No Windows reboot, production settings change or new installer"
+  ],
+  "inference": {
+    "model": "Qwen4-35B-A3B UD-Q4_K_M",
+    "runner": "llama.cpp b12977",
+    "context": 32768,
+    "variants": [
+      {
+        "id": "vulkan-cpu40-cache-off",
+        "backend": "vulkan",
+        "cpuExpertLayers": 40,
+        "checkpoints": 0,
+        "cacheRamMiB": 0,
+        "passed": true,
+        "serverStopped": true,
+        "requests": [
+          {
+            "case": "cold-prefix",
+            "ttftMs": 21820.248900000002,
+            "durationMs": 21974.7343,
+            "correct": true,
+            "usage": {
+              "completion_tokens": 4,
+              "prompt_tokens": 1692,
+              "total_tokens": 1696,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 1692,
+              "prompt_ms": 21770.129,
+              "prompt_per_token_ms": 12.866506501182034,
+              "prompt_per_second": 77.72117473442624,
+              "predicted_n": 4,
+              "predicted_ms": 154.787,
+              "predicted_per_token_ms": 51.595666666666666,
+              "predicted_per_second": 19.381472604288472
+            }
+          },
+          {
+            "case": "append-turn",
+            "ttftMs": 220.1111000000019,
+            "durationMs": 363.6218999999983,
+            "correct": true,
+            "usage": {
+              "completion_tokens": 4,
+              "prompt_tokens": 1712,
+              "total_tokens": 1716,
+              "prompt_tokens_details": {
+                "cached_tokens": 1695
+              }
+            },
+            "timings": {
+              "cache_n": 1695,
+              "prompt_n": 17,
+              "prompt_ms": 216.086,
+              "prompt_per_token_ms": 12.71094117647059,
+              "prompt_per_second": 78.67238044112065,
+              "predicted_n": 4,
+              "predicted_ms": 143.215,
+              "predicted_per_token_ms": 47.73833333333334,
+              "predicted_per_second": 20.947526446252137
+            }
+          },
+          {
+            "case": "changed-tail-observation",
+            "ttftMs": 19657.560099999995,
+            "durationMs": 19802.690299999995,
+            "correct": true,
+            "usage": {
+              "completion_tokens": 4,
+              "prompt_tokens": 1732,
+              "total_tokens": 1736,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 1732,
+              "prompt_ms": 19653.232,
+              "prompt_per_token_ms": 11.347131639722864,
+              "prompt_per_second": 88.1279984890017,
+              "predicted_n": 4,
+              "predicted_ms": 144.882,
+              "predicted_per_token_ms": 48.294000000000004,
+              "predicted_per_second": 20.70650598418023
+            }
+          },
+          {
+            "case": "changed-leading-observation",
+            "ttftMs": 20683.4991,
+            "durationMs": 20824.160900000003,
+            "correct": true,
+            "usage": {
+              "completion_tokens": 4,
+              "prompt_tokens": 1752,
+              "total_tokens": 1756,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 1752,
+              "prompt_ms": 20678.754,
+              "prompt_per_token_ms": 11.802941780821918,
+              "prompt_per_second": 84.72464056586774,
+              "predicted_n": 4,
+              "predicted_ms": 140.572,
+              "predicted_per_token_ms": 46.85733333333334,
+              "predicted_per_second": 21.341376661070484
+            }
+          }
+        ]
+      },
+      {
+        "id": "cuda-cpu40-cache-off",
+        "backend": "cuda",
+        "cpuExpertLayers": 40,
+        "checkpoints": 0,
+        "cacheRamMiB": 0,
+        "passed": true,
+        "serverStopped": true,
+        "requests": [
+          {
+            "case": "cold-prefix",
+            "ttftMs": 14361.507799999992,
+            "durationMs": 14512.17779999999,
+            "correct": true,
+            "usage": {
+              "completion_tokens": 4,
+              "prompt_tokens": 1692,
+              "total_tokens": 1696,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 1692,
+              "prompt_ms": 14358.348,
+              "prompt_per_token_ms": 8.486021276595745,
+              "prompt_per_second": 117.84085467213916,
+              "predicted_n": 4,
+              "predicted_ms": 150.466,
+              "predicted_per_token_ms": 50.15533333333334,
+              "predicted_per_second": 19.93805909640716
+            }
+          },
+          {
+            "case": "append-turn",
+            "ttftMs": 223.74640000000363,
+            "durationMs": 360.53600000000733,
+            "correct": true,
+            "usage": {
+              "completion_tokens": 4,
+              "prompt_tokens": 1712,
+              "total_tokens": 1716,
+              "prompt_tokens_details": {
+                "cached_tokens": 1695
+              }
+            },
+            "timings": {
+              "cache_n": 1695,
+              "prompt_n": 17,
+              "prompt_ms": 219.931,
+              "prompt_per_token_ms": 12.937117647058825,
+              "prompt_per_second": 77.29697041344785,
+              "predicted_n": 4,
+              "predicted_ms": 136.638,
+              "predicted_per_token_ms": 45.546,
+              "predicted_per_second": 21.955824880340753
+            }
+          },
+          {
+            "case": "changed-tail-observation",
+            "ttftMs": 11319.787800000006,
+            "durationMs": 11459.326700000005,
+            "correct": true,
+            "usage": {
+              "completion_tokens": 4,
+              "prompt_tokens": 1732,
+              "total_tokens": 1736,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 1732,
+              "prompt_ms": 11315.755,
+              "prompt_per_token_ms": 6.53334584295612,
+              "prompt_per_second": 153.0609314181864,
+              "predicted_n": 4,
+              "predicted_ms": 139.368,
+              "predicted_per_token_ms": 46.455999999999996,
+              "predicted_per_second": 21.52574479076976
+            }
+          },
+          {
+            "case": "changed-leading-observation",
+            "ttftMs": 12286.021300000008,
+            "durationMs": 12391.88549999999,
+            "correct": true,
+            "usage": {
+              "completion_tokens": 4,
+              "prompt_tokens": 1752,
+              "total_tokens": 1756,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 1752,
+              "prompt_ms": 12281.514,
+              "prompt_per_token_ms": 7.009996575342465,
+              "prompt_per_second": 142.65342204552306,
+              "predicted_n": 4,
+              "predicted_ms": 105.748,
+              "predicted_per_token_ms": 35.24933333333333,
+              "predicted_per_second": 28.369330862049402
+            }
+          }
+        ]
+      },
+      {
+        "id": "cuda-cpu40-cache-on",
+        "backend": "cuda",
+        "cpuExpertLayers": 40,
+        "checkpoints": 8,
+        "cacheRamMiB": 1024,
+        "passed": true,
+        "serverStopped": true,
+        "requests": [
+          {
+            "case": "cold-prefix",
+            "ttftMs": 14291.298899999994,
+            "durationMs": 14458.916399999987,
+            "correct": true,
+            "usage": {
+              "completion_tokens": 4,
+              "prompt_tokens": 1692,
+              "total_tokens": 1696,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 1692,
+              "prompt_ms": 14287.658,
+              "prompt_per_token_ms": 8.44424231678487,
+              "prompt_per_second": 118.42388724590131,
+              "predicted_n": 4,
+              "predicted_ms": 167.485,
+              "predicted_per_token_ms": 55.82833333333334,
+              "predicted_per_second": 17.912051825536615
+            }
+          },
+          {
+            "case": "append-turn",
+            "ttftMs": 426.1349999999802,
+            "durationMs": 566.9833999999973,
+            "correct": true,
+            "usage": {
+              "completion_tokens": 4,
+              "prompt_tokens": 1712,
+              "total_tokens": 1716,
+              "prompt_tokens_details": {
+                "cached_tokens": 1695
+              }
+            },
+            "timings": {
+              "cache_n": 1695,
+              "prompt_n": 17,
+              "prompt_ms": 422.632,
+              "prompt_per_token_ms": 24.860705882352942,
+              "prompt_per_second": 40.224119328399176,
+              "predicted_n": 4,
+              "predicted_ms": 140.825,
+              "predicted_per_token_ms": 46.94166666666666,
+              "predicted_per_second": 21.30303568258477
+            }
+          },
+          {
+            "case": "changed-tail-observation",
+            "ttftMs": 2217.327900000004,
+            "durationMs": 2353.8164000000106,
+            "correct": true,
+            "usage": {
+              "completion_tokens": 4,
+              "prompt_tokens": 1732,
+              "total_tokens": 1736,
+              "prompt_tokens_details": {
+                "cached_tokens": 1560
+              }
+            },
+            "timings": {
+              "cache_n": 1560,
+              "prompt_n": 172,
+              "prompt_ms": 2212.967,
+              "prompt_per_token_ms": 12.866087209302327,
+              "prompt_per_second": 77.72370758352926,
+              "predicted_n": 4,
+              "predicted_ms": 136.482,
+              "predicted_per_token_ms": 45.494,
+              "predicted_per_second": 21.980920560953095
+            }
+          },
+          {
+            "case": "changed-leading-observation",
+            "ttftMs": 13770.059399999998,
+            "durationMs": 13911.197199999995,
+            "correct": true,
+            "usage": {
+              "completion_tokens": 4,
+              "prompt_tokens": 1752,
+              "total_tokens": 1756,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 1752,
+              "prompt_ms": 13733.266,
+              "prompt_per_token_ms": 7.8386221461187215,
+              "prompt_per_second": 127.57344101541469,
+              "predicted_n": 4,
+              "predicted_ms": 141.025,
+              "predicted_per_token_ms": 47.00833333333333,
+              "predicted_per_second": 21.27282396738167
+            }
+          }
+        ]
+      },
+      {
+        "id": "cuda-cpu32-cache-on",
+        "backend": "cuda",
+        "cpuExpertLayers": 32,
+        "checkpoints": 8,
+        "cacheRamMiB": 1024,
+        "passed": true,
+        "serverStopped": true,
+        "requests": [
+          {
+            "case": "cold-prefix",
+            "ttftMs": 11512.60130000001,
+            "durationMs": 11640.766499999998,
+            "correct": true,
+            "usage": {
+              "completion_tokens": 4,
+              "prompt_tokens": 1692,
+              "total_tokens": 1696,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 1692,
+              "prompt_ms": 11509.098,
+              "prompt_per_token_ms": 6.802067375886525,
+              "prompt_per_second": 147.01412743205418,
+              "predicted_n": 4,
+              "predicted_ms": 128.043,
+              "predicted_per_token_ms": 42.681000000000004,
+              "predicted_per_second": 23.429629108971202
+            }
+          },
+          {
+            "case": "append-turn",
+            "ttftMs": 314.5009999999893,
+            "durationMs": 422.882099999988,
+            "correct": true,
+            "usage": {
+              "completion_tokens": 4,
+              "prompt_tokens": 1712,
+              "total_tokens": 1716,
+              "prompt_tokens_details": {
+                "cached_tokens": 1695
+              }
+            },
+            "timings": {
+              "cache_n": 1695,
+              "prompt_n": 17,
+              "prompt_ms": 310.828,
+              "prompt_per_token_ms": 18.284,
+              "prompt_per_second": 54.692627433821926,
+              "predicted_n": 4,
+              "predicted_ms": 108.244,
+              "predicted_per_token_ms": 36.08133333333333,
+              "predicted_per_second": 27.715162041314066
+            }
+          },
+          {
+            "case": "changed-tail-observation",
+            "ttftMs": 1687.0038000000059,
+            "durationMs": 1799.7727000000014,
+            "correct": true,
+            "usage": {
+              "completion_tokens": 4,
+              "prompt_tokens": 1732,
+              "total_tokens": 1736,
+              "prompt_tokens_details": {
+                "cached_tokens": 1560
+              }
+            },
+            "timings": {
+              "cache_n": 1560,
+              "prompt_n": 172,
+              "prompt_ms": 1683.009,
+              "prompt_per_token_ms": 9.784936046511628,
+              "prompt_per_second": 102.19790862675126,
+              "predicted_n": 4,
+              "predicted_ms": 112.651,
+              "predicted_per_token_ms": 37.550333333333334,
+              "predicted_per_second": 26.630922051291154
+            }
+          },
+          {
+            "case": "changed-leading-observation",
+            "ttftMs": 10351.298700000014,
+            "durationMs": 10463.860400000005,
+            "correct": true,
+            "usage": {
+              "completion_tokens": 4,
+              "prompt_tokens": 1752,
+              "total_tokens": 1756,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 1752,
+              "prompt_ms": 10318.745,
+              "prompt_per_token_ms": 5.889694634703197,
+              "prompt_per_second": 169.78808953995858,
+              "predicted_n": 4,
+              "predicted_ms": 112.372,
+              "predicted_per_token_ms": 37.45733333333333,
+              "predicted_per_second": 26.69704196774997
+            }
+          }
+        ]
+      }
+    ],
+    "sampledPeakGPUBytes": 10262413312,
+    "minimumAvailableRAMBytes": 91835170816
+  },
+  "coding": {
+    "systemObservations": {
+      "passed": true,
+      "sourceHash": "f77fb25dc34dca294ff960e087405d4e4e0d79aa5733893dc8feab42ed43438e",
+      "settings": {
+        "taskMinutes": 10,
+        "generation": {
+          "temperature": 0,
+          "seed": 42,
+          "max_tokens": 1024
+        },
+        "context": 32768,
+        "threads": 8
+      },
+      "variantId": "cuda-cpu32-cache-on",
+      "durationMs": 557308,
+      "solved": true,
+      "execution": "complete",
+      "holdoutPassed": true,
+      "changed": [
+        "state.cjs"
+      ],
+      "unrelated": [],
+      "verificationAttempts": 2,
+      "toolErrors": 0,
+      "native": {
+        "receipts": 13,
+        "unconfirmed": 0
+      },
+      "usage": {
+        "promptTokens": 55569,
+        "completionTokens": 1028,
+        "responsesWithUsage": 8,
+        "responses": 8
+      },
+      "pauseResume": {
+        "requested": true,
+        "performed": true,
+        "noAutoReplay": true,
+        "completedItem": "T001",
+        "pending": false,
+        "scope": "Protected worker restarted at an approved task boundary; host project records reread from disk"
+      },
+      "restart": {
+        "passed": true,
+        "autoExecution": false,
+        "pending": false,
+        "kind": "Closed protected runtime, reopened durable host/evidence records; source journeys separately qualify mid-milestone resume"
+      },
+      "prefill": [
+        {
+          "milliseconds": 42281.13,
+          "freshTokens": 4274
+        },
+        {
+          "milliseconds": 40402.67,
+          "freshTokens": 4619
+        },
+        {
+          "milliseconds": 44898.1,
+          "freshTokens": 5127
+        },
+        {
+          "milliseconds": 60584.71,
+          "freshTokens": 6814
+        },
+        {
+          "milliseconds": 65046.92,
+          "freshTokens": 7394
+        },
+        {
+          "milliseconds": 77897.82,
+          "freshTokens": 8770
+        },
+        {
+          "milliseconds": 80569.71,
+          "freshTokens": 9172
+        },
+        {
+          "milliseconds": 82497.78,
+          "freshTokens": 9399
+        }
+      ],
+      "resources": {
+        "sampledPeakGPUBytes": 10269753344,
+        "minimumAvailableRAMBytes": 86964101120,
+        "resourceStop": null
+      },
+      "sourceUnchanged": true,
+      "productionStateUnchanged": true,
+      "serverStopped": true
+    },
+    "tailObservations": {
+      "passed": true,
+      "sourceHash": "bdb28020c348d818ecfe32a98ac60198c41c742948ffdc101a3cb83b16c87ed2",
+      "settings": {
+        "taskMinutes": 10,
+        "generation": {
+          "temperature": 0,
+          "seed": 42,
+          "max_tokens": 1024
+        },
+        "context": 32768,
+        "threads": 8
+      },
+      "variantId": "cuda-cpu32-cache-on",
+      "durationMs": 300999,
+      "solved": true,
+      "execution": "complete",
+      "holdoutPassed": true,
+      "changed": [
+        "state.cjs"
+      ],
+      "unrelated": [],
+      "verificationAttempts": 2,
+      "toolErrors": 0,
+      "native": {
+        "receipts": 13,
+        "unconfirmed": 0
+      },
+      "usage": {
+        "promptTokens": 43628,
+        "completionTokens": 1101,
+        "responsesWithUsage": 6,
+        "responses": 6
+      },
+      "pauseResume": {
+        "requested": true,
+        "performed": true,
+        "noAutoReplay": true,
+        "completedItem": "T001",
+        "pending": false,
+        "scope": "Protected worker restarted at an approved task boundary; host project records reread from disk"
+      },
+      "restart": {
+        "passed": true,
+        "autoExecution": false,
+        "pending": false,
+        "kind": "Closed protected runtime, reopened durable host/evidence records; source journeys separately qualify mid-milestone resume"
+      },
+      "prefill": [
+        {
+          "milliseconds": 41853.49,
+          "freshTokens": 4297
+        },
+        {
+          "milliseconds": 23754.91,
+          "freshTokens": 2717
+        },
+        {
+          "milliseconds": 32753.72,
+          "freshTokens": 3585
+        },
+        {
+          "milliseconds": 38398.04,
+          "freshTokens": 4302
+        },
+        {
+          "milliseconds": 81448.06,
+          "freshTokens": 9223
+        },
+        {
+          "milliseconds": 22611.7,
+          "freshTokens": 2543
+        }
+      ],
+      "resources": {
+        "sampledPeakGPUBytes": 10269753344,
+        "minimumAvailableRAMBytes": 86977097728,
+        "resourceStop": null
+      },
+      "sourceUnchanged": true,
+      "productionStateUnchanged": true,
+      "serverStopped": true
+    },
+    "durationReductionPercent": 45.9905474172271
+  },
+  "host": {
+    "scope": "Synthetic warm-cache host timings, LinkeDOM rendering work counts and actual fsync/atomic writes. No inference, physical audio, real-browser latency or cold-disk claim.",
+    "before": [
+      {
+        "label": "small",
+        "chats": 1,
+        "messagesPerChat": 100,
+        "profileBytes": 118955,
+        "measurements": [
+          {
+            "name": "snapshot-and-desktop-serialization",
+            "repetitions": 15,
+            "p50Ms": 1.2819000000000074,
+            "p95Ms": 1.8029999999999973,
+            "maxMs": 1.8029999999999973,
+            "value": 112592
+          },
+          {
+            "name": "portal-bootstrap",
+            "repetitions": 15,
+            "p50Ms": 1.6351999999999975,
+            "p95Ms": 2.137299999999982,
+            "maxMs": 2.137299999999982,
+            "value": 98286
+          },
+          {
+            "name": "portal-unchanged-event-one-client",
+            "repetitions": 15,
+            "p50Ms": 1.1750000000000114,
+            "p95Ms": 1.8283999999999878,
+            "maxMs": 1.8283999999999878,
+            "value": 1
+          },
+          {
+            "name": "portal-unchanged-event-eight-clients",
+            "repetitions": 15,
+            "p50Ms": 1.2456000000000245,
+            "p95Ms": 1.454499999999996,
+            "maxMs": 1.454499999999996,
+            "value": 1720
+          },
+          {
+            "name": "history-page",
+            "repetitions": 15,
+            "p50Ms": 0.31960000000003674,
+            "p95Ms": 0.84050000000002,
+            "maxMs": 0.84050000000002,
+            "value": 80
+          },
+          {
+            "name": "unchanged-history-sync",
+            "repetitions": 15,
+            "p50Ms": 0.3216000000000463,
+            "p95Ms": 0.8082999999999743,
+            "maxMs": 0.8082999999999743,
+            "value": 0
+          },
+          {
+            "name": "model-history",
+            "repetitions": 15,
+            "p50Ms": 0.07590000000004693,
+            "p95Ms": 0.21749999999997272,
+            "maxMs": 0.21749999999997272,
+            "value": 105551
+          },
+          {
+            "name": "draft-durable-write",
+            "repetitions": 5,
+            "p50Ms": 2.1884000000000015,
+            "p95Ms": 2.2386999999999944,
+            "maxMs": 2.2386999999999944,
+            "value": 308
+          },
+          {
+            "name": "conversation-durable-write",
+            "repetitions": 5,
+            "p50Ms": 2.4635000000000105,
+            "p95Ms": 3.20029999999997,
+            "maxMs": 3.20029999999997,
+            "value": 117893
+          },
+          {
+            "name": "full-durable-write",
+            "repetitions": 5,
+            "p50Ms": 1.571799999999996,
+            "p95Ms": 1.5855999999999995,
+            "maxMs": 1.5855999999999995,
+            "value": 119132
+          },
+          {
+            "name": "profile-hydration",
+            "repetitions": 5,
+            "p50Ms": 3.2928999999999746,
+            "p95Ms": 3.3845000000000027,
+            "maxMs": 3.3845000000000027,
+            "value": 1
+          },
+          {
+            "name": "renderer-stream-update-dom-shim",
+            "repetitions": 15,
+            "p50Ms": 0.34000000000003183,
+            "p95Ms": 0.5271000000000186,
+            "maxMs": 0.5271000000000186,
+            "value": {
+              "rendered": 80,
+              "builds": 80
+            }
+          },
+          {
+            "name": "audit-tail",
+            "repetitions": 15,
+            "p50Ms": 3.904800000000023,
+            "p95Ms": 4.929499999999962,
+            "maxMs": 4.929499999999962,
+            "value": 250
+          }
+        ],
+        "rssBytes": 96575488
+      },
+      {
+        "label": "many-chats",
+        "chats": 100,
+        "messagesPerChat": 100,
+        "profileBytes": 11874701,
+        "measurements": [
+          {
+            "name": "snapshot-and-desktop-serialization",
+            "repetitions": 15,
+            "p50Ms": 17.85340000000008,
+            "p95Ms": 20.13510000000008,
+            "maxMs": 20.13510000000008,
+            "value": 11209295
+          },
+          {
+            "name": "portal-bootstrap",
+            "repetitions": 15,
+            "p50Ms": 1.6376999999999953,
+            "p95Ms": 2.2244000000000597,
+            "maxMs": 2.2244000000000597,
+            "value": 121443
+          },
+          {
+            "name": "portal-unchanged-event-one-client",
+            "repetitions": 15,
+            "p50Ms": 1.153099999999995,
+            "p95Ms": 1.4827000000000226,
+            "maxMs": 1.4827000000000226,
+            "value": 1
+          },
+          {
+            "name": "portal-unchanged-event-eight-clients",
+            "repetitions": 15,
+            "p50Ms": 1.7592999999999392,
+            "p95Ms": 2.327099999999973,
+            "maxMs": 2.327099999999973,
+            "value": 1720
+          },
+          {
+            "name": "history-page",
+            "repetitions": 15,
+            "p50Ms": 0.34799999999995634,
+            "p95Ms": 0.7032999999998992,
+            "maxMs": 0.7032999999998992,
+            "value": 80
+          },
+          {
+            "name": "unchanged-history-sync",
+            "repetitions": 15,
+            "p50Ms": 0.36550000000011096,
+            "p95Ms": 0.7316000000000713,
+            "maxMs": 0.7316000000000713,
+            "value": 0
+          },
+          {
+            "name": "model-history",
+            "repetitions": 15,
+            "p50Ms": 0.09789999999998145,
+            "p95Ms": 0.32789999999999964,
+            "maxMs": 0.32789999999999964,
+            "value": 105551
+          },
+          {
+            "name": "draft-durable-write",
+            "repetitions": 5,
+            "p50Ms": 2.069099999999935,
+            "p95Ms": 2.5272999999999683,
+            "maxMs": 2.5272999999999683,
+            "value": 308
+          },
+          {
+            "name": "conversation-durable-write",
+            "repetitions": 5,
+            "p50Ms": 2.4373999999997977,
+            "p95Ms": 2.8233000000000175,
+            "maxMs": 2.8233000000000175,
+            "value": 117893
+          },
+          {
+            "name": "full-durable-write",
+            "repetitions": 5,
+            "p50Ms": 27.452800000000025,
+            "p95Ms": 33.532900000000154,
+            "maxMs": 33.532900000000154,
+            "value": 11874878
+          },
+          {
+            "name": "profile-hydration",
+            "repetitions": 5,
+            "p50Ms": 29.56770000000006,
+            "p95Ms": 31.314699999999903,
+            "maxMs": 31.314699999999903,
+            "value": 100
+          },
+          {
+            "name": "renderer-stream-update-dom-shim",
+            "repetitions": 15,
+            "p50Ms": 0.31960000000003674,
+            "p95Ms": 0.40949999999998,
+            "maxMs": 0.40949999999998,
+            "value": {
+              "rendered": 80,
+              "builds": 80
+            }
+          },
+          {
+            "name": "audit-tail",
+            "repetitions": 15,
+            "p50Ms": 2.776800000000094,
+            "p95Ms": 4.94380000000001,
+            "maxMs": 4.94380000000001,
+            "value": 250
+          }
+        ],
+        "rssBytes": 156635136
+      },
+      {
+        "label": "long-chat",
+        "chats": 1,
+        "messagesPerChat": 10000,
+        "profileBytes": 11855405,
+        "measurements": [
+          {
+            "name": "snapshot-and-desktop-serialization",
+            "repetitions": 15,
+            "p50Ms": 17.58849999999984,
+            "p95Ms": 23.141800000000103,
+            "maxMs": 23.141800000000103,
+            "value": 11195642
+          },
+          {
+            "name": "portal-bootstrap",
+            "repetitions": 15,
+            "p50Ms": 1.7024000000001251,
+            "p95Ms": 2.122000000000071,
+            "maxMs": 2.122000000000071,
+            "value": 98452
+          },
+          {
+            "name": "portal-unchanged-event-one-client",
+            "repetitions": 15,
+            "p50Ms": 1.1131000000000313,
+            "p95Ms": 1.4765000000002146,
+            "maxMs": 1.4765000000002146,
+            "value": 0
+          },
+          {
+            "name": "portal-unchanged-event-eight-clients",
+            "repetitions": 15,
+            "p50Ms": 1.2460999999998421,
+            "p95Ms": 1.625300000000152,
+            "maxMs": 1.625300000000152,
+            "value": 1720
+          },
+          {
+            "name": "history-page",
+            "repetitions": 15,
+            "p50Ms": 0.2880000000000109,
+            "p95Ms": 0.33510000000023865,
+            "maxMs": 0.33510000000023865,
+            "value": 80
+          },
+          {
+            "name": "unchanged-history-sync",
+            "repetitions": 15,
+            "p50Ms": 0.3188000000000102,
+            "p95Ms": 0.7213999999999032,
+            "maxMs": 0.7213999999999032,
+            "value": 0
+          },
+          {
+            "name": "model-history",
+            "repetitions": 15,
+            "p50Ms": 12.817000000000007,
+            "p95Ms": 17.21459999999979,
+            "maxMs": 17.21459999999979,
+            "value": 10555001
+          },
+          {
+            "name": "draft-durable-write",
+            "repetitions": 5,
+            "p50Ms": 2.253099999999904,
+            "p95Ms": 2.5335000000000036,
+            "maxMs": 2.5335000000000036,
+            "value": 308
+          },
+          {
+            "name": "conversation-durable-write",
+            "repetitions": 5,
+            "p50Ms": 155.02059999999983,
+            "p95Ms": 173.34619999999995,
+            "maxMs": 173.34619999999995,
+            "value": 11735543
+          },
+          {
+            "name": "full-durable-write",
+            "repetitions": 5,
+            "p50Ms": 115.85649999999987,
+            "p95Ms": 128.61130000000003,
+            "maxMs": 128.61130000000003,
+            "value": 11855582
+          },
+          {
+            "name": "profile-hydration",
+            "repetitions": 5,
+            "p50Ms": 81.41110000000026,
+            "p95Ms": 90.38349999999991,
+            "maxMs": 90.38349999999991,
+            "value": 1
+          },
+          {
+            "name": "renderer-stream-update-dom-shim",
+            "repetitions": 15,
+            "p50Ms": 0.30569999999988795,
+            "p95Ms": 0.7134000000005472,
+            "maxMs": 0.7134000000005472,
+            "value": {
+              "rendered": 80,
+              "builds": 80
+            }
+          },
+          {
+            "name": "audit-tail",
+            "repetitions": 15,
+            "p50Ms": 2.893699999999626,
+            "p95Ms": 6.218800000000556,
+            "maxMs": 6.218800000000556,
+            "value": 250
+          }
+        ],
+        "rssBytes": 263073792
+      }
+    ],
+    "after": [
+      {
+        "label": "small",
+        "chats": 1,
+        "messagesPerChat": 100,
+        "profileBytes": 118955,
+        "measurements": [
+          {
+            "name": "snapshot-and-desktop-serialization",
+            "repetitions": 15,
+            "p50Ms": 1.3943999999999903,
+            "p95Ms": 1.95180000000002,
+            "maxMs": 1.95180000000002,
+            "value": 112592
+          },
+          {
+            "name": "portal-bootstrap",
+            "repetitions": 15,
+            "p50Ms": 1.7924999999999613,
+            "p95Ms": 2.0290999999999713,
+            "maxMs": 2.0290999999999713,
+            "value": 98286
+          },
+          {
+            "name": "portal-unchanged-event-one-client",
+            "repetitions": 15,
+            "p50Ms": 1.110400000000027,
+            "p95Ms": 1.525199999999984,
+            "maxMs": 1.525199999999984,
+            "value": 1
+          },
+          {
+            "name": "portal-unchanged-event-eight-clients",
+            "repetitions": 15,
+            "p50Ms": 1.1277000000000044,
+            "p95Ms": 1.2142999999999802,
+            "maxMs": 1.2142999999999802,
+            "value": 1720
+          },
+          {
+            "name": "portal-publish-unchanged-eight-clients",
+            "repetitions": 15,
+            "p50Ms": 1.1981999999999857,
+            "p95Ms": 1.5468000000000188,
+            "maxMs": 1.5468000000000188,
+            "value": 8
+          },
+          {
+            "name": "snapshot-notification-burst-twenty",
+            "repetitions": 5,
+            "p50Ms": 1.1811999999999898,
+            "p95Ms": 1.623299999999972,
+            "maxMs": 1.623299999999972,
+            "value": {
+              "requests": 20,
+              "snapshots": 1
+            }
+          },
+          {
+            "name": "history-page",
+            "repetitions": 15,
+            "p50Ms": 0.3159999999999741,
+            "p95Ms": 0.6918000000000006,
+            "maxMs": 0.6918000000000006,
+            "value": 80
+          },
+          {
+            "name": "unchanged-history-sync",
+            "repetitions": 15,
+            "p50Ms": 0.32119999999997617,
+            "p95Ms": 0.7466000000000008,
+            "maxMs": 0.7466000000000008,
+            "value": 0
+          },
+          {
+            "name": "model-history",
+            "repetitions": 15,
+            "p50Ms": 0.12669999999997117,
+            "p95Ms": 0.36559999999997217,
+            "maxMs": 0.36559999999997217,
+            "value": 105551
+          },
+          {
+            "name": "draft-durable-write",
+            "repetitions": 5,
+            "p50Ms": 2.1351000000000226,
+            "p95Ms": 2.453800000000001,
+            "maxMs": 2.453800000000001,
+            "value": 258
+          },
+          {
+            "name": "conversation-durable-write",
+            "repetitions": 5,
+            "p50Ms": 2.253399999999999,
+            "p95Ms": 2.5078000000000316,
+            "maxMs": 2.5078000000000316,
+            "value": 112383
+          },
+          {
+            "name": "full-durable-write",
+            "repetitions": 5,
+            "p50Ms": 1.5353999999999814,
+            "p95Ms": 1.6487000000000194,
+            "maxMs": 1.6487000000000194,
+            "value": 119132
+          },
+          {
+            "name": "profile-hydration",
+            "repetitions": 5,
+            "p50Ms": 3.132599999999968,
+            "p95Ms": 3.665300000000002,
+            "maxMs": 3.665300000000002,
+            "value": 1
+          },
+          {
+            "name": "renderer-stream-update-dom-shim",
+            "repetitions": 15,
+            "p50Ms": 0.3229000000000042,
+            "p95Ms": 0.5203000000000202,
+            "maxMs": 0.5203000000000202,
+            "value": {
+              "rendered": 80,
+              "builds": 80
+            }
+          },
+          {
+            "name": "audit-tail",
+            "repetitions": 15,
+            "p50Ms": 3.9852999999999383,
+            "p95Ms": 5.556300000000078,
+            "maxMs": 5.556300000000078,
+            "value": 250
+          }
+        ],
+        "pairedConversationWrite": {
+          "previous": {
+            "p50Ms": 2.244100000000003,
+            "p95Ms": 2.940400000000011,
+            "repetitions": 12
+          },
+          "current": {
+            "p50Ms": 2.1094999999999686,
+            "p95Ms": 2.678699999999992,
+            "repetitions": 12
+          }
+        },
+        "rssBytes": 93863936
+      },
+      {
+        "label": "many-chats",
+        "chats": 100,
+        "messagesPerChat": 100,
+        "profileBytes": 11874701,
+        "measurements": [
+          {
+            "name": "snapshot-and-desktop-serialization",
+            "repetitions": 15,
+            "p50Ms": 17.85590000000002,
+            "p95Ms": 21.112499999999955,
+            "maxMs": 21.112499999999955,
+            "value": 11209295
+          },
+          {
+            "name": "portal-bootstrap",
+            "repetitions": 15,
+            "p50Ms": 1.7049999999999272,
+            "p95Ms": 1.9780000000000655,
+            "maxMs": 1.9780000000000655,
+            "value": 121443
+          },
+          {
+            "name": "portal-unchanged-event-one-client",
+            "repetitions": 15,
+            "p50Ms": 1.2216000000000804,
+            "p95Ms": 1.3766000000000531,
+            "maxMs": 1.3766000000000531,
+            "value": 1
+          },
+          {
+            "name": "portal-unchanged-event-eight-clients",
+            "repetitions": 15,
+            "p50Ms": 1.2657999999998992,
+            "p95Ms": 1.786200000000008,
+            "maxMs": 1.786200000000008,
+            "value": 1720
+          },
+          {
+            "name": "portal-publish-unchanged-eight-clients",
+            "repetitions": 15,
+            "p50Ms": 1.2850000000000819,
+            "p95Ms": 1.4928999999999633,
+            "maxMs": 1.4928999999999633,
+            "value": 120
+          },
+          {
+            "name": "snapshot-notification-burst-twenty",
+            "repetitions": 5,
+            "p50Ms": 15.326600000000099,
+            "p95Ms": 16.61999999999989,
+            "maxMs": 16.61999999999989,
+            "value": {
+              "requests": 20,
+              "snapshots": 1
+            }
+          },
+          {
+            "name": "history-page",
+            "repetitions": 15,
+            "p50Ms": 0.31740000000013424,
+            "p95Ms": 0.36149999999997817,
+            "maxMs": 0.36149999999997817,
+            "value": 80
+          },
+          {
+            "name": "unchanged-history-sync",
+            "repetitions": 15,
+            "p50Ms": 0.34339999999997417,
+            "p95Ms": 0.7634000000000469,
+            "maxMs": 0.7634000000000469,
+            "value": 0
+          },
+          {
+            "name": "model-history",
+            "repetitions": 15,
+            "p50Ms": 0.08900000000016917,
+            "p95Ms": 0.42610000000013315,
+            "maxMs": 0.42610000000013315,
+            "value": 105551
+          },
+          {
+            "name": "draft-durable-write",
+            "repetitions": 5,
+            "p50Ms": 2.084100000000035,
+            "p95Ms": 2.434600000000046,
+            "maxMs": 2.434600000000046,
+            "value": 258
+          },
+          {
+            "name": "conversation-durable-write",
+            "repetitions": 5,
+            "p50Ms": 2.3379999999999654,
+            "p95Ms": 2.6550999999999476,
+            "maxMs": 2.6550999999999476,
+            "value": 112383
+          },
+          {
+            "name": "full-durable-write",
+            "repetitions": 5,
+            "p50Ms": 26.45360000000005,
+            "p95Ms": 27.09960000000001,
+            "maxMs": 27.09960000000001,
+            "value": 11874878
+          },
+          {
+            "name": "profile-hydration",
+            "repetitions": 5,
+            "p50Ms": 29.27430000000004,
+            "p95Ms": 30.41060000000016,
+            "maxMs": 30.41060000000016,
+            "value": 100
+          },
+          {
+            "name": "renderer-stream-update-dom-shim",
+            "repetitions": 15,
+            "p50Ms": 0.3027999999999338,
+            "p95Ms": 0.6746000000000549,
+            "maxMs": 0.6746000000000549,
+            "value": {
+              "rendered": 80,
+              "builds": 80
+            }
+          },
+          {
+            "name": "audit-tail",
+            "repetitions": 15,
+            "p50Ms": 2.8661999999999352,
+            "p95Ms": 3.4960000000000946,
+            "maxMs": 3.4960000000000946,
+            "value": 250
+          }
+        ],
+        "pairedConversationWrite": {
+          "previous": {
+            "p50Ms": 2.301300000000083,
+            "p95Ms": 4.1021999999998116,
+            "repetitions": 12
+          },
+          "current": {
+            "p50Ms": 2.2635999999999967,
+            "p95Ms": 2.6345000000001164,
+            "repetitions": 12
+          }
+        },
+        "rssBytes": 124055552
+      },
+      {
+        "label": "long-chat",
+        "chats": 1,
+        "messagesPerChat": 10000,
+        "profileBytes": 11855405,
+        "measurements": [
+          {
+            "name": "snapshot-and-desktop-serialization",
+            "repetitions": 15,
+            "p50Ms": 17.756600000000162,
+            "p95Ms": 19.670300000000225,
+            "maxMs": 19.670300000000225,
+            "value": 11195642
+          },
+          {
+            "name": "portal-bootstrap",
+            "repetitions": 15,
+            "p50Ms": 1.772899999999936,
+            "p95Ms": 2.0642000000002554,
+            "maxMs": 2.0642000000002554,
+            "value": 98452
+          },
+          {
+            "name": "portal-unchanged-event-one-client",
+            "repetitions": 15,
+            "p50Ms": 1.260899999999765,
+            "p95Ms": 1.4753999999998086,
+            "maxMs": 1.4753999999998086,
+            "value": 1
+          },
+          {
+            "name": "portal-unchanged-event-eight-clients",
+            "repetitions": 15,
+            "p50Ms": 1.2921000000001186,
+            "p95Ms": 1.8894000000000233,
+            "maxMs": 1.8894000000000233,
+            "value": 1720
+          },
+          {
+            "name": "portal-publish-unchanged-eight-clients",
+            "repetitions": 15,
+            "p50Ms": 1.2644000000000233,
+            "p95Ms": 1.8352999999997337,
+            "maxMs": 1.8352999999997337,
+            "value": 8
+          },
+          {
+            "name": "snapshot-notification-burst-twenty",
+            "repetitions": 5,
+            "p50Ms": 15.203999999999724,
+            "p95Ms": 16.36160000000018,
+            "maxMs": 16.36160000000018,
+            "value": {
+              "requests": 20,
+              "snapshots": 1
+            }
+          },
+          {
+            "name": "history-page",
+            "repetitions": 15,
+            "p50Ms": 0.3249999999998181,
+            "p95Ms": 0.7163000000000466,
+            "maxMs": 0.7163000000000466,
+            "value": 80
+          },
+          {
+            "name": "unchanged-history-sync",
+            "repetitions": 15,
+            "p50Ms": 0.30330000000003565,
+            "p95Ms": 0.9865999999997257,
+            "maxMs": 0.9865999999997257,
+            "value": 0
+          },
+          {
+            "name": "model-history",
+            "repetitions": 15,
+            "p50Ms": 12.420399999999972,
+            "p95Ms": 16.424400000000333,
+            "maxMs": 16.424400000000333,
+            "value": 10555001
+          },
+          {
+            "name": "draft-durable-write",
+            "repetitions": 5,
+            "p50Ms": 2.1254000000003543,
+            "p95Ms": 2.14009999999962,
+            "maxMs": 2.14009999999962,
+            "value": 258
+          },
+          {
+            "name": "conversation-durable-write",
+            "repetitions": 5,
+            "p50Ms": 52.14300000000003,
+            "p95Ms": 67.25810000000001,
+            "maxMs": 67.25810000000001,
+            "value": 11195433
+          },
+          {
+            "name": "full-durable-write",
+            "repetitions": 5,
+            "p50Ms": 27.165600000000268,
+            "p95Ms": 33.27720000000045,
+            "maxMs": 33.27720000000045,
+            "value": 11855582
+          },
+          {
+            "name": "profile-hydration",
+            "repetitions": 5,
+            "p50Ms": 71.36889999999948,
+            "p95Ms": 78.4407999999994,
+            "maxMs": 78.4407999999994,
+            "value": 1
+          },
+          {
+            "name": "renderer-stream-update-dom-shim",
+            "repetitions": 15,
+            "p50Ms": 0.29359999999996944,
+            "p95Ms": 0.3170000000000073,
+            "maxMs": 0.3170000000000073,
+            "value": {
+              "rendered": 80,
+              "builds": 80
+            }
+          },
+          {
+            "name": "audit-tail",
+            "repetitions": 15,
+            "p50Ms": 2.550699999999779,
+            "p95Ms": 5.713300000000345,
+            "maxMs": 5.713300000000345,
+            "value": 250
+          }
+        ],
+        "pairedConversationWrite": {
+          "previous": {
+            "p50Ms": 66.44850000000042,
+            "p95Ms": 72.20969999999988,
+            "repetitions": 12
+          },
+          "current": {
+            "p50Ms": 47.33989999999994,
+            "p95Ms": 55.9036000000001,
+            "repetitions": 12
+          }
+        },
+        "rssBytes": 306298880
+      }
+    ]
+  },
+  "verification": {
+    "tests": 1505,
+    "passed": 1505,
+    "failed": 0,
+    "durationMs": 275521.0633,
+    "desktopPortal": true,
+    "restart": true,
+    "nativeHandsFreeVoice": true,
+    "nativeVoiceWorkersStopped": true,
+    "headphoneInterruption": true,
+    "automaticVoiceTurns": 2
+  },
+  "evidence": {
+    "inference": ".cache/qwen4-performance/reuse-first/report.json",
+    "codingBefore": ".cache/qwen4-performance/coding-optimized-first/report.json",
+    "codingFinal": ".cache/qwen4-performance/coding-observations-tail/report.json",
+    "hostBefore": ".cache/harness-performance-before.json",
+    "hostFinal": ".cache/harness-performance-final.json",
+    "fullSuite": ".cache/performance-full-regression-final.log",
+    "desktopPortal": ".cache/remote-full-926cbb42-b8ec-4537-8c7a-a53bdaea5e4a",
+    "voice": ".cache/packaged-voice-22b94ea6-c27f-4ca1-af6a-2418b5b47827"
+  }
+}

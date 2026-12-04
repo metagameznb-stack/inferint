@@ -64,9 +64,10 @@ function saveDraft(root, chat, atomic) {
     draft: chat.composeDraft,
     sha256: digest(chat.composeDraft),
   };
-  if (Buffer.byteLength(JSON.stringify(record)) > MAX_DRAFT)
+  const serialized = JSON.stringify(record);
+  if (Buffer.byteLength(serialized) > MAX_DRAFT)
     throw Error("Draft is too large");
-  atomic(target, record);
+  atomic(target, record, serialized);
 }
 function restoreDrafts(root, state) {
   validateState(state);
@@ -138,9 +139,10 @@ function saveConversation(root, state, chat, workspace, atomic) {
       ...payload,
       sha256: digest(payload),
     };
-  if (Buffer.byteLength(JSON.stringify(record)) > 64 * 1024 ** 2)
+  const serialized = JSON.stringify(record);
+  if (Buffer.byteLength(serialized) > 64 * 1024 ** 2)
     throw Error("Conversation checkpoint exceeds its storage budget");
-  atomic(target, record);
+  atomic(target, record, serialized);
 }
 function restoreConversations(root, state) {
   validateState(state);

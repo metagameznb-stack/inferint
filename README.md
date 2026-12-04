@@ -15,6 +15,10 @@ real Qwen4-35B-A3B at 32K context, including chat, tools, restart and vision/spe
 The coding implementation passed independent assertions; its full workflow hit
 the ten-minute test budget. This is not a clean workflow qualification or a new
 production model selection. [Results and limits](docs/qualification-qwen4-35b-2026-12-04/REPORT.md).
+
+The subsequent [source performance pass](docs/PERFORMANCE_PASS_2026-12-04.md)
+investigates the coding timeout and measures prompt reuse, durable saves and
+desktop/portal update overhead. It is separate from the installed 0.54.4 release.
 See [release status](docs/EXECUTION_STATUS.md) and
 [qualification and deployment](docs/qualification-0.54.4/DEPLOYMENT.md) and the
 [functionality and unfinished-work review](docs/FUNCTIONALITY_AUDIT.md).

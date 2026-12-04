@@ -8,6 +8,8 @@ rollback](qualification-0.54.4/DEPLOYMENT.md).
 Real Qwen4-35B-A3B testing: [18/19 functional checks, coding budget shortfall and
 coverage limits](qualification-qwen4-35b-2026-12-04/REPORT.md).
 
+Source follow-up: [coding diagnosis, measured tuning and harness performance pass](PERFORMANCE_PASS_2026-12-04.md).
+
 1. [Repository README](../README.md): purpose, status, setup and reading order.
 2. [User guide](USER_GUIDE.md): section-by-section everyday workflows.
 3. [Feature reference](FEATURES.md): coverage, limits and detailed feature links.
