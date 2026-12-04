@@ -1,15 +1,16 @@
 # Feature reference and coverage
 
-This is the current feature map for the installed 0.50.0 release. It separates
+This is the current feature map for the installed 0.54.0 release. It separates
 implemented behavior from limitations. Older release documents are historical
 delivery records; their introductory version numbers are not the current support
 matrix. Start with the [user guide](USER_GUIDE.md), then use the detailed links here.
 The source-increment notes record when features were added; those increments are
-included in 0.50.0. See [installed qualification and limits](qualification-0.50.0/DEPLOYMENT.md).
+included in 0.54.0. See [installed qualification and limits](qualification-0.54.0/DEPLOYMENT.md)
+and the [functionality audit](FUNCTIONALITY_AUDIT.md).
 
 ## 1. What support labels mean
 
-**Unshipped 0.54.0 source, availability/remote increment:** [Availability and remote chat](AVAILABILITY_AND_REMOTE_CHAT.md)
+**Installed 0.54.0, availability/remote increment:** [Availability and remote chat](AVAILABILITY_AND_REMOTE_CHAT.md)
 offers watchdog/sign-in setup during first run, opt-in scheduled maintenance and
 proof-based reply repair, and the existing optimization-review schedule in one
 panel. An optional Tailscale Funnel portal serves the same chat workspace with
@@ -22,7 +23,7 @@ and remaining live-media gates. Windows supervision
 remains after-sign-in; a real public Funnel and independent-PC smoke remain
 separate qualification gates. Tailscale's free Personal tier is non-commercial.
 
-**Unshipped 0.54.0 source, project coding M1–M5:** [Plan before coding](PROJECT_PLANNING.md)
+**Installed 0.54.0, project coding M1–M6:** [Plan before coding](PROJECT_PLANNING.md)
 builds a spec through natural language or an existing pasted/uploaded document.
 Versioned drafts, stable requirements, explicit acceptance and host gates remain.
 [Milestones](PROJECT_MILESTONES.md) add reviewed dependency graphs, run-one/run-to/
@@ -47,13 +48,14 @@ stagnation defect was corrected without resetting execution budgets. The
 [benchmark](PROJECT_CODING_BENCHMARK.md) is a developer workflow, not a new chat mode
 or a guarantee of correct autonomous coding.
 
-**Unshipped 0.54.0 source:** [avatar controls](AVATAR_GENERATION.md) include three
+**Installed 0.54.0:** [avatar controls](AVATAR_GENERATION.md) include three
 starter avatars, static pictures, [documented sheet imports](SPRITE_SHEET_FORMAT.md),
 and optional CPU/Vulkan Klein generation with resource admission, authorized model
 handoff and recovery. Layouts: frame beside the prompt, resizable separate window
 with sharp/smooth enlargement, and proportional transparent conversation background.
 Artistic quality still needs preview; broad hardware/server qualification is limited.
-Installed 0.50.0 and the frozen 0.51.0 alpha package do not include this source increment.
+The frozen 0.51.0 alpha package does not include this increment. Broader device
+and cross-machine acceptance remain separate from the local update.
 
 | Label | What it proves |
 | --- | --- |

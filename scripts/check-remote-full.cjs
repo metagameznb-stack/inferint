@@ -6,6 +6,7 @@ const fs = require("node:fs"),
   crypto = require("node:crypto");
 const { spawn } = require("node:child_process");
 async function main() {
+  const packaged = process.argv.includes("--packaged");
   const cwd = path.resolve(__dirname, ".."),
     root = path.join(cwd, ".cache", "remote-full-" + crypto.randomUUID());
   fs.mkdirSync(root, { recursive: true });
@@ -13,8 +14,10 @@ async function main() {
     path.join(root, ".availability-test"),
     "Disposable availability source-app check",
   );
+  const selected = require("./qualification-target.cjs").target(cwd, packaged);
   const env = {
     ...process.env,
+    ...selected.env,
     INFERINT_DATA_DIR: root,
     INFERINT_PACKAGE_TEST_DIR: root,
     INFERINT_AVAILABILITY_TEST_DIR: root,
@@ -22,13 +25,7 @@ async function main() {
   };
   delete env.ELECTRON_RUN_AS_NODE;
   delete env.NODE_OPTIONS;
-  const electron = path.join(
-    cwd,
-    "node_modules",
-    "electron",
-    "dist",
-    process.platform === "win32" ? "electron.exe" : "electron",
-  );
+  const electron = selected.executable;
   for (const restart of [false, true]) {
     const fd = fs.openSync(
       path.join(root, restart ? "restart.log" : "source.log"),
@@ -38,7 +35,7 @@ async function main() {
       const child = spawn(
         electron,
         [
-          cwd,
+          ...selected.prefix,
           "--inferint-self-test",
           "--availability-self-test",
           "--full-chat-client",
@@ -81,13 +78,19 @@ async function main() {
         ),
       ),
     );
-    if (!result.passed) throw Error("Source-app receipt failed: " + root);
+    selected.verify();
+    if (
+      !result.passed ||
+      result.packaged !== packaged ||
+      (packaged && result.archiveSha256 !== selected.proof.archiveSha256)
+    )
+      throw Error("Application receipt failed: " + root);
   }
   console.log(
     JSON.stringify(
       {
         passed: true,
-        sourceApp: true,
+        ...selected.proof,
         restart: true,
         modelFixture: true,
         tunnelFixture: true,

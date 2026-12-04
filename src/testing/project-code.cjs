@@ -18,12 +18,17 @@ async function run({
     restart = process.argv.includes("--project-spec-restart"),
     result = {
       passed: false,
-      sourceApp: true,
+      sourceApp: !app.isPackaged,
+      packaged: app.isPackaged,
+      archiveSha256: app.isPackaged
+        ? process.env.INFERINT_QUALIFICATION_ARCHIVE_SHA256
+        : null,
       restart,
       modelInferenceCalls: 0,
     };
   if (
-    app.isPackaged ||
+    (app.isPackaged &&
+      !require("./packaged-qualification.cjs").authorize(app, root)) ||
     path.resolve(process.env.INFERINT_PROJECT_SPEC_TEST_DIR || ".") !==
       path.resolve(root) ||
     !fs.existsSync(path.join(root, ".project-spec-test"))
@@ -346,7 +351,11 @@ async function run({
       result.changedSpecBlocksMapping = true;
     }
     assert.equal(result.modelInferenceCalls, 0);
-    assert.equal(renderErrors.length, 0, JSON.stringify(renderErrors.slice(0, 8)));
+    assert.equal(
+      renderErrors.length,
+      0,
+      JSON.stringify(renderErrors.slice(0, 8)),
+    );
     Object.assign(result, {
       passed: true,
       nativeFileReads: true,

@@ -9,6 +9,7 @@ async function main() {
   const milestones = process.argv.includes("--milestones");
   const memory = process.argv.includes("--memory");
   const codeMap = memory || process.argv.includes("--code-map");
+  const packaged = process.argv.includes("--packaged");
   const cwd = path.resolve(__dirname, ".."),
     root = path.join(
       cwd,
@@ -26,8 +27,10 @@ async function main() {
     path.join(root, ".project-spec-test"),
     "Disposable project planning source-app check",
   );
+  const selected = require("./qualification-target.cjs").target(cwd, packaged);
   const env = {
     ...process.env,
+    ...selected.env,
     INFERINT_DATA_DIR: root,
     INFERINT_PACKAGE_TEST_DIR: root,
     INFERINT_PROJECT_SPEC_TEST_DIR: root,
@@ -35,13 +38,7 @@ async function main() {
   };
   delete env.ELECTRON_RUN_AS_NODE;
   delete env.NODE_OPTIONS;
-  const electron = path.join(
-    cwd,
-    "node_modules",
-    "electron",
-    "dist",
-    process.platform === "win32" ? "electron.exe" : "electron",
-  );
+  const electron = selected.executable;
   for (const restart of [false, true]) {
     const fd = fs.openSync(
       path.join(root, restart ? "restart.log" : "source.log"),
@@ -51,7 +48,7 @@ async function main() {
       const child = spawn(
         electron,
         [
-          cwd,
+          ...selected.prefix,
           "--inferint-self-test",
           codeMap
             ? "--project-code-self-test"
@@ -109,13 +106,19 @@ async function main() {
         ),
       ),
     );
-    if (!result.passed) throw Error("Source-app receipt failed: " + root);
+    selected.verify();
+    if (
+      !result.passed ||
+      result.packaged !== packaged ||
+      (packaged && result.archiveSha256 !== selected.proof.archiveSha256)
+    )
+      throw Error("Application receipt failed: " + root);
   }
   console.log(
     JSON.stringify(
       {
         passed: true,
-        sourceApp: true,
+        ...selected.proof,
         restart: true,
         modelFixture: !codeMap,
         artifacts: root,

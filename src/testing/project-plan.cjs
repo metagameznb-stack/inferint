@@ -8,14 +8,24 @@ const fs = require("node:fs"),
 async function run({ app, win, store, projects, attachments, renderErrors }) {
   const root = store.root;
   if (
-    app.isPackaged ||
+    (app.isPackaged &&
+      !require("./packaged-qualification.cjs").authorize(app, root)) ||
     path.resolve(process.env.INFERINT_PROJECT_SPEC_TEST_DIR || ".") !==
       path.resolve(root) ||
     !fs.existsSync(path.join(root, ".project-spec-test"))
   )
     throw Error("Use a marked disposable project-spec test profile");
   const restart = process.argv.includes("--project-spec-restart"),
-    result = { passed: false, sourceApp: true, modelFixture: true, restart },
+    result = {
+      passed: false,
+      sourceApp: !app.isPackaged,
+      packaged: app.isPackaged,
+      archiveSha256: app.isPackaged
+        ? process.env.INFERINT_QUALIFICATION_ARCHIVE_SHA256
+        : null,
+      modelFixture: true,
+      restart,
+    },
     js = (s) => win.webContents.executeJavaScript(s, true),
     call = (n, p) =>
       js(

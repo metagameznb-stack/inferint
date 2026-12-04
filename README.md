@@ -5,19 +5,20 @@ It connects to an inference server, keeps your conversations and sources togethe
 routes speech and images through suitable services, and helps you review, optimize
 and recover work.
 
-**Local production release: 0.50.0. The four retained builds are 0.51.0 (alpha), 0.50.0, 0.40.0 and 0.38.0.** This
+**Local production release: 0.54.0. Previous production 0.50.0 remains available for rollback.** This
 repository contains source, tests and documentation. It does not include model
 weights, generated executables, installers, credentials or private conversations.
 Committing source does not update an existing installation.
 See [release status](docs/EXECUTION_STATUS.md) and
-[qualification and deployment](docs/qualification-0.50.0/DEPLOYMENT.md).
+[qualification and deployment](docs/qualification-0.54.0/DEPLOYMENT.md) and the
+[functionality and unfinished-work review](docs/FUNCTIONALITY_AUDIT.md).
 
 The separate **0.51.0 alpha source** adds an isolated portable launcher, package
 verification and bounded onboarding/restart acceptance. It does not replace the
-installed 0.50.0 product. See [alpha preparation and remaining gates](docs/ALPHA_RELEASE.md)
+installed 0.54.0 product. See [alpha preparation and remaining gates](docs/ALPHA_RELEASE.md)
 and the [alpha support matrix](docs/ALPHA_SUPPORT_MATRIX.md).
 
-**Source 0.54.0** adds complete [avatar controls](docs/AVATAR_GENERATION.md): three
+**Installed 0.54.0** adds [avatar controls](docs/AVATAR_GENERATION.md): three
 included fictional avatars, static reference pictures, validated PNG/JSON imports
 and optional local Klein generation on CPU or an available Vulkan GPU. Choose a
 frame beside the prompt, a separate resizable window with sharp/smooth upscaling,
@@ -26,7 +27,7 @@ Generation saves affected conversations, releases authorized models when needed,
 then verifies restoration; interrupted handoffs have a durable recovery action.
 The [published sheet format](docs/SPRITE_SHEET_FORMAT.md) lets people share avatars
 without downloading image models. Display is off by default and uses saved frames.
-This source change has not replaced installed 0.50.0 or the frozen alpha ZIP.
+The local launchers now select 0.54.0; the frozen alpha ZIP remains unchanged.
 The earlier [tiny ComfyUI workflow](docs/TINY_SPRITE_WORKFLOW.md) remains an advanced
 alternative; the built-in workflow generates the facial variants themselves.
 
@@ -57,8 +58,8 @@ model families, plus source/restart qualification. The first comparison found no
 solved-rate improvement and substantial overhead; coding quality remains experimental.
 See the [benchmark method](docs/PROJECT_CODING_BENCHMARK.md) and
 [M5 acceptance](docs/qualification-0.54.0/PROJECT_CHECKS_M5.md).
-The standalone alpha build
-is deferred until this expanded scope has been implemented and qualified.
+The expanded source is now packaged and qualified for this local Windows update.
+A standalone alpha distribution and independent-PC acceptance remain pending.
 
 The pre-M4 source increment adds [availability and remote chat](docs/AVAILABILITY_AND_REMOTE_CHAT.md):
 an early watchdog/sign-in setup offer, scheduled maintenance and safe repair,

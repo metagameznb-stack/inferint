@@ -1,4 +1,23 @@
-# Alpha scope expansion: M6 measurement and source review
+# Local production update and functionality review
+
+2026-12-02: production launchers and the owned notification shortcut now select
+**0.54.0**. The production profile remains unchanged; its first normal launch is
+pending. Complete backup and copied-profile compatibility passed. Windows was not
+rebooted and startup policy was not changed. Previous 0.50.0 remains available.
+
+The final exact archive passed **1,320 source regression checks**, 12-view packaged
+smoke, packaged planning/milestone/CPU embedding/full-browser restart journeys,
+and bundled vision/speech acceptance with worker cleanup. This is local Windows
+update qualification, not independent-PC, public Funnel, physical-device or
+new reboot acceptance. No standalone alpha installer or GitHub push was created.
+
+See [deployment evidence](qualification-0.54.0/DEPLOYMENT.md) and the
+[source-wide functionality audit](FUNCTIONALITY_AUDIT.md). Priorities are ordinary
+SSE completion detection, portable project/avatar state, real-model planning and
+check orchestration, then explicit native server coverage and external acceptance.
+Coding quality remains experimental. Historical checkpoints follow.
+
+## Earlier M6 checkpoint
 
 2026-12-02: M6 / T21–T24 / P13–P14 is complete for source review. The
 [20-task coding benchmark](PROJECT_CODING_BENCHMARK.md) ran 80 comparisons with
