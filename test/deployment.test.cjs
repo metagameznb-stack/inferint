@@ -49,3 +49,34 @@ test('deployment explicitly reproduces built-in defaults when no master prompt w
  await engine.install({token:plan.token});const marker=await IO.json(path.join(destination,'installation.json')),state=await IO.json(IO.inside(destination,marker.current.data+'/state.json'));
  assert.equal(Master.current(state.masterPrompt).revision,'built-in');
 });
+
+test('configured deployment carries projects, source documents, evidence and both avatar forms into a different data root',async t=>{
+ const f=fixture(t);f.state.connections[0].secret=null;const kit=require('./fixtures/portable-kit.cjs').seed(f.store),original=kit.projects.get(kit.id);
+ const built=await packageFixture(f,{includeHistory:true});assert.equal(built.manifest.reader,2);assert.equal(built.manifest.configuration.portable.projects.entries.length,1);
+ assert.equal(built.manifest.files.some(x=>x.target.includes('generator.json')),false);
+ const engine=installer(f),destination=path.join(f.root,'portable-destination'),plan=await engine.preview({packageDirectory:built.directory,destination});await engine.install({token:plan.token});
+ const marker=await IO.json(path.join(destination,'installation.json')),data=IO.inside(destination,marker.current.data),state=await IO.json(path.join(data,'state.json')),chat=state.chats[0];
+ assert.notEqual(chat.projectId,kit.id);assert.equal(chat.projectRestore.status,'review-required');
+ const projects=new(require('../src/projects/service.cjs').ProjectSpecs)({store:{root:data,state,save(){}}}),p=projects.get(chat.projectId);
+ assert.deepEqual(p.spec,original.spec);assert.deepEqual(p.discussion,original.discussion);assert.deepEqual(p.plan.definition,original.plan.definition);
+ assert.equal(p.acceptance,null);assert.equal(p.plan.acceptance,null);assert.deepEqual(p.plan.progress,{});assert.deepEqual(p.bindings,[]);assert.deepEqual(p.memoryBindings,[]);assert.equal(p.run,undefined);
+ assert.equal(p.portability.progress.T001.status,'done');assert.equal(fs.readFileSync(IO.inside(data,p.portability.sources[0].path),'utf8'),'Original submitted specification');
+ const managed=new(require('../src/chat/attachments.cjs').ChatAttachments)({store:{root:data,state,save(){}}});assert.equal(managed.preview(chat.id,p.inputs[0].attachments[0].id).text,'Original submitted specification');
+ const archived=await IO.json(IO.inside(data,p.portability.archive+'/checks.json'));assert.equal(archived.blockers[0].answer,'JSON');assert.equal(fs.existsSync(path.join(data,'project-evidence',p.id+'.json')),false);
+ const sprites=new(require('../src/sprite/service.cjs').SpriteService)({root:data,decode:()=>true}),ss=sprites.status();
+ assert.equal(ss.avatars.length,2);assert.equal(ss.settings.position,'background');assert.equal(ss.settings.opacity,.4);assert.equal(ss.settings.upscaling,'smooth');assert.notEqual(ss.settings.activeId,kit.sprites.config.activeId);
+ assert.equal(sprites.load(ss.settings.activeId).manifest.presentation,'static');assert.equal(sprites.reference().name,'Source reference');assert.equal(sprites.generationProfile,null);
+ assert.throws(()=>projects.assertExecution(chat.id),/Review and accept/);assert.equal(fs.existsSync(path.join(data,'project-memory')),false);
+ const replay=await engine.preview({packageDirectory:built.directory,destination});assert.equal((await engine.install({token:replay.token})).alreadyInstalled,true);
+});
+
+test('portable references are mandatory, hash-bound and invalidated by file-only changes',async t=>{
+ const f=fixture(t);f.state.connections[0].secret=null;const kit=require('./fixtures/portable-kit.cjs').seed(f.store),before=require('../src/deployment/capture.cjs').revision(f.state,{},f.store.root);
+ const spriteFile=path.join(f.store.root,'sprite-display','settings.json');fs.appendFileSync(spriteFile,' ');assert.notEqual(require('../src/deployment/capture.cjs').revision(f.state,{},f.store.root),before);
+ const built=await packageFixture(f),m=structuredClone(built.manifest),d=m.configuration.portable.projects.entries[0].record;
+ m.files=m.files.filter(f=>f.target!==d.target);m.totalBytes=m.files.reduce((n,f)=>n+f.bytes,0);assert.throws(()=>C.validate(C.seal(m)),/payload reference/);
+ const downgraded=C.seal({...built.manifest,reader:1});assert.throws(()=>C.validate(downgraded),/reader 2/);
+ const originalSize=fs.statSync(kit.source).size;fs.writeFileSync(kit.source,'x'.repeat(originalSize));await assert.rejects(f.capture(),/source changed/);fs.unlinkSync(kit.source);await assert.rejects(f.capture(),/ENOENT/);
+});
+
+test('destination disk planning reserves live portable data in addition to the package payload',async t=>{const f=fixture(t);f.state.connections[0].secret=null;require('./fixtures/portable-kit.cjs').seed(f.store);const built=await packageFixture(f),extra=require('../src/portable/setup.cjs').materializationBytes(built.manifest.configuration.portable),prior=fs.promises.statfs;assert.ok(extra>0);fs.promises.statfs=async()=>({bavail:built.manifest.totalBytes+2*1024**3+extra-1,bsize:1});try{const plan=await installer(f).preview({packageDirectory:built.directory,destination:path.join(f.root,'disk-limited')});assert.equal(plan.dataRestoreBytes,extra);assert.match(plan.blockers.join(),/disk space/);}finally{fs.promises.statfs=prior;}});

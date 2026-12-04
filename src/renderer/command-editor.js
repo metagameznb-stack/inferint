@@ -15,7 +15,7 @@
     const args=el('div');card.append(args);const addArgument=value=>{const row=el('div'),input=el('input'),remove=el('button','Remove argument');input.value=value;input.setAttribute('aria-label','Literal command argument');remove.type='button';row.append(input,remove);args.append(row);model.arguments.push(input);input.oninput=serialize;remove.onclick=()=>{model.arguments=model.arguments.filter(a=>a!==input);row.remove();serialize();};};
     for(const value of recipe.args||[])addArgument(value);
     const more=el('button','Add argument');more.type='button';more.onclick=()=>{addArgument('');serialize();};card.append(more);
-    model.timeout=field(card,'Timeout in milliseconds',recipe.timeoutMs||60000,'number');model.timeout.min='100';model.timeout.max='300000';
+    model.timeout=field(card,'Timeout in milliseconds (up to 30 minutes)',recipe.timeoutMs||60000,'number');model.timeout.min='100';model.timeout.max='1800000';
     if(recipe.source)card.append(el('p','Suggestion source: '+recipe.source+' — '+(recipe.explanation||'Review before approval.')));
     const remove=el('button','Remove recipe');remove.type='button';remove.onclick=()=>{models=models.filter(m=>m!==model);card.remove();serialize();};card.append(remove);for(const input of [model.name,model.executable,model.timeout])input.oninput=serialize;
     models.push(model);rows.append(card);serialize();return model;

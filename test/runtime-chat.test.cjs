@@ -12,7 +12,9 @@ async function fixture(t, options = {}) {
   const send = (res, delta, finish = true) => {res.write('data: ' + JSON.stringify({choices: [{delta}], usage: {prompt_tokens_details: {cached_tokens: 42}}}) + '\n\n'); if (finish) res.end('data: [DONE]\n\n');};
   const server = http.createServer((req, res) => {let body = ''; req.on('data', d => body += d); req.on('end', () => {
     bodies.push(JSON.parse(body)); res.writeHead(200, {'Content-Type': 'text/event-stream'});
+    if (options.truncated) {send(res, {content:'Retain this interrupted answer',tool_calls:[{index:0,id:'unfinished',function:{name:'web_fixture',arguments:'{}'}}]},false);res.end();return;}
     if (options.pause) {responses.push(res); send(res, {content: 'partial answer'}, false); return;}
+    if (options.slowTool && bodies.length === 1) {send(res,{tool_calls:[{index:0,id:'slow',function:{name:'web_fixture',arguments:'{'}}]},false);setTimeout(()=>send(res,{tool_calls:[{index:0,function:{arguments:'}'}}]}),100);return;}
     if (options.tools && bodies.length === 1) return send(res, {tool_calls: [{index: 0, id: 'call-1', type: 'function', function: {name: 'web_fixture', arguments: '{}'}}]});
     if (options.malicious) return send(res, {tool_calls: [{index: 0, id: 'call-evil', type: 'function', function: {name: 'unoffered_tool', arguments: '{}'}}]});
     if (options.revoke && bodies.length === 2) {denied = true; return send(res, {tool_calls: [{index: 0, id: 'call-2', type: 'function', function: {name: 'web_fixture', arguments: '{}'}}]});}
@@ -27,6 +29,7 @@ async function fixture(t, options = {}) {
     if (method === 'sessionOptions') return {slotId: 7};
     if (method === 'chatTool') {
       if (denied) throw Error('Runtime chat tool is no longer enabled');
+      if(options.slowTool)await new Promise(r=>setTimeout(r,150));
       let delivery; providerCalls++;
       const content = await controls.operation('web', 'legacy.strata', {name: args.name, args: args.args}, async () => 'fixture tool answer', {signal, destination: {actorId: 'local-owner', audienceId: 'private', routeId: 'conversation', chatId: chat.id, callId: args.callId}, sourceKey: args.callId, format: 'text', onDelivery: receipt => {delivery = receipt;}});
       return {content, delivery};
@@ -153,3 +156,7 @@ test('explicit source-tool opt-in uses the same authorized runtime tools and ret
 });
 
 test('a spoken request keeps its host identity and cannot replay after a lost acknowledgement',async t=>{const f=await fixture(t),requestToken=require('node:crypto').randomUUID();await f.send({text:'A spoken question',requestToken,trackTask:false});assert.equal(f.chat.messages.find(m=>m.role==='user').id,requestToken);await assert.rejects(f.send({text:'A spoken question',requestToken,trackTask:false}),/already recorded/);assert.equal(f.bodies.length,1);});
+
+test('clean premature EOF checkpoints an interrupted reply and cannot invoke its tool',async t=>{const f=await fixture(t,{tools:true,truncated:true});await assert.rejects(f.send(),/completion marker/);assert.equal(f.chat.messages.at(-1).status,'interrupted');assert.equal(f.chat.messages.at(-1).content,'Retain this interrupted answer');assert.equal(f.providerCalls,0);const reopened=new Store(f.store.root);assert.equal(reopened.state.chats[0].messages.at(-1).status,'interrupted');assert.equal(reopened.state.chats[0].messages.at(-1).content,'Retain this interrupted answer');});
+
+test('fragmented complex tool arguments and a delayed valid tool result finish before the reply is accepted',async t=>{const f=await fixture(t,{tools:true,slowTool:true});await f.send();assert.equal(f.providerCalls,1);assert.equal(f.chat.messages.at(-1).status,'complete');assert.equal(f.chat.messages.at(-1).content,'Complete answer');assert.ok(f.bodies[1].messages.some(m=>m.role==='tool'&&m.content.includes('fixture tool answer')));});

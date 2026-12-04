@@ -278,7 +278,8 @@ async function complete(
     usage = null,
     chunks = 0,
     first = null,
-    last = null;
+    last = null,
+    doneMarker = false;
   const consume = (j) => {
     const value = decoder.consume(j);
     if (
@@ -338,7 +339,10 @@ async function complete(
         if (data.length) {
           const raw = data.join("\n");
           data = [];
-          if (raw === "[DONE]") return;
+          if (raw === "[DONE]" && d.protocol === "openai") {
+            doneMarker = true;
+            return;
+          }
           consume(JSON.parse(raw));
         }
       } else if (value.startsWith("data:"))
@@ -366,8 +370,11 @@ async function complete(
       await reader.cancel().catch(() => {});
     }
   } else consume(await readJson(response, 16 * 1024 ** 2));
-  if (!decoder.stopped)
-    throw Error("Inference response ended without a completion marker");
+  signal?.throwIfAborted();
+  if (!decoder.stopped && !doneMarker)
+    throw require("./incomplete.cjs").incomplete(content, reasoning, [
+      ...calls.values(),
+    ]);
   if (usage) {
     usage = {
       ...usage,

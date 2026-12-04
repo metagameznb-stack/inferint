@@ -1,13 +1,13 @@
 # Inferint user guide
 
-This guide describes installed 0.54.0. The development PC's launchers select
-0.54.0 after packaged/local-update checks. This update did not reboot Windows;
+This guide describes installed 0.54.1. The development PC's launchers select
+0.54.1 after packaged/local-update checks. This update did not reboot Windows;
 the earlier reboot/sign-in evidence belongs to 0.40.0. Other installations can differ. See
 [release status](EXECUTION_STATUS.md) before expecting a new control in an older app.
-The [local update record](qualification-0.54.0/DEPLOYMENT.md) and
+The [local update record](qualification-0.54.1/DEPLOYMENT.md) and
 [functionality audit](FUNCTIONALITY_AUDIT.md) explain qualification and known gaps.
 
-**Installed 0.54.0:** first run recommends watchdog/startup setup.
+**Installed 0.54.1:** first run recommends watchdog/startup setup.
 **Availability and remote chat** collects startup, scheduled maintenance, safe
 repair, improvement-review schedules and optional password-protected browser chat.
 See the [setup guide and limits](AVAILABILITY_AND_REMOTE_CHAT.md). The remote device
@@ -18,25 +18,32 @@ downloaded. Chat approvals appear in the browser. Host administration stays loca
 Existing restricted-text grants stay restricted until locally reviewed with a
 new password. See [full-client qualification](qualification-0.54.0/REMOTE_FULL_CHAT.md).
 
-**Project coding M4 (installed 0.54.0):** open the project's **Project memory and
+**Project coding M4 (installed 0.54.1):** open the project's **Project memory and
 retrieved evidence** panel after approving a mapped coding workspace. Review
 its worktree/exclusions, optionally choose the existing local embedding provider,
 and refresh/search the bounded project index. Keyword fallback remains available;
 notebooks and execution permissions keep their existing rules. See
 [setup, limits and freshness](PROJECT_MEMORY.md).
 
-**Project coding M5 (installed 0.54.0):** open **Checks, evidence and blockers (M5)**
+**Project coding M5 (installed 0.54.1):** open **Checks, evidence and blockers (M5)**
 in the project panel. Review checks using approved command recipes, capture and
 review the starting baseline, then build. Focused checks follow tasks; regression
 and workflow smoke checks gate milestone boundaries. The panel shows current
 requirement results, logs, manual observations, explicit waivers and actionable
 blocker questions. See [the complete workflow](PROJECT_CHECKS.md).
 
-**Project coding M6 (installed 0.54.0):** [real-model measurements and source qualification](qualification-0.54.0/PROJECT_CODING_M6.md)
+**Project coding M6 (installed 0.54.1):** [real-model measurements and source qualification](qualification-0.54.0/PROJECT_CODING_M6.md)
 are recorded. Coding remains experimental: a passing selected check can miss a
 required edge case, and some model/server combinations do not make usable tool
 calls. Review changes and test the behavior you need. The benchmark is a separate
 developer command; it does not run automatically in your conversations.
+
+**Moving a setup or project:** [portable projects and avatars](PORTABLE_PROJECTS_AND_AVATARS.md)
+explains what travels and what needs review on the new computer. New packages
+need a 0.54.1-or-newer reader. For slow checks, edit the command timeout and total
+run budget under **Configure coding workspace**, then review the new policy.
+A 10-minute command timeout is `600000` milliseconds; the total run budget must
+also cover model responses and other checks.
 
 ## 1. What Inferint does
 
@@ -141,7 +148,7 @@ The **Auto / Chat / Coding** selector chooses the execution workflow.
 - **Coding** uses a tracked task and an approved project/command configuration.
   Missing setup is saved for review rather than bypassed.
 
-**Installed 0.54.0:** new Coding conversations first open
+**Installed 0.54.1:** new Coding conversations first open
 [project planning](PROJECT_PLANNING.md). Describe an idea in your own words or
 paste/upload an existing spec. Reply conversationally, review the draft and accept
 its observable checks. Then review [milestones](PROJECT_MILESTONES.md), choose a

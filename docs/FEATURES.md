@@ -1,16 +1,22 @@
 # Feature reference and coverage
 
-This is the current feature map for the installed 0.54.0 release. It separates
+This is the current feature map for the installed 0.54.1 release. It separates
 implemented behavior from limitations. Older release documents are historical
 delivery records; their introductory version numbers are not the current support
 matrix. Start with the [user guide](USER_GUIDE.md), then use the detailed links here.
 The source-increment notes record when features were added; those increments are
-included in 0.54.0. See [installed qualification and limits](qualification-0.54.0/DEPLOYMENT.md)
+included in 0.54.1. See [installed qualification and limits](qualification-0.54.1/DEPLOYMENT.md)
 and the [functionality audit](FUNCTIONALITY_AUDIT.md).
+
+**0.54.1 repairs:** premature streams remain interrupted; valid slow replies
+continue within their selected budgets. [Project/avatar portability](PORTABLE_PROJECTS_AND_AVATARS.md)
+includes uploaded originals and historical evidence, fresh IDs, safe conflicts,
+disk admission and destination review. Owner-reviewed command deadlines can be
+extended up to 30 minutes. [Verification](qualification-0.54.1/REPORT.md).
 
 ## 1. What support labels mean
 
-**Installed 0.54.0, availability/remote increment:** [Availability and remote chat](AVAILABILITY_AND_REMOTE_CHAT.md)
+**Installed 0.54.1, availability/remote increment:** [Availability and remote chat](AVAILABILITY_AND_REMOTE_CHAT.md)
 offers watchdog/sign-in setup during first run, opt-in scheduled maintenance and
 proof-based reply repair, and the existing optimization-review schedule in one
 panel. An optional Tailscale Funnel portal serves the same chat workspace with
@@ -23,7 +29,7 @@ and remaining live-media gates. Windows supervision
 remains after-sign-in; a real public Funnel and independent-PC smoke remain
 separate qualification gates. Tailscale's free Personal tier is non-commercial.
 
-**Installed 0.54.0, project coding M1–M6:** [Plan before coding](PROJECT_PLANNING.md)
+**Installed 0.54.1, project coding M1–M6:** [Plan before coding](PROJECT_PLANNING.md)
 builds a spec through natural language or an existing pasted/uploaded document.
 Versioned drafts, stable requirements, explicit acceptance and host gates remain.
 [Milestones](PROJECT_MILESTONES.md) add reviewed dependency graphs, run-one/run-to/
@@ -48,7 +54,7 @@ stagnation defect was corrected without resetting execution budgets. The
 [benchmark](PROJECT_CODING_BENCHMARK.md) is a developer workflow, not a new chat mode
 or a guarantee of correct autonomous coding.
 
-**Installed 0.54.0:** [avatar controls](AVATAR_GENERATION.md) include three
+**Installed 0.54.1:** [avatar controls](AVATAR_GENERATION.md) include three
 starter avatars, static pictures, [documented sheet imports](SPRITE_SHEET_FORMAT.md),
 and optional CPU/Vulkan Klein generation with resource admission, authorized model
 handoff and recovery. Layouts: frame beside the prompt, resizable separate window

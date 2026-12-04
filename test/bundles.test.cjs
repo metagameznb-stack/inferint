@@ -89,7 +89,8 @@ test('missing or corrupt optional native payload falls back to portable conversa
  await rewrite(f.file,parts=>{const native=parts.find(p=>p[0]==='native/state.bin');native[1]=Buffer.alloc(native[1].length,0);});
  let r=await f.bundle.import({file:f.file,connectionId:'destination'});assert.equal(r.nativeIncluded,false);assert.ok(r.warnings.length);assert.equal(f.sessions.chat(r.chatId).messages.length,2);
  await rewrite(f.file,parts=>parts.splice(parts.findIndex(p=>p[0]==='native/state.bin'),1));
- r=await f.bundle.import({file:f.file,connectionId:'destination'});assert.equal(r.nativeIncluded,false);assert.ok(r.warnings.length);
+ const prior=fs.promises.statfs;fs.promises.statfs=async()=>({bavail:2*64*1024**2+512*1024**2+fs.statSync(f.store.file).size,bsize:1});
+ try{r=await f.bundle.import({file:f.file,connectionId:'destination'});assert.equal(r.nativeIncluded,false);assert.ok(r.warnings.length);}finally{fs.promises.statfs=prior;}
 });
 test('failed durable import rolls back memory and removes checkpoint and payload files',async t=>{
  const f=fixture(t),stateId=await withNative(f);await f.bundle.export({chatId:f.chat.id,stateId,file:f.file,includeCache:true});
@@ -102,3 +103,31 @@ test('native restore routing is discarded if conversation history changes and mi
  f.chat.messages.push({role:'user',content:'Changed',status:'complete'});assert.deepEqual(await f.sessions.requestOptions(f.chat,{},'Instructions'),{});
  f.chat.lastSessionRestore={mode:'native'};f.sessions.completed(f.chat,{});assert.equal(f.chat.lastSessionRestore.mode,'unverified');
 });
+
+test('a project conversation bundles its library record and source assets, restores fresh IDs, and can be re-exported',async t=>{
+ const f=fixture(t),kit=require('./fixtures/portable-kit.cjs').seed(f.store);
+ await f.bundle.export({chatId:f.chat.id,file:f.file});const checked=await f.bundle.inspect(f.file);assert.equal(checked.manifest.minimumReader,2);assert.equal(checked.manifest.attachments[0].entry.startsWith('project-files/'),true);assert.equal([...checked.listed.keys()].filter(k=>/^(attachments|project-files)\//.test(k)).length,1);checked.archive.zip.close();
+ const destination=fixture(t),result=await destination.bundle.import({file:f.file,connectionId:'destination'}),chat=destination.sessions.chat(result.chatId);
+ const projects=new(require('../src/projects/service.cjs').ProjectSpecs)({store:destination.store}),p=projects.get(chat.projectId);
+ assert.notEqual(chat.projectId,kit.id);assert.equal(chat.projectRestore.status,'review-required');assert.equal(p.inputs[0].chatId,chat.id);assert.equal(new(require('../src/chat/attachments.cjs').ChatAttachments)({store:destination.store}).preview(chat.id,p.inputs[0].attachments[0].id).text,'Original submitted specification');assert.equal(chat.bundleAttachments[0].path,chat.attachments[0].path);
+ assert.equal(fs.readFileSync(path.join(destination.root,...p.portability.sources[0].path.split('/')),'utf8'),'Original submitted specification');assert.equal(p.acceptance,null);assert.equal(p.portability.progress.T001.status,'done');
+ assert.equal(fs.existsSync(path.join(destination.root,'sprite-display')),false);
+ const again=path.join(destination.root,'again.inferint-session');await destination.bundle.export({chatId:chat.id,stateId:result.stateId,file:again});
+ const third=fixture(t),second=await third.bundle.import({file:again,connectionId:'destination'}),p2=new(require('../src/projects/service.cjs').ProjectSpecs)({store:third.store}).get(third.sessions.chat(second.chatId).projectId);
+ assert.equal(fs.existsSync(IOPath(third.root,p2.portability.archive+'/previous/checks.json')),true);
+ function IOPath(root,name){return path.join(root,...name.split('/'));}
+});
+
+test('legacy project bundles detach missing references visibly and cannot revive an old project task',async t=>{
+ const f=fixture(t);await f.bundle.export({chatId:f.chat.id,file:f.file});
+ await rewrite(f.file,parts=>{const checkpoint=parts.find(p=>p[0]==='checkpoint.json'),state=JSON.parse(checkpoint[1]);state.conversation.projectId=crypto.randomUUID();state.integrity=digest({conversation:state.conversation,configuration:state.configuration,native:state.native});checkpoint[1]=Buffer.from(JSON.stringify(state));const manifest=JSON.parse(parts.find(p=>p[0]==='manifest.json')[1]),row=manifest.files.find(f=>f.path==='checkpoint.json');row.bytes=checkpoint[1].length;row.sha256=crypto.createHash('sha256').update(checkpoint[1]).digest('hex');parts.find(p=>p[0]==='manifest.json')[1]=Buffer.from(JSON.stringify(manifest));});
+ const result=await f.bundle.import({file:f.file,connectionId:'destination'}),chat=f.sessions.chat(result.chatId);assert.equal(chat.projectId,undefined);assert.equal(chat.projectRestore.status,'missing');assert.match(result.warnings.join(),/not included/);
+});
+
+test('missing or corrupted required project payload cannot create a conversation or project',async t=>{
+ const f=fixture(t);require('./fixtures/portable-kit.cjs').seed(f.store);await f.bundle.export({chatId:f.chat.id,file:f.file});
+ await rewrite(f.file,parts=>{const p=parts.find(p=>p[0].startsWith('project-data/'));p[1]=Buffer.from('corrupt');});
+ const destination=fixture(t),before=destination.store.state.chats.length;await assert.rejects(destination.bundle.import({file:f.file,connectionId:'destination'}),/required|mismatch/);assert.equal(destination.store.state.chats.length,before);assert.equal(fs.existsSync(path.join(destination.root,'projects')),false);
+});
+
+test('insufficient space rejects session staging before creating imported projects or conversations',async t=>{const f=fixture(t);require('./fixtures/portable-kit.cjs').seed(f.store);await f.bundle.export({chatId:f.chat.id,file:f.file});const destination=fixture(t),prior=fs.promises.statfs;fs.promises.statfs=async()=>({bavail:1,bsize:1});try{await assert.rejects(destination.bundle.import({file:f.file,connectionId:'destination'}),/Insufficient disk space/);assert.equal(destination.store.state.chats.length,1);assert.equal(fs.existsSync(path.join(destination.root,'projects')),false);assert.equal(fs.readdirSync(destination.root).some(n=>n.startsWith('.bundle-import-')),false);}finally{fs.promises.statfs=prior;}});

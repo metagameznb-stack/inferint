@@ -1,4 +1,26 @@
-# Local production update and functionality review
+# Production 0.54.1: stream completion and portable project state
+
+2026-12-02: the production launchers and owned notification shortcut now select
+**0.54.1**. All 139 production files remain unchanged with a verified complete
+backup; first normal launch is pending. No reboot or startup-policy change.
+
+Audit findings 1 and 2 are repaired. Stream EOF without completion is interrupted,
+not accepted as a finished reply. Complex calls use their approved budgets, with
+owner-reviewed command limits up to 30 minutes. Configured exports carry projects,
+real uploaded originals, historical evidence, saved avatars and display settings.
+Restoration rebinds IDs and requires fresh destination review. Source captures,
+same-host installs and session bundles were checked; independent-PC acceptance
+remains pending.
+
+Final source regression: **1,348 passed**, zero failed/cancelled/skipped. Exact
+archive probes, actual packaged restart/browser/memory workflows, bundled media,
+12-view smoke and copied-profile compatibility passed. See [the fix report](qualification-0.54.1/REPORT.md),
+[deployment evidence](qualification-0.54.1/DEPLOYMENT.md) and
+[the remaining functionality audit](FUNCTIONALITY_AUDIT.md). Coding quality and
+the other audit findings retain their earlier limits. No new standalone alpha
+installer or GitHub push was created.
+
+## Earlier 0.54.0 update
 
 2026-12-02: production launchers and the owned notification shortcut now select
 **0.54.0**. The production profile remains unchanged; its first normal launch is

@@ -18,7 +18,7 @@ const BINARY_LIMIT = 64 * 1024 ** 3;
 const TOTAL_LIMIT = 128 * 1024 ** 3;
 const clone = value => JSON.parse(JSON.stringify(value));
 const sha = data => crypto.createHash('sha256').update(data).digest('hex');
-const validName = name => /^(manifest\.json|checkpoint\.json|attachments\/[a-f0-9]{64}|native\/state\.bin)$/.test(name);
+const validName = name => /^(manifest\.json|checkpoint\.json|attachments\/[a-f0-9]{64}|native\/state\.bin|project-(?:data|checks)\/[a-f0-9-]{36}\.json|project-files\/[a-f0-9]{64}|project-history\/[a-f0-9-]{36}\/(?:previous\/)*(?:record\.json|checks\.json|sources\/[a-f0-9]{64}))$/.test(name);
 
 function regular(file) {
   for (let at = path.resolve(file); ; at = path.dirname(at)) {
@@ -86,10 +86,13 @@ class BundleService {
       if(identity.bytes>BINARY_LIMIT) throw Error('Attachment or native state exceeds 64 GiB');
       files.set(name,{source,...identity,required}); return name;
     };
+    const Projects=require('../portable/projects.cjs');
+    const project=state.conversation.projectId?await Projects.capture(this.store.root,[state.conversation.projectId],{chats:this.store.state.chats}):null;
+    if(project){for(const d of project.sources)await addFile(d.target,d.source);warnings.push('The current project documents and historical evidence were bundled; destination execution requires fresh review.');}
     const attachments=[], archivedSources=new Set();
     const addAttachment=async (source,inputId=null) => {
       // Only explicit attachments and captured create_file results are read; no URL fetching.
-      regular(source); const identity=await fileHash(source), name='attachments/'+identity.sha256;
+      regular(source); const identity=await fileHash(source), name=(project?.manifest.entries.some(e=>e.attachments.some(a=>a.sha256===identity.sha256))?'project-files/':'attachments/')+identity.sha256;
       await addFile(name,source);
       attachments.push({entry:name,name:path.basename(source),source,...(inputId?{inputId}:{})});
     };
@@ -138,7 +141,7 @@ class BundleService {
     if(checkpoint.length>JSON_LIMIT) throw Error('Checkpoint exceeds 64 MiB');
     const records=[{path:'checkpoint.json',bytes:checkpoint.length,sha256:sha(checkpoint),required:true},...Array.from(files,([name,f])=>({path:name,bytes:f.bytes,sha256:f.sha256,required:f.required}))];
     if(records.length>4094 || records.reduce((sum,f)=>sum+f.bytes,0)>TOTAL_LIMIT-JSON_LIMIT) throw Error('Bundle exceeds supported size limits');
-    const manifest={schema:'harbor.bundle/1',minimumReader:1,created:new Date().toISOString(),checkpointId:state.id,files:records,attachments,warnings};
+    const manifest={schema:'harbor.bundle/1',minimumReader:project?2:1,...(project?{projects:project.manifest}:{}),created:new Date().toISOString(),checkpointId:state.id,files:records,attachments,warnings};
     const manifestData=Buffer.from(JSON.stringify(manifest)); if(manifestData.length>JSON_LIMIT) throw Error('Manifest too large');
     const temp=file+'.'+crypto.randomUUID()+'.tmp';
     const zip=new yazl.ZipFile();
@@ -161,7 +164,7 @@ class BundleService {
     const archive=await openArchive(file);
     try {
       const {value:manifest}=await archive.readJSON('manifest.json');
-      if(manifest?.schema!=='harbor.bundle/1' || manifest.minimumReader!==1 || !Array.isArray(manifest.files) || manifest.files.length>4095 || !Array.isArray(manifest.attachments) || manifest.attachments.length>4096) throw Error('Unsupported session bundle schema');
+      if(manifest?.schema!=='harbor.bundle/1' || ![1,2].includes(manifest.minimumReader) || !Array.isArray(manifest.files) || manifest.files.length>4095 || !Array.isArray(manifest.attachments) || manifest.attachments.length>4096) throw Error('Unsupported session bundle schema');
       const listed=new Map();
       for(const record of manifest.files) {
         if(!record || !validName(record.path) || record.path==='manifest.json' || listed.has(record.path) ||
@@ -176,7 +179,15 @@ class BundleService {
       const {data,value:state}=await archive.readJSON('checkpoint.json');
       if(sha(data)!==listed.get('checkpoint.json').sha256) throw Error('Checkpoint hash mismatch');
       validateCheckpoint(state);
-      for(const a of manifest.attachments) if(!a || !/^attachments\/[a-f0-9]{64}$/.test(a.entry) || !listed.has(a.entry) || listed.get(a.entry).sha256!==a.entry.split('/')[1] || typeof a.name!=='string'||a.inputId!==undefined&&(typeof a.inputId!=='string'||!/^[a-f0-9-]{36}$/.test(a.inputId))) throw Error('Invalid attachment reference');
+      for(const a of manifest.attachments) if(!a || !/^(attachments|project-files)\/[a-f0-9]{64}$/.test(a.entry) || !listed.has(a.entry) || listed.get(a.entry).sha256!==a.entry.split('/')[1] || typeof a.name!=='string'||a.inputId!==undefined&&(typeof a.inputId!=='string'||!/^[a-f0-9-]{36}$/.test(a.inputId))) throw Error('Invalid attachment reference');
+      if(manifest.attachments.some(a=>a.entry.startsWith('project-files/'))&&!manifest.projects)throw Error('Project source attachment requires its library manifest');
+      if(manifest.projects){
+        if(manifest.minimumReader!==2)throw Error('Portable projects require bundle reader 2');
+        for(const d of require('../portable/projects.cjs').files(manifest.projects)){
+          const f=listed.get(d.target);if(!f||!f.required||f.sha256!==d.sha256||f.bytes!==d.bytes)throw Error('Portable project bundle reference mismatch');
+        }
+        if(!manifest.projects.entries.some(e=>e.id===state.conversation.projectId))throw Error('Bundled conversation project is missing');
+      }
       if(state.native?.status==='saved') {
         const n=listed.get('native/state.bin');
         if(n && (n.sha256!==state.native.sha256 || n.bytes!==state.native.bytes)) throw Error('Native descriptor does not match manifest');
@@ -206,24 +217,39 @@ class BundleService {
 
   async import({file,connectionId}) {
     if(!this.store.state.connections.some(c=>c.id===connectionId)) throw Error('Select an existing destination connection before importing');
-    const bundle=await this.inspect(file),stage=await fsp.mkdtemp(path.join(this.store.root,'.bundle-import-'));
+    const bundle=await this.inspect(file);let stage;
+    try {
+      const staged=[...bundle.listed].filter(([name,d])=>name!=='checkpoint.json'&&(d.required||bundle.archive.entries.has(name))).reduce((n,[,d])=>n+d.bytes,0);
+      const attachments=new Set(bundle.manifest.attachments.map(a=>a.entry));
+      const projectHashes=new Set(bundle.manifest.projects?.entries.flatMap(e=>e.attachments.map(a=>a.sha256))||[]);
+      const attachmentBytes=[...attachments].reduce((n,name)=>n+(projectHashes.has(bundle.listed.get(name).sha256)?0:bundle.listed.get(name).bytes),0);
+      const projectBytes=bundle.manifest.projects?require('../portable/projects.cjs').materializationBytes(bundle.manifest.projects):0;
+      const stateBytes=fs.existsSync(this.store.file)?fs.statSync(this.store.file).size:0;
+      const reserve=staged+attachmentBytes+projectBytes+(bundle.archive.entries.has('native/state.bin')?(bundle.listed.get('native/state.bin')?.bytes||0):0)+stateBytes+2*JSON_LIMIT+512*1024**2;
+      const disk=await fsp.statfs(this.store.root);
+      if(disk.bavail*disk.bsize<reserve)throw Error('Insufficient disk space for staged session files and restored project/source copies');
+      stage=await fsp.mkdtemp(path.join(this.store.root,'.bundle-import-'));
+    } catch(error) { bundle.archive.zip.close(); throw error; }
     const created=[];
     try {
       const {warnings,verified}=await this.verifyEntries(bundle,stage),state=clone(bundle.state);
       const chatId=crypto.randomUUID(),id=crypto.randomUUID();
       const conversation={...state.conversation,id:chatId,connectionId,title:state.conversation.title+' (imported)',created:new Date().toISOString(),sessionOrigin:{bundle:true,sourceChatId:state.chatId,sourceStateId:state.id}};
       delete conversation.lastSessionRestore;
-      suspendRestoredTask(conversation);
+      const Projects=require('../portable/projects.cjs');
+      const projectIds=bundle.manifest.projects?await Projects.restore({manifest:bundle.manifest.projects,root:this.store.root,namespace:chatId,sourceFor:d=>verified.get(d.target),chatIds:new Map([[state.chatId,chatId]]),created}):new Map();
       conversation.lastSessionRestore={at:new Date().toISOString(),mode:'rebuild',message:'Conversation imported. Use Saved states to review native compatibility; no tools were replayed.'};
       const inputAttachments=conversation.attachments||[];
       conversation.bundleAttachments=[];conversation.attachments=[];
       for(const a of bundle.manifest.attachments) {
-        const filename=a.entry.split('/')[1],target=core.outputPath(this.store.root,'session-attachments/'+chatId+'/'+filename);
-        if(!created.includes(target)){await fsp.mkdir(path.dirname(target),{recursive:true});await fsp.copyFile(verified.get(a.entry),target,fs.constants.COPYFILE_EXCL);created.push(target);}
+        const filename=a.entry.split('/')[1],shared=projectIds.sourceFiles?.get(state.conversation.projectId)?.find(row=>row.sha256===filename&&row.bytes===bundle.listed.get(a.entry)?.bytes),target=shared?.path||core.outputPath(this.store.root,'session-attachments/'+chatId+'/'+filename);
+        if(shared){const actual=await fileHash(target);if(actual.sha256!==filename||actual.bytes!==bundle.listed.get(a.entry).bytes)throw Error('Restored project source differs from its attachment');}else if(!created.includes(target)){await fsp.mkdir(path.dirname(target),{recursive:true});await fsp.copyFile(verified.get(a.entry),target,fs.constants.COPYFILE_EXCL);created.push(target);}
         conversation.bundleAttachments.push({name:path.basename(a.name),path:target,source:a.source||null,...(a.inputId?{inputId:a.inputId}:{})});
         const input=inputAttachments.find(input=>input.schema==='inferint.chat-attachment/1'&&(a.inputId?input.id===a.inputId:input.path===a.source)&&input.sha256===filename&&input.bytes===bundle.listed.get(a.entry)?.bytes);
         if(input&&typeof input.id==='string'&&/^[a-f0-9-]{36}$/.test(input.id)&&['text','image','pdf','visual','office','audio'].includes(input.kind))conversation.attachments.push({...input,name:path.basename(input.name),path:target});
       }
+      const projectNote=Projects.bindChat(conversation,projectIds);if(projectNote)warnings.push(projectNote);
+      suspendRestoredTask(conversation);
       const nativeSource=verified.get('native/state.bin');
       if(state.native?.status==='saved' && nativeSource) {
         const filename='inferint-session-'+crypto.randomUUID()+'.bin',target=this.sessions.native.file(filename);

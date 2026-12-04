@@ -20,7 +20,7 @@ function validateConfig(config,{dataRoot=null}={}){
   if(!/^[a-zA-Z0-9_-]{1,64}$/.test(c.name)||names.has(c.name)||typeof c.executable!=='string'||!path.isAbsolute(c.executable)||!fs.statSync(c.executable).isFile())throw Error('Commands need unique names and existing absolute executable paths');
   if(process.platform==='win32'&&path.extname(c.executable).toLowerCase()!=='.exe')throw Error('Use an executable directly, for example node.exe with the npm CLI script in its argument array');
   if(!Array.isArray(c.args)||c.args.length>100||c.args.some(a=>typeof a!=='string'||a.length>10000))throw Error('Command arguments must be a bounded JSON string array');
-  if(!Number.isSafeInteger(c.timeoutMs)||c.timeoutMs<100||c.timeoutMs>300000)throw Error('Command timeout must be 100-300000 milliseconds');names.add(c.name);
+  if(!Number.isSafeInteger(c.timeoutMs)||c.timeoutMs<100||c.timeoutMs>1800000)throw Error('Command timeout must be 100-1800000 milliseconds (up to 30 minutes)');names.add(c.name);
  }
  if(!Array.isArray(config.verifications)||config.verifications.length>50||config.verifications.some(v=>typeof v.criterionId!=='string'||!names.has(v.command)))throw Error('Verification bindings must name an approved command and acceptance criterion');
  return config;

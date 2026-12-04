@@ -4,11 +4,16 @@ Reviewed 2026-12-02 against 0.54.0, including the M1–M6 coding increment.
 This is a source-wide inventory, targeted implementation tracing, a full Windows
 regression run and packaged workflow qualification. It is not a claim that every
 line, hardware device, server version or deployment environment was exercised.
-See [installed update evidence](qualification-0.54.0/DEPLOYMENT.md).
+See [installed update evidence](qualification-0.54.1/DEPLOYMENT.md).
 
-## Findings to work on next
+## Findings and follow-up
 
-### 1. High: interrupted ordinary chat can be reported as completed
+### 1. Fixed in 0.54.1: incomplete ordinary streams
+
+**Follow-up:** both OpenAI paths now require a completion marker. Premature EOF
+retains an interrupted checkpoint and cannot execute partial tool calls. Delayed
+responses remain supported. See [coding deadlines](AUTONOMOUS_CODING.md). The
+following describes the original finding.
 
 The ordinary OpenAI SSE path in [`src/core.cjs`](../src/core.cjs) returns collected
 text after a clean EOF without requiring a terminal `finish_reason` or `[DONE]`.
@@ -22,10 +27,15 @@ completion marker in [`src/inference/transport.cjs`](../src/inference/transport.
 The two paths should share completion semantics. A fix needs tests for normal
 completion, tool completion, missing terminators, aborts and preservation of
 partial output, followed by packaged chat/recovery checks. Otherwise a server
-failure can look like a finished answer. This pre-existing issue is recorded;
-the local update does not claim it has been repaired.
+failure can look like a finished answer. The 0.54.0 update recorded this issue; 0.54.1 supplies the repair.
 
-### 2. High: moving a configured installation does not yet move every project
+### 2. Fixed in 0.54.1: portable projects and avatars
+
+**Follow-up:** a versioned, hash-bound portable library now carries projects,
+historical evidence, submitted sources and custom avatars. Imports rebind IDs
+and paths, preserve conflicts, and require fresh destination authorization.
+[Format, privacy and restore behavior](PORTABLE_PROJECTS_AND_AVATARS.md). The
+following describes the original finding.
 
 [`src/projects/service.cjs`](../src/projects/service.cjs) stores project records
 under `<data>/projects`, separate from the state database. Deployment capture
@@ -142,7 +152,8 @@ not been bypassed or relabelled as passed.
 
 ## Coverage across the codebase
 
-All 29 source subdirectories were included in the inventory. The table records
+All 29 original source subdirectories were included in the inventory. The 0.54.1
+follow-up adds `portable`, with [dedicated qualification](qualification-0.54.1/REPORT.md). The table records
 what was inspected and where evidence remains narrower than implementation.
 Root modules for core storage, model requests, master prompts, native requests,
 preload and the desktop host were also included.
@@ -154,14 +165,14 @@ preload and the desktop host were also included.
 | `execution`, `repositories` | Scoped native commands, worktrees, review/undo, reconciliation | No universal rollback of external side effects |
 | `inference`, `runner-adapters`, `control` | Protocols, discovery, schemas, staging and selected native control | Per-server/version effect verification; ordinary SSE terminal gap |
 | `optimization`, `context` | Resource policies, measured experiments, context controls | Broad MoE/server/hardware portfolio and long-term tuning acceptance |
-| `sessions` | Portable checkpoints, attachments, conditional native slots | Project references; broader native state support |
-| `deployment`, `backup` | Installable captured runtimes/assets; typed setup backup | Complete configured project/avatar portability |
+| `sessions` | Portable checkpoints, attachments, conditional native slots | Broader native state support; destination acceptance |
+| `deployment`, `backup` | Installable captured runtimes/assets; typed setup backup | Independent-machine qualification of portable state |
 | `availability`, `lifecycle` | Setup offer, after-sign-in watchdog, care jobs | Pre-sign-in service and broader failure qualification |
 | `remote` | Password portal, chat workflows, transfer, approvals, restart | Independent-device/public tunnel and physical browser media |
 | `web`, `cowork` | Browser research/handoff, selected target observation/actions | Live-site coverage and channel-delivered handoff |
 | `speech`, `vision`, `native` | Local media providers, model routing, native workers | Backend/device/platform combinations beyond tested fixtures |
 | `memory` | Scoped notes, import, keyword/vector retrieval | Evaluation of relevance/quality and cross-machine project bindings |
-| `sprite` | Starters, static/import/generate, three proportional display modes | Automatic portable registration; hardware generation breadth |
+| `sprite` | Starters, static/import/generate, three proportional display modes | Broader hardware generation qualification |
 | `runtime`, `capabilities` | Provider/policy/tool dispatch and audit boundaries | Messaging providers and external-provider compatibility |
 | `observability` | Journals, diagnostics, model timing and failure data | Evidence should drive ongoing tuning; not universal qualification |
 | `testing` | Explicit marked isolated app/browser fixtures | Scripted model/tunnel responses do not prove real-service reliability |
@@ -186,6 +197,6 @@ checks as packaged acceptance. Fixture admission requires its mode flag, pinned
 actual archive bytes, exact disposable data home and each workflow's existing
 marker. Normal startup does not enter the fixture path.
 
-Recommended order: fix stream completion, complete portable project capture,
-then tune real-model planning/check execution. Follow with explicit server
+The first two findings are addressed by 0.54.1. Next, tune real-model
+planning/check execution. Follow with explicit server
 coverage and independent-machine/device acceptance before widening alpha claims.

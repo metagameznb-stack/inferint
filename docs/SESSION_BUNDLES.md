@@ -1,4 +1,10 @@
-# Inferint session bundles — version 1
+# Inferint session bundles — schema version 1
+
+**0.54.1:** project-bearing exports also include linked specifications, source
+documents and historical evidence, using minimumReader 2. Import gives them new
+IDs and requires fresh destination review. Old bundles remain readable; missing
+legacy project references are visibly detached. See
+[portable projects and avatars](PORTABLE_PROJECTS_AND_AVATARS.md).
 
 2026-11-23 composer increment: managed chat originals are exported with optional
 `inputId` attachment references, including PDF, modern Office and audio originals.

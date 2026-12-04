@@ -1,5 +1,11 @@
 # Export and install a configured setup
 
+**0.54.1 update:** exports now carry the project library, historical receipts,
+submitted project sources, saved avatars and presentation settings. These can
+contain private information without conversation-history export. Destination
+IDs and paths are rebound; execution and memory grants require fresh review.
+See [portable projects and avatars](PORTABLE_PROJECTS_AND_AVATARS.md).
+
 Inferint 0.38.0 provides **Export setup…** in the sidebar and discovery screen.
 It includes the 0.37.0 installer work and adds deployment hooks to the existing inference adapter
 registry, including LM Studio and the installed legacy Strata layout. The intent

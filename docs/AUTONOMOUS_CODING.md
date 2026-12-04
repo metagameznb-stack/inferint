@@ -14,7 +14,7 @@ Command approval is meaningful authority: recipes run as the current user accoun
 
 The autonomous executor is separate from ordinary chat's six-tool-round loop. It continues tool/model rounds within the durable task budgets, without another user message. A plain text answer, including “done”, does not stop execution or prove completion. Three plain responses without tool evidence initiate bounded recovery. The task may revise its plan, inspect files, edit and run approved commands. It can report a blocker with a concrete question or propose completion through `finish_task`.
 
-The existing task controller enforces cumulative round/action/recovery limits and repeated-action/failure/cycle checks in host code. Exact output repetition aborts that generation attempt, preserves its partial response and enters bounded recovery with a new request. Exhausted recovery blocks the run. Default run duration is 30 minutes; configuration permits 1–120 minutes, independently of cumulative task limits. A command timeout is at most five minutes. Run time includes model waits and managed commands through a linked cancellation signal.
+The existing task controller enforces cumulative round/action/recovery limits and repeated-action/failure/cycle checks in host code. Exact output repetition aborts that generation attempt, preserves its partial response and enters bounded recovery with a new request. Exhausted recovery blocks the run. Default run duration is 30 minutes; configuration permits 1–480 minutes, independently of cumulative task limits. Each command has an owner-reviewed timeout from 100 milliseconds to 30 minutes. Existing approvals retain their current timeouts; edit and review a recipe to extend one. Give the total run budget enough room for model responses, tool calls and verification together. Host waits for project checks and complex calls follow the approved remaining run budget, and expiry sends cancellation before requiring reconciliation. Run time includes model waits and managed commands through a linked cancellation signal.
 
 Automatic context compression uses Inferint's archive-first compression path when enabled and needed. Host checkpoints separate completed tool rounds, allowing older work to be summarized while the objective, constraints, plan and acceptance criteria remain in the durable task record. Failure to fit or safely summarize interrupts the task with its records preserved; it does not silently drop history. Model/server changes during a run also interrupt it.
 
@@ -45,3 +45,17 @@ Multi-hour stress, real-model coding benchmarks, strong OS isolation, Git worktr
 ## 0.16.0 standard-prompt entry
 
 Coding requests can now enter this executor directly from the standard composer, with automatic setup routing when needed. See [PROMPT_CODING_FLOW.md](PROMPT_CODING_FLOW.md). The manual Run task control remains available.
+
+## Complete responses and slow tools (0.54.1)
+
+Streaming has no new idle or short-generation cutoff. Inferint waits for a terminal
+completion marker; a clean EOF without one is an interrupted reply. Partial text
+and reasoning remain saved, and incomplete tool calls cannot execute. A valid
+`finish_reason` (including a token limit or tool-call finish) or OpenAI `[DONE]`
+terminates the protocol response; a token-limit finish still means the server
+used its output budget, not that the user's task is done.
+
+Complex calls can take the time explicitly approved for them. The overall run
+budget includes generation and commands; provider-specific limits and manual
+cancellation still apply. Timeout is not a successful result and never grants
+automatic retry of a tool whose external outcome is uncertain.

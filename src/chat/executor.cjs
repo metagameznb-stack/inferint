@@ -127,7 +127,7 @@ class ChatExecutor {
               this.delta({chatId, id: message.id, ...delta});
               if (Date.now() - lastSave > 500) {this.store.save(); lastSave = Date.now();}
             }});
-        } catch (error) {message.status = signal.aborted ? 'interrupted' : 'failed'; message.error = error.message; this.store.save(); throw error;}
+        } catch (error) {message.status = signal.aborted || error.code === 'INFERENCE_INCOMPLETE' ? 'interrupted' : 'failed'; message.error = error.message; this.store.save(); throw error;}
         Object.assign(message, {status: 'complete', usage: result.usage, timings: result.timings, clientDecodeTokensPerSecond: result.clientDecodeTokensPerSecond, inputMeasurement: count});
         if (result.tool_calls.length) message.tool_calls = result.tool_calls;
         this.store.save();

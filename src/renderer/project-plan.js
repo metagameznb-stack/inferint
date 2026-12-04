@@ -254,6 +254,39 @@
       if (!d.isConnected) return;
       body.replaceChildren();
       const p = current;
+      if (p.portability) {
+        const notice = node("section");
+        notice.className = "project-gaps";
+        notice.append(
+          node(
+            "h3",
+            p.status === "accepted"
+              ? "Imported project — historical source state"
+              : "Imported project — review required",
+          ),
+          node("p", p.portability.message),
+        );
+        const history = node("details");
+        history.append(
+          node("summary", "Historical progress and source receipts"),
+          node(
+            "pre",
+            JSON.stringify(
+              {
+                progress: p.portability.progress,
+                run: p.portability.run,
+                previousAcceptance: p.portability.previousAcceptance,
+                archive: p.portability.archive,
+                sources: p.portability.sources,
+              },
+              null,
+              2,
+            ),
+          ),
+        );
+        notice.append(history);
+        body.append(notice);
+      }
       body.append(
         node(
           "h3",
@@ -261,7 +294,7 @@
         ),
         node(
           "p",
-          "Plan → Build → Review. Accept the spec, then choose a reviewed milestone plan and stopping point. Code maps and project embeddings arrive later.",
+          "Plan → Build → Review. Accept the spec, then choose a reviewed milestone plan and stopping point. Maps, project memory and checks use the approved workspace.",
         ),
       );
       if (p.lastPlanningError) body.append(node("p", p.lastPlanningError));
@@ -726,8 +759,14 @@
               ["all", "Run through the accepted plan"],
             ]) {
               const b = button(section, label, async () => {
-                const current=await call('project-read',p.id);
-                if(current.specRevision!==p.specRevision||current.planHash!==p.planHash)throw Error('The accepted plan changed; refresh before running');
+                const current = await call("project-read", p.id);
+                if (
+                  current.specRevision !== p.specRevision ||
+                  current.planHash !== p.planHash
+                )
+                  throw Error(
+                    "The accepted plan changed; refresh before running",
+                  );
                 await call("project-run", {
                   chatId,
                   expectedRevision: current.revision,
@@ -830,8 +869,12 @@
         call,
         reviews: p.relatedReviews || [],
       });
-      window.InferintProjectMemory?.mount(body, {chatId, call});
-      window.InferintProjectChecks?.mount(body,{chatId,call,refreshParent:load});
+      window.InferintProjectMemory?.mount(body, { chatId, call });
+      window.InferintProjectChecks?.mount(body, {
+        chatId,
+        call,
+        refreshParent: load,
+      });
       button(body, "Refresh project", load);
       button(body, "Close planning", close);
       if (p.busy)

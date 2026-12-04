@@ -42,7 +42,9 @@ class RuntimeExecutionService {
       save: () => { entry.meta = repo.write(chatId, epoch, entry.meta.revision, {chat, config}, 'running'); emit('execution-changed'); },
       audit: (action, details) => core.Store.prototype.audit.call(localStore, action, details)
     };
-    const ask = (method, args) => this.host({chatId, taskId: chat.taskRecord.id, epoch, method, args}, entry.controller.signal);
+    const runBudget=(config.maxMinutes||30)*60000,runDeadline=Date.now()+runBudget;
+    const runSignal=AbortSignal.any([entry.controller.signal,AbortSignal.timeout(runBudget)]);
+    const ask = (method, args) => this.host({chatId, taskId: chat.taskRecord.id, epoch, method, args,waitBudgetMs:Math.max(1,Math.min(runBudget,runDeadline-Date.now()))}, runSignal);
     let toolState = {tools: [], localNames: [], effects: {}};
     const capabilities = {
       tools: ({network = true} = {}) => toolState.tools.filter(t => network || toolState.localNames.includes(t.function.name)),
@@ -71,7 +73,7 @@ class RuntimeExecutionService {
       }
     });
     let failure = null;
-    try { await executor.run({chatId, signal: entry.controller.signal}); }
+    try { await executor.run({chatId, signal: runSignal}); }
     catch (error) { failure = String(error.message).slice(0, 1000); try {tasks.interrupted(chatId, failure);} catch {} }
     finally {
       for (const message of chat.messages) if (message.status === 'writing') message.status = 'interrupted';

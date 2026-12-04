@@ -60,7 +60,7 @@ public static partial class WorkerHost {
   string exe=Absolute(S(request,"executable")),cwd=Absolute(S(request,"cwd")),report=Absolute(S(request,"reportPath")),isolation=S(request,"isolation")??"none";
   NoLinks(exe);NoLinks(cwd);NoLinks(Path.GetDirectoryName(report));if(!File.Exists(exe)||!Directory.Exists(cwd))throw new Exception("Worker executable or project does not exist");
   int timeout=N(request,"timeoutMs",60000),memory=N(request,"memoryMiB",1024),cpu=N(request,"cpuPercent",80),processes=N(request,"maxProcesses",64);
-  if(timeout<100||timeout>300000||memory<128||memory>8192||cpu<1||cpu>100||processes<1||processes>256)throw new Exception("Invalid worker resource limit");
+  if(timeout<100||timeout>1800000||memory<128||memory>8192||cpu<1||cpu>100||processes<1||processes>256)throw new Exception("Invalid worker resource limit");
   if(isolation!="none"&&isolation!="appcontainer")throw new Exception("Unsupported native isolation provider; host fallback forbidden");
   StringBuilder command=new StringBuilder(Quote(exe));object raw;if(request.TryGetValue("args",out raw)){foreach(object arg in (System.Collections.IEnumerable)raw){string value=Convert.ToString(arg);if(value.Length>10000)throw new Exception("Argument too large");command.Append(' ').Append(Quote(value));}}
   IntPtr parent=IntPtr.Zero,job=IntPtr.Zero,sid=IntPtr.Zero,attrs=IntPtr.Zero,capsPtr=IntPtr.Zero,environment=IntPtr.Zero;string profile=null,runtime=null;SecurityIdentifier identity=null;PROCESSINFO process=new PROCESSINFO();bool cwdGranted=false,runtimeGranted=false,launched=false;Dictionary<string,object> result=new Dictionary<string,object>();

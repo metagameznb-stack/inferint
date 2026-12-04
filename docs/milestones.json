@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-02",
-  "currentPreview": "0.54.0",
+  "currentPreview": "0.54.1",
   "source": {
     "file": "reference/universal_local_ai_harness_6_stage_spec.docx",
     "sha256": "e776b5fd9f96c26dd79d102c91d6cc3ddb7af55ff54cc9fd53e74bd102635195",
@@ -269,27 +269,27 @@
     "evidence": "MODULAR_DASHBOARD.md"
   },
   "release": {
-    "sourceVersion": "0.54.0",
-    "lastDeployedVersion": "0.54.0",
-    "lastDeploymentEvidence": "qualification-0.54.0/deployment.json",
+    "sourceVersion": "0.54.1",
+    "lastDeployedVersion": "0.54.1",
+    "lastDeploymentEvidence": "qualification-0.54.1/deployment.json",
     "candidateStatus": "windows_packaged_local_update_promoted_no_reboot",
     "plan": "plans/2026-11-27-release-convergence.md",
     "sourceRegression": {
-      "passed": 1320,
-      "total": 1320,
-      "sourceVersion": "0.54.0",
-      "evidence": "qualification-0.54.0/DEPLOYMENT.md",
-      "scope": "Complete Windows regression; zero failures/cancellations/skips. Exact packaged planning, milestones, CPU embeddings and full-browser workflows also passed with restart."
+      "passed": 1348,
+      "total": 1348,
+      "sourceVersion": "0.54.1",
+      "evidence": "qualification-0.54.1/REPORT.md",
+      "scope": "Complete Windows regression; zero failures/cancellations/skips. Exact archive EOF and real-upload portability probes plus packaged planning/milestone/CPU memory/browser restart and media passed."
     },
-    "qualificationEvidence": "qualification-0.54.0/DEPLOYMENT.md",
-    "distributionEvidence": "qualification-0.54.0/deployment.json",
-    "previousRelease": "0.50.0",
+    "qualificationEvidence": "qualification-0.54.1/DEPLOYMENT.md",
+    "distributionEvidence": "qualification-0.54.1/deployment.json",
+    "previousRelease": "0.54.0",
     "productionFirstLaunchPending": true,
-    "candidateEvidence": "qualification-0.54.0/DEPLOYMENT.md",
+    "candidateEvidence": "qualification-0.54.1/REPORT.md",
     "candidatePlan": "FUNCTIONALITY_AUDIT.md",
     "installedVerification": {
-      "archiveSha256": "b6a0ccadfc3f2e2d2bdeeecd68dbcbe2d7ede2bb4985c111a1f1b2750076e164",
-      "sourceFiles": 384,
+      "archiveSha256": "7e093d5d41b79032faaf970f2c254ee94680ee881422573ad63b09d575b76b0f",
+      "sourceFiles": 389,
       "schemaFiles": 41,
       "resourceFiles": 529,
       "backupFiles": 139,
@@ -300,7 +300,10 @@
       "offlineDistributionCreated": false,
       "rebootPerformed": false,
       "startupPolicyChanged": false,
-      "scope": "Local installed Windows update; no new reboot, independent-PC, native Linux/macOS or complete feature/hardware qualification"
+      "scope": "Local installed Windows update; no new reboot, independent-PC, native Linux/macOS or complete feature/hardware qualification",
+      "portableProjectSessionRoundtrip": true,
+      "prematureStreamEOFRejected": true,
+      "ownerReviewedCommandMaximumMs": 1800000
     }
   },
   "completedTask": {
@@ -309,10 +312,10 @@
     "evidence": "qualification-0.36.0/REPORT.md"
   },
   "recentFeature": {
-    "id": "projects.M1-M6_and_availability_avatar_controls",
+    "id": "stream_completion_and_portable_projects_avatars",
     "status": "packaged_local_update_promoted",
-    "plan": "plans/2026-12-01-project-coding-workflow.md",
-    "evidence": "qualification-0.54.0/DEPLOYMENT.md"
+    "plan": "PORTABLE_PROJECTS_AND_AVATARS.md",
+    "evidence": "qualification-0.54.1/REPORT.md"
   },
   "recoveryAndAvailability": {
     "report": "restored_context_interrupted_and_authoritative_blockers",
