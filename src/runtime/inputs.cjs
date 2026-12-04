@@ -77,6 +77,7 @@ class Inputs {
     )
       throw Error("The run ended; send a new message instead");
     const view = this.runtime.executions.read(p.chatId).value;
+    if(view.config.automation)throw Error('Control scheduled runs in Automations; stop or review the schedule instead.');
     if (
       p.kind === "adjust" &&
       (view.config.action === "compact" ||

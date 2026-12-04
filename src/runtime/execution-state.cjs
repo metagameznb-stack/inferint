@@ -49,6 +49,7 @@ function validateChat(chat, config) {
           'sourceTools',
           'requestToken',
           'hostContinuation',
+          'automation',
         ].includes(k),
     ) ||
     (config.hostContinuation !== undefined &&
@@ -69,6 +70,7 @@ function validateChat(chat, config) {
     config.model !== chat.model
   )
     throw Error('Invalid chat execution configuration');
+  if(config.automation!==undefined){require('../automations/definition.cjs').runConfig(config.automation);if(config.trackTask||config.action!=='send'||config.input||config.observationOnly||config.spokenAnswer)throw Error('Scheduled reports require ordinary read-only chat');}
   if (config.input !== undefined) {
     if (config.action !== 'send' || config.observationOnly)
       throw Error('Invalid attachment execution mode');

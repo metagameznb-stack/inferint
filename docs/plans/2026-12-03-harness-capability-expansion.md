@@ -1,7 +1,7 @@
 # Plan: useful capabilities from Hermes, OpenClaw, NemoClaw and Pi
 
-Status: H0–H3 implemented and source-qualified, 2026-12-03.
-H4–H10 remain proposals. No production update or general coding-quality claim.
+Status: H0–H4 implemented and source-qualified; finalized 2026-12-04.
+H5–H10 remain proposals. No production update or general coding-quality claim.
 Baseline: Inferint `1570f74`. See the
 [comparison and primary sources](../research/2026-12-03-harness-comparison.md).
 
@@ -21,7 +21,7 @@ permissions and execution/recovery remain authoritative.
 Real-model tool discovery and learned-workflow quality are experimental gates.
 Measurements must include failures, exact-answer formatting and added round trips;
 fixture/UI success cannot establish model quality. See the
-[qualification report](../qualification-harness-2026-12-03/REPORT.md). H4+ has not been implemented.
+[qualification report](../qualification-harness-2026-12-03/REPORT.md). H4 is now implemented in a [separate automation increment](../AUTOMATIONS.md). H5+ remains proposed.
 
 ## Product outcome
 
@@ -182,6 +182,10 @@ held-out task must be evaluated against the existing coding benchmark and a
 small research workflow set. Claim improvement only where measurements support it.
 
 ### H4 — General user automations
+
+**Implemented in source.** [User guide and boundaries](../AUTOMATIONS.md),
+[qualification](../qualification-automations-2026-12-03/REPORT.md). The criteria
+below remain the design contract. No installer promotion is implied.
 
 Add reviewed one-shot reminders and recurring read/report/check tasks. Natural
 language creates a preview with timezone, next occurrences, model route,

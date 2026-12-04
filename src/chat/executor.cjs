@@ -99,7 +99,7 @@ class ChatExecutor {
         grounding.automatic.add('memory');
         await perform(call, {...context, tools: grounding.tools(context.tools)}, {automatic: true});
       }
-      for (let round = 0; round < (grounding.active ? 12 : 6); round++) {
+      for (let round = 0; round < Math.min(grounding.active ? 12 : 6, this.config.automation?.maxRounds || 12); round++) {
         signal.throwIfAborted();
         if (invoke('round') === false) throw Error(tasks.record(chatId).reason);
         await this.boundary?.();

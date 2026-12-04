@@ -15,6 +15,24 @@ remain open. No reboot or startup-policy change; first normal production launch
 is pending. See [qualification and installation](qualification-0.54.3/DEPLOYMENT.md)
 and [usage and limits](HANDS_FREE_VOICE.md).
 
+## H4 automations source follow-up
+
+2026-12-04: reviewed reminders, native-read reports and existing approved project
+checks now have durable schedules and a shared desktop/portal inbox. Native
+transactions bind approval, claim each occurrence before work and publish results
+without replaying interrupted actions. Interactive work takes priority. Browser
+sessions approve creation; background jobs do not retain those sessions or device
+access. Named-zone schedules handle DST explicitly and coalesce missed intervals.
+
+The complete regression run passed **1,496 tests**; final automation/host checks
+passed **25/25**. Actual desktop/browser/native-check/report/restart acceptance
+passed. A bounded local 4B drafting-path probe passed three fixed cases: one model
+case and two deterministic cases; this is not broad language-model qualification.
+Runtime schema is **9**, with checked schema-8 migration backups. No production
+profile or installer was updated, no public tunnel was created and nothing was
+pushed. [Usage and rollback](AUTOMATIONS.md), [qualification](qualification-automations-2026-12-03/REPORT.md).
+Installed production remains **0.54.3**. H5+ remains proposed.
+
 ## Harness workflows H0–H3 source follow-up
 
 2026-12-03: explicit client action inventory, durable corrections/follow-ups,
@@ -30,7 +48,7 @@ The full regression run passed **1,469 tests**; final affected checks passed
 journeys passed. One existing 4B model completed two paired held-out coding cases
 and three paired offline research cases; these small samples establish no general
 quality gain. Tool discovery reduced schema input but had mixed exact-answer
-results and remains off by default. H4+ remains proposed. Installed **0.54.3**,
+results and remains off by default. H4 was subsequently implemented above. Installed **0.54.3**,
 its profile and its archive are unchanged; no installer promotion or GitHub push.
 
 ## High-priority chat and web source follow-up

@@ -113,7 +113,7 @@ test('schema v1 upgrades keep a checked backup and preserve existing queued oper
   const job = {id: crypto.randomUUID()};
   old.prepare('INSERT INTO jobs(id,source_key,feature,provider,revision,digest,effect,state,created,updated) VALUES (?,?,?,?,?,?,?,?,?,?)').run(job.id, 'legacy', 'web', 'legacy.strata', 'old-revision', digest('legacy request'), 'read', 'queued', 1000, 1000); old.close();
   const store = new RuntimeStore({root: directory, assetKey: KEY}); t.resources.push(() => store.close());
-  assert.equal(store.db.prepare('PRAGMA user_version').get().user_version, 8); assert.equal(store.job(job.id).state, 'queued');
+  assert.equal(store.db.prepare('PRAGMA user_version').get().user_version, 9); assert.equal(store.job(job.id).state, 'queued');
   const backups = fs.readdirSync(directory).filter(name => name.startsWith('runtime.pre-queue-v1-')); assert.equal(backups.length, 1);
   const backup = new DatabaseSync(path.join(directory, backups[0]), {readOnly: true});
   try { assert.equal(backup.prepare('PRAGMA user_version').get().user_version, 1); assert.equal(backup.prepare('SELECT id FROM jobs').get().id, job.id); } finally { backup.close(); }

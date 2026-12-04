@@ -361,13 +361,14 @@ async function run({
       'document.querySelector(".project-checks-panel").closest("dialog").close()',
     );
     result.projectEvidenceRendered = true;
+    await require('./automations.cjs').run({win,browser,store,root,restart,call,wait,result,dialog,coding});
 
     fs.writeFileSync(
       path.join(root, "full-chat-receipt-private.json"),
       JSON.stringify({
         chatId,
         coding,
-        checkRunIds: checks.history.map((r) => r.id),
+        checkRunIds: (await api('project-evidence-view',{chatId:coding})).history.map((r) => r.id),
       }),
     );
   } else {
@@ -394,6 +395,7 @@ async function run({
     result.noCheckReplay = true;
     result.filesAndCodingRestored = true;
     result.noModelReplay = true;
+    await require('./automations.cjs').run({win,browser,store,root,restart,call,wait,result,dialog,coding:prior.coding});
   }
   for (const action of [
     "speech-status",

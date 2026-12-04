@@ -2,6 +2,20 @@
 // Reviewed concrete action inventory. Changes require contract review, not prefix matching.
 // Tuple: name, client surfaces, delivery classification, workflow group.
 const rows = [
+  ["automations-status","desktop portal","read","automations"],
+  ["automations-options","desktop portal","read","automations"],
+  ["automations-propose","desktop portal","effect","automations"],
+  ["automations-preview","desktop portal","effect","automations"],
+  ["automations-create","desktop portal","effect","automations"],
+  ["automations-pause","desktop portal","effect","automations"],
+  ["automations-remove","desktop portal","effect","automations"],
+  ["automations-run","desktop portal","effect","automations"],
+  ["automations-cancel","desktop portal","stream","automations"],
+  ["automations-detail","desktop portal","read","automations"],
+  ["automations-inbox","desktop portal","read","automations"],
+  ["automations-output","desktop portal","read","automations"],
+  ["automations-read","desktop portal","effect","automations"],
+
   ["skills-inspect", "desktop portal", "effect", "capabilities"],
   ["skills-import-url", "desktop portal", "effect", "capabilities"],
   ["skills-import-text", "desktop portal", "effect", "capabilities"],

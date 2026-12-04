@@ -31,6 +31,11 @@ workflow proposals stay inactive until reviewed; no downloaded skill scripts run
 On-demand optional-tool discovery remains experimental and off by default.
 Installed production stays 0.54.3.
 
+**Automations source follow-up:** [reviewed reminders, scheduled read-only reports
+and approved project checks](AUTOMATIONS.md), with a shared desktop/portal inbox,
+explicit time zones, interactive priority and restart recovery. Every schedule
+needs approval. This is source-only; installed production remains 0.54.3.
+
 ## 1. What support labels mean
 
 **Installed 0.54.1, availability/remote increment:** [Availability and remote chat](AVAILABILITY_AND_REMOTE_CHAT.md)

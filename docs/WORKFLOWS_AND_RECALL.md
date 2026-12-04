@@ -206,7 +206,8 @@ The lightweight GitHub setup snapshot continues to carry **skill instructions on
 not references, scripts, conversations or a complete registry/version history. Use
 workflow export or full deployment when those references are needed.
 
-The runtime database schema is now **8**. Opening a schema-7 profile first writes
+H0–H3 introduced runtime schema **8**. The later [automation increment](AUTOMATIONS.md)
+uses schema **9** and adds checked schema-8 backups. Opening a schema-7 profile first writes
 a checked `runtime.pre-inputs-v7-*` backup. Older executables reject schema 8. To
 roll back, close Inferint and restore a complete pre-update profile/runtime backup;
 never replace a live database or mix a pre-update runtime with newer profile state.

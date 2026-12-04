@@ -131,7 +131,7 @@ test('divergent edits after a chat-worker crash require review and preserve a ba
 test('v3 upgrade keeps a checked backup and v4 prevents older readers misinterpreting chat records', t => {
   const {DatabaseSync} = require('node:sqlite'), root = fs.mkdtempSync(path.join(os.tmpdir(), 'inferint-chat-migration-')); t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   let runtime = new RuntimeStore({root, assetKey: KEY}); runtime.db.exec('PRAGMA user_version=3'); const installation = runtime.db.prepare("SELECT value FROM meta WHERE key='installation'").get().value; runtime.close();
-  runtime = new RuntimeStore({root, assetKey: KEY}); try {assert.equal(runtime.db.prepare('PRAGMA user_version').get().user_version, 8); assert.equal(runtime.db.prepare("SELECT value FROM meta WHERE key='installation'").get().value, installation);} finally {runtime.close();}
+  runtime = new RuntimeStore({root, assetKey: KEY}); try {assert.equal(runtime.db.prepare('PRAGMA user_version').get().user_version, 9); assert.equal(runtime.db.prepare("SELECT value FROM meta WHERE key='installation'").get().value, installation);} finally {runtime.close();}
   const backup = fs.readdirSync(root).find(name => name.startsWith('runtime.pre-chat-v3-')); assert.ok(backup); const db = new DatabaseSync(path.join(root, backup), {readOnly: true}); try {assert.equal(db.prepare('PRAGMA user_version').get().user_version, 3); assert.equal(db.prepare('PRAGMA quick_check').get().quick_check, 'ok');} finally {db.close();}
 });
 
@@ -177,3 +177,7 @@ test('spoken chat withholds a repeated omission and leaves no completed answer a
 });
 test('ordinary written chat does not run the spoken literal repair',async t=>{const f=await fixture(t,{answers:['Keep the backup.']}),p=await spokenSource(f);await f.send({text:p.text,input:p.input,trackTask:false});assert.equal(f.bodies.length,1);assert.equal(f.chat.messages.at(-1).spokenAnswerCheck,undefined);});
 test('spoken flag is strictly typed at the runtime boundary',async t=>{const f=await fixture(t);await assert.rejects(f.send({spokenAnswer:'yes'}),/configuration/);assert.equal(f.bodies.length,0);});
+
+test('scheduled runtime reports enforce their reviewed model round limit without expanding task scope',async t=>{
+ const f=await fixture(t,{tools:true}),uuid=require('node:crypto').randomUUID,automation={runId:uuid(),jobId:uuid(),revision:1,hash:'a'.repeat(64),minutes:1,maxOutputTokens:128,tokenBudget:4096,maxRounds:1};await assert.rejects(f.send({trackTask:false,automation}),/round limit/);assert.equal(f.bodies.length,1);assert.equal(f.providerCalls,1);await assert.rejects(f.send({trackTask:false,automation:{...automation,maxRounds:99}}),/budget/);
+});

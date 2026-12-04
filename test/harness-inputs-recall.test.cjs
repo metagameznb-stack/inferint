@@ -193,7 +193,7 @@ test("follow-up dispatch requires its original route/owner and uncertain dispatc
     null,
   );
 });
-test("schema 7 profiles receive an intact migration backup before input schema 8", (t) => {
+test("schema 7 profiles receive an intact input-migration backup before the current runtime schema", (t) => {
   const directory = root(t),
     key = "a".repeat(64);
   let r = new RuntimeStore({ root: directory, assetKey: key });
@@ -201,7 +201,7 @@ test("schema 7 profiles receive an intact migration backup before input schema 8
   r.close();
   r = new RuntimeStore({ root: directory, assetKey: key });
   try {
-    assert.equal(r.db.prepare("PRAGMA user_version").get().user_version, 8);
+    assert.equal(r.db.prepare("PRAGMA user_version").get().user_version, 9);
     assert.ok(
       fs
         .readdirSync(directory)

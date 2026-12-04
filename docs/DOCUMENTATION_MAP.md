@@ -38,6 +38,7 @@
 | Memory and retrieval | [Memory Spaces](TOPIC_MEMORY.md), [semantic retrieval](TOPIC_MEMORY_SEMANTIC.md), [Qwen](QWEN_MEMORY.md), [answer grounding](ANSWER_GROUNDING.md) |
 | Chat performance, durable updates and cross-device assistance (source follow-up) | [Usage and storage/rollback guide](CHAT_PERFORMANCE_AND_REMOTE_ASSISTANCE.md) |
 | Queued input, safe workflow import/build and scoped recall (source follow-up) | [Workflows and recall](WORKFLOWS_AND_RECALL.md) |
+| Reviewed reminders, scheduled reports/checks and shared inbox (H4 source) | [Automations](AUTOMATIONS.md), [qualification](qualification-automations-2026-12-03/REPORT.md) |
 | Browser research | [Web research and helper setup](WEB_RESEARCH.md) |
 | Moving a setup | [Configured deployment](CONFIGURED_DEPLOYMENT.md) |
 | Private setup snapshots and restore (0.42.0 source candidate) | [GitHub backups](GITHUB_BACKUP.md) |
@@ -51,8 +52,8 @@
 records upstream sources, source snapshots and actual Inferint gaps. The
 [proposed harness expansion](plans/2026-12-03-harness-capability-expansion.md)
 uses distinct H0-H10 labels, acceptance criteria and review points. These are
-research and implementation-plan documents. H0–H3 are source follow-ups;
-H4–H10 remain proposed. None of this tranche is in installed 0.54.3.
+research and implementation-plan documents. H0–H4 are source follow-ups;
+H5–H10 remain proposed. None of this tranche is in installed 0.54.3.
 
 ## Status, design decisions and evidence
 

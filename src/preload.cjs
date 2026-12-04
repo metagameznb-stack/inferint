@@ -2,6 +2,19 @@ const { contextBridge, ipcRenderer } = require('electron');
 // The bridge is an action-name allowlist, not a permission grant. The main process
 // validates the sender and the protected runtime independently enforces authority.
 const allowed = new Set([
+  'automations-status',
+  'automations-options',
+  'automations-propose',
+  'automations-preview',
+  'automations-create',
+  'automations-pause',
+  'automations-remove',
+  'automations-run',
+  'automations-cancel',
+  'automations-detail',
+  'automations-inbox',
+  'automations-output',
+  'automations-read',
   'skills-inspect',
   'skills-import-url',
   'skills-import-text',

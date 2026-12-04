@@ -1,0 +1,438 @@
+"use strict";
+// Durable authority and fire/output custody share the existing protected runtime
+// transaction/key. A claim advances the schedule before work can start.
+const crypto = require("node:crypto"),
+  D = require("./definition.cjs"),
+  S = require("./schedule.cjs");
+const bound = (v, n = 48000) => {
+  if (Buffer.byteLength(JSON.stringify(v)) > n)
+    throw Error("Automation record exceeds its storage budget");
+  return v;
+};
+class AutomationRecords {
+  constructor(runtime) {
+    this.r = runtime;
+    this.db = runtime.db;
+    this.db
+      .exec(`CREATE TABLE IF NOT EXISTS automation_jobs(id TEXT PRIMARY KEY,revision INTEGER NOT NULL,state TEXT NOT NULL,next_due INTEGER,requested_at INTEGER,body TEXT NOT NULL,created INTEGER NOT NULL,updated INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS automation_fires(id TEXT PRIMARY KEY,job_id TEXT NOT NULL,revision INTEGER NOT NULL,slot TEXT NOT NULL,due INTEGER NOT NULL,state TEXT NOT NULL,lease TEXT NOT NULL,chat_id TEXT,body TEXT NOT NULL,created INTEGER NOT NULL,updated INTEGER NOT NULL,UNIQUE(job_id,slot));
+ CREATE TABLE IF NOT EXISTS automation_outputs(seq INTEGER PRIMARY KEY AUTOINCREMENT,fire_id TEXT UNIQUE NOT NULL,job_id TEXT NOT NULL,state TEXT NOT NULL,body TEXT NOT NULL,created INTEGER NOT NULL,read_at INTEGER);
+ CREATE INDEX IF NOT EXISTS automation_fires_history ON automation_fires(job_id,created DESC);
+ CREATE INDEX IF NOT EXISTS automation_fires_active ON automation_fires(state);`);
+  }
+  seal(value, aad) {
+    return this.r.queue.seal(bound(value), aad);
+  }
+  open(value, aad) {
+    return this.r.queue.open(value, aad);
+  }
+  job(id) {
+    if (!D.uuid(id)) throw Error("Invalid automation");
+    const row = this.db
+      .prepare("SELECT * FROM automation_jobs WHERE id=?")
+      .get(id);
+    if (!row) throw Error("Automation not found");
+    return {
+      ...row,
+      ...this.open(row.body, "automation-job:" + id),
+      body: undefined,
+    };
+  }
+  status() {
+    const jobs = this.db
+      .prepare(
+        "SELECT id FROM automation_jobs WHERE state!='removed' ORDER BY created DESC LIMIT 32",
+      )
+      .all()
+      .map(({ id }) => {
+        const j = this.job(id);
+        return {
+          id,
+          revision: j.revision,
+          state: j.state,
+          title: j.definition.title,
+          kind: j.definition.kind,
+          schedule: S.describe(j.definition.schedule),
+          nextDueAt: j.next_due,
+          requestedAt: j.requested_at,
+          updated: j.updated,
+        };
+      });
+    return {
+      schema: "inferint.automations/1",
+      jobs,
+      active: this.db
+        .prepare(
+          "SELECT id,job_id,chat_id,state FROM automation_fires WHERE state IN ('claimed','running')",
+        )
+        .all(),
+      unread: this.db
+        .prepare(
+          "SELECT count(*) n FROM automation_outputs WHERE read_at IS NULL",
+        )
+        .get().n,
+      availableWhile:
+        "Inferint and required services are running; no sleep wake-up or pre-sign-in execution",
+      missedPolicy:
+        "One catch-up per automation; older missed intervals are coalesced",
+      clockPolicy:
+        "Skipped local times are skipped; repeated local times run once at the first occurrence",
+    };
+  }
+  save({ id = null, expectedRevision = null, definition, binding, creator }) {
+    definition = D.validate(definition);
+    bound(binding, 24000);
+    if (
+      !binding ||
+      typeof binding.hash !== "string" ||
+      binding.hash !== D.hash(binding.value) ||
+      !["desktop", "portal"].includes(creator)
+    )
+      throw Error("Invalid reviewed automation binding");
+    const now = this.r.now(),
+      next = S.next(definition.schedule, now);
+    if (next === null || next - now > 366 * S.DAY)
+      throw Error("Choose a first occurrence within one year");
+    return this.r.transaction(() => {
+      let revision = 1;
+      if (id) {
+        const old = this.job(id);
+        if (old.state === "removed" || old.revision !== expectedRevision)
+          throw Error("Automation changed; review again");
+        revision = old.revision + 1;
+      } else {
+        id = crypto.randomUUID();
+        if (
+          this.db
+            .prepare(
+              "SELECT count(*) n FROM automation_jobs WHERE state!='removed'",
+            )
+            .get().n >= 32
+        )
+          throw Error(
+            "Pause/remove an automation before creating more than 32",
+          );
+      }
+      const body = this.seal(
+        { definition, binding, creator },
+        "automation-job:" + id,
+      );
+      this.db
+        .prepare(
+          "INSERT INTO automation_jobs VALUES (?,?,?, ?,NULL,?,?,?) ON CONFLICT(id) DO UPDATE SET revision=excluded.revision,state=excluded.state,next_due=excluded.next_due,requested_at=NULL,body=excluded.body,updated=excluded.updated",
+        )
+        .run(id, revision, "enabled", next, body, now, now);
+      return this.job(id);
+    });
+  }
+  change({ id, revision, action }) {
+    if (!["pause", "remove", "request"].includes(action))
+      throw Error("Unknown automation action");
+    return this.r.transaction(() => {
+      const j = this.job(id);
+      if (j.revision !== revision || j.state === "removed")
+        throw Error("Automation changed; refresh first");
+      if (action === "request") {
+        if (j.state !== "enabled")
+          throw Error("Review and resume this automation first");
+        if (
+          this.db
+            .prepare(
+              "SELECT 1 FROM automation_fires WHERE job_id=? AND state IN ('claimed','running')",
+            )
+            .get(id)
+        )
+          throw Error("This automation is already running");
+        this.db
+          .prepare(
+            "UPDATE automation_jobs SET requested_at=COALESCE(requested_at,?),updated=? WHERE id=?",
+          )
+          .run(this.r.now(), this.r.now(), id);
+      } else
+        this.db
+          .prepare(
+            "UPDATE automation_jobs SET state=?,revision=revision+1,requested_at=NULL,updated=? WHERE id=?",
+          )
+          .run(action === "pause" ? "paused" : "removed", this.r.now(), id);
+      return this.status();
+    });
+  }
+  due() {
+    return this.db
+      .prepare(
+        "SELECT id,revision,next_due,requested_at FROM automation_jobs WHERE state='enabled' AND (next_due<=? OR requested_at<=?) ORDER BY COALESCE(requested_at,next_due),created LIMIT 32",
+      )
+      .all(this.r.now(), this.r.now())
+      .map((j) => ({ ...j, kind: this.job(j.id).definition.kind }));
+  }
+  prune() {
+    // Retain unresolved/unread evidence. Only acknowledged old terminal records expire.
+    const old = this.db
+      .prepare(
+        `SELECT f.id FROM automation_fires f JOIN automation_outputs o ON o.fire_id=f.id WHERE o.read_at IS NOT NULL AND f.state NOT IN ('claimed','running') AND f.id NOT IN (SELECT x.id FROM automation_fires x WHERE x.job_id=f.job_id ORDER BY x.created DESC LIMIT 100) LIMIT 200`,
+      )
+      .all();
+    for (const f of old) {
+      this.db
+        .prepare("DELETE FROM automation_outputs WHERE fire_id=?")
+        .run(f.id);
+      this.db.prepare("DELETE FROM automation_fires WHERE id=?").run(f.id);
+    }
+  }
+  claim({ id, revision }) {
+    return this.r.transaction(() => {
+      const j = this.job(id),
+        now = this.r.now();
+      if (j.state !== "enabled" || j.revision !== revision) return null;
+      const manual = j.requested_at !== null && j.requested_at <= now,
+        scheduled = j.next_due !== null && j.next_due <= now;
+      if (!manual && !scheduled) return null;
+      if (
+        this.db
+          .prepare(
+            "SELECT 1 FROM automation_fires WHERE state IN ('claimed','running')",
+          )
+          .get()
+      )
+        return null;
+      this.prune();
+      if (
+        this.db.prepare("SELECT count(*) n FROM automation_fires").get().n >=
+        10000
+      )
+        throw Error(
+          "Automation history is full; acknowledge old inbox items before continuing",
+        );
+      const fireId = crypto.randomUUID(),
+        lease = crypto.randomBytes(24).toString("hex"),
+        due = scheduled ? j.next_due : j.requested_at,
+        slot = revision + ":" + (scheduled ? "scheduled:" : "manual:") + due,
+        next = scheduled
+          ? S.next(j.definition.schedule, Math.max(now, due))
+          : j.next_due;
+      this.db
+        .prepare(
+          "UPDATE automation_jobs SET next_due=?,requested_at=NULL,updated=? WHERE id=?",
+        )
+        .run(next, now, id);
+      this.db
+        .prepare("INSERT INTO automation_fires VALUES (?,?,?,?,?,?,?,?,?,?,?)")
+        .run(
+          fireId,
+          id,
+          revision,
+          slot,
+          due,
+          "claimed",
+          D.hash(lease),
+          null,
+          this.seal(
+            {
+              definition: j.definition,
+              binding: j.binding,
+              creator: j.creator,
+            },
+            "automation-fire:" + fireId,
+          ),
+          now,
+          now,
+        );
+      return {
+        id: fireId,
+        jobId: id,
+        revision,
+        lease,
+        due,
+        definition: j.definition,
+        binding: j.binding,
+      };
+    });
+  }
+  fire(id) {
+    if (!D.uuid(id)) throw Error("Invalid automation run");
+    const row = this.db
+      .prepare("SELECT * FROM automation_fires WHERE id=?")
+      .get(id);
+    if (!row) throw Error("Automation run not found");
+    return {
+      ...row,
+      ...this.open(row.body, "automation-fire:" + id),
+      body: undefined,
+    };
+  }
+  valid({ id, lease }) {
+    const f = this.fire(id),
+      j = this.job(f.job_id);
+    if (D.hash(lease) !== f.lease || !["claimed", "running"].includes(f.state))
+      throw Error("Automation run custody changed");
+    if (j.state !== "enabled" || j.revision !== f.revision)
+      throw Error("Automation approval changed");
+    return f;
+  }
+  started({ id, lease, chatId = null }) {
+    if (chatId !== null && !D.uuid(chatId))
+      throw Error("Invalid result conversation");
+    this.valid({ id, lease });
+    this.db
+      .prepare(
+        "UPDATE automation_fires SET state='running',chat_id=?,updated=? WHERE id=?",
+      )
+      .run(chatId, this.r.now(), id);
+    return { started: true };
+  }
+  finish({ id, lease, state, output }) {
+    if (
+      ![
+        "completed",
+        "failed",
+        "cancelled",
+        "needs_input",
+        "interrupted",
+      ].includes(state) ||
+      !output ||
+      typeof output.title !== "string" ||
+      output.title.length > 100 ||
+      typeof output.text !== "string" ||
+      output.text.length > 8000
+    )
+      throw Error("Invalid automation result");
+    return this.r.transaction(() => {
+      const f = this.fire(id);
+      if (
+        D.hash(lease) !== f.lease ||
+        !["claimed", "running"].includes(f.state)
+      )
+        throw Error("Automation run already settled; inspect its inbox result");
+      const now = this.r.now();
+      this.db
+        .prepare(
+          "INSERT INTO automation_outputs(fire_id,job_id,state,body,created) VALUES (?,?,?,?,?)",
+        )
+        .run(
+          id,
+          f.job_id,
+          state,
+          this.seal(
+            { ...output, chatId: f.chat_id, scheduledAt: f.due },
+            "automation-output:" + id,
+          ),
+          now,
+        );
+      this.db
+        .prepare("UPDATE automation_fires SET state=?,updated=? WHERE id=?")
+        .run(state, now, id);
+      if (["needs_input", "interrupted"].includes(state))
+        this.db
+          .prepare(
+            "UPDATE automation_jobs SET state='needs_review',updated=? WHERE id=? AND revision=? AND state='enabled'",
+          )
+          .run(now, f.job_id, f.revision);
+      else
+        this.db
+          .prepare(
+            "UPDATE automation_jobs SET state='finished',updated=? WHERE id=? AND next_due IS NULL AND revision=? AND state='enabled'",
+          )
+          .run(now, f.job_id, f.revision);
+      return { settled: true, inboxPublished: true };
+    });
+  }
+  recover() {
+    for (const row of this.db
+      .prepare(
+        "SELECT id FROM automation_fires WHERE state IN ('claimed','running')",
+      )
+      .all()) {
+      this.r.transaction(() => {
+        const f = this.fire(row.id),
+          now = this.r.now();
+        this.db
+          .prepare(
+            "UPDATE automation_fires SET state='interrupted',updated=? WHERE id=?",
+          )
+          .run(now, f.id);
+        this.db
+          .prepare(
+            "UPDATE automation_jobs SET state='needs_review',updated=? WHERE id=? AND state!='removed'",
+          )
+          .run(now, f.job_id);
+        this.db
+          .prepare(
+            "INSERT OR IGNORE INTO automation_outputs(fire_id,job_id,state,body,created) VALUES (?,?,?,?,?)",
+          )
+          .run(
+            f.id,
+            f.job_id,
+            "interrupted",
+            this.seal(
+              {
+                title: f.definition.title,
+                text: "Inferint stopped during this run. Inspect its conversation, check ledger and possible effects before scheduling again. No action was replayed.",
+                chatId: f.chat_id,
+                scheduledAt: f.due,
+              },
+              "automation-output:" + f.id,
+            ),
+            now,
+          );
+      });
+    }
+  }
+  history(id) {
+    this.job(id);
+    return this.db
+      .prepare(
+        "SELECT id,revision,due,state,chat_id,created,updated FROM automation_fires WHERE job_id=? ORDER BY created DESC LIMIT 20",
+      )
+      .all(id);
+  }
+  inbox({ before = null } = {}) {
+    if (before !== null && (!Number.isSafeInteger(before) || before < 1))
+      throw Error("Invalid inbox cursor");
+    const rows = this.db
+      .prepare(
+        "SELECT * FROM automation_outputs WHERE seq<? ORDER BY seq DESC LIMIT 40",
+      )
+      .all(before || Number.MAX_SAFE_INTEGER);
+    return {
+      items: rows.map((r) => {
+        const o = this.open(r.body, "automation-output:" + r.fire_id);
+        return {
+          seq: r.seq,
+          id: r.fire_id,
+          jobId: r.job_id,
+          state: r.state,
+          title: o.title,
+          excerpt: o.text.slice(0, 240),
+          chatId: o.chatId,
+          created: r.created,
+          read: !!r.read_at,
+        };
+      }),
+      before: rows.at(-1)?.seq || null,
+    };
+  }
+  output(id) {
+    this.fire(id);
+    const row = this.db
+      .prepare("SELECT * FROM automation_outputs WHERE fire_id=?")
+      .get(id);
+    if (!row) throw Error("Result is not published yet");
+    return {
+      id,
+      state: row.state,
+      ...this.open(row.body, "automation-output:" + id),
+      created: row.created,
+    };
+  }
+  read({ id = null }) {
+    if (id !== null && !D.uuid(id)) throw Error("Invalid inbox item");
+    this.db
+      .prepare(
+        "UPDATE automation_outputs SET read_at=? WHERE read_at IS NULL" +
+          (id ? " AND fire_id=?" : ""),
+      )
+      .run(...(id ? [this.r.now(), id] : [this.r.now()]));
+    return { read: true };
+  }
+}
+module.exports = { AutomationRecords };
