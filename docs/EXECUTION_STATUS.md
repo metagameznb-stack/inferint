@@ -1,3 +1,19 @@
+# Alpha scope expansion: project coding workflow specification
+
+2026-12-01: the user added a pre-coding spec/brainstorming phase, durable
+milestones/tasks, code mapping and edit-impact search, project embedding memory,
+requirement-linked test/smoke/regression evidence and a coding benchmark to the
+current alpha scope. A [draft specification and milestone plan](plans/2026-12-01-project-coding-workflow.md)
+now defines the proposed acceptance contract. It awaits the pre-coding review;
+these additions have not been implemented or qualified as a unified workflow.
+
+Alpha packaging step 2 remains complete. The standalone build is deferred while
+this expanded feature goes through specification and implementation review. The
+existing source tag stays immutable; the expanded source will need fresh
+qualification. Installed production remains 0.50.0.
+
+---
+
 # Avatar controls and display layouts: unshipped 0.54.0 source
 
 2026-12-01: three bundled fictional avatars, static reference images, published

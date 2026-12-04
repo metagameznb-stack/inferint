@@ -36,6 +36,12 @@ the candidate identity and the remaining packaging and acceptance gates. The
 [step 2 packaging review](docs/qualification-0.54.0/PACKAGING_REVIEW.md) records
 starter-resource integrity and the generated alpha build/profile identity.
 
+The alpha scope now also includes a proposed [project coding workflow](docs/plans/2026-12-01-project-coding-workflow.md):
+specification and brainstorming before coding, resumable milestones, code mapping,
+project memory and requirement-linked verification. Its specification is awaiting
+review; the unified feature is not implemented yet. The standalone alpha build
+is deferred until this expanded scope has been implemented and qualified.
+
 The **0.50.0 release** adds [automatic first-run server discovery and executable setup](docs/AUTOMATIC_SERVER_SETUP.md).
 It finds running servers on known, saved and OS-reported local listening ports.
 When no server is running, the first-run screen can select its executable and
