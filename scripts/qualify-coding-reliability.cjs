@@ -1,6 +1,6 @@
 "use strict";
 // Explicit post-fix replay, not a fresh benchmark or held-out quality score.
-// Reuses original model/server pins; explicit context variants are labelled.
+// Reuses original server/corpus pins; explicit model/context variants are labelled.
 // It only owns new test data
 // and a new loopback server. Production profiles and running servers are untouched.
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto"),
@@ -18,30 +18,43 @@ async function fileHash(file) {
 async function main() {
   const option = name => process.argv[process.argv.indexOf(name) + 1];
   if (!process.argv.includes("--run") || !process.argv.includes("--config") || !process.argv.includes("--output"))
-    throw Error("Use --run --config <M6 local config> --output <new .cache directory> [--context 16384|32768]");
+    throw Error("Use --run --config <M6 local config> --output <new .cache directory> [--context 16384|32768] [--model-id <pinned model>] [--cpu-moe] [--task-minutes 1..10]");
   const config = JSON.parse(fs.readFileSync(option("--config"), "utf8")),
     originalPath = path.resolve(config.followupFrom || ".cache/m6-coding-20261202", "report.json"),
     original = JSON.parse(fs.readFileSync(originalPath, "utf8")),
-    model = config.models.find(m => m.id === "qwen35-4b"),
-    pin = original.models.find(m => m.id === model?.id),
+    modelId = process.argv.includes("--model-id") ? option("--model-id") : "qwen35-4b",
+    model = config.models.find(m => m.id === modelId),
+    priorPin = original.models.find(m => m.id === model?.id),
     root = path.resolve(option("--output"));
   if (!root.startsWith(path.resolve(".cache") + path.sep) || fs.existsSync(root))
     throw Error("Choose a new output directory under this repository .cache");
-  if (!model || !pin || original.fixtureHash !== sha(JSON.stringify(cases)))
-    throw Error("Original model and unchanged corpus pins are required");
-  if (await fileHash(model.file) !== pin.sha256 || await fileHash(config.server) !== original.server.sha256)
+  if (!model || original.fixtureHash !== sha(JSON.stringify(cases)))
+    throw Error("A configured model and unchanged corpus pins are required");
+  const expectedModelHash = priorPin?.sha256 || model.sha256;
+  if (!/^[a-f0-9]{64}$/.test(expectedModelHash || "")) throw Error("A new model variant requires an explicit SHA-256 pin");
+  if (await fileHash(model.file) !== expectedModelHash || await fileHash(config.server) !== original.server.sha256)
     throw Error("Model/server no longer matches original qualification pins");
+  const pin = priorPin || { id: model.id, family: model.family, quantization: model.quantization,
+    file: path.basename(model.file), bytes: fs.statSync(model.file).size, sha256: expectedModelHash, source: model.source };
   const context = process.argv.includes("--context") ? Number(option("--context")) : original.settings.context;
   if (![16384, 32768].includes(context)) throw Error("Choose the original 16384 context or the explicit 32768 comparison");
+  const taskMinutes = process.argv.includes("--task-minutes") ? Number(option("--task-minutes")) : original.settings.taskMinutes;
+  if (!Number.isInteger(taskMinutes) || taskMinutes < 1 || taskMinutes > 10) throw Error("Choose a task budget from 1 to 10 minutes");
+  const cpuMoe = process.argv.includes("--cpu-moe");
   fs.mkdirSync(root, { recursive: true });
   fs.writeFileSync(path.join(root, ".coding-reliability-probe"), "Owned disposable post-fix replay");
-  const platform = new PlatformAdapter(), settings = { ...original.settings, context },
+  const platform = new PlatformAdapter(), settings = { ...original.settings, context, taskMinutes },
     report = { schema: "inferint.coding-reliability-probe/1", started: new Date().toISOString(),
       scope: "Post-fix replay of two previously observed persistence workloads plus real-model planning. No fresh holdout, paired comparison or general quality claim.",
       originalReportSha256: await fileHash(originalPath), sourceHash: sourceHash(),
       probeSha256: await fileHash(__filename), model: pin, server: original.server,
       originalSettings: original.settings,
-      settingsChanges: context === original.settings.context ? {} : { context: { from: original.settings.context, to: context } },
+      settingsChanges: {
+        ...(context === original.settings.context ? {} : { context: { from: original.settings.context, to: context } }),
+        ...(taskMinutes === original.settings.taskMinutes ? {} : { taskMinutes: { from: original.settings.taskMinutes, to: taskMinutes } }),
+        ...(modelId === "qwen35-4b" ? {} : { model: { from: "qwen35-4b", to: modelId } }),
+        ...(cpuMoe ? { expertPlacement: { from: "GPU", to: "CPU" } } : {}),
+      },
       settings, resources: [], results: [] };
   const save = () => core.atomic(path.join(root, "report.json"), report);
   let child, timer, sampling = false;
@@ -52,7 +65,14 @@ async function main() {
     // Reserve extra launch headroom for the larger cache. This is conservative
     // admission padding, not a prediction of actual KV-cache allocation.
     report.additionalContextAdmissionBytes = context > original.settings.context ? 2 * 1024 ** 3 : 0;
-    report.resources.push(await guard(platform, root, fs.statSync(model.file).size + report.additionalContextAdmissionBytes));
+    const modelBytes = fs.statSync(model.file).size;
+    // CPU-expert variants still reserve GPU space for dense weights, cache and
+    // work buffers. Their full model size is separately admitted against RAM.
+    const launch = await guard(platform, root, (cpuMoe ? 4 * 1024 ** 3 : modelBytes) + report.additionalContextAdmissionBytes);
+    if (cpuMoe && launch.ramAvailableBytes < 8 * 1024 ** 3 + modelBytes * 2 + report.additionalContextAdmissionBytes)
+      throw Error("MoE probe paused: insufficient RAM for model and protected launch reserve");
+    report.resources.push(launch);
+    report.cpuExpertOffload = cpuMoe;
     const port = await freePort(), base = "http://127.0.0.1:" + port,
       slots = path.join(root, "slots"), log = fs.openSync(path.join(root, "server.log"), "w");
     fs.mkdirSync(slots);
@@ -62,6 +82,7 @@ async function main() {
       "--n-gpu-layers", "99", "--cache-type-k", "f16", "--cache-type-v", "f16", "--flash-attn", "on",
       "--jinja", "--reasoning", "off", "--chat-template-kwargs", '{"enable_thinking":false}',
       "--cache-ram", "0", "--ctx-checkpoints", "0", "--slots", "--slot-save-path", slots];
+    if (cpuMoe) args.push("--cpu-moe");
     report.launchArguments = args.map(a => a === model.file ? "[pinned model]" : a);
     child = spawn(config.server, args, { cwd: path.dirname(config.server), windowsHide: true, stdio: ["ignore", log, log] });
     fs.closeSync(log);

@@ -12,6 +12,10 @@ A subsequent requested **32K** replay passed planning and both persistence
 workloads; save-state used an 18,406-token prompt. Context was the only inference
 setting changed. Production context defaults remain unchanged. See the
 [32K follow-up](qualification-coding-reliability/REPORT.md#requested-32k-follow-up).
+A **Qwen3.5-35B-A3B Q4_K_M** stress replay also passed planning and both workloads
+at 32K, with CPU expert offload, zero recovery attempts and no OOM. Workloads took
+about 5½ minutes each; prefill was the main cost. See
+[the separate model report](qualification-coding-reliability/MODEL_35B_A3B.md).
 Installed production remains **0.54.1**; this increment has no production-package
 or independent-PC acceptance claim. The frozen M6 scores remain unchanged.
 

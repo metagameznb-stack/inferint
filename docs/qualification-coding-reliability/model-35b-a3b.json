@@ -1,0 +1,312 @@
+{
+  "schema": "inferint.coding-reliability-model-stress/1",
+  "date": "2026-12-02",
+  "scope": "Single 35B-A3B text coding stress replay; two previously examined fixtures, not a fresh benchmark matrix",
+  "reportSha256": "05bf6651370736926b6664903282187a56c9c9e7993ee5e7f257225e5a7b2245",
+  "logSha256": "426e0a95e4072156f76826206d30c492f516e026dffd36ac1bd26ea2d1ac278d",
+  "sourceHash": "f83e5f20ab8d5c20c05b2210e06e210a1309b790cd90960ae8842f1619d03754",
+  "probeSha256": "063ac17fac7d8eb903528622d451aef3270ca1370a98d01bed87297301f01bc5",
+  "originalReportSha256": "6bc95d8911a3b5bbbc145a10e11138a2dc13201e7c8954c6c6c7541c4952bd05",
+  "model": {
+    "id": "qwen35-35b-a3b",
+    "family": "Qwen3.5 MoE 35B total / 3B active",
+    "quantization": "Q4_K_M",
+    "file": "Qwen3.5-35B-A3B-Q4_K_M.gguf",
+    "bytes": 22016023168,
+    "sha256": "3b46d1066bc91cc2d613e3bc22ce691dd77e6f0d33c9060690d24ce6de494375",
+    "source": {
+      "repository": "unsloth/Qwen3.5-35B-A3B-GGUF",
+      "revision": "bc014a17be43adabd7066b7a86075ff935c6a4e2",
+      "url": "https://huggingface.co/unsloth/Qwen3.5-35B-A3B-GGUF/resolve/bc014a17be43adabd7066b7a86075ff935c6a4e2/Qwen3.5-35B-A3B-Q4_K_M.gguf"
+    }
+  },
+  "server": {
+    "file": "llama-server.exe",
+    "sha256": "81f65c6681d66099e5d48757aa2c050ba958dc43816e584f0bb4181eb7c910d8",
+    "version": "version: 0.8.0-dev (build 11960, commit 8642541b2)\r\nbuilt with Clang 20.1.8 for Windows x86_64"
+  },
+  "originalSettings": {
+    "taskMinutes": 2,
+    "generation": {
+      "temperature": 0,
+      "seed": 42,
+      "max_tokens": 1024
+    },
+    "context": 16384,
+    "threads": 8
+  },
+  "settings": {
+    "taskMinutes": 10,
+    "generation": {
+      "temperature": 0,
+      "seed": 42,
+      "max_tokens": 1024
+    },
+    "context": 32768,
+    "threads": 8
+  },
+  "settingsChanges": {
+    "context": {
+      "from": 16384,
+      "to": 32768
+    },
+    "taskMinutes": {
+      "from": 2,
+      "to": 10
+    },
+    "model": {
+      "from": "qwen35-4b",
+      "to": "qwen35-35b-a3b"
+    },
+    "expertPlacement": {
+      "from": "GPU",
+      "to": "CPU"
+    }
+  },
+  "cpuExpertOffload": true,
+  "effectiveServerContext": 32768,
+  "serverAlias": "qwen35-35b-a3b",
+  "modelFtype": "Q4_K - Medium",
+  "serverPropsSha256": "46aa34d28f65626ff3cbc2a2509735796e1ba41e24ea719f71aeb704d849ef27",
+  "compressionEnabled": false,
+  "planning": {
+    "passed": true,
+    "attempts": 1,
+    "recovery": {
+      "attempts": 1,
+      "failures": []
+    },
+    "observedQuestionIds": [
+      "Q001",
+      "Q002",
+      "Q003",
+      "Q004"
+    ],
+    "reviewRequired": true
+  },
+  "results": [
+    {
+      "id": "09-save-state",
+      "execution": "complete",
+      "solved": true,
+      "independentChecksPassed": true,
+      "durationMs": 328049,
+      "maxObservedPromptTokens": 9031,
+      "usage": {
+        "promptTokens": 40664,
+        "completionTokens": 1019,
+        "responsesWithUsage": 6,
+        "responses": 6
+      },
+      "taskUsage": {
+        "rounds": 6,
+        "actions": 9,
+        "recoveries": 0
+      },
+      "toolErrors": 0,
+      "pendingTool": false,
+      "native": {
+        "receipts": 13,
+        "unconfirmed": 0
+      },
+      "pauseResume": {
+        "requested": true,
+        "performed": true,
+        "noAutoReplay": true,
+        "completedItem": "T001",
+        "pending": false,
+        "scope": "Protected worker restarted at an approved task boundary; host project records reread from disk"
+      },
+      "serverTiming": {
+        "samples": 6,
+        "medianPrefillTokensPerSecond": 151.1845591235508,
+        "medianDecodeTokensPerSecond": 33.331762092625326,
+        "maximumPrefillMs": 60706.332,
+        "processedPrefillTokens": 40664
+      }
+    },
+    {
+      "id": "19-json-store",
+      "execution": "complete",
+      "solved": true,
+      "independentChecksPassed": true,
+      "durationMs": 332940,
+      "maxObservedPromptTokens": 9508,
+      "usage": {
+        "promptTokens": 42114,
+        "completionTokens": 892,
+        "responsesWithUsage": 6,
+        "responses": 6
+      },
+      "taskUsage": {
+        "rounds": 6,
+        "actions": 9,
+        "recoveries": 0
+      },
+      "toolErrors": 0,
+      "pendingTool": false,
+      "native": {
+        "receipts": 13,
+        "unconfirmed": 0
+      },
+      "pauseResume": {
+        "requested": true,
+        "performed": true,
+        "noAutoReplay": true,
+        "completedItem": "T001",
+        "pending": false,
+        "scope": "Protected worker restarted at an approved task boundary; host project records reread from disk"
+      },
+      "serverTiming": {
+        "samples": 6,
+        "medianPrefillTokensPerSecond": 153.19832457716376,
+        "medianDecodeTokensPerSecond": 32.43002763190822,
+        "maximumPrefillMs": 64313.791,
+        "processedPrefillTokens": 42114
+      }
+    }
+  ],
+  "baseline32k": {
+    "context": 32768,
+    "modelId": "qwen35-4b",
+    "taskMinutes": 2,
+    "reportSha256": "1c50630ef879f962b4c9743924873607a10899c454ec39d6dc889c56ecf7c040",
+    "results": [
+      {
+        "id": "09-save-state",
+        "execution": "complete",
+        "solved": true,
+        "independentChecksPassed": true,
+        "durationMs": 64396,
+        "maxObservedPromptTokens": 18406,
+        "usage": {
+          "promptTokens": 146642,
+          "completionTokens": 916,
+          "responsesWithUsage": 12,
+          "responses": 12
+        },
+        "taskUsage": {
+          "rounds": 12,
+          "actions": 13,
+          "recoveries": 0
+        },
+        "toolErrors": 0,
+        "pendingTool": false,
+        "native": {
+          "receipts": 14,
+          "unconfirmed": 0
+        },
+        "pauseResume": {
+          "requested": true,
+          "performed": true,
+          "noAutoReplay": true,
+          "completedItem": "T001",
+          "pending": false,
+          "scope": "Protected worker restarted at an approved task boundary; host project records reread from disk"
+        },
+        "serverTiming": {
+          "samples": 12,
+          "medianPrefillTokensPerSecond": 8064.070402323079,
+          "medianDecodeTokensPerSecond": 152.75578186548623,
+          "maximumPrefillMs": 2368.438,
+          "processedPrefillTokens": 146642
+        }
+      },
+      {
+        "id": "19-json-store",
+        "execution": "complete",
+        "solved": true,
+        "independentChecksPassed": true,
+        "durationMs": 51671,
+        "maxObservedPromptTokens": 10429,
+        "usage": {
+          "promptTokens": 68074,
+          "completionTokens": 1368,
+          "responsesWithUsage": 10,
+          "responses": 10
+        },
+        "taskUsage": {
+          "rounds": 10,
+          "actions": 11,
+          "recoveries": 0
+        },
+        "toolErrors": 1,
+        "pendingTool": false,
+        "native": {
+          "receipts": 13,
+          "unconfirmed": 0
+        },
+        "pauseResume": {
+          "requested": true,
+          "performed": true,
+          "noAutoReplay": true,
+          "completedItem": "T001",
+          "pending": false,
+          "scope": "Protected worker restarted at an approved task boundary; host project records reread from disk"
+        },
+        "serverTiming": {
+          "samples": 10,
+          "medianPrefillTokensPerSecond": 8473.826866567197,
+          "medianDecodeTokensPerSecond": 164.2636561607066,
+          "maximumPrefillMs": 1250.831,
+          "processedPrefillTokens": 68074
+        }
+      }
+    ]
+  },
+  "minimumAvailableRamBytes": 93119856640,
+  "maximumUsedGpuBytes": 4875878400,
+  "totalGpuBytes": 17094934528,
+  "resourceStop": null,
+  "serverStopConfirmed": true,
+  "sourceUnchanged": true,
+  "passed": true,
+  "unpinnedVariantRejectedBeforeLaunch": true,
+  "productionStateSha256": "9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30",
+  "productionUpdated": false,
+  "retainedModelBytes": 22016023168,
+  "freeDiskBytes": 61792514048,
+  "launchArguments": [
+    "--model",
+    "[pinned model]",
+    "--alias",
+    "qwen35-35b-a3b",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "[owned loopback port]",
+    "--ctx-size",
+    "32768",
+    "--parallel",
+    "1",
+    "--threads",
+    "8",
+    "--threads-batch",
+    "8",
+    "--batch-size",
+    "512",
+    "--ubatch-size",
+    "256",
+    "--n-gpu-layers",
+    "99",
+    "--cache-type-k",
+    "f16",
+    "--cache-type-v",
+    "f16",
+    "--flash-attn",
+    "on",
+    "--jinja",
+    "--reasoning",
+    "off",
+    "--chat-template-kwargs",
+    "{\"enable_thinking\":false}",
+    "--cache-ram",
+    "0",
+    "--ctx-checkpoints",
+    "0",
+    "--slots",
+    "--slot-save-path",
+    "[owned test slots]",
+    "--cpu-moe"
+  ]
+}

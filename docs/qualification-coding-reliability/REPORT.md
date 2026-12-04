@@ -139,6 +139,11 @@ node scripts/qualify-coding-reliability.cjs --run --config .cache/m6-config.json
 
 ## Remaining release gates
 
+A later requested [35B-A3B stress replay](MODEL_35B_A3B.md) passed planning and
+both persistence workloads at 32K using CPU expert offload and a ten-minute
+workload budget. Its timings and limits are recorded separately from the 4B
+context experiment and frozen benchmark.
+
 Coding remains experimental. The original Qwen comparison did not establish a
 general quality or speed improvement, and Phi's structured-tool limitation is
 unchanged. Wider model/task coverage and independent tests remain necessary.
