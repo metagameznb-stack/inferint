@@ -237,7 +237,32 @@ function accepted(p) {
     readiness(p.spec).ready
   );
 }
+// Model interpretations are reviewable suggestions backed by literal user words.
+// They reach the saved spec only when the user explicitly uses the draft.
+function interpretations(spec, previous, decisions = [], reply) {
+  if (!Array.isArray(decisions) || decisions.length > 20)
+    throw Error("Invalid planning interpretations");
+  const seen = new Set();
+  return decisions.map((d) => {
+    exact(d, ["kind", "id", "quote"]);
+    if (!["answer", "assumption"].includes(d.kind) || seen.has(d.id))
+      throw Error("Invalid planning interpretation");
+    seen.add(d.id);
+    const quote = str(d.quote, 2000, "quoted reply");
+    if (!quote || !reply.includes(quote))
+      throw Error("Planning interpretation must quote your submitted reply");
+    const list = d.kind === "answer" ? "questions" : "assumptions";
+    const old = previous[list].find((r) => r.id === d.id),
+      row = spec[list].find((r) => r.id === d.id);
+    if (!old || !row || old.text !== row.text)
+      throw Error("Planning interpretation refers to a changed decision");
+    if (d.kind === "answer") row.answer = quote;
+    else row.accepted = true;
+    return { kind: d.kind, id: d.id, text: row.text, quote };
+  });
+}
 module.exports = {
+  interpretations,
   normalize,
   readiness,
   taskInput,

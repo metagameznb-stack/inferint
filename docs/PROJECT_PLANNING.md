@@ -1,6 +1,6 @@
 # Plan a coding project
 
-Status: implemented in **unshipped 0.54.0 source**, milestone M1. The installed
+Status: implemented in **unshipped 0.54.0 source**, milestones M1–M2. The installed
 0.50.0 product does not include this workflow. See the [acceptance report](qualification-0.54.0/PROJECT_PLANNING_M1.md)
 and the [remaining milestone plan](plans/2026-12-01-project-coding-workflow.md).
 
@@ -10,11 +10,15 @@ and the [remaining milestone plan](plans/2026-12-01-project-coding-workflow.md).
 2. Choose **Coding**, type the requested change and optionally attach a spec.
    Send opens planning before workspace configuration. Alternatively, choose
    **Plan a coding project** in the conversation's task panel.
-3. Name the project and select **Create project plan**. The original request,
+3. Describe your idea, paste a spec you already have, or choose **Upload an existing
+   specification**. A project name is optional. Select **Build my specification**.
+   The model starts drafting and asking useful follow-up questions. The original request,
    source references and prepared source evidence are retained separately from
    the editable specification.
-4. Describe the objective, intended users, workflow, included scope and target
-   environment. Add exclusions and constraints where useful.
+4. Reply in ordinary language. Review the proposed spec and continue the
+   conversation until the expected behavior and checks are clear. No structured
+   form is required. **Optional: edit the detailed specification fields** remains
+   available for exact corrections.
 
 Attachments use the existing import workflow and its file, extraction and
 resource limits. **Original input and source coverage** shows what was actually
@@ -24,14 +28,18 @@ is exceeded. The saved originals remain in managed conversation storage.
 
 ## Brainstorm without starting coding
 
-Enter a question, answer or refinement under **Brainstorm with your selected
-model**, then choose **Draft and ask next questions**. This first saves the form
-as a draft, then asks the selected inference server for a proposal. For a remote
+Enter a question, answer or refinement under **Your reply or changes to the
+specification**, then choose **Send reply**. When a proposal is waiting, the button
+is **Use this draft and reply**: it records the reviewed draft before continuing.
+For a remote
 server, that sends the planning inputs to that server just like a chat request.
 
 Planning has no command or editing tools. A proposal appears as text for review;
 **Use proposal as a new draft** is a separate action. The model cannot accept the
-spec, confirm an answer, approve an assumption or grant workspace permissions.
+spec or grant workspace permissions. It can suggest how your reply answers an
+existing question or confirms an assumption, with an exact quotation of your
+words. **Review how your reply was understood** shows those interpretations.
+They become confirmed decisions only when you choose to use that draft.
 Unchanged previously confirmed answers are preserved; changed questions need a
 fresh answer. Review removals and changed scope before applying a proposal.
 
@@ -61,15 +69,18 @@ assumptions prevent acceptance. Literal placeholders such as “TBD” and “wo
 do not satisfy the required fields. This is a structural gate; it cannot prove
 that every sentence is unambiguous or that every possible requirement was listed.
 
-Answer decisions in **Confirmed answer** and explicitly accept applicable
-assumptions. Save the draft, review it, then choose **Accept this definition of
-done**. Any later edit creates a new draft and invalidates that acceptance.
+Answer decisions and discuss assumptions in your own words. Use the reviewed
+draft, then choose **Accept this definition of done**. You can also confirm answers
+or assumptions in the optional detailed editor. Any later edit creates a new draft and invalidates that acceptance.
 Restoring an old revision also creates a new unaccepted revision, preserving the
 history rather than reviving an old approval.
 
 ## Move from planning into coding
 
-Choose **Create task and review coding setup** after acceptance. The generated
+After accepting the spec, choose **Break into milestones**, review the proposed
+tasks/dependencies, and **Accept milestone plan**. Then choose **Create task and
+review coding setup**. A small project can continue as a single tracked task
+without generating a graph. The generated
 tracked task includes the accepted requirement IDs, scope, constraints,
 assumptions and confirmed decisions. Existing workspace selection, command
 approval, Git review and verification controls still follow.
@@ -81,11 +92,12 @@ project-linked conversation without a matching local task binding blocks executi
 before changing a spec. Review unresolved actions and any managed Git worktree
 before replacing its task.
 
-M1 creates one tracked coding task per accepted revision/conversation. It does
-not yet split the project into executable milestones. Existing task progress,
-manual verification and recovery remain available. Multi-task scheduling,
-milestone stopping policies and an integrated requirement evidence panel are
-later milestones.
+M2 coordinates the reviewed graph through the existing approved coding task.
+Choose one task, a selected milestone or the entire accepted plan. Pause waits
+for the current task's safe boundary; Stop interrupts immediately and retains
+uncertain actions for recovery. See [milestones and safe resume](PROJECT_MILESTONES.md)
+for the complete workflow and evidence limits. Integrated evidence orchestration
+and the benchmark remain later milestones.
 
 ## Reopen and retain your work
 
@@ -121,6 +133,8 @@ transport/parser sizes. An error does not truncate and accept a partial spec.
 | `src/projects/service.cjs` | Atomic durable records, history, cancellation and execution bindings |
 | `src/projects/planner.cjs` | Tool-free planning messages and proposal parser |
 | `src/projects/desktop.cjs` | Explicit desktop actions and prepared-source handoff |
+| `src/projects/plan.cjs` | Requirement coverage, ordered dependencies and accepted plan identity |
+| `src/projects/coordinator.cjs` | Run boundaries, progress, restart and source-change review |
 | `src/renderer/project-plan.js` / `.css` | Human-labelled planning form, proposal review and history |
 | `src/main.cjs` | Resource/context admission, completion cancellation and host coding gates |
 | `src/runtime/execution-state.cjs` | Protect the project link with execution-owned conversation state |
@@ -135,3 +149,5 @@ Developers can repeat the source-app planning and restart check with
 `node scripts/check-project-planning.cjs` after installing repository dependencies.
 It creates a new marked profile under `.cache`, uses a deterministic local model
 fixture and leaves its logs/receipts for inspection. It does not build an installer.
+Add `--milestones` to exercise actual protected coding runs, native checks and
+resuming the remaining graph task after restarting the source app.

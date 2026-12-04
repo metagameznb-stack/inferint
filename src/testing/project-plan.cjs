@@ -124,11 +124,28 @@ async function run({ app, win, store, projects, attachments, renderErrors }) {
         const body = JSON.parse(Buffer.concat(chunks));
         requests++;
         noTools = noTools && !body.tools;
+        const data = JSON.parse(body.messages.at(-1).content);
+        const answer = data.currentSpec.questions?.[0]?.id;
+        const response = answer
+          ? {
+              summary:
+                "The greeting is Welcome, with offline operation confirmed. Review your finished specification.",
+              spec: data.currentSpec,
+              decisions: [
+                { kind: "answer", id: answer, quote: "Welcome" },
+                {
+                  kind: "assumption",
+                  id: data.currentSpec.assumptions[0].id,
+                  quote: "I accept the offline assumption",
+                },
+              ],
+            }
+          : proposal;
         res.setHeader("Content-Type", "text/event-stream");
         return res.end(
           "data: " +
             JSON.stringify({
-              choices: [{ delta: { content: JSON.stringify(proposal) } }],
+              choices: [{ delta: { content: JSON.stringify(response) } }],
             }) +
             "\n\ndata: [DONE]\n\n",
         );
@@ -208,7 +225,7 @@ async function run({ app, win, store, projects, attachments, renderErrors }) {
           ").click()",
       );
     await fill("Project name", "Alpha planning test");
-    await click("Create project plan");
+    await click("Build my specification");
     await wait(
       () => projects.summary().length === 1,
       "durable project created",
@@ -220,11 +237,6 @@ async function run({ app, win, store, projects, attachments, renderErrors }) {
       store.state.chats.find((c) => c.id === chatId).taskRecord,
       undefined,
     );
-    await fill(
-      "Planning question, answer or refinement",
-      "Draft the completion criteria and ask the remaining questions.",
-    );
-    await click("Draft and ask next questions");
     await wait(
       () => !!projects.view(id).proposal && !projects.view(id).busy,
       "tool-free model proposal",
@@ -232,10 +244,21 @@ async function run({ app, win, store, projects, attachments, renderErrors }) {
     assert.ok(requests > 0);
     assert.equal(noTools, true);
     assert.equal(projects.view(id).status, "draft");
-    await click("Use proposal as a new draft");
+    assert.equal(projects.view(id).proposal.spec.questions[0].answer, "");
+    assert.equal(
+      projects.view(id).proposal.spec.assumptions[0].accepted,
+      false,
+    );
+    await fill(
+      "Your reply or changes to the specification",
+      "Welcome. I accept the offline assumption.",
+    );
+    await click("Use this draft and reply");
     await wait(
-      () => projects.view(id).spec.requirements.length === 1,
-      "proposal applied as draft",
+      () =>
+        projects.view(id).proposal?.interpretations?.length === 2 &&
+        !projects.view(id).busy,
+      "natural language answers interpreted for review",
     );
     assert.equal(projects.view(id).spec.questions[0].answer, "");
     assert.equal(projects.view(id).spec.assumptions[0].accepted, false);
@@ -249,11 +272,7 @@ async function run({ app, win, store, projects, attachments, renderErrors }) {
       }),
       /accepted specification/,
     );
-    await fill("Confirmed answer", "Welcome");
-    await js(
-      '[...document.querySelectorAll(".project-plan label")].find(l=>l.firstChild.textContent==="I accept this assumption").querySelector("input").click()',
-    );
-    await click("Save specification draft");
+    await click("Use proposal as a new draft");
     await wait(() => projects.view(id).readiness.ready, "done is defined");
     await js(
       'document.querySelector(".project-plan").scrollTop=0;new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))',
@@ -298,6 +317,8 @@ async function run({ app, win, store, projects, attachments, renderErrors }) {
       chatId,
       specRevision: projects.view(id).specRevision,
       fileSources: true,
+      naturalLanguageSpec: true,
+      noRequiredFormEditing: true,
       toolFreePlanning: true,
       modelApprovalRejected: true,
       explicitAcceptance: true,

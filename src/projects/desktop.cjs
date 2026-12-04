@@ -3,13 +3,23 @@
 // saves a draft; acceptance and workspace approval remain explicit user actions.
 const { messages, parse } = require("./planner.cjs");
 const { reference } = require("../chat/attachments.cjs");
-function register({ service, tasks, handle, prepare, complete, changed }) {
+function register({
+  service,
+  tasks,
+  handle,
+  prepare,
+  complete,
+  changed,
+  coordinator,
+}) {
   const same = (chatId, id) => {
     if (service.chat(chatId).projectId !== id)
       throw Error("Select this project in the conversation first");
   };
   handle("project-list", () => service.summary());
-  handle("project-read", (id) => service.view(id));
+  handle("project-read", (id) =>
+    coordinator ? coordinator.view(id) : service.view(id),
+  );
   handle("project-readiness", (id) => service.readiness(id));
   handle("project-use", (p) => service.use(p));
   handle("project-start", async ({ chatId, name, idea, requestId = null }) => {
@@ -67,6 +77,68 @@ function register({ service, tasks, handle, prepare, complete, changed }) {
     changed();
     return result;
   });
-  return { close: () => service.close() };
+  if (coordinator) {
+    handle("project-plan-propose", async (p) => {
+      same(p.chatId, p.projectId);
+      const project = service.get(p.projectId);
+      service.ensureIdle(project);
+      if (
+        project.revision !== p.expectedRevision ||
+        !require("./spec.cjs").accepted(project)
+      )
+        throw Error(
+          "Accept and refresh the current spec before planning milestones",
+        );
+      const text = require("./spec.cjs").str(
+          p.text || "Propose small resumable tasks with reviewable milestones.",
+          8000,
+          "planning request",
+        ),
+        controller = new AbortController();
+      service.jobs.set(project.id, controller);
+      changed();
+      try {
+        const result = await complete(
+          p.chatId,
+          require("./plan.cjs").messages(project, text),
+          controller.signal,
+        );
+        controller.signal.throwIfAborted();
+        if (result.tool_calls?.length)
+          throw Error("Milestone planning cannot use tools");
+        const definition = JSON.parse(
+          result.content
+            .trim()
+            .replace(/^```(?:json)?\s*/i, "")
+            .replace(/\s*```$/, ""),
+        );
+        service.jobs.delete(project.id);
+        coordinator.save({
+          projectId: project.id,
+          expectedRevision: p.expectedRevision,
+          definition,
+        });
+        return coordinator.view(project.id);
+      } finally {
+        service.jobs.delete(project.id);
+        changed();
+      }
+    });
+    handle("project-plan-accept", (p) => coordinator.accept(p));
+    handle("project-run", (p) => {
+      coordinator.run(p).catch(() => {});
+      return { started: true };
+    });
+    handle("project-pause", (p) => coordinator.pause(p));
+    handle("project-stop", (p) => coordinator.stopNow(p));
+    handle("project-source-review", (p) => coordinator.sourceReview(p));
+    handle("project-step-complete", (p) => coordinator.completeManual(p));
+  }
+  return {
+    close: () => {
+      service.close();
+      coordinator?.close();
+    },
+  };
 }
 module.exports = { register };

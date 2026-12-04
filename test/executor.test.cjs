@@ -12,6 +12,14 @@ function fixture(t){
  const workspace=new CodingWorkspace({config,taskId:chat.taskRecord.id,dataRoot:store.root});return {root,project,store,chat,tasks,config,workspace};
 }
 const call=(name,args)=>({content:'',reasoning:'',tool_calls:[{id:crypto.randomUUID(),type:'function',function:{name,arguments:JSON.stringify(args)}}]});
+
+test('project steps verify only their accepted criteria and leave future requirements incomplete',async t=>{
+ const f=fixture(t),future=crypto.randomUUID(),first=f.chat.taskRecord.criteria[0].id;
+ f.tasks.change(f.chat.id,task=>{task.criteria.push({id:future,label:'A later requirement',verified:false,evidence:null});task.projectStep={itemId:'T001',title:'Current task',planHash:'accepted-plan',specRevision:1,criterionIds:[first]};});
+ let rounds=0;const agent=executor(f,async()=>++rounds===1?call('write_file',{path:'answer.txt',content:'42',expectedSha256:null}):call('finish_task',{summary:'Current task done'}));
+ await agent.run({chatId:f.chat.id});
+ assert.equal(rounds,2);assert.equal(f.chat.taskRecord.status,'needs_review');assert.equal(f.chat.taskRecord.projectResult.itemId,'T001');assert.deepEqual(f.chat.taskRecord.projectResult.criterionIds,[first]);assert.equal(f.chat.taskRecord.criteria[0].verified,true);assert.equal(f.chat.taskRecord.criteria[1].verified,false);
+});
 function executor(f,complete){f.config.approval=require('../src/execution/policy.cjs').approvePolicy(f.config);return new TaskExecutor({tasks:f.tasks,store:f.store,resolve:async()=>({connection:{base:'http://127.0.0.1:1',model:'model',kind:'generic',context:100000},system:'fixture',generation:{}}),measure:async()=>({tokens:100}),complete});}
 
 for(const loseAcknowledgement of [false,true])test('coding executor persists durable connector replies before acknowledgement'+(loseAcknowledgement?' and adopts after interruption':''),async t=>{

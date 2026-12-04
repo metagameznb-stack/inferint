@@ -6,8 +6,14 @@ const fs = require("node:fs"),
   crypto = require("node:crypto");
 const { spawn } = require("node:child_process");
 async function main() {
+  const milestones = process.argv.includes("--milestones");
   const cwd = path.resolve(__dirname, ".."),
-    root = path.join(cwd, ".cache", "project-planning-" + crypto.randomUUID());
+    root = path.join(
+      cwd,
+      ".cache",
+      (milestones ? "project-milestones-" : "project-planning-") +
+        crypto.randomUUID(),
+    );
   fs.mkdirSync(root, { recursive: true });
   fs.writeFileSync(
     path.join(root, ".project-spec-test"),
@@ -18,6 +24,7 @@ async function main() {
     INFERINT_DATA_DIR: root,
     INFERINT_PACKAGE_TEST_DIR: root,
     INFERINT_PROJECT_SPEC_TEST_DIR: root,
+    INFERINT_PROJECT_SPEC_NODE: process.execPath,
   };
   delete env.ELECTRON_RUN_AS_NODE;
   delete env.NODE_OPTIONS;
@@ -39,7 +46,9 @@ async function main() {
         [
           cwd,
           "--inferint-self-test",
-          "--project-spec-self-test",
+          milestones
+            ? "--project-milestones-self-test"
+            : "--project-spec-self-test",
           ...(restart ? ["--project-spec-restart"] : []),
         ],
         { cwd, env, windowsHide: true, stdio: ["ignore", fd, fd] },
@@ -73,7 +82,13 @@ async function main() {
       fs.readFileSync(
         path.join(
           root,
-          restart ? "project-restart.json" : "project-acceptance.json",
+          milestones
+            ? restart
+              ? "milestone-restart.json"
+              : "milestone-acceptance.json"
+            : restart
+              ? "project-restart.json"
+              : "project-acceptance.json",
         ),
       ),
     );

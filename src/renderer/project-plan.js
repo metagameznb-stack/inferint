@@ -79,6 +79,25 @@
     d.showModal();
     let current = null,
       thinking = false;
+    let polling = false;
+    const poll = setInterval(async () => {
+      if (polling || !current?.executionRunning || !d.isConnected) return;
+      polling = true;
+      try {
+        const next = await call("project-read", current.id);
+        if (next.revision !== current.revision || !next.executionRunning) {
+          const scroll = d.scrollTop;
+          current = next;
+          render();
+          d.scrollTop = scroll;
+          await refresh();
+        }
+      } catch (e) {
+        error.textContent = e.message;
+      } finally {
+        polling = false;
+      }
+    }, 1000);
     function button(parent, label, fn) {
       const b = node("button", label);
       b.type = "button";
@@ -105,6 +124,7 @@
     d.addEventListener(
       "close",
       () => {
+        clearInterval(poll);
         if (thinking && current)
           call("project-cancel", current.id).catch(() => {});
         d.remove();
@@ -117,21 +137,62 @@
       render();
       await refresh();
     }
+    async function brainstorm(text) {
+      thinking = true;
+      const revision = current.revision;
+      current.busy = true;
+      render();
+      error.textContent = "Building the specification…";
+      try {
+        current = await call("project-brainstorm", {
+          chatId,
+          projectId: current.id,
+          expectedRevision: revision,
+          text,
+        });
+      } finally {
+        thinking = false;
+        if (d.isConnected) {
+          current = await call("project-read", current.id);
+          render();
+          await refresh();
+        }
+      }
+    }
     async function initial() {
       body.replaceChildren();
       body.append(
         node(
           "p",
-          "Submit an idea or specification, then refine observable completion checks. Planning cannot edit project code or run commands.",
+          "Describe what you want in your own words, paste a specification you already have, or upload one. We will build the spec together and ask only what is missing.",
         ),
       );
-      const name = textField(body, "Project name", "", 150),
-        idea = textField(
-          body,
-          "Idea or specification",
-          chat.pendingCodingRequest?.text || "",
-          160000,
-        );
+      const idea = textField(
+        body,
+        "Describe your idea or paste an existing specification",
+        chat.pendingCodingRequest?.text || "",
+        160000,
+      );
+      const naming = node("details");
+      naming.append(node("summary", "Optional project name"));
+      body.append(naming);
+      const name = textField(naming, "Project name", "", 150);
+      const attached = node("p");
+      body.append(attached);
+      async function sources() {
+        const s = await call("bootstrap"),
+          c = s.chats.find((c) => c.id === chatId);
+        attached.textContent = (c.composeAttachments || [])
+          .map((id) => c.attachments.find((a) => a.id === id)?.name)
+          .filter(Boolean)
+          .join(", ");
+      }
+      button(body, "Upload an existing specification", async () => {
+        await call("chat-attachment-add", { chatId });
+        await sources();
+        await refresh();
+      });
+      await sources();
       if (chat.pendingCodingRequest?.input)
         body.append(
           node(
@@ -139,18 +200,34 @@
             "The saved request's attached sources will be read through the existing import workflow. Originals and extraction coverage are retained.",
           ),
         );
-      button(body, "Create project plan", async () => {
+      button(body, "Build my specification", async () => {
+        const s = await call("bootstrap"),
+          c = s.chats.find((c) => c.id === chatId);
+        const text =
+          idea.value.trim() ||
+          ((c.composeAttachments || []).length
+            ? "Build the specification from my attached document."
+            : "");
+        if (!text)
+          throw Error(
+            "Describe your idea or attach your existing specification",
+          );
+        const staged = await call("send", {
+          id: chatId,
+          text,
+          mode: "coding",
+          attachmentIds: c.composeAttachments || [],
+        });
         current = await call("project-start", {
           chatId,
-          name: name.value,
-          idea: idea.value,
-          ...(chat.pendingCodingRequest &&
-          idea.value === chat.pendingCodingRequest.text
-            ? { requestId: chat.pendingCodingRequest.id }
-            : {}),
+          name: name.value.trim() || text.replace(/\s+/g, " ").slice(0, 70),
+          requestId: staged.requestId,
         });
         render();
         await refresh();
+        await brainstorm(
+          "Build a draft from my original idea or existing specification. Preserve its requirements and ask the most useful missing questions. Do not start coding.",
+        );
       });
       const projects = await call("project-list");
       if (projects.length) {
@@ -184,7 +261,7 @@
         ),
         node(
           "p",
-          "Plan → Build → Review. Milestone execution, code maps and project embeddings arrive in later milestones.",
+          "Plan → Build → Review. Accept the spec, then choose a reviewed milestone plan and stopping point. Code maps and project embeddings arrive later.",
         ),
       );
       if (p.lastPlanningError) body.append(node("p", p.lastPlanningError));
@@ -217,12 +294,48 @@
           ),
         );
       body.append(gaps);
+      const conversation = node("section");
+      conversation.className = "project-conversation";
+      conversation.append(
+        node("h3", "Build the spec together"),
+        node(
+          "p",
+          "Reply in ordinary language. Review the resulting draft before accepting it. Detailed fields below are optional.",
+        ),
+      );
+      const turns = node("div");
+      turns.setAttribute("aria-live", "polite");
+      for (const turn of p.discussion.slice(-12)) {
+        const row = node("article");
+        row.append(
+          node("strong", turn.role === "user" ? "You" : "Planning assistant"),
+          node("p", turn.text),
+        );
+        turns.append(row);
+      }
+      conversation.append(turns);
+      body.insertBefore(conversation, gaps);
+      if (!p.proposal) {
+        const summary = node("details");
+        summary.open = p.status === "accepted";
+        summary.append(node("summary", "Current specification"));
+        plain(summary, p.spec);
+        body.append(summary);
+      }
+      const manual = node("details");
+      manual.className = "project-manual";
+      manual.append(
+        node("summary", "Optional: edit the detailed specification fields"),
+      );
+      const editor = node("div");
+      manual.append(editor);
+      body.append(manual);
       const form = node("div");
       form.className = "project-fields";
       const fields = {};
       for (const [key, label] of Object.entries(labels))
         fields[key] = textField(form, label, p.spec[key], limits[key]);
-      body.append(form);
+      editor.append(form);
       const requirementRows = [],
         questionRows = [],
         assumptionRows = [];
@@ -255,7 +368,7 @@
           200,
         );
         button(card, "Remove requirement", () => card.remove());
-        body.append(card);
+        editor.append(card);
         requirementRows.push({
           card,
           read: () => ({
@@ -268,9 +381,9 @@
           }),
         });
       }
-      body.append(node("h3", "Requirements and completion checks"));
+      editor.append(node("h3", "Requirements and completion checks"));
       for (const r of p.spec.requirements) requirement(r);
-      button(body, "Add requirement", () => requirement());
+      button(editor, "Add requirement", () => requirement());
       function question(q = { blocking: true }) {
         const card = node("section");
         card.className = "project-requirement";
@@ -289,7 +402,7 @@
         l.append(blocking);
         card.append(l);
         button(card, "Remove question", () => card.remove());
-        body.append(card);
+        editor.append(card);
         questionRows.push({
           card,
           read: () => ({
@@ -301,9 +414,9 @@
           }),
         });
       }
-      body.append(node("h3", "Open decisions"));
+      editor.append(node("h3", "Open decisions"));
       for (const q of p.spec.questions) question(q);
-      button(body, "Add question", () => question());
+      button(editor, "Add question", () => question());
       function assumption(a = {}) {
         const card = node("section");
         card.className = "project-requirement";
@@ -315,15 +428,15 @@
         l.append(accepted);
         card.append(l);
         button(card, "Remove assumption", () => card.remove());
-        body.append(card);
+        editor.append(card);
         assumptionRows.push({
           card,
           read: () => ({ ...a, text: text.value, accepted: accepted.checked }),
         });
       }
-      body.append(node("h3", "Assumptions to review"));
+      editor.append(node("h3", "Assumptions to review"));
       for (const a of p.spec.assumptions) assumption(a);
-      button(body, "Add assumption", () => assumption());
+      button(editor, "Add assumption", () => assumption());
       const draft = () => ({
         ...Object.fromEntries(
           Object.entries(fields).map(([k, t]) => [k, t.value]),
@@ -345,7 +458,7 @@
           spec: draft(),
         });
       };
-      button(body, "Save specification draft", async () => {
+      button(editor, "Save specification draft", async () => {
         await save();
         render();
         await refresh();
@@ -396,9 +509,10 @@
       );
       build.disabled =
         p.status !== "accepted" ||
+        (!!p.plan && !p.planReady) ||
         p.busy ||
         chat.taskRecord?.status === "complete";
-      body.append(
+      conversation.append(
         node("h3", "Brainstorm with your selected model"),
         node(
           "p",
@@ -406,45 +520,34 @@
         ),
       );
       const note = textField(
-        body,
-        "Planning question, answer or refinement",
+        conversation,
+        "Your reply or changes to the specification",
         "",
         8000,
       );
-      const brainstorm = button(
-        body,
-        "Draft and ask next questions",
+      const sendReply = button(
+        conversation,
+        p.proposal ? "Use this draft and reply" : "Send reply",
         async () => {
           if (!note.value.trim())
             throw Error("Enter a planning question or refinement");
           const text = note.value;
-          await save();
-          render();
-          thinking = true;
-          error.textContent = "Thinking about the specification…";
-          try {
-            current = await call("project-brainstorm", {
-              chatId,
+          if (JSON.stringify(draft()) !== JSON.stringify(p.spec))
+            throw Error(
+              "Save your optional manual edits before sending a reply",
+            );
+          if (p.proposal)
+            current = await call("project-apply-proposal", {
               projectId: p.id,
-              expectedRevision: current.revision,
-              text,
+              expectedRevision: p.revision,
             });
-            if (d.isConnected) {
-              render();
-              error.textContent = "Proposal ready for review.";
-            }
-          } finally {
-            thinking = false;
-            if (d.isConnected) {
-              current = await call("project-read", p.id);
-              render();
-              await refresh();
-            }
-          }
+          await brainstorm(text);
         },
       );
-      brainstorm.disabled = p.busy;
-      button(body, "Cancel brainstorming", () => call("project-cancel", p.id));
+      sendReply.disabled = p.busy;
+      button(conversation, "Cancel brainstorming", () =>
+        call("project-cancel", p.id),
+      );
       if (p.proposal) {
         const proposal = node("details");
         proposal.open = true;
@@ -453,6 +556,16 @@
           node("p", p.proposal.summary),
         );
         plain(proposal, p.proposal.spec);
+        if (p.proposal.interpretations?.length) {
+          proposal.append(
+            node("h4", "Review how your reply was understood"),
+            node("p", "Using this draft confirms these interpretations:"),
+          );
+          for (const item of p.proposal.interpretations)
+            proposal.append(
+              node("p", item.text + " — You said: “" + item.quote + "”"),
+            );
+        }
         button(proposal, "Use proposal as a new draft", async () => {
           current = await call("project-apply-proposal", {
             projectId: p.id,
@@ -461,7 +574,7 @@
           render();
           await refresh();
         });
-        body.append(proposal);
+        conversation.insertBefore(proposal, note.parentElement);
       }
       const discussion = node("details");
       discussion.append(node("summary", "Planning conversation"));
@@ -470,7 +583,7 @@
           node("h4", turn.role === "user" ? "You" : "Model proposal"),
           node("p", turn.text),
         );
-      body.append(discussion);
+      if (p.discussion.length > 12) body.append(discussion);
       const sources = node("details");
       sources.append(node("summary", "Original input and source coverage"));
       for (const input of p.inputs) sources.append(node("pre", input.prepared));
@@ -504,8 +617,237 @@
         history.append(item);
       }
       body.append(history);
+      if (p.status === "accepted") {
+        const section = node("section");
+        section.className = "project-milestones";
+        section.append(node("h3", "Milestones and tasks"));
+        body.insertBefore(section, build);
+        if (!p.plan || !p.planReady) {
+          const request = textField(
+            section,
+            "How should the work be broken down? (optional)",
+            "",
+            8000,
+          );
+          button(
+            section,
+            p.plan ? "Revise the proposed milestones" : "Break into milestones",
+            async () => {
+              thinking = true;
+              const revision = p.revision;
+              current.busy = true;
+              render();
+              try {
+                current = await call("project-plan-propose", {
+                  chatId,
+                  projectId: p.id,
+                  expectedRevision: revision,
+                  text: request.value,
+                });
+              } finally {
+                thinking = false;
+                await load();
+              }
+            },
+          );
+        }
+        if (p.plan) {
+          for (const milestone of p.plan.definition.milestones) {
+            const group = node("article");
+            group.append(
+              node(
+                "h4",
+                milestone.id +
+                  " · " +
+                  milestone.title +
+                  " · " +
+                  milestone.tasks.filter(
+                    (t) => p.plan.progress[t.id]?.status === "done",
+                  ).length +
+                  "/" +
+                  milestone.tasks.length +
+                  " tasks implemented",
+              ),
+              node("p", milestone.outcome),
+            );
+            for (const item of milestone.tasks) {
+              const progress = p.plan.progress[item.id];
+              group.append(
+                node(
+                  "p",
+                  item.id +
+                    " · " +
+                    item.title +
+                    " · " +
+                    (progress?.status || "planned") +
+                    " · requirements " +
+                    item.requirementIds.join(", ") +
+                    (item.dependsOn.length
+                      ? " · after " + item.dependsOn.join(", ")
+                      : "") +
+                    (progress?.evidenceState
+                      ? " · checks " + progress.evidenceState
+                      : ""),
+                ),
+              );
+              const steps = node("ol");
+              for (const step of item.steps) steps.append(node("li", step));
+              group.append(steps);
+            }
+            section.append(group);
+          }
+          if (!p.planReady)
+            button(section, "Accept milestone plan", async () => {
+              await call("project-plan-accept", {
+                projectId: p.id,
+                expectedRevision: p.revision,
+                expectedHash: p.planHash,
+              });
+              await load();
+            });
+          else {
+            section.append(
+              node(
+                "p",
+                p.run?.reason ||
+                  "Default: stop after a milestone. A plan does not grant workspace or command authority.",
+              ),
+            );
+            const target = node("select");
+            target.setAttribute("aria-label", "Stopping milestone");
+            for (const m of p.plan.definition.milestones)
+              target.append(new Option(m.id + " · " + m.title, m.id));
+            const next = p.workItems?.find((t) => t.status !== "done");
+            if (next) target.value = next.milestoneId;
+            section.append(target);
+            for (const [policy, label] of [
+              ["task", "Run one task"],
+              ["milestone", "Run to selected milestone"],
+              ["all", "Run through the accepted plan"],
+            ]) {
+              const b = button(section, label, async () => {
+                await call("project-run", {
+                  chatId,
+                  expectedRevision: p.revision,
+                  policy,
+                  ...(policy === "milestone"
+                    ? { milestoneId: target.value }
+                    : {}),
+                });
+                await load();
+              });
+              b.disabled =
+                p.executionRunning ||
+                !chat.taskRecord ||
+                !!p.run?.sourceReview ||
+                !next;
+            }
+            if (p.executionRunning) {
+              button(section, "Pause after current task", async () => {
+                await call("project-pause", { projectId: p.id });
+                await load();
+              });
+              button(section, "Stop now", async () => {
+                await call("project-stop", { projectId: p.id });
+                await load();
+              });
+            }
+            if (p.run?.sourceReview) {
+              section.append(
+                node(
+                  "p",
+                  "Workspace or execution identity changed: " +
+                    p.run.sourceReview.root +
+                    " · " +
+                    p.run.sourceReview.model +
+                    ". Inspect the changes before continuing. Earlier checks remain stale; completed actions will not be replayed.",
+                ),
+              );
+              const review = textField(
+                section,
+                "What source or configuration changes did you review?",
+                "",
+                2000,
+              );
+              button(
+                section,
+                "Acknowledge changes and keep earlier checks stale",
+                async () => {
+                  await call("project-source-review", {
+                    projectId: p.id,
+                    expectedRevision: p.revision,
+                    expectedSourceHash: p.run.sourceReview.hash,
+                    note: review.value,
+                  });
+                  await load();
+                },
+              );
+            }
+            if (
+              !p.executionRunning &&
+              p.run?.active &&
+              p.plan.progress[p.run.active]?.status === "awaiting_review"
+            ) {
+              const note = textField(
+                section,
+                "Manual task verification evidence",
+                "",
+                2000,
+              );
+              for (const criterion of p.activeCriteria || []) {
+                const b = button(
+                  section,
+                  (criterion.verified
+                    ? "Verified: "
+                    : "Record manual check: ") + criterion.label,
+                  async () => {
+                    await call("task-verify", {
+                      chatId,
+                      criterionId: criterion.id,
+                      note: note.value,
+                    });
+                    await load();
+                  },
+                );
+                b.disabled = criterion.verified;
+              }
+              button(section, "Record reviewed task result", async () => {
+                await call("project-step-complete", {
+                  projectId: p.id,
+                  expectedRevision: p.revision,
+                  note: note.value,
+                });
+                await load();
+              });
+            }
+          }
+        }
+      }
       button(body, "Refresh project", load);
       button(body, "Close planning", close);
+      if (p.busy)
+        for (const control of body.querySelectorAll(
+          "textarea,input,select,button",
+        ))
+          if (
+            !["Cancel brainstorming", "Close planning"].includes(
+              control.textContent,
+            )
+          )
+            control.disabled = true;
+      if (p.executionRunning)
+        for (const control of body.querySelectorAll(
+          "textarea,input,select,button",
+        ))
+          if (
+            ![
+              "Pause after current task",
+              "Stop now",
+              "Close planning",
+              "Refresh project",
+            ].includes(control.textContent)
+          )
+            control.disabled = true;
     }
     if (chat.projectId) {
       current = await call("project-read", chat.projectId);
@@ -523,7 +865,7 @@
           : "Plan a coding project",
       );
       b.type = "button";
-      b.disabled = context.working || (!chat.projectId && !!chat.taskRecord);
+      b.disabled = !chat.projectId && (context.working || !!chat.taskRecord);
       b.onclick = () =>
         open({ chatId: chat.id, ...context }).catch((e) => {
           const p = node("p", e.message);

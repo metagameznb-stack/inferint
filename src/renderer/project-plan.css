@@ -36,6 +36,23 @@
 .project-plan h4 {
   margin: 10px 0;
 }
+.project-conversation article {
+  border-left: 2px solid var(--accent);
+  padding: 10px 14px;
+  margin: 10px 0;
+}
+.project-conversation textarea {
+  min-height: 100px;
+}
+.project-conversation details {
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 14px;
+  margin: 14px 0;
+}
+.project-manual {
+  margin: 16px 0;
+}
 .project-plan input[type="checkbox"] {
   width: auto;
   justify-self: start;

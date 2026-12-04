@@ -3,10 +3,12 @@
 ## Project planning — unshipped 0.54.0 source
 
 New Coding conversations now start with [a project specification](PROJECT_PLANNING.md):
-submit an idea/file, brainstorm with the selected model, define observable checks
+describe an idea or paste/upload an existing spec, answer the selected model in
+ordinary language, define observable checks
 and accept the current revision before creating its coding task. Workspace and
 command approval still follow. Existing legacy tasks retain the earlier flow
-below. Multi-task milestone execution is a later milestone.
+below. [M2 milestone execution](PROJECT_MILESTONES.md) adds reviewed task dependencies,
+selected stopping boundaries, pause/stop and guarded restart/resume.
 
 ## Uploaded sources in the shared composer — 2026-11-23
 

@@ -126,5 +126,93 @@
     "githubPushed": false,
     "privateProfilesExcluded": true,
     "nextMilestone": "M2 - durable milestones; not started"
+  },
+  "projectMilestonesM2": {
+    "date": "2026-12-01",
+    "scope": "source-only",
+    "realModelQualityQualified": false,
+    "regression": {
+      "passed": 1181,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 250618.1638,
+      "logSha256": "24a3eb544c6fc79352bc29f6b310f4e19f0c8f8cd11d8de0e43d218c6e68c501",
+      "command": "node --test --test-concurrency=4 --test-timeout=120000 test/*.test.cjs"
+    },
+    "focused": {
+      "passed": 77,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 49659.3423,
+      "overlapsRegression": 76,
+      "addedScopedVerificationFixture": 1,
+      "logSha256": "77a78e24fe36fae2c527b1234d202711853e9480b7b3a4bd8a10ef7814d7aae3",
+      "command": "node --test --test-concurrency=4 test/project-coordinator.test.cjs test/project-spec.test.cjs test/prompt-router.test.cjs test/executor.test.cjs test/runtime-execution.test.cjs"
+    },
+    "naturalSpec": {
+      "desktop": {
+        "passed": true,
+        "sourceApp": true,
+        "modelFixture": true,
+        "restart": false,
+        "specRevision": 4,
+        "fileSources": true,
+        "naturalLanguageSpec": true,
+        "noRequiredFormEditing": true,
+        "toolFreePlanning": true,
+        "modelApprovalRejected": true,
+        "explicitAcceptance": true,
+        "taskBoundToRevision": true,
+        "noWorkspaceAuthority": true,
+        "changedSpecBlocksExecution": true
+      },
+      "restart": {
+        "passed": true,
+        "sourceApp": true,
+        "modelFixture": true,
+        "restart": true,
+        "restoredDraft": true
+      },
+      "sourceLogSha256": "876c8845b25e2938bd5225d1c2a6cd59e65c9d012cce108dc388af4e358fdbdd",
+      "restartLogSha256": "72f3723084d0f013c99750a9f04d2acc8dbe6e0f559c32bbfb1c33f44082d5d7",
+      "planScreenshotSha256": "d45c8885a00d967b280361fd71e3e4679275e6a71e227dfe273a08490f0264d5",
+      "renderedConversationInspected": true
+    },
+    "milestones": {
+      "desktop": {
+        "passed": true,
+        "sourceApp": true,
+        "modelFixture": true,
+        "restart": false,
+        "pausedAtMilestone": true,
+        "oneTaskBoundary": true,
+        "modelCalls": 4,
+        "nativeVerifiedSteps": 2,
+        "actualRuntime": true
+      },
+      "restart": {
+        "passed": true,
+        "sourceApp": true,
+        "modelFixture": true,
+        "restart": true,
+        "resumedWithoutReplay": true,
+        "completedTasks": 3,
+        "specEditInvalidatesPlan": true,
+        "modelCalls": 2,
+        "nativeVerifiedSteps": 3,
+        "actualRuntime": true
+      },
+      "sourceLogSha256": "a92895ca1c06624344f204cc92614e12019c904a91c0781e7bce3b609344d5df",
+      "restartLogSha256": "21cfe57cd43c5e393ab8964bc8e6c9ab798884c739cb5b05528e591bb686fde1",
+      "approvalClickFixture": true,
+      "actualNativeCommands": true
+    },
+    "productionStateUnchanged": true,
+    "installerBuilt": false,
+    "githubPushed": false,
+    "privateProfilesExcluded": true,
+    "nextMilestone": "M3 - code map and impact search; not started"
   }
 }

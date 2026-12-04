@@ -492,3 +492,70 @@ test("desktop planning pins the staged source selection before and after prepara
   assert.equal(p.inputs[0].prepared, "Prepared greeting");
   assert.equal(p.inputs[0].attachments.length, 1);
 });
+
+test("natural replies supply quoted interpretations only after the user uses the draft", async (t) => {
+  const f = fixture(t),
+    s = spec();
+  s.questions = [
+    {
+      text: "Which greeting?",
+      blocking: true,
+      suggested: "Welcome",
+      answer: "",
+    },
+  ];
+  s.assumptions = [{ text: "Offline use", accepted: false }];
+  let p = save(f, s);
+  const text = "Welcome. I accept offline use.";
+  const decisions = [
+    { kind: "answer", id: p.spec.questions[0].id, quote: "Welcome" },
+    {
+      kind: "assumption",
+      id: p.spec.assumptions[0].id,
+      quote: "I accept offline use",
+    },
+  ];
+  await f.projects.brainstorm(
+    { projectId: p.id, expectedRevision: p.revision, text },
+    async () => ({ summary: "Review your answers", spec: p.spec, decisions }),
+  );
+  p = f.projects.view(p.id);
+  assert.equal(p.spec.questions[0].answer, "");
+  assert.equal(p.status, "draft");
+  assert.equal(p.proposal.interpretations.length, 2);
+  p = f.projects.apply({ projectId: p.id, expectedRevision: p.revision });
+  assert.equal(p.spec.questions[0].answer, "Welcome");
+  assert.equal(p.spec.assumptions[0].accepted, true);
+  assert.equal(p.status, "draft");
+  assert.equal(p.readiness.ready, true);
+});
+
+test("planning cannot invent quotations or confirm a newly rewritten question", () => {
+  const before = S.normalize({
+    ...spec(),
+    questions: [{ text: "Which greeting?", blocking: true, answer: "" }],
+  });
+  const id = before.questions[0].id;
+  assert.throws(
+    () =>
+      S.interpretations(
+        structuredClone(before),
+        before,
+        [{ kind: "answer", id, quote: "invented" }],
+        "Welcome",
+      ),
+    /quote/,
+  );
+  const changed = structuredClone(before);
+  changed.questions[0].text = "Which secret?";
+  assert.throws(
+    () =>
+      S.interpretations(
+        changed,
+        before,
+        [{ kind: "answer", id, quote: "Welcome" }],
+        "Welcome",
+      ),
+    /changed decision/,
+  );
+});

@@ -217,11 +217,14 @@ class ProjectSpecs {
       revision: p.specRevision,
       spec: p.spec,
       acceptance: p.acceptance,
+      ...(p.plan ? { plan: p.plan, run: p.run } : {}),
     });
     p.spec = next;
     p.specRevision++;
     p.acceptance = null;
     p.proposal = null;
+    delete p.plan;
+    delete p.run;
   }
   save({ projectId, expectedRevision, spec }) {
     return this.edit(projectId, expectedRevision, (p) =>
@@ -272,6 +275,12 @@ class ProjectSpecs {
         model: true,
         floors: this.floors(p),
       });
+      const interpretations = S.interpretations(
+        candidate,
+        p.spec,
+        result.decisions,
+        text,
+      );
       p.proposal = {
         summary: S.str(
           result.summary || "Draft proposal",
@@ -279,6 +288,7 @@ class ProjectSpecs {
           "proposal summary",
         ),
         spec: candidate,
+        interpretations,
         basedOn: p.specRevision,
       };
       p.discussion.push({
@@ -326,6 +336,10 @@ class ProjectSpecs {
     if (p.revision !== expectedRevision || !S.accepted(p))
       throw Error(
         "Accept the current specification before creating its coding task",
+      );
+    if (p.plan && !require("./plan.cjs").accepted(p))
+      throw Error(
+        "Review and accept the milestone plan before creating its coding task",
       );
     const before = chat.taskRecord,
       history = chat.taskHistory;

@@ -109,9 +109,10 @@ The **Auto / Chat / Coding** selector chooses the execution workflow.
   Missing setup is saved for review rather than bypassed.
 
 **Unshipped 0.54.0 source:** new Coding conversations first open
-[project planning](PROJECT_PLANNING.md). Write or attach a specification,
-brainstorm, define observable checks and accept the current revision before
-creating its tracked task. Existing legacy tasks keep the earlier workflow.
+[project planning](PROJECT_PLANNING.md). Describe an idea in your own words or
+paste/upload an existing spec. Reply conversationally, review the draft and accept
+its observable checks. Then review [milestones](PROJECT_MILESTONES.md), choose a
+stopping point and configure coding access. Existing legacy tasks keep the earlier workflow.
 
 **Attach file or image** copies a selected original into conversation storage.
 Choose the image operation where appropriate, then send your question. Attaching

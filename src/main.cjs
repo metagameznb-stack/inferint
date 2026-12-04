@@ -60,7 +60,7 @@ const {
 } = require('./web/continuation.cjs');
 let webContinuation;
 const { RecoveryService } = require('./execution/recovery-service.cjs');
-let recoveryService, lifecycleDesktop, spriteDesktop, projectSpecs, projectDesktop;
+let recoveryService, lifecycleDesktop, spriteDesktop, projectSpecs, projectDesktop, projectCoordinator;
 // 2. Refresh authoritative tool outcomes before accepting a new conversation action.
 async function ensureRecovery(chatId) {
   if (capabilityControls?.snapshot.available)
@@ -302,6 +302,7 @@ async function executionHost({ chatId, taskId, config, method, args, signal }) {
   if (config.mode === 'chat')
     return chatHost({ chatId, config, method, args, signal });
   projectSpecs?.assertExecution(chatId);
+  projectCoordinator?.assertExecution(chatId);
   const chat = store.state.chats.find((c) => c.id === chatId),
     current = store.state.taskWorkspaces?.[taskId];
   if (
@@ -1388,6 +1389,8 @@ async function startRoutedCoding(chatId, requestId, options = {}) {
 }
 function startAutonomous(chatId) {
   projectSpecs?.assertExecution(chatId);
+  if(projectCoordinator?.hasPlan(chatId)&&!projectCoordinator.owns(chatId))return projectCoordinator.run({chatId,policy:'task'});
+  projectCoordinator?.assertExecution(chatId);
   recoveryService?.assertCanContinue(chatId);
   if (repositories?.busy)
     throw Error('Finish the current Git review before running a task');
@@ -1969,9 +1972,52 @@ async function main() {
   });
   projectSpecs = new (require('./projects/service.cjs').ProjectSpecs)({
     store,
-    busy: (id) => controllers.has(id) || !!executionBridge?.owns(id),
+    busy: (id) => controllers.has(id) || !!executionBridge?.owns(id) || !!projectCoordinator?.owns(id),
     changed: emit,
   });
+  projectCoordinator =
+    new (require('./projects/coordinator.cjs').ProjectCoordinator)({
+      projects: projectSpecs,
+      tasks: taskService,
+      start: (id) => startAutonomous(id),
+      stop: (id) => controllers.get(id)?.abort(),
+      blocked: (id) =>
+        controllers.has(id) ||
+        !!executionBridge?.owns(id) ||
+        !!repositories?.busy,
+      inspect: async (id) => {
+        projectSpecs.assertExecution(id);
+        const chat = taskService.chat(id),
+          config = store.state.taskWorkspaces?.[chat.taskRecord?.id];
+        if (!config || config.chatId !== id)
+          throw Error('Configure and approve the project workspace first');
+        require('./tasks/workspace.cjs').validateConfig(config, {
+          dataRoot: store.root,
+        });
+        require('./execution/policy.cjs').assertApproved(config);
+        require('./execution/verification-integrity.cjs').assertVerification(
+          config,
+        );
+        repositories?.assertConfig(id, config);
+        const runner = connection(chat.connectionId),
+          workspace = new (require('./tasks/workspace.cjs').CodingWorkspace)({
+            config,
+            taskId: chat.taskRecord.id,
+            dataRoot: store.root,
+          });
+        return {
+          hash: await workspace.fingerprint(),
+          identity: taskHash({
+            config,
+            connectionId: chat.connectionId,
+            base: runner.base,
+            model: chat.model,
+          }),
+          root: config.root,
+          model: chat.model,
+        };
+      },
+    });
   promptRouter = new PromptRouter({
     store,
     tasks: taskService,
@@ -3415,6 +3461,7 @@ async function main() {
       execution = null,
     }) => {
       taskService.idle(chatId);
+      if(projectCoordinator?.owns(chatId))throw Error('Pause the project before changing its workspace or commands');
       if (typeof enableCoding !== 'boolean')
         throw Error('Invalid coding access choice');
       const task = taskService.record(chatId);
@@ -3521,6 +3568,7 @@ async function main() {
         config,
       );
       taskService.idle(chatId);
+      if(projectCoordinator?.owns(chatId))throw Error('Project execution started during workspace review; pause and review again');
       if (
         taskService.record(chatId).id !== task.id ||
         taskService.record(chatId).pending
@@ -3581,8 +3629,8 @@ async function main() {
     await sessionService.autosave(p.chatId);
     return result;
   });
-  handle('task-verify', (p) => taskService.verify(p));
-  handle('task-complete', (id) => taskService.complete(id));
+  handle('task-verify', (p) => projectCoordinator?.hasPlan(p.chatId)?projectCoordinator.recordVerification(p):taskService.verify(p));
+  handle('task-complete', (id) => projectCoordinator?.hasPlan(id)?projectCoordinator.completeProject(id):taskService.complete(id));
   handle('task-run-history', (chatId) => runJournal.list(chatId));
   handle('task-resume', (p) => taskReplies.review(p));
   handle(
@@ -3769,6 +3817,7 @@ async function main() {
     tasks: taskService,
     handle,
     changed: emit,
+    coordinator:projectCoordinator,
     prepare: async (id, request) => {
       if (controllers.has(id) || executionBridge?.owns(id))
         throw Error('Conversation is running');
@@ -4216,7 +4265,7 @@ async function main() {
     return chat.id;
   });
   handle('send', (p) => submitPrompt(p));
-  handle('stop', (id) => controllers.get(id)?.abort());
+  handle('stop', (id) => projectCoordinator?.owns(id)?projectCoordinator.stopNow({projectId:taskService.chat(id).projectId}):controllers.get(id)?.abort());
   handle('compact', manualCompact);
   handle('runner-schema', (id) => runnerSettings.schema(id));
   handle('preview-settings', (payload) => runnerSettings.preview(payload));
@@ -5012,6 +5061,11 @@ async function main() {
       !!optimizer?.active,
   });
   if (process.argv.includes('--inferint-self-test')) {
+    if (process.argv.includes('--project-milestones-self-test')) {
+      try {await require('./testing/project-milestones.cjs').run({app,win,store,projects:projectSpecs,coordinator:projectCoordinator,dialog,renderErrors});}
+      catch(e){console.error(e);app.exit(1);return;}
+      app.quit();return;
+    }
     if (process.argv.includes('--project-spec-self-test')) {
       try {await require('./testing/project-plan.cjs').run({app,win,store,projects:projectSpecs,attachments:chatAttachments,renderErrors});}
       catch(e){console.error(e);app.exit(1);return;}

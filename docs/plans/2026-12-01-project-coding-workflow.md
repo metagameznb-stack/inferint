@@ -1,9 +1,9 @@
 # Project coding workflow: specification and milestones
 
-Status: **contract accepted for implementation; M1 ready for review**. On
+Status: **contract accepted for implementation; M2 ready for review**. On
 2026-12-01 the user added this feature to the current alpha scope and then said
 “Continue” after specification review. The defaults below guide implementation.
-Only M1 has been implemented and source-tested; later milestones remain pending.
+M1 and M2 have been implemented and source-tested; later milestones remain pending.
 
 ## Purpose and user experience
 
@@ -272,13 +272,17 @@ The task/worktree/checkpoint/verification and local embedding foundations alread
 exist. M1 now adds the durable project/spec gate, brainstorming and Plan UI.
 See [M1 acceptance and scope limits](../qualification-0.54.0/PROJECT_PLANNING_M1.md).
 T01–T04 are complete for review. P01–P02 are covered, P03 is covered through a
-single bound task, and P12 is covered for planning questions/decisions; the full
-milestone graph and execution evidence/blocker coverage belong to M2 and M5.
+single underlying task. The natural-language revision makes conversational input
+primary and supports an existing pasted/uploaded spec without required form editing.
+M2 completes T05–T08: reviewed dependency graphs, stopping policies, durable
+progress, source-change review and safe resume. See [M2 evidence](../qualification-0.54.0/PROJECT_MILESTONES_M2.md)
+for P03–P06 coverage and limits. P12's execution evidence/blocker integration
+remains in M5; planning questions/decisions are already covered.
 
 Defaults accepted by continuing: pause at each milestone, use JS/TS and Python
 as the first enhanced indexing adapters, keep other languages usable with
 explicit fallback coverage, reuse the accepted embedding engine in a separate
-bounded project cache, and preserve existing notebook behavior. M2–M6 remain
+bounded project cache, and preserve existing notebook behavior. M3–M6 remain
 pending. Benchmark definitions and real-model comparison remain in the later
 qualification work; M0 review acceptance does not imply those are already done.
 Installed production and the alpha package remain unchanged.
