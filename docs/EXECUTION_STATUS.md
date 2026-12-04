@@ -1,5 +1,12 @@
 # Coding reliability source follow-up
 
+Multimodal follow-up: **10/11 real 35B checks passed** with its matching vision
+projector. A spoken reply omitted a requested error code despite correct visual
+evidence; the failure was reproduced and retained. Desktop vision, speech,
+portal/restart, seven media-format decoder checks and **99 focused regressions**
+passed with their stated fixture/device limits. See
+[multimodal qualification](qualification-multimodal-35b/REPORT.md).
+
 2026-12-02: bounded proposal repair and host-managed HTTP smoke command routing
 are implemented in source. The review panel identifies repaired spec drafts;
 milestone graphs use the same validator feedback loop. See

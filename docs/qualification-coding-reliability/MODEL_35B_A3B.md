@@ -98,3 +98,8 @@ remote was changed, and Windows was not rebooted. The existing full source-suite
 receipt applies to the unchanged product code; this increment changes only the
 qualification runner and documentation. Runner validation comprised syntax
 checking, rejection of an unpinned variant and this actual native-model run.
+
+A subsequent [multimodal qualification](../qualification-multimodal-35b/REPORT.md)
+added the matching projector and tested vision plus separate native speech
+services. It passed 10/11 backend checks and retained a spoken-answer completeness
+failure; those results are separate from this text-only replay.

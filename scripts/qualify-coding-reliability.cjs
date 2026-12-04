@@ -18,7 +18,7 @@ async function fileHash(file) {
 async function main() {
   const option = name => process.argv[process.argv.indexOf(name) + 1];
   if (!process.argv.includes("--run") || !process.argv.includes("--config") || !process.argv.includes("--output"))
-    throw Error("Use --run --config <M6 local config> --output <new .cache directory> [--context 16384|32768] [--model-id <pinned model>] [--cpu-moe] [--task-minutes 1..10]");
+    throw Error("Use --run --config <M6 local config> --output <new .cache directory> [--context 16384|32768] [--model-id <pinned model>] [--cpu-moe] [--task-minutes 1..10] [--multimodal]");
   const config = JSON.parse(fs.readFileSync(option("--config"), "utf8")),
     originalPath = path.resolve(config.followupFrom || ".cache/m6-coding-20261202", "report.json"),
     original = JSON.parse(fs.readFileSync(originalPath, "utf8")),
@@ -41,13 +41,24 @@ async function main() {
   const taskMinutes = process.argv.includes("--task-minutes") ? Number(option("--task-minutes")) : original.settings.taskMinutes;
   if (!Number.isInteger(taskMinutes) || taskMinutes < 1 || taskMinutes > 10) throw Error("Choose a task budget from 1 to 10 minutes");
   const cpuMoe = process.argv.includes("--cpu-moe");
+  const multimodal = process.argv.includes("--multimodal");
+  const chainOnly = process.argv.includes("--multimodal-chain-only");
+  if (chainOnly && !multimodal) throw Error("A chain-only replay requires --multimodal");
+  let projector;
+  if (multimodal) {
+    const p = model.projector;
+    if (!p || !/^[a-f0-9]{64}$/.test(p.sha256 || "") || await fileHash(p.file) !== p.sha256)
+      throw Error("Multimodal replay requires a verified projector SHA-256 pin");
+    projector = { file: path.basename(p.file), bytes: fs.statSync(p.file).size, sha256: p.sha256, source: p.source };
+  }
   fs.mkdirSync(root, { recursive: true });
   fs.writeFileSync(path.join(root, ".coding-reliability-probe"), "Owned disposable post-fix replay");
   const platform = new PlatformAdapter(), settings = { ...original.settings, context, taskMinutes },
     report = { schema: "inferint.coding-reliability-probe/1", started: new Date().toISOString(),
-      scope: "Post-fix replay of two previously observed persistence workloads plus real-model planning. No fresh holdout, paired comparison or general quality claim.",
+      scope: multimodal ? "Real-model multimodal backend replay using trusted images and recorded/generated speech; no physical-device or general accuracy qualification." : "Post-fix replay of two previously observed persistence workloads plus real-model planning. No fresh holdout, paired comparison or general quality claim.",
       originalReportSha256: await fileHash(originalPath), sourceHash: sourceHash(),
       probeSha256: await fileHash(__filename), model: pin, server: original.server,
+      mode: multimodal ? "multimodal" : "coding", ...(projector ? { projector } : {}),
       originalSettings: original.settings,
       settingsChanges: {
         ...(context === original.settings.context ? {} : { context: { from: original.settings.context, to: context } }),
@@ -68,7 +79,7 @@ async function main() {
     const modelBytes = fs.statSync(model.file).size;
     // CPU-expert variants still reserve GPU space for dense weights, cache and
     // work buffers. Their full model size is separately admitted against RAM.
-    const launch = await guard(platform, root, (cpuMoe ? 4 * 1024 ** 3 : modelBytes) + report.additionalContextAdmissionBytes);
+    const launch = await guard(platform, root, (cpuMoe ? 4 * 1024 ** 3 : modelBytes) + report.additionalContextAdmissionBytes + (projector?.bytes || 0));
     if (cpuMoe && launch.ramAvailableBytes < 8 * 1024 ** 3 + modelBytes * 2 + report.additionalContextAdmissionBytes)
       throw Error("MoE probe paused: insufficient RAM for model and protected launch reserve");
     report.resources.push(launch);
@@ -83,7 +94,8 @@ async function main() {
       "--jinja", "--reasoning", "off", "--chat-template-kwargs", '{"enable_thinking":false}',
       "--cache-ram", "0", "--ctx-checkpoints", "0", "--slots", "--slot-save-path", slots];
     if (cpuMoe) args.push("--cpu-moe");
-    report.launchArguments = args.map(a => a === model.file ? "[pinned model]" : a);
+    if (multimodal) args.push("--mmproj", model.projector.file);
+    report.launchArguments = args.map(a => a === model.file ? "[pinned model]" : a === model.projector?.file ? "[pinned projector]" : a);
     child = spawn(config.server, args, { cwd: path.dirname(config.server), windowsHide: true, stdio: ["ignore", log, log] });
     fs.closeSync(log);
     child.on("error", e => resourceAbort.abort(e));
@@ -105,6 +117,14 @@ async function main() {
     }
     if (!ready) throw Error("Owned server readiness timed out");
     const connection = { base, model: model.id, kind: "llama.cpp", version: "b11960", context: settings.context };
+    if (multimodal) {
+      report.multimodalHarnessSha256 = await fileHash(path.join(__dirname, "multimodal-harness.cjs"));
+      report.multimodal = await require("./multimodal-harness.cjs").run({
+        connection, root, sample, chainOnly,
+        signal: AbortSignal.any([resourceAbort.signal, AbortSignal.timeout(taskMinutes * 60000)]),
+        update: value => { report.multimodal = value; save(); },
+      });
+    } else {
     const store = new core.Store(path.join(root, "planning")), chat = store.newChat("probe", model.id),
       projects = new (require("../src/projects/service.cjs").ProjectSpecs)({ store }),
       planner = require("../src/projects/planner.cjs"), recovery = require("../src/projects/proposal-recovery.cjs");
@@ -136,6 +156,7 @@ async function main() {
       report.results.push(result); save();
       console.log(JSON.stringify({ id, solved: result.solved, execution: result.execution, reason: result.reason }));
     }
+    }
   } catch (e) { report.error = e.message; }
   finally {
     clearInterval(timer);
@@ -146,10 +167,10 @@ async function main() {
     report.serverStopConfirmed = !child || child.exitCode !== null || child.signalCode !== null;
     report.sourceUnchanged = sourceHash() === report.sourceHash;
     report.ended = new Date().toISOString();
-    report.passed = !report.error && report.serverStopConfirmed && report.sourceUnchanged && report.planning?.passed && report.results.length === 2 && report.results.every(r => r.solved);
+    report.passed = !report.error && report.serverStopConfirmed && report.sourceUnchanged && (multimodal ? report.multimodal?.passed : report.planning?.passed && report.results.length === 2 && report.results.every(r => r.solved));
     save();
   }
-  console.log(JSON.stringify({ root, passed: report.passed, error: report.error, planning: report.planning }));
+  console.log(JSON.stringify({ root, passed: report.passed, error: report.error, planning: report.planning, ...(multimodal ? { cases: report.multimodal?.cases.map(c => ({ id: c.id, passed: c.passed, error: c.error })) } : {}) }));
   if (!report.passed) process.exitCode = 1;
 }
 if (require.main === module) main().catch(e => { console.error(e.stack); process.exitCode = 1; });
