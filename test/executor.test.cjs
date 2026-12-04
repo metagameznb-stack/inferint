@@ -13,6 +13,23 @@ function fixture(t){
 }
 const call=(name,args)=>({content:'',reasoning:'',tool_calls:[{id:crypto.randomUUID(),type:'function',function:{name,arguments:JSON.stringify(args)}}]});
 
+test('completion waits for the current related-location review before running verification',async t=>{
+ const f=fixture(t);fs.writeFileSync(path.join(f.project,'answer.txt'),'42');let rounds=0,reviewed=false;const agent=executor(f,async()=>{rounds++;return rounds===2?call('record_impact_review',{reportId:'report',decision:'not_needed',note:'Reviewed caller compatibility'}):call('finish_task',{summary:'Ready'});});
+ agent.projectCode=async(action,args)=>action==='map'?{files:[],coverage:{},scope:'fixture'}:action==='impact'?{pendingReviews:reviewed?[]:[{id:'report',path:'caller.cjs'}]}:(reviewed=true,{recorded:true,review:{path:'caller.cjs',decision:args.decision}});
+ await agent.run({chatId:f.chat.id});assert.equal(rounds,3);assert.equal(reviewed,true);assert.equal(f.chat.taskRecord.status,'complete');assert.ok(f.chat.messages.some(m=>m.role==='tool'&&m.content.includes('relatedReviewRequired')));
+});
+
+test('a model request for a related scope amendment pauses without granting it',async t=>{
+ const f=fixture(t);const agent=executor(f,async()=>call('record_impact_review',{reportId:'report',decision:'needs_scope_review',note:'Caller changes exceed the accepted task'}));agent.projectCode=async action=>action==='map'?{files:[],coverage:{},scope:'fixture'}:{recorded:true,review:{path:'caller.cjs',note:'Caller changes exceed the accepted task'}};
+ await agent.run({chatId:f.chat.id});assert.equal(f.chat.taskRecord.status,'blocked');assert.equal(f.chat.taskRecord.blocker.kind,'requirement');assert.match(f.chat.taskRecord.blocker.question,/caller.cjs/);assert.equal(f.chat.taskRecord.events.some(e=>e.type==='verification_started'),false);
+});
+
+test('a post-write mapping failure preserves the committed write and its receipt without replay',async t=>{
+ const f=fixture(t);let rounds=0;const agent=executor(f,async()=>++rounds===1?call('write_file',{path:'answer.txt',content:'42',expectedSha256:null}):call('finish_task',{summary:'Verify committed result'}));
+ agent.projectCode=async action=>{if(action==='map')return {files:[],coverage:{},scope:'fixture'};if(action==='invalidate')return {invalidated:true};throw Error('Index parser unavailable');};
+ await agent.run({chatId:f.chat.id});assert.equal(rounds,2);assert.equal(f.chat.taskRecord.status,'complete');assert.equal(fs.readFileSync(path.join(f.project,'answer.txt'),'utf8'),'42');assert.ok(f.chat.messages.some(m=>m.role==='tool'&&m.content.includes('Index parser unavailable')));
+});
+
 test('project steps verify only their accepted criteria and leave future requirements incomplete',async t=>{
  const f=fixture(t),future=crypto.randomUUID(),first=f.chat.taskRecord.criteria[0].id;
  f.tasks.change(f.chat.id,task=>{task.criteria.push({id:future,label:'A later requirement',verified:false,evidence:null});task.projectStep={itemId:'T001',title:'Current task',planHash:'accepted-plan',specRevision:1,criterionIds:[first]};});

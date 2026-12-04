@@ -83,7 +83,9 @@ If source or execution identity changed outside the previous checkpoint, the
 panel requests review. Inspect the change and record what you reviewed, then
 choose **Acknowledge changes and keep earlier checks stale**. This accepts the
 new baseline for continuing; it does not restore old passing evidence or rerun
-completed actions. Without a code-impact index yet, invalidation is conservative.
+completed actions. Verification invalidation remains conservative even with
+[M3's related-location map](PROJECT_CODE_MAP.md); candidate references cannot prove
+that an earlier test result still covers the changed source.
 
 Editing the spec archives the old plan/progress with its spec revision and
 invalidates the current plan. Accept the revised spec and a new plan before
@@ -103,8 +105,9 @@ step's verification to its linked criteria. `src/main.cjs` connects source and
 identity checks to the existing runtime. `src/renderer/project-plan.js` presents
 the conversational planning and progress controls.
 
-This alpha milestone does not add the code map/impact index (M3), project vector
-memory (M4), full check orchestration (M5) or model-quality benchmark (M6).
+The subsequent [M3 increment](PROJECT_CODE_MAP.md) adds mapping and related-change
+review. Project vector memory (M4), full check orchestration (M5) and the
+model-quality benchmark (M6) remain pending.
 Project records are local; backup/export/redeployment support for the new library
 is still unqualified. No installer or production update is implied.
 

@@ -267,6 +267,7 @@ async function run({
         chatId,
         root: workspace,
         enableCoding: true,
+        projectMap: false,
         maxMinutes: 1,
         commands: [
           {

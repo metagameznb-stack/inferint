@@ -823,6 +823,11 @@
           }
         }
       }
+      window.InferintProjectCode?.mount(body, {
+        chatId,
+        call,
+        reviews: p.relatedReviews || [],
+      });
       button(body, "Refresh project", load);
       button(body, "Close planning", close);
       if (p.busy)

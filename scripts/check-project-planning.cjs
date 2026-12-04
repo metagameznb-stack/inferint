@@ -7,12 +7,16 @@ const fs = require("node:fs"),
 const { spawn } = require("node:child_process");
 async function main() {
   const milestones = process.argv.includes("--milestones");
+  const codeMap = process.argv.includes("--code-map");
   const cwd = path.resolve(__dirname, ".."),
     root = path.join(
       cwd,
       ".cache",
-      (milestones ? "project-milestones-" : "project-planning-") +
-        crypto.randomUUID(),
+      (codeMap
+        ? "project-code-"
+        : milestones
+          ? "project-milestones-"
+          : "project-planning-") + crypto.randomUUID(),
     );
   fs.mkdirSync(root, { recursive: true });
   fs.writeFileSync(
@@ -46,9 +50,11 @@ async function main() {
         [
           cwd,
           "--inferint-self-test",
-          milestones
-            ? "--project-milestones-self-test"
-            : "--project-spec-self-test",
+          codeMap
+            ? "--project-code-self-test"
+            : milestones
+              ? "--project-milestones-self-test"
+              : "--project-spec-self-test",
           ...(restart ? ["--project-spec-restart"] : []),
         ],
         { cwd, env, windowsHide: true, stdio: ["ignore", fd, fd] },
@@ -82,13 +88,17 @@ async function main() {
       fs.readFileSync(
         path.join(
           root,
-          milestones
+          codeMap
             ? restart
-              ? "milestone-restart.json"
-              : "milestone-acceptance.json"
-            : restart
-              ? "project-restart.json"
-              : "project-acceptance.json",
+              ? "code-restart.json"
+              : "code-acceptance.json"
+            : milestones
+              ? restart
+                ? "milestone-restart.json"
+                : "milestone-acceptance.json"
+              : restart
+                ? "project-restart.json"
+                : "project-acceptance.json",
         ),
       ),
     );
@@ -100,7 +110,7 @@ async function main() {
         passed: true,
         sourceApp: true,
         restart: true,
-        modelFixture: true,
+        modelFixture: !codeMap,
         artifacts: root,
       },
       null,

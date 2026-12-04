@@ -9,6 +9,8 @@ and accept the current revision before creating its coding task. Workspace and
 command approval still follow. Existing legacy tasks retain the earlier flow
 below. [M2 milestone execution](PROJECT_MILESTONES.md) adds reviewed task dependencies,
 selected stopping boundaries, pause/stop and guarded restart/resume.
+[M3 mapping](PROJECT_CODE_MAP.md) adds a compact approved-workspace guide,
+current-source excerpts and edit-triggered related-location review.
 
 ## Uploaded sources in the shared composer — 2026-11-23
 

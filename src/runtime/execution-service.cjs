@@ -56,6 +56,7 @@ class RuntimeExecutionService {
     const resolve = async () => {const resolved = await ask('resolve', {}); toolState = resolved.capabilities; return resolved.context;};
     const measure = (connection, messages, tools) => ask('measure', {messages, tools});
     const executor = new TaskExecutor({tasks, store: localStore, capabilities, resolve, measure,
+      projectCode:config.projectMap&&chat.projectId?(action,args)=>ask('projectCode',{action,args}):null,
       onDelta: data => this.notify({type: 'execution-delta', chatId, epoch, revision: entry.meta.revision, data}),
       onUpdate: () => emit('execution-changed'),
       compact: async (_chat, context, signal, system, tools) => {

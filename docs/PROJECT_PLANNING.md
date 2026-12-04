@@ -141,9 +141,10 @@ transport/parser sizes. An error does not truncate and accept a partial spec.
 | `test/project-spec.test.cjs` | Persistence, revision, cancellation, binding and malformed-input fixtures |
 | `src/testing/project-plan.cjs` | Isolated source-app controls, attachment import and restart journey |
 
-Code maps, edit-triggered reference search, project embeddings and comparative
-coding benchmarks are planned, not implemented by M1. Existing Memory Spaces
-and their embedding settings are unchanged.
+[M3 project mapping](PROJECT_CODE_MAP.md) now adds the compact guide, JS/TS and
+Python syntax coverage, current excerpts and edit-triggered related-location
+decisions within approved workspaces. Project embeddings and comparative coding
+benchmarks remain planned. Existing Memory Spaces and embedding settings are unchanged.
 
 Developers can repeat the source-app planning and restart check with
 `node scripts/check-project-planning.cjs` after installing repository dependencies.
@@ -151,3 +152,5 @@ It creates a new marked profile under `.cache`, uses a deterministic local model
 fixture and leaves its logs/receipts for inspection. It does not build an installer.
 Add `--milestones` to exercise actual protected coding runs, native checks and
 resuming the remaining graph task after restarting the source app.
+Add `--code-map` for map controls, source changes and restart with zero model
+inference; its separate runtime integration fixture uses scripted model requests.

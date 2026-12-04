@@ -70,6 +70,8 @@
     "prettier": "3.6.2"
   },
   "dependencies": {
+    "@babel/parser": "7.29.15",
+    "@lezer/python": "1.1.20",
     "@lmstudio/sdk": "2.1.0",
     "@mozilla/readability": "0.6.0",
     "js-yaml": "4.3.2",

@@ -112,7 +112,10 @@ The **Auto / Chat / Coding** selector chooses the execution workflow.
 [project planning](PROJECT_PLANNING.md). Describe an idea in your own words or
 paste/upload an existing spec. Reply conversationally, review the draft and accept
 its observable checks. Then review [milestones](PROJECT_MILESTONES.md), choose a
-stopping point and configure coding access. Existing legacy tasks keep the earlier workflow.
+stopping point and configure coding access. Enable the local map in that approved
+setup to use [project maps and related-change review](PROJECT_CODE_MAP.md): explore
+files, find possible callers, read current excerpts and record follow-up decisions.
+Coverage limits and stale results are visible. Existing legacy tasks keep the earlier workflow.
 
 **Attach file or image** copies a selected original into conversation storage.
 Choose the image operation where appropriate, then send your question. Attaching

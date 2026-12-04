@@ -60,7 +60,7 @@ const {
 } = require('./web/continuation.cjs');
 let webContinuation;
 const { RecoveryService } = require('./execution/recovery-service.cjs');
-let recoveryService, lifecycleDesktop, spriteDesktop, projectSpecs, projectDesktop, projectCoordinator;
+let recoveryService, lifecycleDesktop, spriteDesktop, projectSpecs, projectDesktop, projectCoordinator, projectCode;
 // 2. Refresh authoritative tool outcomes before accepting a new conversation action.
 async function ensureRecovery(chatId) {
   if (capabilityControls?.snapshot.available)
@@ -332,6 +332,7 @@ async function executionHost({ chatId, taskId, config, method, args, signal }) {
       []),
     ...(memoryBridge?.tools() || []),
   ];
+  if (method === 'projectCode') return projectCode.act(chatId,args.action,args.args||{},'model',signal);
   if (method === 'resolve') {
     await capabilityControls.client.call('modelResourcesNeed', {
       owner: 'chat',
@@ -453,6 +454,7 @@ function snapshot() {
     backupDestination: backupDestination?.status() || null,
     taskRepositories: repositories?.summary() || {},
     projectPlans: projectSpecs?.summary() || [],
+    projectCodeStatus:projectCode?.statuses()||{},
     notificationStatus,
     taskAttention: taskAttention?.list() || [],
     connections: store.state.connections.map(publicConnection),
@@ -2018,6 +2020,56 @@ async function main() {
         };
       },
     });
+  projectCode = new (require('./projects/code/service.cjs').ProjectCode)({
+    root: store.root,
+    projects: projectSpecs,
+    onUpdate: emit,
+    resolve: async (id, signal) => {
+      projectSpecs.assertExecution(id);
+      const chat = taskService.chat(id),
+        task = taskService.record(id),
+        config = store.state.taskWorkspaces?.[task.id];
+      if (
+        !chat.projectId ||
+        !config ||
+        config.chatId !== id ||
+        config.projectMap !== true
+      )
+        throw Error(
+          'Enable project mapping in the approved coding workspace setup',
+        );
+      require('./tasks/workspace.cjs').validateConfig(config, {
+        dataRoot: store.root,
+      });
+      require('./execution/policy.cjs').assertApproved(config);
+      require('./execution/verification-integrity.cjs').assertVerification(
+        config,
+      );
+      repositories?.assertConfig(id, config);
+      const project = projectSpecs.get(chat.projectId);
+      return {
+        projectId: project.id,
+        taskId: task.id,
+        specRevision: project.specRevision,
+        stepId: task.projectStep?.itemId,
+        workspace: new (require('./tasks/workspace.cjs').CodingWorkspace)({
+          config,
+          taskId: task.id,
+          dataRoot: store.root,
+          signal: signal || controllers.get(id)?.signal,
+        }),
+      };
+    },
+  });
+  handle('project-code', (p) => {
+    require('./projects/spec.cjs').exact(p, ['chatId', 'action', 'args']);
+    return projectCode.act(p.chatId, p.action, p.args || {}, 'local-user');
+  });
+  handle('project-code-cancel', (p) => {
+    require('./projects/spec.cjs').exact(p, ['chatId']);
+    taskService.chat(p.chatId);
+    return projectCode.cancel(p.chatId);
+  });
   promptRouter = new PromptRouter({
     store,
     tasks: taskService,
@@ -3459,11 +3511,13 @@ async function main() {
       maxMinutes = 30,
       enableCoding = false,
       execution = null,
+      projectMap = true,
     }) => {
       taskService.idle(chatId);
       if(projectCoordinator?.owns(chatId))throw Error('Pause the project before changing its workspace or commands');
       if (typeof enableCoding !== 'boolean')
         throw Error('Invalid coding access choice');
+      if(typeof projectMap!=='boolean')throw Error('Choose whether to map the approved project');
       const task = taskService.record(chatId);
       if (task.status === 'complete')
         throw Error(
@@ -3502,6 +3556,7 @@ async function main() {
       }
       const config = {
         chatId,
+        projectMap,
         root,
         commands,
         verifications,
@@ -3550,7 +3605,7 @@ async function main() {
         message: root,
         detail:
           'Inferint file tools will edit this project and preserve pre-edit checkpoints. Execution identity and isolation are listed below. Current-user commands inherit your normal permissions. Scoped-account separation alone does not block network access. Approve only commands and repository scripts you trust. No command runs during configuration.\n\n' +
-          JSON.stringify(
+          (projectMap?'\nLocal project mapping reads bounded text/code inside this workspace. Selected map excerpts follow the chosen model route. No project code is executed to build the map.\n':'') + JSON.stringify(
             {
               commands,
               verifications,
@@ -5061,6 +5116,11 @@ async function main() {
       !!optimizer?.active,
   });
   if (process.argv.includes('--inferint-self-test')) {
+    if(process.argv.includes('--project-code-self-test')){
+      try{await require('./testing/project-code.cjs').run({app,win,store,dialog,projectCode,renderErrors});}
+      catch(error){console.error(error);app.exit(1);return;}
+      app.quit();return;
+    }
     if (process.argv.includes('--project-milestones-self-test')) {
       try {await require('./testing/project-milestones.cjs').run({app,win,store,projects:projectSpecs,coordinator:projectCoordinator,dialog,renderErrors});}
       catch(e){console.error(e);app.exit(1);return;}
@@ -5402,6 +5462,7 @@ app.on('before-quit', (event) => {
   quitting = true;
   lifecycleDesktop?.close();
   projectDesktop?.close();
+  projectCode?.close();
   webContinuation?.close();
   voiceDesktop?.stop().catch(() => {});
   clearInterval(environmentTimer);

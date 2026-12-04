@@ -284,6 +284,7 @@ class ExecutionBridge {
     if (
       ![
         'resolve',
+        'projectCode',
         'measure',
         'capabilityCall',
         'capabilityAck',

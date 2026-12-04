@@ -9,13 +9,16 @@ included in 0.50.0. See [installed qualification and limits](qualification-0.50.
 
 ## 1. What support labels mean
 
-**Unshipped 0.54.0 source, project planning M1–M2:** [Plan before coding](PROJECT_PLANNING.md)
+**Unshipped 0.54.0 source, project planning M1–M3:** [Plan before coding](PROJECT_PLANNING.md)
 builds a spec through natural language or an existing pasted/uploaded document.
 Versioned drafts, stable requirements, explicit acceptance and host gates remain.
 [Milestones](PROJECT_MILESTONES.md) add reviewed dependency graphs, run-one/run-to/
 run-through controls, pause, stop and durable guarded resume. New Coding conversations
-use planning; legacy tasks retain their workflow. Code indexing, project embeddings,
-full check orchestration and real-model benchmarks remain pending.
+use planning; legacy tasks retain their workflow. [Project mapping](PROJECT_CODE_MAP.md)
+adds bounded JS/TS and Python syntax analysis, a compact source guide, hash-checked
+excerpts and related-change decisions. Possible references are labelled as candidates;
+coverage limits remain visible. Project embeddings, full check orchestration and
+real-model benchmarks remain pending.
 
 **Unshipped 0.54.0 source:** [avatar controls](AVATAR_GENERATION.md) include three
 starter avatars, static pictures, [documented sheet imports](SPRITE_SHEET_FORMAT.md),

@@ -15,7 +15,7 @@ function executionPolicy(config,{identity=localIdentity()}={}){
  if(runtime.isolation!=='none'&&runtime.network!=='deny')throw Error('Isolated workers require an explicit deny-network policy');
  const env=config.environmentNames||DEFAULT_ENV;
  if(!Array.isArray(env)||env.length>100||env.some(n=>typeof n!=='string'||!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(n)))throw Error('Invalid environment allowlist');
- const policy={schema:'harbor.execution-policy/1',owner:identity,chatId:config.chatId,root:path.resolve(config.root),commands:config.commands,verifications:config.verifications,verificationPins:config.verificationPins||null,maxMinutes:config.maxMinutes||30,runtime,environmentNames:[...new Set(env)].sort(),...(config.repository?{repository:config.repository}:{})};
+ const policy={...(config.projectMap===true?{projectMap:true}:{}),schema:'harbor.execution-policy/1',owner:identity,chatId:config.chatId,root:path.resolve(config.root),commands:config.commands,verifications:config.verifications,verificationPins:config.verificationPins||null,maxMinutes:config.maxMinutes||30,runtime,environmentNames:[...new Set(env)].sort(),...(config.repository?{repository:config.repository}:{})};
  return {...policy,revision:hash(policy)};
 }
 function environmentFor(policy,source=process.env){

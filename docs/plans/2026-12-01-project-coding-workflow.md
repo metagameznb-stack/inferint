@@ -279,10 +279,16 @@ progress, source-change review and safe resume. See [M2 evidence](../qualificati
 for P03–P06 coverage and limits. P12's execution evidence/blocker integration
 remains in M5; planning questions/decisions are already covered.
 
+M3 completes T09–T12 for review: bounded approved-source maps/read tools,
+JS/TS and Python syntax analysis, edit/external-change freshness and related
+searches, and a reference/impact panel with durable follow-up decisions. See
+[M3 evidence](../qualification-0.54.0/PROJECT_CODE_M3.md) for P07–P08 coverage,
+explicit candidate semantics and resource limits. Stop here for M3 review.
+
 Defaults accepted by continuing: pause at each milestone, use JS/TS and Python
 as the first enhanced indexing adapters, keep other languages usable with
 explicit fallback coverage, reuse the accepted embedding engine in a separate
-bounded project cache, and preserve existing notebook behavior. M3–M6 remain
+bounded project cache, and preserve existing notebook behavior. M4–M6 remain
 pending. Benchmark definitions and real-model comparison remain in the later
 qualification work; M0 review acceptance does not imply those are already done.
 Installed production and the alpha package remain unchanged.

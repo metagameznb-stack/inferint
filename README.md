@@ -43,8 +43,10 @@ project memory and requirement-linked verification. Its first milestone adds
 pasted/uploaded existing specs, versioned drafts and explicit acceptance.
 [M2 milestones](docs/PROJECT_MILESTONES.md) add reviewed task graphs, selected
 stopping boundaries and safe restart/resume through the existing coding runtime.
-[M2 source acceptance](docs/qualification-0.54.0/PROJECT_MILESTONES_M2.md) passed;
-code mapping, project memory, full check orchestration and benchmarks remain pending.
+[M3 project mapping](docs/PROJECT_CODE_MAP.md) adds a compact source guide,
+JS/TS and Python syntax analysis, current-source excerpts and edit-triggered
+related-location review. [M3 source acceptance](docs/qualification-0.54.0/PROJECT_CODE_M3.md)
+is ready for review. Project memory, full check orchestration and benchmarks remain pending.
 The standalone alpha build
 is deferred until this expanded scope has been implemented and qualified.
 
