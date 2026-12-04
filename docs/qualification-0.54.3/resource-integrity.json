@@ -1,0 +1,11 @@
+{
+  "version": "0.54.3",
+  "passed": true,
+  "files": 529,
+  "bytes": 7184606967,
+  "embeddingPinsIncluded": true,
+  "spriteStarterPinsIncluded": true,
+  "spriteStarterFiles": 10,
+  "relocatableManifests": true,
+  "mismatches": []
+}

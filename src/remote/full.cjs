@@ -462,7 +462,7 @@ class FullClient {
     });
   }
   resourceAction(action, session) {
-    const kind = /^voice-(start|capture-start)$/.test(action)
+    const kind = /^voice-(start|capture-start|listen-start|listen-ping)$/.test(action)
       ? "voice"
       : /^speech-(capture-start|speak|preview|speak-cowork|voices)$/.test(action)
         ? "speech"

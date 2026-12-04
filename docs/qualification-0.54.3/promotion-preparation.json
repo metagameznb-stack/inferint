@@ -1,0 +1,19 @@
+{
+  "version": "0.54.3",
+  "previous": "0.54.2",
+  "backup": "E:\\agent\\inferint\\.change-backups\\before-0.54.3-ec7eb7e6",
+  "archiveSha256": "0d7f4974e88faafaf9c2f9c40fd9a09bff4790a2f67f3dc8ba5f6b426bd81bbd",
+  "completeDataBackupVerified": true,
+  "files": 139,
+  "bytes": 1099407494,
+  "stateSha256": "9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30",
+  "prepared": "2026-12-03T14:32:36.777Z",
+  "scope": "Local app update; no reboot or startup-policy changes",
+  "supersededUnqualifiedArchives": [
+    {
+      "sha256": "30e356957470eb43bc0e7015eec5af375c465e0b0bc8e75d8d3c5ee81642399c",
+      "reason": "Heartbeat timeout found in packaged headphones test; rebuilt after bounded liveness fix"
+    }
+  ],
+  "rebound": "2026-12-03T14:47:50.150Z"
+}

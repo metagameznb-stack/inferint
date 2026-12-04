@@ -102,7 +102,7 @@ const read = (name) =>
     name,
   );
 const stream = (name) =>
-  /^(speech-frame|cowork-camera-frame|diagnostics-renderer|voice-played|speech-played|compose-draft)$/.test(
+  /^(voice-listen-ping|speech-frame|cowork-camera-frame|diagnostics-renderer|voice-played|speech-played|compose-draft)$/.test(
     name,
   );
 function permits(name) {

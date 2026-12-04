@@ -1,0 +1,20 @@
+{
+  "schema": "inferint.local-app-deployment/1",
+  "version": "0.54.3",
+  "previous": "0.54.2",
+  "launchersPromoted": true,
+  "ownedNotificationShortcutPromoted": true,
+  "productionFirstLaunchPending": true,
+  "dataUnchanged": true,
+  "completeDataBackupVerified": true,
+  "verifiedBackupFiles": 139,
+  "stateSha256": "9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30",
+  "backup": "E:\\agent\\inferint\\.change-backups\\before-0.54.3-ec7eb7e6",
+  "archiveSha256": "0d7f4974e88faafaf9c2f9c40fd9a09bff4790a2f67f3dc8ba5f6b426bd81bbd",
+  "previousReleasePreserved": true,
+  "rebootPerformed": false,
+  "startupPolicyChanged": false,
+  "offlineDistributionCreated": false,
+  "qualificationScope": "Local Windows update. Actual packaged native CPU STT/TTS, recorded microphone and muted playback; two automatic turns, active-playback spoken interruption, ordinary push-to-talk and voice selection. HTTP chat fixture. Packaged portal restart with model/tunnel fixtures. No physical acoustic, human listening, public tunnel or independent PC acceptance.",
+  "promoted": "2026-12-03T14:55:28.6683922Z"
+}

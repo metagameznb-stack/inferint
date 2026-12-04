@@ -3,13 +3,13 @@
 Enable speech from the **Prompt** composer or **Speech**. Source/model, device,
 voice and speed preferences are available in Speech settings. In chat, **Voice & sample** opens the voice picker without leaving the conversation. In Prompt, choose **Voice
 conversation** to start through the existing service; **Voice controls and settings**
-expands its Talk/Stop controls. Starting checks permissions without opening the microphone.
+expands its controls. In **Push to talk**, starting checks permissions without opening the microphone. Choose **Hands-free** for automatic turns; Start then opens the microphone after preparing recognition. See the [hands-free guide](HANDS_FREE_VOICE.md).
 
 The composer also has **Dictate**, **Cancel dictation** and **Stop audio**. Dictation
 adds recognized text to the current draft for review; it does not send automatically.
 Changing conversations cancels draft dictation. **Read aloud** on completed answers
 plays through the existing synthesis service while remaining in the chat view.
-No default speech models, compute preferences or capture permission rules change.
+Default speech models and compute preferences are unchanged. Hands-free listening requires an explicit, session-bound microphone lease.
 
 Hold **Talk** until the status says **Listening**, speak, then release to send.
 The microphone closes while transcription finishes. The host sends the recognizer's
@@ -38,14 +38,15 @@ discards that attempt. Holding longer than 60 seconds discards the utterance.
 Sessions expire after ten minutes and never restart automatically.
 
 Talk supports pointer/touch holding and keyboard **Space** or **Enter** while
-focused. This release uses push to talk; it has no wake word or always-listening
-speech interruption. The microphone indicator shows capture state. Leaving Prompt,
+focused. Push-to-talk and optional hands-free modes are available. Hands-free supports
+automatic turn endings and spoken reply interruption with the headphones option;
+it is not a wake word or an automatically started background listener. The microphone indicator shows capture state. Leaving Prompt,
 changing conversation/model, losing app focus, hiding the app, speech revocation or
 renderer loss stops the relevant voice activity. Late results cannot resume it.
 
 Recognition, synthesis and the resident LLM retain their existing routing,
-CPU/GPU reserve and idle/unload policies. Speech stages run sequentially; no extra
-voice model is introduced. The first turn can wait for cold model startup, and
+CPU/GPU reserve and idle/unload policies. Recognition capture and synthesis remain serialized; the hands-free browser
+monitor can remain active locally while they work. No extra voice model is introduced. The first turn can wait for cold model startup, and
 synthesis starts after the assistant answer completes. A failed recognition sends
 nothing; a synthesis failure leaves the text answer available.
 

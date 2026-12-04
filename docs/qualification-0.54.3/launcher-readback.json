@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "version": "0.54.3",
+  "launchers": [
+    "Start-Inferint.cmd",
+    "Start-Inferint.ps1"
+  ],
+  "allLaunchersSelectCandidate": true,
+  "ownedNotificationShortcutCount": 1,
+  "ownedNotificationShortcutsSelectCandidate": true,
+  "previousArchiveSha256": "65448a40ab21a339e90ed0c16071bbf6d112768edbd89e21b08d50ae1a93e648",
+  "productionProcesses": 0,
+  "productionProfileUnchanged": true,
+  "productionFirstLaunchPending": true,
+  "rebootPerformed": false,
+  "startupPolicyChanged": false,
+  "assessed": "2026-12-03T14:56:17.997Z"
+}

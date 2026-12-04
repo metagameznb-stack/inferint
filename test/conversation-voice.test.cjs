@@ -13,3 +13,22 @@ test('an incomplete, stale or failed answer cannot become spoken completion',asy
 test('failed capability authorization never opens a microphone grant',async t=>{const {voice,calls}=setup(t,{authorize:async()=>{throw Error('permission denied');}});await assert.rejects(voice.start({chatId:'chat'}),/denied/);assert.ok(!calls.includes('capture'));assert.equal(voice.state().active,false);});
 
 test('the host recording deadline discards capture without relying on renderer timers',async t=>{const {voice,calls}=setup(t,{maximumCaptureMs:10});await listen(voice);const end=Date.now()+1000;while(voice.state().phase==='listening'&&Date.now()<end)await new Promise(r=>setTimeout(r,5));assert.equal(voice.state().phase,'ready');assert.equal(voice.state().active,true);assert.ok(!calls.some(c=>Array.isArray(c)&&c[0]==='send'));});
+
+test('hands-free listener authority is explicit, bounded and revoked by Stop',async t=>{
+ const {voice,speech}=setup(t);let prepared,stopped;speech.prepareListening=async p=>{prepared=p;};speech.stopListening=async p=>{stopped=p;};
+ const manual=await voice.start({chatId:'chat'});await assert.rejects(voice.listen(manual),/hands-free/);assert.equal(voice.microphoneAllowed(),false);
+ const session=await voice.start({chatId:'chat',handsFree:true,interruptions:true});assert.equal(voice.state().handsFree,true);assert.equal(voice.microphoneAllowed(),false);await voice.listen(session);assert.equal(voice.microphoneAllowed(),true);assert.equal(prepared.chatId,'chat');assert.ok(prepared.maxMs<=600000);assert.equal((await voice.listenPing(session)).remainingMs>0,true);
+ await voice.stop();assert.equal(voice.microphoneAllowed(),false);assert.equal(stopped.leaseId,prepared.leaseId);await assert.rejects(voice.listenPing(session),/expired/);
+});
+test('a disconnected hands-free client loses its host microphone lease without a renderer Stop',async t=>{
+ const {voice,speech}=setup(t,{listenLeaseMs:20});speech.prepareListening=async()=>{};speech.stopListening=async()=>{};const s=await voice.start({chatId:'chat',handsFree:true});await voice.listen(s);await new Promise(r=>setTimeout(r,50));assert.equal(voice.state().active,false);assert.equal(voice.microphoneAllowed(),false);
+});
+test('late recognition warmup cannot restore a cancelled hands-free grant',async t=>{
+ const gate=deferred(),{voice,speech}=setup(t);speech.prepareListening=()=>gate.promise;let stops=0;speech.stopListening=async()=>{stops++;};const s=await voice.start({chatId:'chat',handsFree:true}),pending=voice.listen(s);await new Promise(setImmediate);await voice.stop();gate.resolve({ready:true});await assert.rejects(pending,/cancelled/);assert.equal(voice.microphoneAllowed(),false);assert.ok(stops>=1);
+});
+test('changing models or revoking authority invalidates the hands-free lease and heartbeat',async t=>{
+ let allowed=true;const {voice,speech,chat}=setup(t,{authorize:async()=>{if(!allowed)throw Error('revoked');}});speech.prepareListening=async()=>{};speech.stopListening=async()=>{};const s=await voice.start({chatId:'chat',handsFree:true});await voice.listen(s);allowed=false;await assert.rejects(voice.listenPing(s),/revoked/);chat.model='changed';assert.equal(voice.microphoneAllowed(),false);voice.reconcile();assert.equal(voice.state().active,false);
+});
+test('hands-free mode flags are strictly typed and interruptions require that mode',async t=>{const {voice}=setup(t);for(const flags of [{handsFree:'yes'},{handsFree:true,interruptions:'yes'},{interruptions:true}])await assert.rejects(voice.start({chatId:'chat',...flags}),/valid composer/);});
+
+test('hands-free heartbeat uses current cached authority without queuing behind speech work',async t=>{let available=true,authCalls=0;const {voice,speech}=setup(t,{authorize:async()=>{authCalls++;},checkListening:()=>available});speech.prepareListening=async()=>{};speech.stopListening=async()=>{};const session=await voice.start({chatId:'chat',handsFree:true});await voice.listen(session);const before=authCalls;await voice.listenPing(session);assert.equal(authCalls,before);available=false;assert.equal(voice.microphoneAllowed(),false);await assert.rejects(voice.listenPing(session),/expired/);});

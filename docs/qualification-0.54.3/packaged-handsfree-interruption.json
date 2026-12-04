@@ -1,0 +1,32 @@
+{
+  "version": "0.54.3",
+  "packaged": true,
+  "sourceApp": false,
+  "archiveSha256": "0d7f4974e88faafaf9c2f9c40fd9a09bff4790a2f67f3dc8ba5f6b426bd81bbd",
+  "handsFree": true,
+  "interruptions": true,
+  "scope": "Actual packaged app/renderer/runtime, native CPU STT/TTS, recorded Chromium microphone and muted playback. Primary chat model is an owned HTTP fixture; no physical devices or production profile. Alpha isolation disables notification registration; application voice logic is unchanged.",
+  "ttsOnlyPicker": true,
+  "voiceSelection": true,
+  "sampleCompleted": true,
+  "draftPreserved": true,
+  "chatRequests": 2,
+  "handsFreeConversation": {
+    "passed": true,
+    "automaticTurns": 2,
+    "talkButtonUsed": false,
+    "headphoneInterruption": true,
+    "transcript": "Read the error code should the backup be deleted",
+    "spokenText": "The error code is E four two. Keep the backup. Do not delete it.",
+    "eventCount": 16,
+    "audiblePlaybackInterruptionObserved": true
+  },
+  "selectionSurvivesReload": true,
+  "nativeWorkersStopped": true,
+  "archiveUnchanged": true,
+  "passed": true,
+  "rawReceipt": {
+    "file": ".cache\\packaged-voice-2e7d876c-2887-43f1-8b85-9127ccac4fcf\\result.json",
+    "sha256": "da45a460814fe10a4de0aa8f013bccc3b14c30a6f3ca21589b64702a134c3ba8"
+  }
+}

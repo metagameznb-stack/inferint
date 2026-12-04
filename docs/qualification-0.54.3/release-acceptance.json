@@ -1,0 +1,158 @@
+{
+  "schema": "inferint.local-app-update/1",
+  "version": "0.54.3",
+  "passed": true,
+  "archiveSha256": "0d7f4974e88faafaf9c2f9c40fd9a09bff4790a2f67f3dc8ba5f6b426bd81bbd",
+  "implementationHash": "4d9b7a812840683c9c8bfa28a286338f8c5af4446da4fe0301633d94688c2b0e",
+  "sourceAndSchemaHash": "835f2b3b92a24fba8387e55a171044fbb75e74c89c438b68c8c03db9b7bcbcb5",
+  "qualifiedSourceHash": "3902252d3d925889ee6d2e1d63f945d38fea18fd0be855e98c46403f65a9bebd",
+  "sourceRegression": {
+    "tests": 1404,
+    "pass": 1404,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "durationMs": 234104.3182,
+    "log": {
+      "path": ".cache/handsfree-regression-qualified.log",
+      "sha256": "7ebe71b0184fa8026e5d5ded505705b5954577c8a9cfc04747c8e1edfc428723"
+    },
+    "sourceHash": "3902252d3d925889ee6d2e1d63f945d38fea18fd0be855e98c46403f65a9bebd"
+  },
+  "resources": {
+    "version": "0.54.3",
+    "passed": true,
+    "files": 529,
+    "bytes": 7184606967,
+    "embeddingPinsIncluded": true,
+    "spriteStarterPinsIncluded": true,
+    "spriteStarterFiles": 10,
+    "relocatableManifests": true,
+    "mismatches": []
+  },
+  "profileCompatibility": true,
+  "completeDataBackupVerified": true,
+  "receipts": {
+    "speakers": {
+      "version": "0.54.3",
+      "packaged": true,
+      "sourceApp": false,
+      "archiveSha256": "0d7f4974e88faafaf9c2f9c40fd9a09bff4790a2f67f3dc8ba5f6b426bd81bbd",
+      "handsFree": true,
+      "interruptions": false,
+      "scope": "Actual packaged app/renderer/runtime, native CPU STT/TTS, recorded Chromium microphone and muted playback. Primary chat model is an owned HTTP fixture; no physical devices or production profile. Alpha isolation disables notification registration; application voice logic is unchanged.",
+      "ttsOnlyPicker": true,
+      "voiceSelection": true,
+      "sampleCompleted": true,
+      "draftPreserved": true,
+      "chatRequests": 2,
+      "handsFreeConversation": {
+        "passed": true,
+        "automaticTurns": 2,
+        "talkButtonUsed": false,
+        "headphoneInterruption": false,
+        "transcript": "Read the error code should the backup be deleted",
+        "spokenText": "The error code is E four two. Keep the backup. Do not delete it.",
+        "eventCount": 24,
+        "audiblePlaybackInterruptionObserved": false
+      },
+      "selectionSurvivesReload": true,
+      "nativeWorkersStopped": true,
+      "archiveUnchanged": true,
+      "passed": true,
+      "rawReceipt": {
+        "file": ".cache\\packaged-voice-43f0fb92-dc1a-4e59-80e2-50f0d8282f2e\\result.json",
+        "sha256": "0cd6651ee7a47f9d5a5e71c959ebb670a4dc1a2cd6332a8ed68cc0597353e924"
+      }
+    },
+    "interruption": {
+      "version": "0.54.3",
+      "packaged": true,
+      "sourceApp": false,
+      "archiveSha256": "0d7f4974e88faafaf9c2f9c40fd9a09bff4790a2f67f3dc8ba5f6b426bd81bbd",
+      "handsFree": true,
+      "interruptions": true,
+      "scope": "Actual packaged app/renderer/runtime, native CPU STT/TTS, recorded Chromium microphone and muted playback. Primary chat model is an owned HTTP fixture; no physical devices or production profile. Alpha isolation disables notification registration; application voice logic is unchanged.",
+      "ttsOnlyPicker": true,
+      "voiceSelection": true,
+      "sampleCompleted": true,
+      "draftPreserved": true,
+      "chatRequests": 2,
+      "handsFreeConversation": {
+        "passed": true,
+        "automaticTurns": 2,
+        "talkButtonUsed": false,
+        "headphoneInterruption": true,
+        "transcript": "Read the error code should the backup be deleted",
+        "spokenText": "The error code is E four two. Keep the backup. Do not delete it.",
+        "eventCount": 16,
+        "audiblePlaybackInterruptionObserved": true
+      },
+      "selectionSurvivesReload": true,
+      "nativeWorkersStopped": true,
+      "archiveUnchanged": true,
+      "passed": true,
+      "rawReceipt": {
+        "file": ".cache\\packaged-voice-2e7d876c-2887-43f1-8b85-9127ccac4fcf\\result.json",
+        "sha256": "da45a460814fe10a4de0aa8f013bccc3b14c30a6f3ca21589b64702a134c3ba8"
+      }
+    },
+    "pushToTalk": {
+      "version": "0.54.3",
+      "packaged": true,
+      "sourceApp": false,
+      "archiveSha256": "0d7f4974e88faafaf9c2f9c40fd9a09bff4790a2f67f3dc8ba5f6b426bd81bbd",
+      "handsFree": false,
+      "interruptions": false,
+      "scope": "Actual packaged app/renderer/runtime, native CPU STT/TTS, recorded Chromium microphone and muted playback. Primary chat model is an owned HTTP fixture; no physical devices or production profile. Alpha isolation disables notification registration; application voice logic is unchanged.",
+      "ttsOnlyPicker": true,
+      "voiceSelection": true,
+      "sampleCompleted": true,
+      "draftPreserved": true,
+      "chatRequests": 1,
+      "voiceChat": {
+        "passed": true,
+        "transcript": "And so, my fellow Americans ask not what your country can do for you",
+        "answer": "The error code is E42. Keep the backup. Do not delete it.",
+        "spokenText": "The error code is E four two. Keep the backup. Do not delete it.",
+        "primaryModelFixture": true,
+        "nativeStt": true,
+        "nativeTts": true,
+        "selectedVoiceIndex": 2
+      },
+      "selectionSurvivesReload": true,
+      "nativeWorkersStopped": true,
+      "archiveUnchanged": true,
+      "passed": true,
+      "rawReceipt": {
+        "file": ".cache/packaged-voice-3037479a-5071-4ad5-aea3-56a24d2697d1/result.json",
+        "sha256": "0b03c0db00de9094f84c1c129da8e48be0014a155daff0e1c49c9ad7e64998d4"
+      }
+    },
+    "smoke": {
+      "passed": true,
+      "version": "0.54.3",
+      "archiveSha256": "0d7f4974e88faafaf9c2f9c40fd9a09bff4790a2f67f3dc8ba5f6b426bd81bbd",
+      "views": 12,
+      "bridge": "function",
+      "renderErrors": [],
+      "directory": "E:\\agent\\inferint\\.cache\\packaged-0543-smoke-4a58e949-0bc3-4723-a2ce-b733b7f290d7"
+    },
+    "portal": {
+      "passed": true,
+      "sourceApp": false,
+      "packaged": true,
+      "archiveSha256": "0d7f4974e88faafaf9c2f9c40fd9a09bff4790a2f67f3dc8ba5f6b426bd81bbd",
+      "restart": true,
+      "modelFixture": true,
+      "tunnelFixture": true,
+      "publicTunnelCreated": false,
+      "artifacts": "E:\\agent\\inferint\\.cache\\remote-full-31b5efff-ca68-460d-af6e-607bba93e711"
+    }
+  },
+  "rebootPerformed": false,
+  "startupPolicyChanged": false,
+  "scope": "Local Windows update. Actual packaged native CPU STT/TTS, recorded microphone and muted playback; two automatic turns, active-playback spoken interruption, ordinary push-to-talk and voice selection. HTTP chat fixture. Packaged portal restart with model/tunnel fixtures. No physical acoustic, human listening, public tunnel or independent PC acceptance.",
+  "assessed": "2026-12-03T14:55:19.744Z"
+}

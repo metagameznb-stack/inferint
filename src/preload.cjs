@@ -45,6 +45,8 @@ const allowed = new Set([
   'voice-cancel-turn',
   'voice-stop',
   'voice-capture-start',
+  'voice-listen-start',
+  'voice-listen-ping',
   'voice-capture-finish',
   'voice-speak',
   'voice-played',

@@ -1,0 +1,16 @@
+{
+  "scope": "Earlier unqualified attempts retained locally; not final acceptance",
+  "supersededArchiveSha256": "30e356957470eb43bc0e7015eec5af375c465e0b0bc8e75d8d3c5ee81642399c",
+  "attempts": [
+    {
+      "file": ".cache/handsfree-speakers-packaged.log",
+      "sha256": "5d2c1a8879fa5327c37a15a2cf84f453eb4cbc968e9a039d250d8aa3b60d03ce",
+      "resolution": "Discovery race in qualification driver; bounded retry only for discovery-busy added"
+    },
+    {
+      "file": ".cache/handsfree-interrupt-packaged-final.log",
+      "sha256": "25b02b4073654ad35aa45a549a3fcfe6ba5997a7baced62ecaecbd8648805269",
+      "resolution": "Three-second heartbeat deadline expired during speech processing; cached authority, sampled liveness and eight-second client deadline implemented"
+    }
+  ]
+}

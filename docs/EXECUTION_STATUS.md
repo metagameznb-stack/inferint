@@ -1,3 +1,22 @@
+# Installed production 0.54.3 — optional hands-free conversation
+
+2026-12-03: both launchers and the owned notification shortcut select **0.54.3**.
+The complete 139-file profile is hash-verified, backed up and unchanged. Previous
+production **0.54.2** is preserved. Open Inferint normally, expand Voice controls,
+select **Interaction → Hands-free**, then **Start hands-free**. Push-to-talk stays
+the default after restart.
+
+All **1,404 source tests** passed. The exact packaged executable passed automatic
+turns, active-playback spoken interruption with headphones enabled, push-to-talk,
+native CPU STT/TTS, voice selection/sample, worker cleanup, startup and portal
+restart. Audio was recorded, output muted and primary model/tunnel fixtures used.
+Physical acoustics, public-portal microphone use and independent-PC acceptance
+remain open. No reboot or startup-policy change; first normal production launch
+is pending. See [qualification and installation](qualification-0.54.3/DEPLOYMENT.md)
+and [usage and limits](HANDS_FREE_VOICE.md).
+
+## Previous installed production 0.54.2
+
 # Installed production 0.54.2 — spoken answers and voice samples
 
 2026-12-03: both Start-Inferint launchers and the owned notification shortcut now

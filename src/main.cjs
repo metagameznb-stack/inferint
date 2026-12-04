@@ -544,6 +544,7 @@ function handle(name, fn) {
     optimizer?.assertAction(name);
     if (name.startsWith('diagnostics-')) return fn(...args);
     if (
+      name === 'voice-listen-ping' ||
       name === 'speech-frame' ||
       name === 'cowork-camera-frame' ||
       name.endsWith('-status')
@@ -2632,6 +2633,7 @@ async function main() {
     store,
     onRevoke: () => voiceDesktop?.stop().catch(() => {}),
     onCaptureCancel: (id) => voiceDesktop?.captureCancelled(id),
+    allowListening: () => voiceDesktop?.microphoneAllowed() === true,
     resolveCowork: (p) => coworkDesktop.speechSource(p),
     window: () => win,
     push,
@@ -2697,6 +2699,7 @@ async function main() {
         refs: chatAttachments.draft(chatId),
       };
     },
+    checkListening: () => capabilityControls.snapshot.available && ['stt','tts','microphone'].every(kind => capabilityControls.feature('speech.' + kind)?.effective === true),
     finalAnswer: codingVoiceAnswer,
     resolve: (id) => {
       const chat = store.state.chats.find((c) => c.id === id);
@@ -2741,6 +2744,8 @@ async function main() {
     'voice-stop': 'stop',
     'voice-cancel-turn': 'cancelTurn',
     'voice-capture-start': 'begin',
+    'voice-listen-start': 'listen',
+    'voice-listen-ping': 'listenPing',
     'voice-capture-finish': 'finish',
     'voice-speak': 'speak',
     'voice-played': 'played',

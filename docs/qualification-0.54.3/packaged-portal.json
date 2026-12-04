@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "sourceApp": false,
+  "packaged": true,
+  "archiveSha256": "0d7f4974e88faafaf9c2f9c40fd9a09bff4790a2f67f3dc8ba5f6b426bd81bbd",
+  "restart": true,
+  "modelFixture": true,
+  "tunnelFixture": true,
+  "publicTunnelCreated": false,
+  "artifacts": "E:\\agent\\inferint\\.cache\\remote-full-31b5efff-ca68-460d-af6e-607bba93e711"
+}

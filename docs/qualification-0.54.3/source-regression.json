@@ -1,0 +1,14 @@
+{
+  "tests": 1404,
+  "pass": 1404,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "durationMs": 234104.3182,
+  "log": {
+    "path": ".cache/handsfree-regression-qualified.log",
+    "sha256": "7ebe71b0184fa8026e5d5ded505705b5954577c8a9cfc04747c8e1edfc428723"
+  },
+  "sourceHash": "3902252d3d925889ee6d2e1d63f945d38fea18fd0be855e98c46403f65a9bebd"
+}
