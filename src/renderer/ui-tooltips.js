@@ -12,7 +12,7 @@ const owned=n=>!!n?.closest?.('#ui-help-tooltip,#ui-help-guide,.ui-panel-help');
 function labelFor(n){
  let label=n.dataset.helpLabel||n.getAttribute('aria-label');
  if(!label&&n.getAttribute('aria-labelledby'))label=n.getAttribute('aria-labelledby').split(/\s+/).map(id=>doc.getElementById(id)?.textContent||'').join(' ');
- if(!label){const owner=n.closest('label')||[...doc.querySelectorAll('label[for]')].find(l=>l.htmlFor===n.id);if(owner){const clone=owner.cloneNode(true);clone.querySelectorAll('input,select,textarea,button,.setting-help-trigger').forEach(x=>x.remove());label=clone.textContent;}}
+ if(!label){const owner=n.labels?.[0]||n.closest('label')||(!('labels' in n)&&n.id?[...doc.querySelectorAll('label[for]')].find(l=>l.htmlFor===n.id):null);if(owner){const clone=owner.cloneNode(true);clone.querySelectorAll('input,select,textarea,button,.setting-help-trigger').forEach(x=>x.remove());label=clone.textContent;}}
  if(!label&&!['select','input','textarea','progress','meter'].includes(n.localName))label=n.textContent;
  return (label||n.getAttribute('placeholder')||n.id?.replaceAll('-',' ')||'This control').replace(/\s+/g,' ').trim().slice(0,180);
 }
@@ -49,6 +49,9 @@ function show(n){
  if(!on||!n?.isConnected)return;
  hide();win.InferintSettingTooltips?.hide();
  if(!popup){popup=element('aside');popup.id='ui-help-tooltip';popup.className='ui-help-tooltip';popup.setAttribute('role','tooltip');popup.hidden=true;doc.body.append(popup);popup.addEventListener('pointerenter',()=>clearTimeout(hideTimer));popup.addEventListener('pointerleave',scheduleHide);}
+ // Native HTML dialogs paint above the document, regardless of z-index.
+ // Keep a dialog control's help in the same top-layer container.
+ const container=n.closest('dialog[open]')||doc.body;if(popup.parentElement!==container)container.append(popup);
  const d=description(n);popup.replaceChildren(element('strong',d.label),element('p',d.text));if(d.detail)popup.append(element('p',d.detail));
  active=n;const ids=new Set((n.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean));ids.add(popup.id);n.setAttribute('aria-describedby',[...ids].join(' '));popup.hidden=false;position();
 }
@@ -90,7 +93,13 @@ function setEnabled(value,persist=true){
  if(persist)try{win.localStorage.setItem(key,on?'on':'off');}catch{}
  annotate(doc.body);
 }
-function flush(){clearTimeout(scanTimer);scanTimer=null;const roots=[...queue];queue.clear();for(const n of roots)if(n.isConnected)annotate(n);if(active&&!active.isConnected)hide();}
+function flush(){
+ clearTimeout(scanTimer);scanTimer=null;const roots=new Set(queue);queue.clear();
+ // A renderer update can enqueue both a panel and all its new descendants.
+ // Visit the outer subtree once instead of describing every control repeatedly.
+ for(const n of roots){if(!n.isConnected)continue;let parent=n.parentElement;while(parent&&!roots.has(parent))parent=parent.parentElement;if(!parent)annotate(n);}
+ if(active&&!active.isConnected)hide();
+}
 const observer=new win.MutationObserver(records=>{
  for(const r of records){if(owned(r.target))continue;if(r.type==='attributes')queue.add(r.target);else{for(const n of r.addedNodes){const candidate=n.nodeType===1?n:n.parentElement;if(candidate&&!owned(candidate))queue.add(candidate);}if(r.target?.matches?.(panelSelector))queue.add(r.target);}}
  if(queue.size&&!scanTimer)scanTimer=setTimeout(flush,80);

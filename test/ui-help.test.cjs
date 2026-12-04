@@ -29,3 +29,14 @@ test('panel help remains functional after a screen is cloned and does not add du
 test('a keyboard focus event opens help after its delay and Escape dismisses it',async()=>{
  const f=fixture(),n=f.document.getElementById('speech-speed');n.dispatchEvent(new f.window.Event('focusin',{bubbles:true}));await new Promise(r=>setTimeout(r,400));assert.equal(f.document.getElementById('ui-help-tooltip').hidden,false);const e=new f.window.Event('keydown',{bubbles:true});e.key='Escape';f.document.dispatchEvent(e);assert.equal(f.document.getElementById('ui-help-tooltip').hidden,true);
 });
+test('a batched panel update describes nested controls once instead of rescanning each child',async()=>{
+ const f=fixture(),panel=f.document.createElement('section');panel.className='card';f.document.body.append(panel);panel.append(f.document.createElement('h3'));let reads=0;
+ for(let i=0;i<100;i++){const label=f.document.createElement('label');label.textContent='Field '+i;const n=f.document.createElement('input');n.type='number';n.min='0';n.max='100';const read=n.getAttribute.bind(n);n.getAttribute=k=>{if(k==='min')reads++;return read(k);};label.append(n);panel.append(label);}
+ await new Promise(r=>setTimeout(r,150));assert.equal(reads,100);
+});
+test('native label associations avoid document-wide label searches on each control',()=>{
+ const f=fixture(),n=f.document.getElementById('speech-speed'),label=f.document.querySelector('label');Object.defineProperty(n,'labels',{value:[label]});const query=f.document.querySelectorAll.bind(f.document);let globalLookups=0;f.document.querySelectorAll=s=>{if(s==='label[for]')globalLookups++;return query(s);};assert.equal(f.help.labelFor(n),'Speed');assert.equal(globalLookups,0);
+});
+test('dialog help is placed above its backdrop and can return to the main screen afterward',()=>{
+ const f=fixture(),dialog=f.document.createElement('dialog'),field=f.document.createElement('input');dialog.setAttribute('open','');field.setAttribute('aria-label','Example field');field.getBoundingClientRect=()=>({left:20,top:30,bottom:50});dialog.append(field);f.document.body.append(dialog);f.help.show(field);const popup=f.document.getElementById('ui-help-tooltip');assert.equal(popup.parentElement,dialog);dialog.remove();f.help.show(f.document.getElementById('speech-speed'));assert.equal(popup.parentElement,f.document.body);assert.equal(popup.hidden,false);
+});

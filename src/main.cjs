@@ -3937,6 +3937,7 @@ async function main() {
   handle('session-capability', (id) => sessionService.capability(id));
   handle('session-restore', async (payload) => {
     const result = await sessionService.restore(payload);
+    if (!RemoteContext.context.getStore()) PrimaryModel.followConversation(store, result.chatId);
     recoveryService.checkpointRestored(result.chatId);
     emit();
     return result;

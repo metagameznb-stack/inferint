@@ -23,3 +23,19 @@ test('failed and in-flight model choices retain the selected conversation and re
 });
 
 test('portal picker cannot initiate a model change even when a change event is forged',async()=>{const f=renderer();f.context.api.remote=true;await f.context.switchModel('server','two');assert.equal(f.calls.length,0);assert.equal(f.context.modelSwitching,false);});
+
+test('opening a listed desktop conversation synchronizes the primary without changing its history',t=>{
+ const {root,store,chat}=setup(t);chat.messages.push({role:'user',content:'Retained'});Primary.select(store,{connectionId:'server',model:'two'});Primary.followConversation(store,chat.id);assert.equal(Primary.current(store).model,'one');assert.equal(Primary.current(new Store(root)).model,'one');assert.equal(chat.messages[0].content,'Retained');
+ store.state.primarySelection={connectionId:'missing',model:'offline'};Primary.followConversation(store,chat.id);assert.equal(store.state.primarySelection.model,'one');
+});
+test('opening history for a missing model does not replace the available primary',t=>{
+ const {store,chat}=setup(t);chat.model='missing';assert.equal(Primary.followConversation(store,chat.id).model,'one');assert.equal(chat.model,'missing');assert.equal(Primary.current(store).model,'one');
+});
+test('desktop startup follows the primary while the portal retains its shared history view',()=>{
+ const source=fs.readFileSync('src/renderer/app.js','utf8'),part=source.slice(source.indexOf('function initialSelection('),source.indexOf("action('bootstrap').then")),context={api:{remote:false}};vm.createContext(context);vm.runInContext(part,context);
+ const s={primarySelection:{connectionId:'server',model:'one'},connections:[{id:'server'}],chats:[{id:'latest',connectionId:'server',model:'two'},{id:'matching',connectionId:'server',model:'one'}]};assert.equal(context.initialSelection(s).chatId,'matching');s.primarySelection.model='not-yet-used';assert.equal(context.initialSelection(s).chatId,null);assert.equal(context.initialSelection(s).connectionId,'server');context.api.remote=true;assert.equal(context.initialSelection(s).chatId,'latest');
+});
+test('a failed model-selection save rolls back the chat, primary and native-restore description',t=>{
+ const {store,chat}=setup(t),oldRestore={mode:'native',message:'Existing route'};chat.lastSessionRestore=oldRestore;const previous=store.state.primarySelection;store.save=()=>{throw Error('disk full');};assert.throws(()=>Primary.select(store,{chatId:chat.id,connectionId:'server',model:'two'}),/disk full/);assert.equal(chat.model,'one');assert.equal(chat.lastSessionRestore,oldRestore);assert.equal(store.state.primarySelection,previous);
+ delete chat.lastSessionRestore;delete store.state.primarySelection;assert.throws(()=>Primary.select(store,{chatId:chat.id,connectionId:'server',model:'two'}),/disk full/);assert.equal(Object.hasOwn(chat,'lastSessionRestore'),false);assert.equal(Object.hasOwn(store.state,'primarySelection'),false);
+});

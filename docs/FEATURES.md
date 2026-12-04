@@ -1,11 +1,12 @@
 # Feature reference and coverage
 
-This is the current feature map for the installed 0.54.1 release. It separates
+This feature map covers installed **0.54.3** and explicitly labelled source
+follow-ups that are not yet installed. It separates
 implemented behavior from limitations. Older release documents are historical
 delivery records; their introductory version numbers are not the current support
 matrix. Start with the [user guide](USER_GUIDE.md), then use the detailed links here.
-The source-increment notes record when features were added; those increments are
-included in 0.54.1. See [installed qualification and limits](qualification-0.54.1/DEPLOYMENT.md)
+Historical increment notes record when features were added; newer source-only
+follow-ups still require a qualified update. See [installed qualification and limits](qualification-0.54.3/DEPLOYMENT.md)
 and the [functionality audit](FUNCTIONALITY_AUDIT.md).
 
 **0.54.1 repairs:** premature streams remain interrupted; valid slow replies

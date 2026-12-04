@@ -3,7 +3,7 @@
 This source follow-up improves the desktop picker. Installed production remains
 0.54.3 until a separately qualified app update is promoted.
 
-In the desktop **Prompt** view, choose a model from the model selector above the
+In the desktop **Chat** view, choose a model from the model selector above the
 conversation. The existing server selector lets you choose another connected
 server where the environment's connection policy permits it. No settings dialog
 or new conversation is required.
@@ -23,6 +23,11 @@ Saved native slot routing is cleared for the changed thread; the selected model
 receives the retained conversation through the normal context preparation path.
 A different context limit or capability set still applies. The old model's KV
 state is not transferred to the new one.
+
+Opening a desktop conversation now aligns the shared primary with that
+conversation's available model. Startup follows the selected primary rather than
+an unrelated newest conversation. Missing models remain explicit. A failed
+selection save restores the prior in-memory choice as well as preserving disk state.
 
 ## Remote portal
 

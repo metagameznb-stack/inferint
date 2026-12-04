@@ -1,5 +1,7 @@
 # Functionality and unfinished-work review
 
+Latest follow-up: [2026-12-03 workflow connections and performance review](WORKFLOW_REVIEW_2026-12-03.md). The findings below retain their historical scope.
+
 Reviewed 2026-12-02 against 0.54.0, including the M1–M6 coding increment.
 This is a source-wide inventory, targeted implementation tracing, a full Windows
 regression run and packaged workflow qualification. It is not a claim that every

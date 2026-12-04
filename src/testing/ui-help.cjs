@@ -35,6 +35,11 @@ async function run({win,browser,wait,result,root,restart}){
    assert.ok(await js('document.querySelectorAll("#ui-help-guide dt").length>8'));
    if(name==='desktop')fs.writeFileSync(path.join(root,'interface-help-panel.png'),(await win.webContents.capturePage()).toPNG());
    await js('document.querySelector("#ui-help-guide button").click()');
+   await js('(()=>{const d=document.createElement("dialog");d.id="help-test-modal";const h=document.createElement("h2");h.textContent="Modal help check";const n=document.createElement("input");n.id="help-test-field";n.setAttribute("aria-label","Example field");d.append(h,n);document.body.append(d);d.showModal();n.focus();n.dispatchEvent(new FocusEvent("focusin",{bubbles:true}));})()');
+   await wait(()=>js('!!document.getElementById("ui-help-tooltip")&&!document.getElementById("ui-help-tooltip").hidden'),'dialog control tooltip');
+   assert.equal(await js('document.getElementById("ui-help-tooltip").parentElement.id'),'help-test-modal');
+   await js('document.getElementById("help-test-modal").close();document.getElementById("help-test-modal").remove()');
+   result[name+'ModalHelpInTopLayer']=true;
   }
   result[name+'HelpCoverage']=coverage;
   if(!restart){

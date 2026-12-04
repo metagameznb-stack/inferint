@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "sourceHash": "51aef35763b489cc7a07c5cdfd1ff8ce2556d21c8c64d0cb57d8398efffa0c37",
+  "scope": "Actual source desktop and authenticated portal with isolated profiles and owned model/tunnel fixtures; existing file/coding verification and restart. No physical hardware/public network or production update.",
+  "desktopRestorePrimaryAligned": true,
+  "portalRestoreDoesNotSwapPrimary": true,
+  "desktopModalHelpInTopLayer": true,
+  "portalModalHelpInTopLayer": true,
+  "restart": true,
+  "receipts": [
+    {
+      "file": ".cache/remote-full-2d9d9dc3-f467-4cf9-9961-65a293290bd9/availability-acceptance.json",
+      "sha256": "f845fb4c5d77195a8f49f4fa79e77eae09f15d55835cbdffccd4e5d24d6848d0"
+    },
+    {
+      "file": ".cache/remote-full-2d9d9dc3-f467-4cf9-9961-65a293290bd9/availability-restart.json",
+      "sha256": "97f2660ee311687beb58abae0553cdecf6655c9eaa32447d49281d1c7aebc316"
+    }
+  ]
+}

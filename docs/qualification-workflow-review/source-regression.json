@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "tests": 1426,
+  "pass": 1426,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "durationMs": 231785.9827,
+  "sourceHash": "51aef35763b489cc7a07c5cdfd1ff8ce2556d21c8c64d0cb57d8398efffa0c37",
+  "log": {
+    "file": ".cache/workflow-review-regression-release.log",
+    "sha256": "052fa70f6b3ecd5eb571ba035231a6d633fae5c3daa0ab63ae25bd8937afd980"
+  }
+}

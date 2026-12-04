@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "scope": "Synthetic linkedom observer update; counts description range reads, not elapsed production performance",
+  "controls": 100,
+  "before": 200,
+  "baselineCommit": "89b098f",
+  "after": 100,
+  "wallClockSpeedupClaimed": false
+}

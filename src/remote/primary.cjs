@@ -29,6 +29,8 @@ function select(store, p, { busy = () => false } = {}) {
     )
   )
     throw Error("Select an available primary model");
+  const hadSelection = Object.hasOwn(store.state, 'primarySelection'), previousSelection = store.state.primarySelection;
+  let rollbackChat = null;
   // Changing the active chat preserves its durable content. Runtime/native
   // state belongs to the previous model and must be rebuilt for the new one.
   if (p.chatId !== undefined) {
@@ -38,6 +40,8 @@ function select(store, p, { busy = () => false } = {}) {
     if (changed && (busy(chat.id) || chat.messages.some(m => m.status === 'writing')))
       throw Error('Finish or stop the active work before changing models');
     if (changed) {
+      const before = { connectionId: chat.connectionId, model: chat.model, lastSessionRestore: chat.lastSessionRestore }, hadRestore = Object.hasOwn(chat, 'lastSessionRestore');
+      rollbackChat = () => {chat.connectionId = before.connectionId;chat.model = before.model;if(hadRestore)chat.lastSessionRestore = before.lastSessionRestore;else delete chat.lastSessionRestore;};
       chat.connectionId = p.connectionId;
       chat.model = p.model;
       chat.lastSessionRestore = { at: new Date().toISOString(), mode: 'rebuild', message: 'Model changed. Conversation retained; context will be rebuilt for the selected model.' };
@@ -47,7 +51,23 @@ function select(store, p, { busy = () => false } = {}) {
     connectionId: p.connectionId,
     model: p.model,
   };
-  store.save();
+  try { store.save(); }
+  catch (error) {
+    rollbackChat?.();
+    if (hadSelection) store.state.primarySelection = previousSelection; else delete store.state.primarySelection;
+    throw error;
+  }
   return current(store);
 }
-module.exports = { current, select };
+// Opening a desktop conversation also selects the model shown in its picker.
+// Missing/offline model records never silently replace the shared primary.
+function followConversation(store, chatId) {
+  const chat = store.state.chats.find(c => c.id === chatId);
+  if (!chat) throw Error('Conversation not found');
+  const available = store.state.connections.some(c => c.id === chat.connectionId && c.models?.some(m => m.id === chat.model));
+  const before = current(store);
+  const selected = store.state.primarySelection;
+  if (!available || selected?.connectionId === chat.connectionId && selected?.model === chat.model) return before;
+  return select(store, { connectionId: chat.connectionId, model: chat.model });
+}
+module.exports = { current, select, followConversation };

@@ -15,6 +15,15 @@ remain open. No reboot or startup-policy change; first normal production launch
 is pending. See [qualification and installation](qualification-0.54.3/DEPLOYMENT.md)
 and [usage and limits](HANDS_FREE_VOICE.md).
 
+## Workflow-review source follow-up
+
+2026-12-03: repaired desktop-history/primary alignment, portal draft receipt
+budgeting, nine unimplemented RPC names, duplicate help observer work, model-save
+rollback and modal tooltip placement. **1,426 source tests** and the actual
+desktop/portal restart journey passed. Installed production stays **0.54.3**.
+[Prioritized review](WORKFLOW_REVIEW_2026-12-03.md) and
+[qualification](qualification-workflow-review/REPORT.md).
+
 ## Interface usability and help source follow-up
 
 2026-12-03: clearer navigation and setting labels, shared dynamic control/panel

@@ -163,6 +163,16 @@ async function run({
       () => web('document.getElementById("model").value==="portal-secondary"'),
       "primary model selection propagated",
     );
+    const other = await call('new-chat',{connectionId,model:'portal-fixture'});
+    assert.equal(store.state.primarySelection.model,'portal-fixture');
+    const reopened = await call('session-restore',{chatId,useCache:false});
+    assert.equal(store.state.primarySelection.model,'portal-secondary');
+    await desktop('activateSession('+JSON.stringify(reopened)+')');
+    // A browser may reopen history, but cannot use it as a model-swap route.
+    await api('session-restore',{chatId:other,useCache:false});
+    assert.equal(store.state.primarySelection.model,'portal-secondary');
+    result.desktopRestorePrimaryAligned = true;
+    result.portalRestoreDoesNotSwapPrimary = true;
     const coding = await api("new-chat", {});
     let p = await api("project-start", {
       chatId: coding,

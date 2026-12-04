@@ -526,3 +526,14 @@ test("authenticated event stream preserves speech audio and camera frame request
 });
 
 test('model switching remains desktop-only even for a full authenticated portal',async t=>{const f=await fixture(t);await f.login();assert.equal(Catalog.permits('primary-select'),false);const before=Primary.current(f.store);const response=await f.rpc('primary-select',{connectionId:f.id,model:'secondary'});assert.equal(response.status,400);assert.deepEqual(Primary.current(f.store),before);});
+
+test('remote action names refer to shipped bridge methods or implemented download endpoints',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../src/preload.cjs'),'utf8'),part=source.slice(source.indexOf('const allowed = new Set(['),source.indexOf(']);',source.indexOf('const allowed = new Set(['))),bridge=new Set([...part.matchAll(/'([^']+)'/g)].map(m=>m[1]));
+ for(const name of Catalog.ALLOWED)assert.ok(bridge.has(name)||['remote-workspace-download','remote-output-download'].includes(name),name);
+ for(const name of ['compose-draft','chat-open','session-list','session-load-native','session-delete','session-status','chat-history','chat-visual-status','capabilities'])assert.equal(Catalog.permits(name),false,name);
+});
+test('typing drafts preserves real host revision checks without consuming action receipts',async t=>{
+ let f;const {PromptRouter}=require('../src/tasks/prompt-router.cjs');f=await fixture(t,{invoke:(name,p)=>{if(name==='prompt-draft')return PromptRouter.prototype.saveDraft.call({store:f.store,tasks:{chat:id=>f.store.state.chats.find(c=>c.id===id)}},p);return {};}});await f.login();const chat=f.store.newChat(f.id,'primary');
+ f.full.records=Array.from({length:2048},()=>({id:crypto.randomUUID(),action:'send',digest:'fixture',at:Date.now(),state:'completed'}));
+ const p={chatId:chat.id,text:'Keep typing',mode:'chat',revision:2};const saved=await f.rpc('prompt-draft',p);assert.equal(saved.status,200);assert.equal(saved.value.saved,true);const stale=await f.rpc('prompt-draft',{...p,text:'Stale draft',revision:1});assert.equal(stale.value.saved,false);assert.equal(chat.composeDraft.text,'Keep typing');assert.equal(f.full.records.length,2048);assert.equal((await f.rpc('send',{id:chat.id,text:'Submit'})).status,400);
+});

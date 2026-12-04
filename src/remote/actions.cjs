@@ -10,20 +10,13 @@ const GROUPS = {
     "send",
     "stop",
     "compact",
-    "compose-draft",
-    "chat-open",
     "save-transcript",
     "session-export",
     "session-import",
     "session-save",
-    "session-list",
     "session-preview",
     "session-restore",
-    "session-load-native",
-    "session-delete",
-    "session-status",
     "session-show-attachment",
-    "chat-history",
   ],
   files: [
     "chat-attachment-add",
@@ -34,7 +27,6 @@ const GROUPS = {
     "chat-visual-add",
     "chat-visual-enable",
     "chat-visual-clear",
-    "chat-visual-status",
   ],
   coding: [],
   speech: [],
@@ -80,7 +72,6 @@ const ALLOWED = new Set([
   ...Object.values(GROUPS).flat(),
   "advanced-mode",
   "diagnostics-renderer",
-  "capabilities",
   "capability-controls-status",
   "recommendations",
   "execution-background",
@@ -97,11 +88,13 @@ const ALLOWED = new Set([
   "github-disconnect",
 ]);
 const read = (name) =>
-  /status$|^(bootstrap|chat-history|chat-open|project-(list|read|readiness|evidence-view)|task-(read|discover-project)|context-(info|measure)|token-(encode|decode)|repository-(status|diff)|checkpoint-list|session-(list|preview)|web-(details|settings)|memory-(list|spaces|notes|search)|vision-(preview|profiles)|cowork-pc-list)$/.test(
+  /status$|^(bootstrap|project-(list|read|readiness|evidence-view)|task-(read|discover-project)|context-(info|measure)|token-(encode|decode)|repository-(status|diff)|checkpoint-list|session-(list|preview)|web-(details|settings)|memory-(list|spaces|notes|search)|vision-(preview|profiles)|cowork-pc-list)$/.test(
     name,
   );
+// Drafts already persist through the host's monotonic revision check.
+// Do not spend a durable action receipt for each autosave while typing.
 const stream = (name) =>
-  /^(voice-listen-ping|speech-frame|cowork-camera-frame|diagnostics-renderer|voice-played|speech-played|compose-draft)$/.test(
+  /^(voice-listen-ping|speech-frame|cowork-camera-frame|diagnostics-renderer|voice-played|speech-played|prompt-draft)$/.test(
     name,
   );
 function permits(name) {
