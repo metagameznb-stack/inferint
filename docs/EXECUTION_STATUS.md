@@ -1,4 +1,32 @@
-# Installed production 0.54.3 — optional hands-free conversation
+# Installed production 0.54.4 — reviewed workflows and automations
+
+2026-12-04: both launchers and the owned notification shortcut select **0.54.4**.
+This installs H0–H4: explicit action inventory, queued corrections/follow-ups,
+reviewed instruction skills, selected-history recall, inactive learned workflow
+drafts, and approved reminders/reports/project checks with a shared inbox. It also
+includes desktop model-switching improvements, shared tooltips and recent chat,
+checkpoint and remote web-assistance repairs. Optional tool discovery remains
+experimental and off by default; H5+ remains proposed.
+
+All **1,498 regression tests passed**. The exact packaged executable passed the
+desktop/authenticated-portal/restart journey, scheduled work and inbox persistence,
+12-view startup, and native CPU STT/TTS voice selection/sample, two hands-free
+turns and spoken interruption. Model, tunnel and confirmation fixtures were used;
+audio was recorded and playback muted. A disposable complete profile copy retained
+all saved state and successfully migrated runtime data to schema **9**.
+
+The complete 139-file production profile is hash-verified, backed up and unchanged.
+Previous production **0.54.3** is retained. The installed app is closed and ready
+for its next normal launch; no reboot or startup-policy change was performed.
+Physical acoustics, public-tunnel use and independent-PC acceptance remain open.
+See [installation, checks and rollback](qualification-0.54.4/DEPLOYMENT.md).
+
+The records below describe earlier source and delivery stages. Their statements
+about being uninstalled or unpushed describe those stages, not current 0.54.4.
+
+---
+
+## Previous local update: 0.54.3 — optional hands-free conversation
 
 2026-12-03: both launchers and the owned notification shortcut select **0.54.3**.
 The complete 139-file profile is hash-verified, backed up and unchanged. Previous

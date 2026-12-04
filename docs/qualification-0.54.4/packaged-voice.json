@@ -1,0 +1,18 @@
+{
+  "version": "0.54.4",
+  "passed": true,
+  "packaged": true,
+  "archiveSha256": "7ff4f02d19320e1e9c300ab55af681da9c255cc3ed7755f6521124e977a73938",
+  "scope": "Actual packaged app/renderer/runtime, native CPU STT/TTS, recorded Chromium microphone and muted playback. Primary chat model is an owned HTTP fixture; no physical devices or production profile. Alpha isolation disables notification registration; application voice logic is unchanged.",
+  "voiceSelection": true,
+  "sampleCompleted": true,
+  "draftPreserved": true,
+  "automaticTurns": 2,
+  "headphoneInterruption": true,
+  "selectionSurvivesReload": true,
+  "nativeWorkersStopped": true,
+  "rawReceipt": {
+    "path": ".cache\\packaged-voice-d7672db9-51d2-4314-b8d2-2c31b30eed6c\\result.json",
+    "sha256": "6b0a4aec98d55db9ee1c34b336b9bbc49acefae564ea6e25a32b5d59589d4d7a"
+  }
+}

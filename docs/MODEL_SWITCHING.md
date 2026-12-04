@@ -1,7 +1,7 @@
 # Desktop model switching
 
-This source follow-up improves the desktop picker. Installed production remains
-0.54.3 until a separately qualified app update is promoted.
+Installed **0.54.4** includes the improved desktop picker.
+[Release verification](qualification-0.54.4/DEPLOYMENT.md).
 
 In the desktop **Chat** view, choose a model from the model selector above the
 conversation. The existing server selector lets you choose another connected

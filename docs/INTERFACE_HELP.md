@@ -1,8 +1,7 @@
 # Easier labels and interface help
 
-This source update adds shared help across Inferint's desktop and full browser
-workspace. Installed production remains 0.54.3 until a qualified app update is
-promoted.
+Installed **0.54.4** includes shared help across Inferint's desktop and full browser
+workspace. [Release verification](qualification-0.54.4/DEPLOYMENT.md).
 
 ## Turn tooltips on or off
 

@@ -1,0 +1,20 @@
+{
+  "schema": "inferint.local-app-deployment/1",
+  "version": "0.54.4",
+  "previous": "0.54.3",
+  "launchersPromoted": true,
+  "ownedNotificationShortcutPromoted": true,
+  "productionFirstLaunchPending": true,
+  "dataUnchanged": true,
+  "completeDataBackupVerified": true,
+  "verifiedBackupFiles": 139,
+  "stateSha256": "9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30",
+  "backup": "E:\\agent\\inferint\\.change-backups\\before-0.54.4-6470a9b5",
+  "archiveSha256": "7ff4f02d19320e1e9c300ab55af681da9c255cc3ed7755f6521124e977a73938",
+  "previousReleasePreserved": true,
+  "rebootPerformed": false,
+  "startupPolicyChanged": false,
+  "offlineDistributionCreated": false,
+  "qualificationScope": "Local Windows update. Actual packaged desktop, authenticated loopback portal and restart; reviewed automations, queued input, skills and recall through protected execution. Model/tunnel/owner-confirmation fixtures. Native CPU STT/TTS with recorded microphone, muted playback, selected voice/sample, two hands-free turns and spoken interruption. Disposable full-profile schema-9 migration. No physical acoustic, public-tunnel, independent-PC or native Linux acceptance.",
+  "promoted": "2026-12-04T10:39:56.7892307Z"
+}

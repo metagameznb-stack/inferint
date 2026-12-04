@@ -1,0 +1,92 @@
+{
+  "schema": "inferint.local-app-update/1",
+  "version": "0.54.4",
+  "passed": true,
+  "archiveSha256": "7ff4f02d19320e1e9c300ab55af681da9c255cc3ed7755f6521124e977a73938",
+  "implementationHash": "4e760e1976e99f9f9df6c3f0ccf558efcbe9017d94bcc688fb80801aa4e715aa",
+  "sourceAndSchemaHash": "8a9d91dd27a9857b907a45f2096f97589b8f5e4f3b1219f9b94644ff1f4ec59f",
+  "sourceRegression": {
+    "tests": 1498,
+    "pass": 1498,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "logSha256": "dc7465f799a7d2e8c4247737125aead99457a10998d2ce04ec8eb3bc800b2f10"
+  },
+  "resources": {
+    "version": "0.54.4",
+    "passed": true,
+    "files": 529,
+    "bytes": 7184606967,
+    "embeddingPinsIncluded": true,
+    "spriteStarterPinsIncluded": true,
+    "spriteStarterFiles": 10,
+    "relocatableManifests": true,
+    "mismatches": []
+  },
+  "profileCompatibility": true,
+  "runtimeSchema": 9,
+  "completeDataBackupVerified": true,
+  "receipts": {
+    "smoke": {
+      "passed": true,
+      "version": "0.54.4",
+      "archiveSha256": "7ff4f02d19320e1e9c300ab55af681da9c255cc3ed7755f6521124e977a73938",
+      "views": 12,
+      "bridge": "function",
+      "renderErrors": [],
+      "directory": "E:\\agent\\inferint\\.cache\\packaged-0544-smoke-1113b302-b8eb-4d14-8200-c3b02046aa3c"
+    },
+    "portal": {
+      "passed": true,
+      "sourceApp": false,
+      "packaged": true,
+      "archiveSha256": "7ff4f02d19320e1e9c300ab55af681da9c255cc3ed7755f6521124e977a73938",
+      "restart": true,
+      "modelFixture": true,
+      "tunnelFixture": true,
+      "publicTunnelCreated": false,
+      "artifacts": "E:\\agent\\inferint\\.cache\\remote-full-108369be-ba84-45d4-a719-70aafe8d6346"
+    },
+    "voice": {
+      "version": "0.54.4",
+      "passed": true,
+      "packaged": true,
+      "archiveSha256": "7ff4f02d19320e1e9c300ab55af681da9c255cc3ed7755f6521124e977a73938",
+      "scope": "Actual packaged app/renderer/runtime, native CPU STT/TTS, recorded Chromium microphone and muted playback. Primary chat model is an owned HTTP fixture; no physical devices or production profile. Alpha isolation disables notification registration; application voice logic is unchanged.",
+      "voiceSelection": true,
+      "sampleCompleted": true,
+      "draftPreserved": true,
+      "automaticTurns": 2,
+      "headphoneInterruption": true,
+      "selectionSurvivesReload": true,
+      "nativeWorkersStopped": true,
+      "rawReceipt": {
+        "path": ".cache\\packaged-voice-d7672db9-51d2-4314-b8d2-2c31b30eed6c\\result.json",
+        "sha256": "6b0a4aec98d55db9ee1c34b336b9bbc49acefae564ea6e25a32b5d59589d4d7a"
+      }
+    },
+    "profile": {
+      "passed": true,
+      "runtimeSchema": 9,
+      "migrationBackups": 3,
+      "noAutomationCreated": true,
+      "version": "0.54.4",
+      "archiveSha256": "7ff4f02d19320e1e9c300ab55af681da9c255cc3ed7755f6521124e977a73938",
+      "scope": "Packaged Store reads a disposable complete profile copy; schema-9 runtime migration in disposable copy; no production launch or workflow replay",
+      "copiedFiles": 139,
+      "allSavedKeysPreserved": true,
+      "copiedStateUnchanged": true,
+      "productionStateUnchanged": true
+    }
+  },
+  "rebootPerformed": false,
+  "startupPolicyChanged": false,
+  "scope": "Local Windows update. Actual packaged desktop, authenticated loopback portal and restart; reviewed automations, queued input, skills and recall through protected execution. Model/tunnel/owner-confirmation fixtures. Native CPU STT/TTS with recorded microphone, muted playback, selected voice/sample, two hands-free turns and spoken interruption. Disposable full-profile schema-9 migration. No physical acoustic, public-tunnel, independent-PC or native Linux acceptance.",
+  "earlierHarnessIssue": {
+    "reason": "An extra voice-check launcher initially named a missing recording. Only its isolated test tree was stopped; rerun with existing handsfree-interrupt.wav passed.",
+    "profile": ".cache/packaged-voice-7e60eee9-285e-455e-bd4b-e2c1f3334e64",
+    "productFailure": false
+  },
+  "assessed": "2026-12-04T10:39:44.586Z"
+}

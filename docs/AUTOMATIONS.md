@@ -1,6 +1,7 @@
 # Automations
 
-H4 source follow-up, 2026-12-03. Not yet included in installed 0.54.3.
+H4 is included in installed **0.54.4** as of 2026-12-04. See the
+[packaged verification and local deployment](qualification-0.54.4/DEPLOYMENT.md).
 Automations run reminders, read-only reports and already approved project checks.
 Results appear in a shared desktop/browser inbox. Nothing is scheduled merely
 because a model suggests a task or a user asks how scheduling works.

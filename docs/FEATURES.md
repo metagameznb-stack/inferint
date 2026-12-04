@@ -1,12 +1,13 @@
 # Feature reference and coverage
 
-This feature map covers installed **0.54.3** and explicitly labelled source
-follow-ups that are not yet installed. It separates
+This feature map covers installed **0.54.4** and labels planned or experimental
+behavior separately. It separates
 implemented behavior from limitations. Older release documents are historical
 delivery records; their introductory version numbers are not the current support
 matrix. Start with the [user guide](USER_GUIDE.md), then use the detailed links here.
-Historical increment notes record when features were added; newer source-only
-follow-ups still require a qualified update. See [installed qualification and limits](qualification-0.54.3/DEPLOYMENT.md)
+Historical increment notes record when features were added. H0–H4, desktop model
+switching and shared help are installed in 0.54.4; H5+ remains proposed.
+See [installed qualification and limits](qualification-0.54.4/DEPLOYMENT.md)
 and the [functionality audit](FUNCTIONALITY_AUDIT.md).
 
 **0.54.1 repairs:** premature streams remain interrupted; valid slow replies
@@ -15,26 +16,25 @@ includes uploaded originals and historical evidence, fresh IDs, safe conflicts,
 disk admission and destination review. Owner-reviewed command deadlines can be
 extended up to 30 minutes. [Verification](qualification-0.54.1/REPORT.md).
 
-**Desktop model-selection source follow-up:** [switch models in the current
+**Desktop model selection (0.54.4):** [switch models in the current
 thread](MODEL_SWITCHING.md), preserving draft, messages and project links. Voice
 pauses and native context routing is rebuilt. The portal follows the desktop
-and cannot initiate a swap. This source change is not yet in installed 0.54.3.
+and cannot initiate a swap. Included in installed 0.54.4.
 
-**Interface-help source follow-up:** [plain labels and shared tooltips](INTERFACE_HELP.md)
+**Interface help (0.54.4):** [plain labels and shared tooltips](INTERFACE_HELP.md)
 cover the twelve desktop views and the full browser workspace. A saved on/off
-button controls ordinary tooltips, panel guides and server-setting help. This
-source update is not yet in installed 0.54.3.
+button controls ordinary tooltips, panel guides and server-setting help. Included in installed 0.54.4.
 
-**Harness workflow source follow-up:** [queued corrections, safe skill import/build
-and selected-history recall](WORKFLOWS_AND_RECALL.md) are available in source. Imports and AI
+**Harness workflows (0.54.4):** [queued corrections, safe skill import/build
+and selected-history recall](WORKFLOWS_AND_RECALL.md) are installed. Imports and AI
 workflow proposals stay inactive until reviewed; no downloaded skill scripts run.
 On-demand optional-tool discovery remains experimental and off by default.
-Installed production stays 0.54.3.
+Included in installed 0.54.4.
 
-**Automations source follow-up:** [reviewed reminders, scheduled read-only reports
+**Automations (0.54.4):** [reviewed reminders, scheduled read-only reports
 and approved project checks](AUTOMATIONS.md), with a shared desktop/portal inbox,
 explicit time zones, interactive priority and restart recovery. Every schedule
-needs approval. This is source-only; installed production remains 0.54.3.
+needs approval. Included in installed 0.54.4.
 
 ## 1. What support labels mean
 
@@ -269,7 +269,7 @@ by themselves establish a shipped channel integration.
 Source follow-up: the full portal offers authenticated **Help from this device**
 for readable text sharing and original-task continuation. Long chats use a recent
 display window with earlier-history loading; drafts and runtime projections have
-separate durable updates. These changes are not installed in 0.54.3.
+separate durable updates. These changes are included in installed 0.54.4.
 
 Details: [Web research](WEB_RESEARCH.md), [chat history and remote assistance](CHAT_PERFORMANCE_AND_REMOTE_ASSISTANCE.md).
 

@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "version": "0.54.4",
+  "launchers": [
+    "Start-Inferint.cmd",
+    "Start-Inferint.ps1"
+  ],
+  "target": "E:\\agent\\inferint\\dist-0.54.4\\win-unpacked\\Inferint.exe",
+  "ownedNotificationShortcutTarget": "E:\\agent\\inferint\\dist-0.54.4\\win-unpacked\\Inferint.exe",
+  "productionClosed": true,
+  "firstNormalLaunchPending": true
+}

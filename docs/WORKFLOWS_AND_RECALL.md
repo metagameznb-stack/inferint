@@ -1,7 +1,7 @@
 # Workflows, queued input and earlier conversations
 
-Source follow-up to 0.54.3. These controls are implemented in the shared desktop
-and full browser workspace; they are not yet in the installed release. See the
+Included in installed **0.54.4** for the shared desktop and full browser workspace.
+See [packaged release verification](qualification-0.54.4/DEPLOYMENT.md) and the
 [implementation plan](plans/2026-12-03-harness-capability-expansion.md) for H0–H3
 and the separately proposed later milestones. [Qualification and model-comparison results](qualification-harness-2026-12-03/REPORT.md).
 

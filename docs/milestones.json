@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-02",
-  "currentPreview": "0.54.1",
+  "updated": "2026-12-04",
+  "currentPreview": "0.54.4",
   "source": {
     "file": "reference/universal_local_ai_harness_6_stage_spec.docx",
     "sha256": "e776b5fd9f96c26dd79d102c91d6cc3ddb7af55ff54cc9fd53e74bd102635195",
@@ -269,41 +269,40 @@
     "evidence": "MODULAR_DASHBOARD.md"
   },
   "release": {
-    "sourceVersion": "0.54.1",
-    "lastDeployedVersion": "0.54.1",
-    "lastDeploymentEvidence": "qualification-0.54.1/deployment.json",
+    "sourceVersion": "0.54.4",
+    "lastDeployedVersion": "0.54.4",
+    "lastDeploymentEvidence": "qualification-0.54.4/deployment.json",
     "candidateStatus": "windows_packaged_local_update_promoted_no_reboot",
     "plan": "plans/2026-11-27-release-convergence.md",
     "sourceRegression": {
-      "passed": 1348,
-      "total": 1348,
-      "sourceVersion": "0.54.1",
-      "evidence": "qualification-0.54.1/REPORT.md",
-      "scope": "Complete Windows regression; zero failures/cancellations/skips. Exact archive EOF and real-upload portability probes plus packaged planning/milestone/CPU memory/browser restart and media passed."
+      "passed": 1498,
+      "total": 1498,
+      "sourceVersion": "0.54.4",
+      "evidence": "qualification-0.54.4/DEPLOYMENT.md",
+      "scope": "Complete Windows regression; zero failures, cancellations or skips. Packaged desktop/portal/restart, automations, native CPU recorded-input voice and disposable full-profile schema-9 migration passed."
     },
-    "qualificationEvidence": "qualification-0.54.1/DEPLOYMENT.md",
-    "distributionEvidence": "qualification-0.54.1/deployment.json",
-    "previousRelease": "0.54.0",
+    "qualificationEvidence": "qualification-0.54.4/DEPLOYMENT.md",
+    "distributionEvidence": "qualification-0.54.4/deployment.json",
+    "previousRelease": "0.54.3",
     "productionFirstLaunchPending": true,
-    "candidateEvidence": "qualification-0.54.1/REPORT.md",
+    "candidateEvidence": "qualification-0.54.4/DEPLOYMENT.md",
     "candidatePlan": "FUNCTIONALITY_AUDIT.md",
     "installedVerification": {
-      "archiveSha256": "7e093d5d41b79032faaf970f2c254ee94680ee881422573ad63b09d575b76b0f",
-      "sourceFiles": 389,
+      "archiveSha256": "7ff4f02d19320e1e9c300ab55af681da9c255cc3ed7755f6521124e977a73938",
+      "sourceFiles": 425,
       "schemaFiles": 41,
       "resourceFiles": 529,
       "backupFiles": 139,
       "actualPackagedSmoke": true,
-      "packagedArchiveJourneys": true,
+      "packagedPortalRestart": true,
+      "packagedAutomations": true,
       "realBundledMedia": true,
       "profilePreserved": true,
+      "runtimeSchema": 9,
       "offlineDistributionCreated": false,
       "rebootPerformed": false,
       "startupPolicyChanged": false,
-      "scope": "Local installed Windows update; no new reboot, independent-PC, native Linux/macOS or complete feature/hardware qualification",
-      "portableProjectSessionRoundtrip": true,
-      "prematureStreamEOFRejected": true,
-      "ownerReviewedCommandMaximumMs": 1800000
+      "scope": "Local installed Windows update. Model/tunnel/owner-confirmation fixtures, recorded microphone and muted playback; no physical acoustic, public tunnel, independent-PC or native Linux acceptance."
     }
   },
   "completedTask": {
@@ -312,10 +311,10 @@
     "evidence": "qualification-0.36.0/REPORT.md"
   },
   "recentFeature": {
-    "id": "stream_completion_and_portable_projects_avatars",
+    "id": "reviewed_workflows_and_automations_H0_H4",
     "status": "packaged_local_update_promoted",
-    "plan": "PORTABLE_PROJECTS_AND_AVATARS.md",
-    "evidence": "qualification-0.54.1/REPORT.md"
+    "plan": "plans/2026-12-03-harness-capability-expansion.md",
+    "evidence": "qualification-0.54.4/DEPLOYMENT.md"
   },
   "recoveryAndAvailability": {
     "report": "restored_context_interrupted_and_authoritative_blockers",

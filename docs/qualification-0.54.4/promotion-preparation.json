@@ -1,0 +1,12 @@
+{
+  "version": "0.54.4",
+  "previous": "0.54.3",
+  "backup": "E:\\agent\\inferint\\.change-backups\\before-0.54.4-6470a9b5",
+  "archiveSha256": "7ff4f02d19320e1e9c300ab55af681da9c255cc3ed7755f6521124e977a73938",
+  "completeDataBackupVerified": true,
+  "files": 139,
+  "bytes": 1099407494,
+  "stateSha256": "9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30",
+  "prepared": "2026-12-04T10:27:26.909Z",
+  "scope": "Local app update; no reboot or startup-policy changes"
+}

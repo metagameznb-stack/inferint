@@ -2,6 +2,9 @@
 
 ## Start here
 
+Current local installation: **0.54.4**. See [release verification, preservation and
+rollback](qualification-0.54.4/DEPLOYMENT.md).
+
 1. [Repository README](../README.md): purpose, status, setup and reading order.
 2. [User guide](USER_GUIDE.md): section-by-section everyday workflows.
 3. [Feature reference](FEATURES.md): coverage, limits and detailed feature links.

@@ -1,6 +1,6 @@
 {
   "name": "inferint-local-harness",
-  "version": "0.54.3",
+  "version": "0.54.4",
   "description": "A desktop harness for OpenAI-compatible model servers",
   "main": "src/main.cjs",
   "author": "Inferint contributors",
@@ -21,7 +21,7 @@
     "appId": "local.inferint.harness",
     "productName": "Inferint",
     "directories": {
-      "output": "dist-0.54.3"
+      "output": "dist-0.54.4"
     },
     "files": [
       "src/**/*",

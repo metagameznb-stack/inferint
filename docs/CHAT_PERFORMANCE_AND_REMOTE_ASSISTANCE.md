@@ -1,7 +1,7 @@
 # Chat history, durable updates and remote web assistance
 
-These changes are implemented in source. They do not update the installed
-0.54.3 application. Packaging and promotion still require release qualification.
+These changes are included in installed **0.54.4**. See the
+[packaged verification and local deployment](qualification-0.54.4/DEPLOYMENT.md).
 
 ## Reading a long conversation
 
