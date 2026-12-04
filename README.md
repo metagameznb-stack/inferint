@@ -116,6 +116,12 @@ the [deployment record](docs/qualification-0.50.0/DEPLOYMENT.md) states its acce
 The [GitHub setup backup](docs/GITHUB_BACKUP.md) flow retains reviewed uploads,
 exact readback and restore, with model weights and personal data excluded.
 
+**Harness workflow source follow-up:** [queued corrections, safe skill import/build
+and selected-history recall](docs/WORKFLOWS_AND_RECALL.md) are available in source. Imports and AI
+workflow proposals stay inactive until reviewed; no downloaded skill scripts run.
+On-demand optional-tool discovery remains experimental and off by default.
+Installed production stays 0.54.3.
+
 ## Start reading here
 
 | You want to… | Read |

@@ -99,3 +99,5 @@ body[data-onboarding=true]>.sidebar,body[data-onboarding=true]>main{display:none
 #storage-recovery-notice{padding:12px 24px;color:#ffd59e;background:#33281b;border-bottom:1px solid #80613c}.history-older{display:block;margin:12px auto}
 
 .web-assistance textarea,.web-assistance input:not([type=checkbox]){display:block;width:100%;margin:12px 0}.web-assistance button,.web-assistance a{margin:8px 8px 8px 0}.web-assistance a{display:inline-block;color:var(--accent)}
+
+.workflow-dialog label{display:block;margin:12px 0}.workflow-dialog textarea,.workflow-dialog select{display:block;width:100%;box-sizing:border-box}.workflow-dialog input[type=checkbox]{width:auto;display:inline-block;margin-left:8px}.workflow-dialog button{margin:6px 8px 6px 0}.workflow-dialog pre{white-space:pre-wrap;overflow-wrap:anywhere}#queued-inputs{max-height:200px;overflow:auto;padding:12px}#queued-inputs p{white-space:pre-wrap;overflow-wrap:anywhere}#workflows-open{align-self:flex-start;margin:8px 24px}

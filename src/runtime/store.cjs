@@ -23,10 +23,10 @@ class RuntimeStore {
     fs.mkdirSync(root, {recursive: true, mode: 0o700});
     this.db = new DatabaseSync(path.join(root, 'runtime.sqlite'), {allowExtension: false});
     const version = this.db.prepare('PRAGMA user_version').get().user_version;
-    if (version > 7) { this.db.close(); throw Error('Runtime schema is newer than this application; no migration attempted'); }
+    if (version > 8) { this.db.close(); throw Error('Runtime schema is newer than this application; no migration attempted'); }
     this.db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA busy_timeout=2000;');
-    if (version >= 1 && version <= 6) {
-      const backup = path.join(root, (version === 1 ? 'runtime.pre-queue-v1-' : version === 2 ? 'runtime.pre-execution-v2-' : version === 3 ? 'runtime.pre-chat-v3-' : version === 4 ? 'runtime.pre-web-v4-' : version === 5 ? 'runtime.pre-memory-v5-' : 'runtime.pre-embeddings-v6-') + crypto.randomUUID() + '.sqlite');
+    if (version >= 1 && version <= 7) {
+      const backup = path.join(root, (version === 1 ? 'runtime.pre-queue-v1-' : version === 2 ? 'runtime.pre-execution-v2-' : version === 3 ? 'runtime.pre-chat-v3-' : version === 4 ? 'runtime.pre-web-v4-' : version === 5 ? 'runtime.pre-memory-v5-' : version===6?'runtime.pre-embeddings-v6-':'runtime.pre-inputs-v7-') + crypto.randomUUID() + '.sqlite');
       try {
         this.db.prepare('VACUUM INTO ?').run(backup);
         const check = new DatabaseSync(backup, {readOnly: true, allowExtension: false});
@@ -44,7 +44,7 @@ class RuntimeStore {
     this.db.prepare('INSERT OR IGNORE INTO meta VALUES (?,?)').run('installation', crypto.randomUUID());
     this.db.prepare('INSERT OR IGNORE INTO meta VALUES (?,?)').run('managed_hash', hash(this.managed));
     for (const f of FEATURES) this.db.prepare('INSERT OR IGNORE INTO preferences(feature) VALUES (?)').run(f.id);
-    this.transaction(() => { this.queue = new QueueJournal(this); this.executions = new ExecutionRepository(this); this.memory = new (require('../memory/service.cjs').MemoryService)(this); this.db.exec('PRAGMA user_version=7'); });
+    this.transaction(() => { this.queue = new QueueJournal(this); this.inputs = new (require('./inputs.cjs').Inputs)(this); this.executions = new ExecutionRepository(this); this.memory = new (require('../memory/service.cjs').MemoryService)(this); this.db.exec('PRAGMA user_version=8'); });
     this.transaction(() => {
       const old = this.db.prepare('SELECT value FROM meta WHERE key=?').get('managed_hash').value;
       if (old !== hash(this.managed)) {

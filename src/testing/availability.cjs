@@ -354,6 +354,7 @@ async function run({
         connectionId,
         getCalls: () => calls,
         publish: event=>availability.full.publish(event),
+        dialog,
       });
       return;
     }

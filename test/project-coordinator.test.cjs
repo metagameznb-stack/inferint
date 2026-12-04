@@ -437,3 +437,7 @@ test("restart does not auto-run and a spec edit invalidates the graph without er
   assert.ok(p.history.at(-1).plan.progress.T001);
   assert.throws(() => f.projects.assertExecution(f.chat.id), /specification/);
 });
+
+test('project settlement notifies queued-input admission only after coordinator ownership is released',async t=>{
+ const f=fixture(t),settled=[];f.coordinator.settled=id=>settled.push({id,owns:f.coordinator.owns(id)});await f.coordinator.run({chatId:f.chat.id,policy:'task'});assert.deepEqual(settled,[{id:f.chat.id,owns:false}]);
+});

@@ -320,6 +320,7 @@ class ExecutionRepository {
           next.updated,
           chatId,
         );
+      this.runtime.inputs?.acknowledge(chatId,epoch,value.chat.messages);
       return this.meta(next);
     });
   }

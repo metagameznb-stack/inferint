@@ -21,8 +21,9 @@ class PromptRouter {
   if(!(this.store.state.codingEnabled??this.store.state.advancedMode))return {ready:false,step:'workspace',reason:'Review coding settings to enable coding access for this request.'};
   return {ready:true};
  }
- stage({chatId,text,mode='auto',requestId=null,attachmentIds=[],imageMode='describe',sourceTools=false}){
+ stage({chatId,text,mode='auto',requestId=null,attachmentIds=[],imageMode='describe',sourceTools=false,admissionId=null}){
   if(typeof text!=='string'||!text.trim()||text.length>500000)throw Error('Enter a message under 500000 characters');
+  if(admissionId!==null&&(typeof admissionId!=='string'||!/^[a-f0-9-]{36}$/.test(admissionId)))throw Error('Invalid queued admission identity');
   if(typeof sourceTools!=='boolean')throw Error('Invalid source tool choice');const chat=this.tasks.chat(chatId);if(requestId&&chat.pendingCodingRequest?.id!==requestId)throw Error('Prompt choice is stale');if(this.busy(chatId))throw Error('This conversation is already running');
   const selected=chat.composeAttachments||[];
   if(!Array.isArray(attachmentIds)||new Set(attachmentIds).size!==attachmentIds.length||attachmentIds.length!==selected.length||attachmentIds.some(id=>!selected.includes(id)))throw Error('Attachments changed; review and send again');
@@ -31,7 +32,7 @@ class PromptRouter {
   if(!codingIntent(text,mode)&&!continuation){if(mode==='chat'&&chat.pendingCodingRequest?.text===text){const pending=chat.pendingCodingRequest;delete chat.pendingCodingRequest;try{this.store.save();}catch(e){chat.pendingCodingRequest=pending;throw e;}}return {kind:'chat',chatId};}
   const decision=analyzeIntent(text,mode);
   const previous=chat.pendingCodingRequest;
-  const request=previous?.text===text&&JSON.stringify(previous.input)===JSON.stringify(input)&&(!input||previous.imageMode===imageMode)&&!!previous.sourceTools===sourceTools?{...previous}:{id:crypto.randomUUID(),text,sourceTools,created:new Date().toISOString(),...(input?{input,imageMode}:{})};
+  const request=previous?.text===text&&JSON.stringify(previous.input)===JSON.stringify(input)&&(!input||previous.imageMode===imageMode)&&!!previous.sourceTools===sourceTools?{...previous}:{id:admissionId||crypto.randomUUID(),text,sourceTools,created:new Date().toISOString(),...(input?{input,imageMode}:{})};
   request.needsRouteChoice=decision.route==='choose'&&!continuation;chat.pendingCodingRequest=request;try{this.store.save();}catch(e){if(previous)chat.pendingCodingRequest=previous;else delete chat.pendingCodingRequest;throw e;}
   if(request.needsRouteChoice)return {kind:'route-choice',chatId,requestId:request.id,reason:decision.reason};
   const state=this.readiness(chatId);return {kind:state.ready?'coding':'coding-setup',chatId,requestId:request.id,...state};

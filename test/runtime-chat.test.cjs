@@ -60,6 +60,11 @@ test('chat tools persist in the runtime before durable delivery acknowledgement'
   const message = f.chat.messages.find(m => m.role === 'tool'); assert.equal(message.content, 'fixture tool answer'); assert.ok(message.runtimeDelivery); assert.equal(message.runtimeDelivery.token, undefined);
 });
 
+test('a correction arriving during a slow tool reaches the next model request once after its durable result',async t=>{
+ const f=await fixture(t,{tools:true,slowTool:true}),running=f.send({text:'Write a creative line'});await wait(()=>f.bodies.length===1);const input={id:require('node:crypto').randomUUID(),chatId:f.chat.id,kind:'adjust',text:'Use violet in the creative line',author:'local-owner',route:'a'.repeat(64)};
+ await f.controls.client.call('inputEnqueue',input);await running;assert.equal(f.providerCalls,1);assert.equal(f.bodies.length,2);const messages=f.bodies[1].messages,correction=messages.findIndex(m=>m.content===input.text),result=messages.findIndex(m=>m.role==='tool');assert.ok(correction>result);assert.equal(messages.filter(m=>m.content===input.text).length,1);assert.equal((await f.controls.client.call('inputList',{chatId:f.chat.id})).length,0);assert.equal(f.durableAck,true);
+});
+
 test('unoffered tools never reach the desktop broker', async t => {
   const f = await fixture(t, {malicious: true}); await assert.rejects(f.send(), /not offered/); assert.equal(f.providerCalls, 0); assert.equal(f.bridge.owns(f.chat.id), false);
 });
@@ -126,7 +131,7 @@ test('divergent edits after a chat-worker crash require review and preserve a ba
 test('v3 upgrade keeps a checked backup and v4 prevents older readers misinterpreting chat records', t => {
   const {DatabaseSync} = require('node:sqlite'), root = fs.mkdtempSync(path.join(os.tmpdir(), 'inferint-chat-migration-')); t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   let runtime = new RuntimeStore({root, assetKey: KEY}); runtime.db.exec('PRAGMA user_version=3'); const installation = runtime.db.prepare("SELECT value FROM meta WHERE key='installation'").get().value; runtime.close();
-  runtime = new RuntimeStore({root, assetKey: KEY}); try {assert.equal(runtime.db.prepare('PRAGMA user_version').get().user_version, 7); assert.equal(runtime.db.prepare("SELECT value FROM meta WHERE key='installation'").get().value, installation);} finally {runtime.close();}
+  runtime = new RuntimeStore({root, assetKey: KEY}); try {assert.equal(runtime.db.prepare('PRAGMA user_version').get().user_version, 8); assert.equal(runtime.db.prepare("SELECT value FROM meta WHERE key='installation'").get().value, installation);} finally {runtime.close();}
   const backup = fs.readdirSync(root).find(name => name.startsWith('runtime.pre-chat-v3-')); assert.ok(backup); const db = new DatabaseSync(path.join(root, backup), {readOnly: true}); try {assert.equal(db.prepare('PRAGMA user_version').get().user_version, 3); assert.equal(db.prepare('PRAGMA quick_check').get().quick_check, 'ok');} finally {db.close();}
 });
 

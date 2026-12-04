@@ -125,7 +125,7 @@ function git(root, args) {
     { encoding: "utf8", windowsHide: true, timeout: 15000 },
   );
 }
-async function runCase({ c, arm, root, connection, python, settings, sample }) {
+async function runCase({ c, arm, root, connection, python, settings, sample, workflowInstructions=()=>'' }) {
   if (!cases.some((x) => x.id === c.id))
     throw Error("Unknown benchmark fixture");
   const started = Date.now(),
@@ -503,7 +503,7 @@ async function runCase({ c, arm, root, connection, python, settings, sample }) {
                 connection,
                 key: "",
                 system:
-                  "Implement the accepted coding task using approved tools. All file paths are relative to the approved workspace root: use a filename such as state.cjs, not project/state.cjs. Read AGENTS.md and relevant source before editing; use edit_file for localized changes. Use the check command for verification. Do not directly run smoke: it is a server reserved for the host's HTTP driver, not an exit-code test. Keep changes scoped and finish_task when ready.",
+                  "Implement the accepted coding task using approved tools. All file paths are relative to the approved workspace root: use a filename such as state.cjs, not project/state.cjs. Read AGENTS.md and relevant source before editing; use edit_file for localized changes. Use the check command for verification. Do not directly run smoke: it is a server reserved for the host's HTTP driver, not an exit-code test. Keep changes scoped and finish_task when ready."+workflowInstructions(),
                 generation: settings.generation,
                 compression: { enabled: false },
               },

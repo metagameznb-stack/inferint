@@ -42,7 +42,7 @@
   $('composer-cancel-dictation').hidden=!recording||capture?.target!=='input';const playback=window.InferintSpeech?.playbackState?.();$('composer-stop-audio').hidden=!playback?.active&&!playback?.pending;
   $('composer-enable-speech').hidden=speech;$('composer-enable-speech').disabled=locked;$('composer-enable-vision').hidden=!vision||!!features.find(f=>f.id==='vision.image')?.effective;$('composer-enable-vision').disabled=locked;
   $('attachment-image-mode').hidden=!images;$('attachment-image-mode').disabled=locked;
-  $('send').disabled=s.canSend===false||locked||recording;
+  $('send').disabled=(s.canSend===false&&!s.busy)||pending||recording||(s.busy&&items.length>0);
   const list=$('composer-attachments'),revision=JSON.stringify([id,items.map(a=>[a.id,a.name]),locked]);if(list.dataset.revision!==revision){list.dataset.revision=revision;list.replaceChildren();for(const a of items){const chip=node('span');chip.className='attachment-chip';const view=node('button',a.name),remove=node('button','Remove');view.type=remove.type='button';view.onclick=()=>preview(id,a);remove.setAttribute('aria-label','Remove '+a.name);remove.disabled=locked;remove.onclick=()=>operation(async()=>{await options.call('chat-attachment-remove',{chatId:id,id:a.id});await options.refresh();});chip.append(view,remove);list.append(chip);}}
   $('restore-attachment-question').hidden=!chat?.pendingAttachmentInput&&!chat?.pendingVoiceInput;
   $('restore-attachment-question').disabled=locked;

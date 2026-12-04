@@ -59,7 +59,7 @@ test('scope revocation during query embedding prevents delivery and runtime disa
   const next=f.memory.semantic.start({spaceId:space.id,profileId:p.id,expectedRevision:f.memory.space(space.id).revision});f.runtime.configure({feature:'memory',provider:'memory.local',enabled:false,expectedRevision:f.runtime.revision('memory')});await f.memory.semantic.jobs.get(next.id).done;assert.equal(f.memory.semantic.generation(next.id).state,'paused');
 });
 test('schema six migration preserves source text and creates a checked pre-embedding backup',async t=>{
-  const f=await fixture(t),s=f.memory.create({name:'Migration'}),source=add(f,s,'Preserved source');f.runtime.db.exec('PRAGMA user_version=6');await f.restart();assert.equal(f.runtime.db.prepare('PRAGMA user_version').get().user_version,7);assert.match(f.memory.view({spaceId:s.id,sourceId:source.sourceId}).text,/Preserved/);assert.ok(fs.readdirSync(f.root).some(name=>name.startsWith('runtime.pre-embeddings-v6-')));
+  const f=await fixture(t),s=f.memory.create({name:'Migration'}),source=add(f,s,'Preserved source');f.runtime.db.exec('PRAGMA user_version=6');await f.restart();assert.equal(f.runtime.db.prepare('PRAGMA user_version').get().user_version,8);assert.match(f.memory.view({spaceId:s.id,sourceId:source.sourceId}).text,/Preserved/);assert.ok(fs.readdirSync(f.root).some(name=>name.startsWith('runtime.pre-embeddings-v6-')));
 });
 
 test('GPU chat priority pauses the selected profile build without cancelling other indexes or interactive queries',async t=>{

@@ -23,7 +23,7 @@ const CODING_TOOLS=[
 ];
 
 class TaskExecutor {
- constructor({tasks,store,resolve,capabilities=null,projectCode=null,projectChecks=null,complete=core.complete,measure,compact=null,onDelta=()=>{},onUpdate=()=>{},journal=null,workspaceFactory=options=>new CodingWorkspace(options)}){Object.assign(this,{tasks,store,resolve,capabilities,projectCode,projectChecks,complete,measure,compact,onDelta,onUpdate,workspaceFactory});this.journal=journal||new RunJournal(store.root);this.diagnostics=new DiagnosticRecovery(tasks);}
+ constructor({tasks,store,resolve,capabilities=null,projectCode=null,projectChecks=null,complete=core.complete,measure,compact=null,onDelta=()=>{},onUpdate=()=>{},journal=null,boundary=async()=>0,workspaceFactory=options=>new CodingWorkspace(options)}){Object.assign(this,{tasks,store,resolve,capabilities,projectCode,projectChecks,complete,measure,compact,onDelta,onUpdate,workspaceFactory,boundary});this.journal=journal||new RunJournal(store.root);this.diagnostics=new DiagnosticRecovery(tasks);}
  config(chatId){const task=this.tasks.record(chatId),config=this.store.state.taskWorkspaces?.[task.id];if(!config||config.chatId!==chatId)throw Error('Configure and approve a local coding workspace for this conversation first');assertVerification(config);assertApproved(config);return config;}
  async commandPolicy(chatId){
   if(!this.projectChecks)return {hostManagedCommands:[]};
@@ -38,6 +38,7 @@ class TaskExecutor {
   try{
    this.tasks.begin(chatId);this.tasks.change(chatId,t=>{t.executionRunId=runId;});chat.lastExecutionMode='autonomous';chat.messages.push({id:crypto.randomUUID(),role:'user',content:'Host execution: begin the approved task and continue until verified complete or blocked.',status:'complete',hostContinuation:true});this.store.save();const start=await this.resolve(chat);identity=JSON.stringify({base:start.connection.base,model:start.connection.model,kind:start.connection.kind});
    while(true){
+    await this.boundary();
     signal?.throwIfAborted();assertLocalPolicy(policy,this.config(chatId));if(Date.now()>runtime.deadline){this.tasks.change(chatId,t=>this.tasks.block(t,'Autonomous run time budget exhausted; review scope before continuing.'));return;}
     if(this.tasks.round(chatId)===false)return;
     const context=await this.resolve(chat);if(JSON.stringify({base:context.connection.base,model:context.connection.model,kind:context.connection.kind})!==identity)throw Error('Model or inference endpoint changed during the autonomous run');

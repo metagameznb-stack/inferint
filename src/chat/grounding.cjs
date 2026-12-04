@@ -112,6 +112,7 @@ class AnswerGrounding {
   }
   observe(name, args, content, purpose = 'context') {
     let value; try {value = JSON.parse(content);} catch {value = null;}
+    if(name==='cap_recall_search'&&value?.schema==='inferint.recall-evidence/1'){this.active=true;for(const e of value.evidence||[])if(typeof e.text==='string'&&e.crossConversation===true&&/^inferint-conversation:\/\/message\/[a-f0-9-]{36}\/[a-f0-9-]{36}$/.test(e.citationUrl))this.add({...e,url:e.citationUrl,kind:'conversation',title:'Earlier '+e.speaker+' message in '+String(e.title).slice(0,100)});this.attempts.push({kind:'conversation',purpose,status:value.evidence?.length?'matches':'no_matches'});return;}
     const kind = name.startsWith('cap_memory_') ? 'memory' : name.startsWith('cap_web_') ? 'web' : null;
     if (!kind) return; this.active = true;
     const status = !value || value.error || value.permissionDenied ? 'failed' : value.status || (value.insufficient ? 'no_matches' : 'returned');

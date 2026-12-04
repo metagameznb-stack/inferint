@@ -15,6 +15,24 @@ remain open. No reboot or startup-policy change; first normal production launch
 is pending. See [qualification and installation](qualification-0.54.3/DEPLOYMENT.md)
 and [usage and limits](HANDS_FREE_VOICE.md).
 
+## Harness workflows H0–H3 source follow-up
+
+2026-12-03: explicit client action inventory, durable corrections/follow-ups,
+safe instruction-skill import/build/review, optional tool discovery, selected-chat
+recall and opt-in workflow proposals from verified coding work are implemented
+in source. No downloaded skill scripts run. Source/candidate scans are separate;
+static pattern checks are not a safety certificate. [Usage and rollback](WORKFLOWS_AND_RECALL.md),
+[research](research/2026-12-03-harness-comparison.md), [plan](plans/2026-12-03-harness-capability-expansion.md)
+and [qualification](qualification-harness-2026-12-03/REPORT.md).
+
+The full regression run passed **1,469 tests**; final affected checks passed
+**65/65**, including stop/race custody. Actual source desktop/browser/restart
+journeys passed. One existing 4B model completed two paired held-out coding cases
+and three paired offline research cases; these small samples establish no general
+quality gain. Tool discovery reduced schema input but had mixed exact-answer
+results and remains off by default. H4+ remains proposed. Installed **0.54.3**,
+its profile and its archive are unchanged; no installer promotion or GitHub push.
+
 ## High-priority chat and web source follow-up
 
 2026-12-03: completed audit items A-C: incremental message rendering, paged portal

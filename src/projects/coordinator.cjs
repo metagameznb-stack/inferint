@@ -12,8 +12,9 @@ class ProjectCoordinator {
     start,
     stop = () => {},
     blocked = () => false,
+    settled = () => {},
   }) {
-    Object.assign(this, { projects, tasks, inspect, start, stop, blocked });
+    Object.assign(this, { projects, tasks, inspect, start, stop, blocked, settled });
     this.jobs = new Map();
     // A saved 'running' flag never authorizes execution after process restart.
     for (const row of projects.summary())
@@ -243,6 +244,7 @@ class ProjectCoordinator {
       .finally(() => {
         this.jobs.delete(chatId);
         this.projects.changed();
+        this.settled(chatId);
       });
     job.done.catch(() => {});
     return job.done;

@@ -37,12 +37,22 @@
 | Shared observation/action | [Co-work](COWORK.md), [long video](LONG_VIDEO.md), [motion](MOTION_VIDEO.md) |
 | Memory and retrieval | [Memory Spaces](TOPIC_MEMORY.md), [semantic retrieval](TOPIC_MEMORY_SEMANTIC.md), [Qwen](QWEN_MEMORY.md), [answer grounding](ANSWER_GROUNDING.md) |
 | Chat performance, durable updates and cross-device assistance (source follow-up) | [Usage and storage/rollback guide](CHAT_PERFORMANCE_AND_REMOTE_ASSISTANCE.md) |
+| Queued input, safe workflow import/build and scoped recall (source follow-up) | [Workflows and recall](WORKFLOWS_AND_RECALL.md) |
 | Browser research | [Web research and helper setup](WEB_RESEARCH.md) |
 | Moving a setup | [Configured deployment](CONFIGURED_DEPLOYMENT.md) |
 | Private setup snapshots and restore (0.42.0 source candidate) | [GitHub backups](GITHUB_BACKUP.md) |
 | Editable standing instructions and history (0.43.0 source candidate) | [Master prompt](MASTER_PROMPT.md) |
 | Upstream catalogs and shared core adapter consumers (0.45.0 source candidate) | [Adapter maintenance](ADAPTER_MAINTENANCE.md) |
 | Trust and privacy | [Security](SECURITY.md), [0.35.0 audit scope](SECURITY_AUDIT_0.35.0.md) |
+
+## Comparative research and proposed work
+
+[Hermes, OpenClaw, NemoClaw and Pi comparison](research/2026-12-03-harness-comparison.md)
+records upstream sources, source snapshots and actual Inferint gaps. The
+[proposed harness expansion](plans/2026-12-03-harness-capability-expansion.md)
+uses distinct H0-H10 labels, acceptance criteria and review points. These are
+research and implementation-plan documents. H0–H3 are source follow-ups;
+H4–H10 remain proposed. None of this tranche is in installed 0.54.3.
 
 ## Status, design decisions and evidence
 

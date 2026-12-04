@@ -25,6 +25,12 @@ cover the twelve desktop views and the full browser workspace. A saved on/off
 button controls ordinary tooltips, panel guides and server-setting help. This
 source update is not yet in installed 0.54.3.
 
+**Harness workflow source follow-up:** [queued corrections, safe skill import/build
+and selected-history recall](WORKFLOWS_AND_RECALL.md) are available in source. Imports and AI
+workflow proposals stay inactive until reviewed; no downloaded skill scripts run.
+On-demand optional-tool discovery remains experimental and off by default.
+Installed production stays 0.54.3.
+
 ## 1. What support labels mean
 
 **Installed 0.54.1, availability/remote increment:** [Availability and remote chat](AVAILABILITY_AND_REMOTE_CHAT.md)

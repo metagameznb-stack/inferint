@@ -102,6 +102,7 @@ class ChatExecutor {
       for (let round = 0; round < (grounding.active ? 12 : 6); round++) {
         signal.throwIfAborted();
         if (invoke('round') === false) throw Error(tasks.record(chatId).reason);
+        await this.boundary?.();
         // Revalidate changes to provider, tools and runner controls each round.
         context = await this.ask('resolve', {});
         context = {...context, tools: spoken.attempts ? [] : grounding.tools(context.tools)};
@@ -133,6 +134,7 @@ class ChatExecutor {
         if (result.tool_calls.length) message.tool_calls = result.tool_calls;
         this.store.save();
         if (!result.tool_calls.length) {
+          if(await this.boundary?.())continue;
           if (grounding.needsRescue()) {
             // Retain the draft in the protected checkpoint, but do not use it as evidence or final history.
             message.groundingDraft = true; message.status = 'failed'; message.error = 'Unverified draft replaced while checking sources'; this.store.save();
