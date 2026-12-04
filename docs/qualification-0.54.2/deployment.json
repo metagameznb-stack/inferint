@@ -1,0 +1,20 @@
+﻿{
+    "schema":  "inferint.local-app-deployment/1",
+    "version":  "0.54.2",
+    "previous":  "0.54.1",
+    "launchersPromoted":  true,
+    "ownedNotificationShortcutPromoted":  true,
+    "productionFirstLaunchPending":  true,
+    "dataUnchanged":  true,
+    "completeDataBackupVerified":  true,
+    "verifiedBackupFiles":  139,
+    "stateSha256":  "9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30",
+    "backup":  "E:\\agent\\inferint\\.change-backups\\before-0.54.2-cbd6d510",
+    "archiveSha256":  "65448a40ab21a339e90ed0c16071bbf6d112768edbd89e21b08d50ae1a93e648",
+    "previousReleasePreserved":  true,
+    "rebootPerformed":  false,
+    "startupPolicyChanged":  false,
+    "offlineDistributionCreated":  false,
+    "qualificationScope":  "Local installed Windows update. Exact-archive native CPU STT/TTS voice chat with recorded input, selected voice and muted output; chat model fixture. Actual packaged project/browser restart and CPU embedding qualification. Source real-35B voice qualification is separate. No physical devices, public tunnel or independent PC acceptance.",
+    "promoted":  "2026-12-03T07:00:55.6910212Z"
+}

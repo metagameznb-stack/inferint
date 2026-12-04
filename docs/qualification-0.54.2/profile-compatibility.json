@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "version": "0.54.2",
+  "archiveSha256": "65448a40ab21a339e90ed0c16071bbf6d112768edbd89e21b08d50ae1a93e648",
+  "scope": "Packaged Store reads a disposable complete profile copy; no production launch, workflow replay or migration",
+  "copiedFiles": 139,
+  "allSavedKeysPreserved": true,
+  "copiedStateUnchanged": true,
+  "productionStateUnchanged": true
+}

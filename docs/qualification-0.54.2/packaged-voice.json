@@ -1,0 +1,25 @@
+{
+  "version": "0.54.2",
+  "packaged": true,
+  "archiveSha256": "65448a40ab21a339e90ed0c16071bbf6d112768edbd89e21b08d50ae1a93e648",
+  "scope": "Actual packaged app/renderer/runtime, native CPU STT/TTS, recorded Chromium microphone and muted playback. Primary chat model is an owned HTTP fixture; no physical devices or production profile. Alpha isolation disables notification registration; application voice logic is unchanged.",
+  "ttsOnlyPicker": true,
+  "voiceSelection": true,
+  "sampleCompleted": true,
+  "draftPreserved": true,
+  "chatRequests": 1,
+  "voiceChat": {
+    "passed": true,
+    "transcript": "And so, my fellow Americans ask not what your country can do for you",
+    "answer": "The error code is E42. Keep the backup. Do not delete it.",
+    "spokenText": "The error code is E four two. Keep the backup. Do not delete it.",
+    "primaryModelFixture": true,
+    "nativeStt": true,
+    "nativeTts": true,
+    "selectedVoiceIndex": 2
+  },
+  "selectionSurvivesReload": true,
+  "nativeWorkersStopped": true,
+  "archiveUnchanged": true,
+  "passed": true
+}

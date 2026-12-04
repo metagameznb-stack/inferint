@@ -5,7 +5,7 @@ It connects to an inference server, keeps your conversations and sources togethe
 routes speech and images through suitable services, and helps you review, optimize
 and recover work.
 
-**Local production release: 0.54.1. Previous production 0.54.0 remains available for rollback.** This
+**Local production release: 0.54.2. Previous production 0.54.1 remains available for rollback.** This
 repository contains source, tests and documentation. It does not include model
 weights, generated executables, installers, credentials or private conversations.
 Committing source does not update an existing installation.
@@ -13,7 +13,7 @@ See [release status](docs/EXECUTION_STATUS.md) and
 [qualification and deployment](docs/qualification-0.54.1/DEPLOYMENT.md) and the
 [functionality and unfinished-work review](docs/FUNCTIONALITY_AUDIT.md).
 
-The latest source adds [spoken-answer completeness checks and an in-chat voice picker](docs/CONVERSATIONAL_VOICE.md#spoken-answer-completeness), with saved model voices and stoppable samples. These changes do not update the installed 0.54.1 package.
+**Installed 0.54.2** adds [spoken-answer completeness checks and an in-chat voice picker](docs/CONVERSATIONAL_VOICE.md#spoken-answer-completeness), with saved model voices and stoppable samples. The exact packaged executable passed recorded-input voice chat with native CPU STT/TTS and a fixture chat model. See [installation and qualification](docs/qualification-0.54.2/DEPLOYMENT.md).
 
 **0.54.1** repairs premature stream completion and adds [portable projects and
 avatars](docs/PORTABLE_PROJECTS_AND_AVATARS.md), including real uploaded sources,
@@ -23,10 +23,10 @@ approved limits are retained. See the [fix qualification](docs/qualification-0.5
 
 The separate **0.51.0 alpha source** adds an isolated portable launcher, package
 verification and bounded onboarding/restart acceptance. It does not replace the
-installed 0.54.1 product. See [alpha preparation and remaining gates](docs/ALPHA_RELEASE.md)
+installed 0.54.2 product. See [alpha preparation and remaining gates](docs/ALPHA_RELEASE.md)
 and the [alpha support matrix](docs/ALPHA_SUPPORT_MATRIX.md).
 
-**Installed 0.54.1** adds [avatar controls](docs/AVATAR_GENERATION.md): three
+**Installed 0.54.2** includes [avatar controls](docs/AVATAR_GENERATION.md): three
 included fictional avatars, static reference pictures, validated PNG/JSON imports
 and optional local Klein generation on CPU or an available Vulkan GPU. Choose a
 frame beside the prompt, a separate resizable window with sharp/smooth upscaling,
@@ -35,7 +35,7 @@ Generation saves affected conversations, releases authorized models when needed,
 then verifies restoration; interrupted handoffs have a durable recovery action.
 The [published sheet format](docs/SPRITE_SHEET_FORMAT.md) lets people share avatars
 without downloading image models. Display is off by default and uses saved frames.
-The local launchers now select 0.54.1; the frozen alpha ZIP remains unchanged.
+The local launchers now select 0.54.2; the frozen alpha ZIP remains unchanged.
 The earlier [tiny ComfyUI workflow](docs/TINY_SPRITE_WORKFLOW.md) remains an advanced
 alternative; the built-in workflow generates the facial variants themselves.
 

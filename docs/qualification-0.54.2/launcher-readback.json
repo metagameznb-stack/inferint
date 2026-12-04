@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "version": "0.54.2",
+  "launchers": [
+    "Start-Inferint.cmd",
+    "Start-Inferint.ps1"
+  ],
+  "target": "dist-0.54.2/win-unpacked/Inferint.exe",
+  "ownedNotificationShortcutMatches": true,
+  "notificationProfileMatchesProduction": true,
+  "previousArchiveUnchanged": true,
+  "productionAppRunning": false,
+  "readAt": "2026-12-03T07:03:23.401907+00:00"
+}

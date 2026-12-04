@@ -1,0 +1,46 @@
+'use strict';
+// Drive the real installed-format executable through loopback Chromium debugging.
+// Only a fresh profile, owned fixture server and recorded microphone are used.
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),http=require('node:http'),assert=require('node:assert/strict'),{spawn}=require('node:child_process');
+const cwd=path.resolve(__dirname,'..'),version=require('../package.json').version;
+const root=path.join(cwd,'.cache','packaged-voice-'+crypto.randomUUID());fs.mkdirSync(root);
+const archive=path.join(cwd,'dist-'+version,'win-unpacked/resources/app.asar'),exe=path.join(path.dirname(path.dirname(archive)),'Inferint.exe');
+const hash=()=>crypto.createHash('sha256').update(fs.readFileSync(archive)).digest('hex'),pin=hash(),pause=ms=>new Promise(r=>setTimeout(r,ms));
+let child,socket,sequence=0;const pending=new Map(),workers=new Set(),result={version,packaged:true,archiveSha256:pin,scope:'Actual packaged app/renderer/runtime, native CPU STT/TTS, recorded Chromium microphone and muted playback. Primary chat model is an owned HTTP fixture; no physical devices or production profile. Alpha isolation disables notification registration; application voice logic is unchanged.'};
+const fixture=http.createServer((req,res)=>{req.resume();res.setHeader('Content-Type','application/json');if(req.url==='/v1/models')return res.end(JSON.stringify({data:[{id:'voice-package-fixture',architecture:{input_modalities:['text'],output_modalities:['text']}}]}));if(req.url==='/v1/chat/completions'){result.chatRequests=(result.chatRequests||0)+1;res.setHeader('Content-Type','text/event-stream');return res.end('data: '+JSON.stringify({choices:[{delta:{content:'The error code is E42. Keep the backup. Do not delete it.'},finish_reason:'stop'}]})+'\n\ndata: [DONE]\n\n');}res.statusCode=404;res.end('{}');});
+async function wait(fn,seconds=120){const end=Date.now()+seconds*1000;while(Date.now()<end){if(await fn())return;await pause(80);}throw Error('Packaged voice condition timed out');}
+function command(method,params={}){const id=++sequence;return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method));},120000);pending.set(id,{resolve:v=>{clearTimeout(timer);resolve(v);},reject:e=>{clearTimeout(timer);reject(e);}});socket.send(JSON.stringify({id,method,params}));});}
+async function js(expression){const r=await command('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result?.value;}
+const call=(name,value)=>js('window.inferint.call('+JSON.stringify(name)+','+JSON.stringify(value)+')');
+async function main(){
+ await new Promise(r=>fixture.listen(0,'127.0.0.1',r));const portServer=http.createServer();await new Promise(r=>portServer.listen(0,'127.0.0.1',r));const debugPort=portServer.address().port;await new Promise(r=>portServer.close(r));
+ const log=fs.openSync(path.join(root,'app.log'),'w');
+ child=spawn(exe,['--inferint-alpha','--web-ui-test','--remote-debugging-address=127.0.0.1','--remote-debugging-port='+debugPort,'--mute-audio','--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture='+path.join(cwd,'.cache/speech/jfk.wav')],{cwd,windowsHide:true,env:{...process.env,INFERINT_DATA_DIR:root,TEMP:path.join(cwd,'.cache/temp'),TMP:path.join(cwd,'.cache/temp')},stdio:['ignore',log,log]});child.on('error',e=>{result.launchError=e.message;});child.on('exit',()=>fs.closeSync(log));
+ let page;await wait(async()=>{if(child.exitCode!==null||result.launchError)throw Error(result.launchError||'Packaged app exited during startup');try{page=(await (await fetch('http://127.0.0.1:'+debugPort+'/json/list')).json()).find(p=>p.type==='page'&&p.url.includes('renderer/index.html'));return !!page;}catch{return false;}},60);
+ socket=new WebSocket(page.webSocketDebuggerUrl);socket.onclose=()=>{for(const p of pending.values())p.reject(Error('Debug session closed'));pending.clear();};socket.onmessage=e=>{const r=JSON.parse(e.data),p=pending.get(r.id);if(p){pending.delete(r.id);r.error?p.reject(Error(r.error.message)):p.resolve(r.result);}};await new Promise((resolve,reject)=>{socket.onopen=resolve;socket.onerror=reject;});
+ await wait(()=>js('typeof discoveryBusy!=="undefined"&&!discoveryBusy&&!!state'));
+ const found=await call('discover',{port:fixture.address().port}),base='http://127.0.0.1:'+fixture.address().port,candidate=found.candidates.find(c=>c.endpoint.base===base);assert.ok(candidate);await call('approve-environment',candidate.id);
+ const state=await call('bootstrap'),connection=state.connections.find(c=>c.base===base),chat=await call('new-chat',{connectionId:connection.id,model:'voice-package-fixture'});
+ await js('(async()=>{state=await api.call("bootstrap");chatId='+JSON.stringify(chat)+';connectionId='+JSON.stringify(connection.id)+';render();setView("chat");document.getElementById("prompt-mode").value="chat";document.getElementById("input").value="Keep this draft";})()');
+ await call('speech-enable',true);const speech=await call('speech-status',{chatId:chat});await call('speech-select',{...speech.selected,routes:{stt:'auto',tts:'auto'},compute:{stt:'cpu',tts:'cpu'}});
+ await js('document.getElementById("voice-choose").click()');await wait(()=>js('document.getElementById("voice-picker")?.open&&!document.getElementById("voice-choice").disabled'));
+ const onlyTts=await call('speech-status',{chatId:chat});assert.equal(onlyTts.recognizer,null);assert.equal(onlyTts.synthesizer.speakers,5);result.ttsOnlyPicker=true;
+ await js('document.getElementById("voice-choice").value="2";document.getElementById("voice-choice").dispatchEvent(new Event("change"))');await wait(()=>js('document.getElementById("voice-sample-status").textContent==="Voice selected. Play a sample to hear it."'));assert.equal((await call('speech-status')).voice,2);result.voiceSelection=true;
+ await js('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');fs.writeFileSync(path.join(root,'voice-picker.png'),Buffer.from((await command('Page.captureScreenshot',{format:'png'})).data,'base64'));
+ await js('document.getElementById("voice-sample").click()');await wait(()=>js('document.getElementById("speech-spoken").textContent.includes("Your local speech system")'));await wait(()=>js('document.getElementById("voice-sample-status").textContent==="Audio stopped."'));result.sampleCompleted=true;
+ await js('document.getElementById("voice-picker-close").click()');await wait(()=>js('!document.getElementById("voice-picker").open'));assert.equal(await js('document.getElementById("input").value'),'Keep this draft');result.draftPreserved=true;
+ await js('window.InferintConversationVoice.start()');await js('window.InferintConversationVoice.begin()');await wait(()=>js('window.InferintSpeech.captureState().active'));
+ await wait(()=>js('document.getElementById("voice-transcript").textContent.toLowerCase().includes("fellow americans")'),35);await pause(5000);await js('window.InferintConversationVoice.release()');
+ await wait(async()=>{const s=await js('window.InferintConversationVoice.state()');if(s.phase==='error')throw Error(s.error);return s.phase==='ready'&&!!s.answer;});
+ const spoken=await js('document.getElementById("speech-spoken").textContent');assert.match(spoken,/E four two/);assert.match(spoken,/Do not delete/i);const voice=await js('window.InferintConversationVoice.state()');assert.match(voice.transcript,/fellow Americans/i);assert.match(voice.answer,/E42/);assert.equal((await call('speech-status')).voice,2);
+ const saved=(await call('bootstrap')).chats.find(c=>c.id===chat);assert.ok(saved.messages.some(m=>m.role==='assistant'&&m.status==='complete'&&m.spokenAnswerCheck));result.voiceChat={passed:true,transcript:voice.transcript,answer:voice.answer,spokenText:spoken,primaryModelFixture:true,nativeStt:true,nativeTts:true,selectedVoiceIndex:2};
+ const loaded=await call('speech-status');for(const info of [loaded.recognizer,loaded.synthesizer])for(const pid of [info?.pid,info?.supervisorPid])if(pid)workers.add(pid);
+ await js('window.InferintConversationVoice.stop()');await call('speech-stop');const voices=await call('speech-voices',{chatId:chat});assert.equal(voices.selected,2);result.selectionSurvivesReload=true;const reloaded=await call('speech-status');if(reloaded.synthesizer?.pid)workers.add(reloaded.synthesizer.pid);await call('speech-stop');
+ await wait(()=>[...workers].every(pid=>{try{process.kill(pid,0);return false;}catch{return true;}}),15);result.nativeWorkersStopped=true;
+ assert.equal(hash(),pin);result.archiveUnchanged=true;result.passed=true;
+}
+main().catch(e=>{result.passed=false;result.error=e.stack;console.error(e);process.exitCode=1;}).finally(async()=>{
+ if(socket?.readyState===WebSocket.OPEN){try{await js('window.close()');}catch{}socket.close();}
+ if(child&&child.exitCode===null){await pause(1500);if(child.exitCode===null)child.kill();}
+ fixture.closeAllConnections();fixture.close();fs.writeFileSync(path.join(root,'result.json'),JSON.stringify(result,null,2));console.log(JSON.stringify({passed:result.passed,version,archiveSha256:pin,artifacts:root,error:result.error}));
+});

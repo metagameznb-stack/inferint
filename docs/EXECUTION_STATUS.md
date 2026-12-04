@@ -1,4 +1,19 @@
-# Spoken answers and voice selection source follow-up
+# Installed production 0.54.2 — spoken answers and voice samples
+
+2026-12-03: both Start-Inferint launchers and the owned notification shortcut now
+select **0.54.2**. All 139 production profile files are independently backed up
+and unchanged. **0.54.1** remains intact for rollback. The app is closed, ready
+for the next normal launch; no reboot or startup-policy change was made.
+
+The exact archive passed native CPU STT/TTS voice selection, sample playback and
+a recorded-input conversational turn using a fixture primary model. Packaged
+startup, planning, milestones, CPU memory and portal workflows passed, including
+restart. The implementation matches the source that passed 1,385 regressions.
+Real 35B spoken-answer quality checks are recorded separately below. Physical
+devices, a public tunnel and an independent PC were not qualified.
+See [the installed-update record](qualification-0.54.2/DEPLOYMENT.md).
+
+## Prior spoken-answer source follow-up
 
 2026-12-02: conversational Chat now instructs complete multi-part answers, checks
 requested unambiguous source error/status codes, and allows one tool-free repair.

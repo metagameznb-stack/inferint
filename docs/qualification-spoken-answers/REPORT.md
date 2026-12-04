@@ -1,5 +1,7 @@
 # Spoken answers and voice selection
 
+> Subsequently installed as [0.54.2](../qualification-0.54.2/DEPLOYMENT.md). The source-only qualification history below retains its original production status.
+
 2026-12-02 local date / 2026-12-03 UTC. This is a **source increment**. Installed
 production remains 0.54.1. No production profile, model selection, startup policy,
 public tunnel or frozen alpha tag was changed. No Windows reboot occurred.

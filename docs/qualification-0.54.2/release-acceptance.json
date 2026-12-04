@@ -1,0 +1,100 @@
+{
+  "schema": "inferint.local-app-update/1",
+  "version": "0.54.2",
+  "passed": true,
+  "archiveSha256": "65448a40ab21a339e90ed0c16071bbf6d112768edbd89e21b08d50ae1a93e648",
+  "implementationHash": "fcadcaa36f94cd45c653571ad86adf35367a59e17c921ee31ad1563b12056319",
+  "sourceAndSchemaHash": "4102007d5d802cf9705d6a0734075fe7969407745204071c8a50556081483e65",
+  "qualifiedSourceHash": "fe814f8d4a6e59d9f042444543cb37da7744308f233459cd756ad4077a92d74c",
+  "sourceRegression": {
+    "tests": 1385,
+    "pass": 1385,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "durationMs": 232441.5196,
+    "log": {
+      "path": ".cache/spoken-regression-qualified.log",
+      "sha256": "fe8699160f6e2e7ac9c40117980c897d218eae4b07a327c4c61f34ecdf47c3a8"
+    },
+    "sourceHash": "fe814f8d4a6e59d9f042444543cb37da7744308f233459cd756ad4077a92d74c"
+  },
+  "resources": {
+    "version": "0.54.2",
+    "passed": true,
+    "files": 529,
+    "bytes": 7184606967,
+    "embeddingPinsIncluded": true,
+    "spriteStarterPinsIncluded": true,
+    "spriteStarterFiles": 10,
+    "relocatableManifests": true,
+    "mismatches": []
+  },
+  "profileCompatibility": true,
+  "completeDataBackupVerified": true,
+  "receipts": {
+    "smoke": {
+      "directory": "E:\\agent\\inferint\\.cache\\packaged-0542-smoke-657db5f606eb494aa1ff6165eeab2ddb",
+      "views": 12,
+      "renderErrors": [],
+      "archiveSha256": "65448a40ab21a339e90ed0c16071bbf6d112768edbd89e21b08d50ae1a93e648",
+      "passed": true,
+      "version": "0.54.2",
+      "bridge": "function"
+    },
+    "voice": {
+      "version": "0.54.2",
+      "packaged": true,
+      "archiveSha256": "65448a40ab21a339e90ed0c16071bbf6d112768edbd89e21b08d50ae1a93e648",
+      "scope": "Actual packaged app/renderer/runtime, native CPU STT/TTS, recorded Chromium microphone and muted playback. Primary chat model is an owned HTTP fixture; no physical devices or production profile. Alpha isolation disables notification registration; application voice logic is unchanged.",
+      "ttsOnlyPicker": true,
+      "voiceSelection": true,
+      "sampleCompleted": true,
+      "draftPreserved": true,
+      "chatRequests": 1,
+      "voiceChat": {
+        "passed": true,
+        "transcript": "And so, my fellow Americans ask not what your country can do for you",
+        "answer": "The error code is E42. Keep the backup. Do not delete it.",
+        "spokenText": "The error code is E four two. Keep the backup. Do not delete it.",
+        "primaryModelFixture": true,
+        "nativeStt": true,
+        "nativeTts": true,
+        "selectedVoiceIndex": 2
+      },
+      "selectionSurvivesReload": true,
+      "nativeWorkersStopped": true,
+      "archiveUnchanged": true,
+      "passed": true
+    },
+    "planning": {
+      "passed": true,
+      "packaged": true,
+      "restart": true,
+      "directory": "E:\\agent\\inferint\\.cache\\project-planning-c5c88a16-5cd2-4da2-8206-1301a926198b"
+    },
+    "milestones": {
+      "passed": true,
+      "packaged": true,
+      "restart": true,
+      "directory": "E:\\agent\\inferint\\.cache\\project-milestones-e8e5d04b-0302-428c-ac14-b4b8aaa1ee90"
+    },
+    "memory": {
+      "passed": true,
+      "packaged": true,
+      "restart": true,
+      "directory": "E:\\agent\\inferint\\.cache\\project-memory-9c3fca86-e8aa-4eae-b8ed-bee4176a61ef"
+    },
+    "browser": {
+      "passed": true,
+      "packaged": true,
+      "restart": true,
+      "directory": "E:\\agent\\inferint\\.cache\\remote-full-3d51cf78-3ef8-4c0d-9e97-a31b72a5fed7"
+    }
+  },
+  "rebootPerformed": false,
+  "startupPolicyChanged": false,
+  "scope": "Local installed Windows update. Exact-archive native CPU STT/TTS voice chat with recorded input, selected voice and muted output; chat model fixture. Actual packaged project/browser restart and CPU embedding qualification. Source real-35B voice qualification is separate. No physical devices, public tunnel or independent PC acceptance.",
+  "assessed": "2026-12-03T07:00:51.838805+00:00"
+}
