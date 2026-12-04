@@ -1,8 +1,9 @@
 # Project memory (M4)
 
 Status: unshipped 0.54.0 source. Installed production remains 0.50.0. M4 adds
-project-scoped retrieval to the existing coding workflow; it does not implement
-M5's baseline/test orchestration or M6's comparative coding benchmark.
+project-scoped retrieval to the existing coding workflow. The subsequent
+[M5 increment](PROJECT_CHECKS.md) adds baseline/check orchestration and retained
+blocker decisions; M6's comparative coding benchmark remains pending.
 
 ## What is remembered
 

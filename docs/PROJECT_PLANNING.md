@@ -1,6 +1,6 @@
 # Plan a coding project
 
-Status: implemented in **unshipped 0.54.0 source**, milestones M1–M2. The installed
+Status: implemented in **unshipped 0.54.0 source**, now extended through M5. The installed
 0.50.0 product does not include this workflow. See the [acceptance report](qualification-0.54.0/PROJECT_PLANNING_M1.md)
 and the [remaining milestone plan](plans/2026-12-01-project-coding-workflow.md).
 
@@ -84,6 +84,10 @@ without generating a graph. The generated
 tracked task includes the accepted requirement IDs, scope, constraints,
 assumptions and confirmed decisions. Existing workspace selection, command
 approval, Git review and verification controls still follow.
+
+New projects also require a [reviewed M5 checks plan and pre-edit baseline](PROJECT_CHECKS.md)
+before building. The check panel links focused, regression and actual workflow
+smoke evidence to the accepted requirements.
 
 Acceptance alone grants no execution access. The host checks the current spec
 revision, its acceptance and its binding to the task before coding starts and

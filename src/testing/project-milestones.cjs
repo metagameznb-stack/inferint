@@ -259,8 +259,15 @@ async function run({
       const chat = store.state.chats.find((c) => c.id === chatId),
         node = process.env.INFERINT_PROJECT_SPEC_NODE;
       assert.ok(node && fs.existsSync(node));
+      const listener = require("node:net").createServer();
+      await new Promise((r) => listener.listen(0, "127.0.0.1", r));
+      const smokePort = listener.address().port;
+      await new Promise((r) => listener.close(r));
       dialog.showMessageBox = async (w, options) =>
-        options.title === "Approve coding workspace and commands"
+        [
+          "Approve coding workspace and commands",
+          "Project check evidence",
+        ].includes(options.title)
           ? { response: 1 }
           : oldMessage.call(dialog, w, options);
       await call("task-configure", {
@@ -279,10 +286,69 @@ async function run({
             ],
             timeoutMs: 5000,
           },
+          {
+            name: "smoke",
+            executable: node,
+            args: [
+              "-e",
+              `require('http').createServer((q,r)=>r.end('GREETING_WORKFLOW_READY')).listen(${smokePort},'127.0.0.1')`,
+            ],
+            timeoutMs: 2500,
+          },
         ],
         verifications: [
           { criterionId: chat.taskRecord.criteria[0].id, command: "check" },
         ],
+      });
+      // M5 now applies to new projects. Exercise it here rather than exempting
+      // this earlier multi-milestone journey from the new baseline/check gates.
+      await call("project-evidence-configure", {
+        chatId,
+        definition: {
+          checks: [
+            {
+              name: "Focused greeting",
+              kind: "focused",
+              method: "command",
+              command: "check",
+              requirementIds: ["R001"],
+            },
+            {
+              name: "Greeting regression",
+              kind: "regression",
+              method: "command",
+              command: "check",
+              requirementIds: ["R001"],
+            },
+            {
+              name: "Greeting workflow",
+              kind: "smoke",
+              method: "http",
+              command: "smoke",
+              requirementIds: ["R001"],
+              demonstration:
+                "Launch the fixture HTTP workflow and verify its response",
+              http: {
+                port: smokePort,
+                path: "/",
+                status: 200,
+                contains: "GREETING_WORKFLOW_READY",
+              },
+            },
+          ],
+        },
+      });
+      await call("project-evidence-run", { chatId, phase: "baseline" });
+      await wait(
+        async () => !(await call("project-evidence-view", { chatId })).busy,
+        "M5 baseline settled",
+      );
+      const baseline = await call("project-evidence-view", { chatId });
+      await call("project-evidence-baseline-review", {
+        chatId,
+        revision: baseline.revision,
+        runId: baseline.baselines.find((r) => r.state === "failed").id,
+        note: "The absent greeting files are the observed starting defect this task is intended to implement",
       });
       await js('document.querySelectorAll("dialog").forEach(d=>d.close())');
       await js(

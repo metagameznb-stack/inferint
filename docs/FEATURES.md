@@ -22,7 +22,7 @@ and remaining live-media gates. Windows supervision
 remains after-sign-in; a real public Funnel and independent-PC smoke remain
 separate qualification gates. Tailscale's free Personal tier is non-commercial.
 
-**Unshipped 0.54.0 source, project planning M1–M3:** [Plan before coding](PROJECT_PLANNING.md)
+**Unshipped 0.54.0 source, project coding M1–M5:** [Plan before coding](PROJECT_PLANNING.md)
 builds a spec through natural language or an existing pasted/uploaded document.
 Versioned drafts, stable requirements, explicit acceptance and host gates remain.
 [Milestones](PROJECT_MILESTONES.md) add reviewed dependency graphs, run-one/run-to/
@@ -34,8 +34,12 @@ coverage limits remain visible. [M4 project memory](PROJECT_MEMORY.md) adds
 explicit worktree scope, existing local-provider reuse, a separate encrypted
 incremental cache, resource deferral, fresh keyword fallback and retrieved
 provenance. Protected coding receives current project evidence without changing
-execution authority or notebook defaults. Full check orchestration and comparative
-coding benchmarks remain M5–M6.
+execution authority or notebook defaults. [M5 checks and blockers](PROJECT_CHECKS.md)
+add reviewed baselines, focused/task and regression/milestone gates, actual
+workflow smoke observations, source/spec/configuration/platform-linked receipts,
+named manual acceptance, visible waivers and durable blocker decisions. Failed,
+unknown, not-run and stale checks cannot count as current completion. Restart
+never replays uncertain commands. The comparative coding benchmark remains M6.
 
 **Unshipped 0.54.0 source:** [avatar controls](AVATAR_GENERATION.md) include three
 starter avatars, static pictures, [documented sheet imports](SPRITE_SHEET_FORMAT.md),

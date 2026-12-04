@@ -6,7 +6,8 @@ const { test } = require("node:test"),
   fs = require("node:fs"),
   path = require("node:path"),
   os = require("node:os"),
-  http = require("node:http");
+  http = require("node:http"),
+  net = require("node:net");
 const { Store } = require("../src/core.cjs"),
   { TaskService } = require("../src/tasks/service.cjs"),
   { ProjectSpecs } = require("../src/projects/service.cjs"),
@@ -60,6 +61,10 @@ test("protected runtime uses current map tools, attaches edit impacts and record
     expectedHash: p.specHash,
   });
   projects.makeTask({ chatId: chat.id, expectedRevision: p.revision }, tasks);
+  const listener = net.createServer();
+  await new Promise((r) => listener.listen(0, "127.0.0.1", r));
+  const smokePort = listener.address().port;
+  await new Promise((r) => listener.close(r));
   const config = {
     projectMap: true,
     chatId: chat.id,
@@ -77,6 +82,15 @@ test("protected runtime uses current map tools, attaches edit impacts and record
       { criterionId: chat.taskRecord.criteria[0].id, command: "check" },
     ],
   };
+  config.commands.push({
+    name: "smoke",
+    executable: process.execPath,
+    args: [
+      "-e",
+      `require('http').createServer((q,r)=>r.end('PROJECT_WORKFLOW_READY')).listen(${smokePort},'127.0.0.1')`,
+    ],
+    timeoutMs: 2500,
+  });
   config.verificationPins =
     require("../src/execution/verification-integrity.cjs").pinVerification(
       config,
@@ -113,6 +127,72 @@ test("protected runtime uses current map tools, attaches edit impacts and record
     });
   index.memory = memory;
   await memory.configure(chat.id, await memory.review(chat.id, {}));
+  const checks =
+    new (require("../src/projects/checks/service.cjs").ProjectChecks)({
+      root: store.root,
+      projects,
+      tasks,
+      resolve: async () => {
+        const workspace = new CodingWorkspace({
+          config,
+          taskId: chat.taskRecord.id,
+          dataRoot: store.root,
+        });
+        return {
+          workspace,
+          config,
+          hash: await workspace.fingerprint(),
+          identity: require("../src/tasks/service.cjs").hash(config),
+        };
+      },
+      processAt: (port) =>
+        new (require("../src/platform.cjs").PlatformAdapter)().processAt(port),
+    });
+  const definition = {
+    checks: [
+      {
+        name: "Focused score",
+        kind: "focused",
+        method: "command",
+        command: "check",
+        requirementIds: ["R001"],
+      },
+      {
+        name: "Regression score",
+        kind: "regression",
+        method: "command",
+        command: "check",
+        requirementIds: ["R001"],
+      },
+      {
+        name: "Actual server workflow",
+        kind: "smoke",
+        method: "http",
+        command: "smoke",
+        requirementIds: ["R001"],
+        demonstration:
+          "Launch the fixture app and read its live workflow response",
+        http: {
+          port: smokePort,
+          path: "/",
+          status: 200,
+          contains: "PROJECT_WORKFLOW_READY",
+        },
+      },
+    ],
+  };
+  await checks.configure(chat.id, await checks.review(chat.id, definition));
+  await assert.rejects(checks.beforeRun(chat.id), /baseline failures/);
+  let view = await checks.view(chat.id);
+  const baseline = view.baselines.find((r) => r.state === "failed");
+  await checks.acknowledgeBaseline(chat.id, {
+    revision: view.revision,
+    runId: baseline.id,
+    note: "The initial score assertion is the known defect this approved fixture task fixes",
+  });
+  await checks.beforeRun(chat.id);
+  chat.projectChecksRequired = true;
+  store.save();
   let requests = 0,
     reviewId,
     impactAttached = false;
@@ -176,7 +256,18 @@ test("protected runtime uses current map tools, attaches edit impacts and record
         note: "Caller signature is unchanged; no caller edit required within this task",
       };
     }
-    if (requests >= 7) {
+    if (requests === 7) {
+      name = "report_blocker";
+      args = {
+        kind: "requirement",
+        reason: "Need the agreed final publication decision",
+        question:
+          "Should this fixture retain its approved result in the current workspace?",
+        recommendedOption: "Keep the verified result in the current workspace",
+        effect: "Clarifies the existing scope; no new commands or permissions",
+      };
+    }
+    if (requests >= 8) {
       name = "finish_task";
       args = { summary: "Ready for the approved check" };
     }
@@ -209,6 +300,7 @@ test("protected runtime uses current map tools, attaches edit impacts and record
   });
   await controls.start();
   t.after(async () => {
+    checks.close();
     memory.close();
     index.close();
     await controls.close();
@@ -221,6 +313,10 @@ test("protected runtime uses current map tools, attaches edit impacts and record
     store,
     host: async ({ method, args, signal }) => {
       projects.assertExecution(chat.id);
+      if (method === "projectChecks")
+        return args.action === "status"
+          ? checks.modelStatus(chat.id)
+          : checks.verifyTask(chat.id, signal);
       if (method === "projectCode")
         return index.act(chat.id, args.action, args.args, "model", signal);
       if (method === "resolve")
@@ -243,12 +339,41 @@ test("protected runtime uses current map tools, attaches edit impacts and record
       throw Error("Unexpected host operation");
     },
   });
+  const stopped = await bridge.run(chat.id, {
+    signal: new AbortController().signal,
+  });
+  assert.equal(stopped.status, "blocked");
+  const decision = await checks.view(chat.id);
+  assert.equal(decision.blocker.kind, "requirement");
+  assert.equal(decision.blocker.adviceSource, "model proposal");
+  assert.equal(decision.blocker.requirementIds[0], "R001");
+  checks.replies = new (require("../src/tasks/attention.cjs").TaskReplies)({
+    store,
+    tasks,
+    journal: new (require("../src/execution/run-journal.cjs").RunJournal)(
+      store.root,
+    ),
+  });
+  const saved = await checks.answer(chat.id, {
+    projectRevision: decision.projectRevision,
+    blockerId: decision.blocker.id,
+    taskId: chat.taskRecord.id,
+    answer: "Keep the verified result in this same workspace as already agreed",
+  });
+  assert.equal(saved.started, false);
+  assert.equal(saved.ready, true);
+  await checks.beforeRun(chat.id);
   const result = await bridge.run(chat.id, {
     signal: new AbortController().signal,
   });
   assert.equal(result.status, "complete");
-  assert.equal(requests, 7);
+  assert.equal(requests, 8);
+  assert.equal(projects.get(p.id).blockerDecisions.length, 1);
   assert.equal(impactAttached, true);
+  await checks.assertCurrent(chat.id, true);
+  assert.ok(
+    (await checks.view(chat.id)).checks.every((c) => c.state === "passed"),
+  );
   assert.equal(chat.taskRecord.criteria[0].evidence.source, "command");
   assert.equal(projects.get(p.id).relatedReviews[0].reportId, reviewId);
   assert.equal(projects.get(p.id).relatedReviews[0].source, "model");

@@ -148,6 +148,7 @@ class ProjectSpecs {
       throw Error("Planning sources exceed the 160,000-character budget");
     const p = {
       schema: "inferint.project/1",
+      evidenceRequired: true,
       id,
       name: S.str(name, 150, "project name"),
       revision: 1,
@@ -218,6 +219,7 @@ class ProjectSpecs {
       spec: p.spec,
       acceptance: p.acceptance,
       ...(p.plan ? { plan: p.plan, run: p.run } : {}),
+      ...(p.evidence ? {evidence:p.evidence} : {}),
     });
     p.spec = next;
     p.specRevision++;

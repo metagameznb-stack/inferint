@@ -368,6 +368,7 @@ class ProjectCoordinator {
         return this.persist(p);
       }
       const after = await this.inspect(chatId);
+      await this.checks?.assertCurrent(chatId);
       p = this.projects.get(projectId);
       if (
         after.hash !== result.workspaceHash ||
@@ -411,6 +412,7 @@ class ProjectCoordinator {
       );
     note = S.str(note, 2000, "manual review note");
     if (!note) throw Error("Describe the reviewed result");
+    await this.checks?.assertCurrent(c.id);
     const current = await this.inspect(c.id),
       next = this.projects.get(projectId);
     if (next.revision !== expectedRevision)
@@ -457,6 +459,7 @@ class ProjectCoordinator {
     });
   }
   async completeProject(chatId) {
+    await this.checks?.assertCurrent(chatId, true);
     const c = this.projects.chat(chatId),
       p = this.projects.get(c.projectId);
     this.projects.ensureIdle(p);

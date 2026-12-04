@@ -64,7 +64,7 @@ const {
 } = require('./web/continuation.cjs');
 let webContinuation;
 const { RecoveryService } = require('./execution/recovery-service.cjs');
-let recoveryService, lifecycleDesktop, availabilityDesktop, spriteDesktop, projectSpecs, projectDesktop, projectCoordinator, projectCode, projectMemory;
+let recoveryService, lifecycleDesktop, availabilityDesktop, spriteDesktop, projectSpecs, projectDesktop, projectCoordinator, projectCode, projectMemory, projectChecks;
 // 2. Refresh authoritative tool outcomes before accepting a new conversation action.
 async function ensureRecovery(chatId) {
   if (capabilityControls?.snapshot.available)
@@ -343,6 +343,12 @@ async function executionHost({ chatId, taskId, config, method, args, signal }) {
       []),
     ...(memoryBridge?.tools() || []),
   ];
+  if (method === 'projectChecks') {
+    require('./projects/spec.cjs').exact(args,['action','args']);
+    if(args.action==='status')return projectChecks.modelStatus(chatId);
+    if(args.action==='verify')return projectChecks.verifyTask(chatId,signal);
+    throw Error('Unknown project check operation');
+  }
   if (method === 'projectCode') return projectCode.act(chatId,args.action,args.args||{},'model',signal);
   if (method === 'resolve') {
     await capabilityControls.client.call('modelResourcesNeed', {
@@ -469,6 +475,7 @@ function snapshot() {
     projectPlans: projectSpecs?.summary() || [],
     projectCodeStatus:projectCode?.statuses()||{},
     projectMemoryStatus: projectMemory?.statuses() || {},
+    projectEvidenceStatus: projectChecks?.summaries() || {},
     notificationStatus,
     taskAttention: taskAttention?.list() || [],
     connections: store.state.connections.map(publicConnection),
@@ -1412,6 +1419,7 @@ async function startRoutedCoding(chatId, requestId, options = {}) {
   return { completion };
 }
 function startAutonomous(chatId) {
+  if(projectChecks?.locked(chatId))throw Error('Finish or reconcile the project check before starting coding');
   projectSpecs?.assertExecution(chatId);
   if(projectCoordinator?.hasPlan(chatId)&&!projectCoordinator.owns(chatId))return projectCoordinator.run({chatId,policy:'task'});
   projectCoordinator?.assertExecution(chatId);
@@ -1443,8 +1451,11 @@ function startAutonomous(chatId) {
   const controller = new AbortController();
   controllers.set(chatId, controller);
   emit();
-  return executionBridge
-    .run(chatId, { signal: controller.signal })
+  return Promise.resolve()
+    .then(async () => {
+      if(chat.projectId){await projectChecks.beforeRun(chatId,controller.signal);chat.projectChecksRequired=projectChecks.required(projectSpecs.get(chat.projectId));store.save();}
+      return executionBridge.run(chatId, { signal: controller.signal });
+    })
     .catch((error) => {
       if (!executionBridge.owns(chatId))
         taskService.interrupted(chatId, error.message);
@@ -1733,7 +1744,7 @@ async function main() {
     journal: () => runJournal,
     capabilities: () => capabilities?.summary() || [],
     busy: (id) =>
-      controllers.has(id) ||
+      controllers.has(id) || !!projectChecks?.locked(id) ||
       !!executionBridge?.summary().find((o) => o.chatId === id && o.running),
   });
   deploymentLease = require('./deployment/install.cjs').markRunning(store);
@@ -1770,6 +1781,7 @@ async function main() {
   const reviewBusy = () =>
     quitting ||
     !!spriteDesktop?.busy() ||
+    !!projectChecks?.jobs.size ||
     !!runnerCompatibility?.jobs.size ||
     controllers.size > 0 ||
     !!executionBridge?.running() ||
@@ -1987,7 +1999,7 @@ async function main() {
   });
   taskService = new TaskService({
     store,
-    busy: (id) => controllers.has(id) || executionBridge?.owns(id),
+    busy: (id) => controllers.has(id) || executionBridge?.owns(id) || !!projectChecks?.locked(id),
     externalOwner: (id) =>
       executionBridge?.owns(id) ||
       (!capabilityControls.snapshot.available &&
@@ -1996,7 +2008,7 @@ async function main() {
   });
   projectSpecs = new (require('./projects/service.cjs').ProjectSpecs)({
     store,
-    busy: (id) => controllers.has(id) || !!executionBridge?.owns(id) || !!projectCoordinator?.owns(id),
+    busy: (id) => controllers.has(id) || !!executionBridge?.owns(id) || !!projectCoordinator?.owns(id) || !!projectChecks?.locked(id),
     changed: emit,
   });
   projectCoordinator =
@@ -2009,7 +2021,7 @@ async function main() {
         controllers.has(id) ||
         !!executionBridge?.owns(id) ||
         !!repositories?.busy,
-      inspect: async (id) => {
+      inspect: async (id, details = false) => {
         projectSpecs.assertExecution(id);
         const chat = taskService.chat(id),
           config = store.state.taskWorkspaces?.[chat.taskRecord?.id];
@@ -2029,8 +2041,11 @@ async function main() {
             taskId: chat.taskRecord.id,
             dataRoot: store.root,
           });
+        const hash = await workspace.fingerprint();
+        if(taskHash(config)!==taskHash(store.state.taskWorkspaces?.[chat.taskRecord.id]))throw Error('Check workspace changed during inspection');
         return {
-          hash: await workspace.fingerprint(),
+          ...(details ? {config, workspace} : {}),
+          hash,
           identity: taskHash({
             config,
             connectionId: chat.connectionId,
@@ -2042,6 +2057,14 @@ async function main() {
         };
       },
     });
+  projectChecks = new (require('./projects/checks/service.cjs').ProjectChecks)({
+    root: store.root, projects: projectSpecs, tasks: taskService,
+    resolve: id => projectCoordinator.inspect(id, true),
+    processAt: port => new (require('./platform.cjs').PlatformAdapter)().processAt(port),
+    onUpdate: emit,
+  });
+  projectCoordinator.checks = projectChecks;
+  require('./projects/checks/desktop.cjs').register({checks:projectChecks,handle,dialog,window:()=>win,shell});
   projectCode = new (require('./projects/code/service.cjs').ProjectCode)({
     root: store.root,
     projects: projectSpecs,
@@ -2083,6 +2106,7 @@ async function main() {
       };
     },
   });
+  projectCode.checks=projectChecks;
   handle('project-code', (p) => {
     require('./projects/spec.cjs').exact(p, ['chatId', 'action', 'args']);
     return projectCode.act(p.chatId, p.action, p.args || {}, 'local-user');
@@ -2518,7 +2542,7 @@ async function main() {
       store.save();
     },
     revokeFull: async (ids, kinds = []) => {
-      for (const id of ids) controllers.get(id)?.abort();
+      for (const id of ids) {controllers.get(id)?.abort();projectChecks?.stop(id);}
       if (kinds.includes('voice')) await voiceDesktop?.stop();
       if (kinds.includes('speech') || kinds.includes('voice'))
         await remoteActions.get('speech-stop')?.();
@@ -3554,6 +3578,7 @@ async function main() {
       return { started: false, saved: true, error: e.message };
     }
   });
+  projectChecks.replies=taskReplies;
   handle('task-answer', (p) => taskReplies.answer(p));
   handle('task-answer-draft', (p) => taskAttention.draft(p));
   handle('checkpoint-list', (taskId) => checkpointService.list(taskId));
@@ -3846,8 +3871,8 @@ async function main() {
     await sessionService.autosave(p.chatId);
     return result;
   });
-  handle('task-verify', (p) => projectCoordinator?.hasPlan(p.chatId)?projectCoordinator.recordVerification(p):taskService.verify(p));
-  handle('task-complete', (id) => projectCoordinator?.hasPlan(id)?projectCoordinator.completeProject(id):taskService.complete(id));
+  handle('task-verify', async (p) => {if(taskService.chat(p.chatId).projectId)await projectChecks.assertCriterion(p.chatId,p.criterionId);return projectCoordinator?.hasPlan(p.chatId)?projectCoordinator.recordVerification(p):taskService.verify(p);});
+  handle('task-complete', async (id) => {if(taskService.chat(id).projectId)await projectChecks.assertCurrent(id,true);return projectCoordinator?.hasPlan(id)?projectCoordinator.completeProject(id):taskService.complete(id);});
   handle('task-run-history', (chatId) => runJournal.list(chatId));
   handle('task-resume', (p) => taskReplies.review(p));
   handle(
@@ -5643,6 +5668,7 @@ app.on('before-quit', (event) => {
   quitting = true;
   lifecycleDesktop?.close();
   projectDesktop?.close();
+  projectChecks?.close();
   projectMemory?.close();
   projectCode?.close();
   webContinuation?.close();

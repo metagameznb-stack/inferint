@@ -183,6 +183,7 @@ class FullClient {
             "voice-start",
             "task-run",
             "project-run",
+            "project-evidence-run",
             "prompt-continue",
             "task-answer",
           ].includes(action)
@@ -479,7 +480,15 @@ class FullClient {
   }
   localAction(action, payload) {
     this.resourceAction(action, null);
-    if (["send", "task-run", "project-run", "voice-start"].includes(action)) {
+    if (
+      [
+        "send",
+        "task-run",
+        "project-run",
+        "project-evidence-run",
+        "voice-start",
+      ].includes(action)
+    ) {
       const id =
         typeof payload === "string" ? payload : payload?.chatId || payload?.id;
       for (const c of this.store.state.chats)

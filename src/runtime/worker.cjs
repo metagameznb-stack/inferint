@@ -14,7 +14,7 @@ function host(payload, signal) {
   return new Promise((resolve, reject) => {
     const finish = (error, result) => {const row = hostPending.get(id); if (!row) return; hostPending.delete(id); clearTimeout(row.timer); signal?.removeEventListener('abort', abort); error ? reject(error) : resolve(result);};
     const abort = () => {notify({type: 'execution-host-cancel', id}); finish(Error('Execution broker request cancelled'));};
-    hostPending.set(id, {finish, timer: setTimeout(() => finish(Error('Execution broker timed out; review unresolved activity')), ['visionResidentDescribe','speechResidentTranscribe','speechResidentSynthesize'].includes(payload.method)?150000:['capabilityCall', 'chatTool'].includes(payload.method) ? 240000 : 30000)});
+    hostPending.set(id, {finish, timer: setTimeout(() => finish(Error('Execution broker timed out; review unresolved activity')), payload.method==='projectChecks'?660000:['visionResidentDescribe','speechResidentTranscribe','speechResidentSynthesize'].includes(payload.method)?150000:['capabilityCall', 'chatTool'].includes(payload.method) ? 240000 : 30000)});
     signal?.addEventListener('abort', abort, {once: true}); if (signal?.aborted) return abort();
     const active=require('../observability/journal.cjs').current();notify({type: 'execution-host-request', id, ...payload,...(active?{trace:{correlationId:active.correlationId,parentId:active.spanId||active.correlationId}}:{})});
   });

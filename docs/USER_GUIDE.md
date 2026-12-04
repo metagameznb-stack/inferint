@@ -23,6 +23,13 @@ and refresh/search the bounded project index. Keyword fallback remains available
 notebooks and execution permissions keep their existing rules. See
 [setup, limits and freshness](PROJECT_MEMORY.md).
 
+**Project coding M5 (unshipped):** open **Checks, evidence and blockers (M5)**
+in the project panel. Review checks using approved command recipes, capture and
+review the starting baseline, then build. Focused checks follow tasks; regression
+and workflow smoke checks gate milestone boundaries. The panel shows current
+requirement results, logs, manual observations, explicit waivers and actionable
+blocker questions. See [the complete workflow](PROJECT_CHECKS.md).
+
 ## 1. What Inferint does
 
 Inferint is the application around your AI models. It keeps conversations, routes

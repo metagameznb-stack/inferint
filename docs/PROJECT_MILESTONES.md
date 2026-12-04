@@ -106,8 +106,10 @@ identity checks to the existing runtime. `src/renderer/project-plan.js` presents
 the conversational planning and progress controls.
 
 The subsequent [M3 increment](PROJECT_CODE_MAP.md) adds mapping and related-change
-review. Project vector memory (M4), full check orchestration (M5) and the
-model-quality benchmark (M6) remain pending.
+review. [M4 project memory](PROJECT_MEMORY.md) and
+[M5 check orchestration](PROJECT_CHECKS.md) are now implemented in source.
+New projects need an approved M5 check plan before building. The model-quality
+benchmark remains M6.
 Project records are local; backup/export/redeployment support for the new library
 is still unqualified. No installer or production update is implied.
 

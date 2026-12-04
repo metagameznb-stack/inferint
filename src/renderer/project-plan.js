@@ -726,9 +726,11 @@
               ["all", "Run through the accepted plan"],
             ]) {
               const b = button(section, label, async () => {
+                const current=await call('project-read',p.id);
+                if(current.specRevision!==p.specRevision||current.planHash!==p.planHash)throw Error('The accepted plan changed; refresh before running');
                 await call("project-run", {
                   chatId,
-                  expectedRevision: p.revision,
+                  expectedRevision: current.revision,
                   policy,
                   ...(policy === "milestone"
                     ? { milestoneId: target.value }
@@ -829,6 +831,7 @@
         reviews: p.relatedReviews || [],
       });
       window.InferintProjectMemory?.mount(body, {chatId, call});
+      window.InferintProjectChecks?.mount(body,{chatId,call,refreshParent:load});
       button(body, "Refresh project", load);
       button(body, "Close planning", close);
       if (p.busy)

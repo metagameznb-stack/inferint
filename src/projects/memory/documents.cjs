@@ -138,6 +138,34 @@ function collect(s, project, grant, task) {
             : ""),
       },
     );
+  if (project.evidence)
+    add(
+      "record:checks",
+      "Recorded project check plan and evidence references",
+      JSON.stringify(project.evidence, null, 2),
+      {
+        kind: "record",
+        record: "checks",
+        revision: project.revision,
+        recordStatus: "recorded; currentness requires check ledger",
+      },
+    );
+  for (const d of (project.blockerDecisions || []).slice(-10))
+    add(
+      "record:blocker:" + d.id,
+      "Confirmed blocker decision",
+      JSON.stringify(d, null, 2),
+      {
+        kind: "record",
+        record: "blockerDecision",
+        revision: d.specRevision,
+        taskId: d.taskId,
+        recordStatus:
+          d.specRevision === project.specRevision
+            ? "user-recorded"
+            : "user-recorded for an earlier spec",
+      },
+    );
   coverage.records = docs.length;
   for (const source of [...s.sources.values()].sort((a, b) =>
     a.path.localeCompare(b.path),

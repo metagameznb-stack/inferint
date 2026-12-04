@@ -329,6 +329,7 @@ class ProjectCode {
   }
   invalidate(s) {
     this.memory?.invalidate(s.chatId);
+    this.checks?.invalidate(s.chatId);
     s.stale = true;
     s.epoch++;
     s.status = "stale";

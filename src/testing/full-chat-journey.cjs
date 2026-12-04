@@ -203,10 +203,77 @@ async function run({
       ],
       verifications: [{ criterionId: task.criteria[0].id, command: "check" }],
     };
+    const listener = require("node:net").createServer();
+    await new Promise((r) => listener.listen(0, "127.0.0.1", r));
+    const smokePort = listener.address().port;
+    await new Promise((r) => listener.close(r));
+    config.commands.push({
+      name: "smoke-http",
+      executable: process.env.INFERINT_PROJECT_SPEC_NODE,
+      args: [
+        "-e",
+        `require('http').createServer((q,r)=>r.end('REMOTE_WORKFLOW_READY')).listen(${smokePort},'127.0.0.1')`,
+      ],
+      timeoutMs: 2500,
+    });
     const configure = api("task-configure", config);
     await chooseQuestion();
     await configure;
     result.browserCodingApproval = true;
+    const definition = {
+      checks: [
+        {
+          name: "Focused answer",
+          kind: "focused",
+          method: "command",
+          command: "check",
+          requirementIds: ["R001"],
+        },
+        {
+          name: "Regression answer",
+          kind: "regression",
+          method: "command",
+          command: "check",
+          requirementIds: ["R001"],
+        },
+        {
+          name: "Actual remote workflow",
+          kind: "smoke",
+          method: "http",
+          command: "smoke-http",
+          requirementIds: ["R001"],
+          demonstration:
+            "Launch the fixture app and read its actual HTTP workflow",
+          http: {
+            port: smokePort,
+            path: "/",
+            status: 200,
+            contains: "REMOTE_WORKFLOW_READY",
+          },
+        },
+      ],
+    };
+    const review = api("project-evidence-configure", {
+      chatId: coding,
+      definition,
+    });
+    await chooseQuestion();
+    await review;
+    await api("project-evidence-run", { chatId: coding, phase: "baseline" });
+    await wait(async () => {
+      const v = await api("project-evidence-view", { chatId: coding });
+      return !v.busy && v.baselines.some((r) => r.state === "failed");
+    }, "actual pre-existing baseline failure recorded");
+    const baseline = await api("project-evidence-view", { chatId: coding }),
+      failure = baseline.baselines.find((r) => r.state === "failed");
+    const acknowledge = api("project-evidence-baseline-review", {
+      chatId: coding,
+      revision: baseline.revision,
+      runId: failure.id,
+      note: "The missing answer file is the observed starting defect the approved task is intended to implement",
+    });
+    await chooseQuestion();
+    await acknowledge;
     await api("task-run", coding);
     await wait(
       () =>
@@ -228,9 +295,49 @@ async function run({
       true,
     );
     result.protectedCodingAndNativeCheck = true;
+    const checks = await api("project-evidence-view", { chatId: coding });
+    assert.ok(checks.checks.every((c) => c.state === "passed"));
+    result.actualProjectBaseline = true;
+    result.projectEvidenceCurrent = true;
+    result.actualOwnedHttpSmoke = checks.checks.some(
+      (c) => c.receipt?.smoke?.terminationConfirmed,
+    );
+    await web(
+      "InferintProjects.open({chatId:" +
+        JSON.stringify(coding) +
+        ",call:window.inferint.call,refresh:async()=>{}})",
+    );
+    await wait(
+      () => web('!!document.querySelector(".project-checks-panel")'),
+      "project evidence panel",
+    );
+    await web('document.querySelector(".project-checks-panel").open=true');
+    await wait(
+      () =>
+        web(
+          'document.querySelector(".project-checks-panel").textContent.includes("C003")',
+        ),
+      "rendered requirement-linked evidence",
+    );
+    await web(
+      'document.querySelector(".project-checks-panel").scrollIntoView();new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))',
+    );
+    fs.writeFileSync(
+      path.join(root, "project-checks-browser.png"),
+      (await browser.webContents.capturePage()).toPNG(),
+    );
+    await web(
+      'document.querySelector(".project-checks-panel").closest("dialog").close()',
+    );
+    result.projectEvidenceRendered = true;
+
     fs.writeFileSync(
       path.join(root, "full-chat-receipt-private.json"),
-      JSON.stringify({ chatId, coding }),
+      JSON.stringify({
+        chatId,
+        coding,
+        checkRunIds: checks.history.map((r) => r.id),
+      }),
     );
   } else {
     const prior = JSON.parse(
@@ -244,6 +351,16 @@ async function run({
       "complete",
     );
     assert.equal(getCalls(), 0);
+    const checks = await api("project-evidence-view", { chatId: prior.coding });
+    assert.ok(checks.checks.every((c) => c.state === "passed"));
+    assert.deepEqual(
+      checks.history.map((r) => r.id),
+      prior.checkRunIds,
+    );
+    assert.equal(checks.pending, null);
+    assert.equal(checks.busy, false);
+    result.projectEvidenceRestored = true;
+    result.noCheckReplay = true;
     result.filesAndCodingRestored = true;
     result.noModelReplay = true;
   }

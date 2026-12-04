@@ -1,4 +1,23 @@
-# Alpha scope expansion: M4 project memory
+# Alpha scope expansion: M5 checks and blocker decisions
+
+2026-12-02: M5 / T17–T20 / P11–P12 is implemented in unshipped source.
+[Checks and blockers](PROJECT_CHECKS.md) add owner-reviewed check plans, frozen
+pre-edit baselines, focused/task and regression/milestone orchestration, actual
+owned-process HTTP smoke or named manual demonstrations, requirement-linked
+receipts and conservative currentness gates. Explicit waivers remain waived;
+baseline failures remain failures. Blocker questions include diagnostics and
+recommendations; saved answers preserve earlier decisions without starting work
+or changing authority. Uncertain checks require inspection and reconciliation.
+
+Full regression: 1,272 passed. Final focused checks and actual source-app/browser,
+three-task milestone and restart evidence are recorded in
+[M5 acceptance](qualification-0.54.0/PROJECT_CHECKS_M5.md). Model outputs are scripted
+fixtures; native commands/process control, HTTP observations, browser rendering
+and storage are real. M6's real-model benchmark remains pending. Stop after M5
+for review. Installed production remains 0.50.0; no new installer, promotion,
+public tunnel or GitHub push is included.
+
+## Earlier M1–M4 source checkpoints
 
 2026-12-01: the user added a pre-coding spec/brainstorming phase, durable
 milestones/tasks, code mapping and edit-impact search, project embedding memory,
@@ -22,13 +41,13 @@ scopes, bounded encrypted derived vectors, current source/record provenance,
 incremental dirty-unit updates and resource-aware fresh keyword fallback using
 the existing verified local provider. Source acceptance includes real CPU Qwen
 retrieval and cache reuse after restart; notebook settings are unchanged. See
-[M4 evidence](qualification-0.54.0/PROJECT_MEMORY_M4.md). Stop after M4 for review.
+[M4 evidence](qualification-0.54.0/PROJECT_MEMORY_M4.md). The M4 review boundary is historical.
 M4 validation: 1,254 regression checks, 121 final focused checks (118 overlapping,
 three additional record/cache/media-priority fixtures), and 23 final record/provider/renderer/runtime
 checks (overlapping) passed. Real CPU Qwen retrieval and restart reuse passed;
 seven document units were embedded initially and zero after restart. Both the
 keyword and hybrid smoke query found the expected document; this is not the M6
-coding-quality benchmark. M5 evidence orchestration and M6 comparative coding
+coding-quality benchmark. M5 is implemented above; M6 comparative coding
 benchmarks remain pending.
 
 The user subsequently requested three prerequisites before M4:

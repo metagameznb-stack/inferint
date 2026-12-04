@@ -28,6 +28,7 @@
 | Resumable coding milestones (unshipped 0.54.0 source) | [Milestones and stopping](PROJECT_MILESTONES.md), [M2 acceptance](qualification-0.54.0/PROJECT_MILESTONES_M2.md) |
 | Project map and related-change search (unshipped 0.54.0 source) | [Map, source freshness and decisions](PROJECT_CODE_MAP.md), [M3 acceptance](qualification-0.54.0/PROJECT_CODE_M3.md) |
 | Project memory, scoped local embeddings and retrieval provenance (M4 source) | [Project memory](PROJECT_MEMORY.md), [M4 acceptance](qualification-0.54.0/PROJECT_MEMORY_M4.md) |
+| Project baselines, requirement evidence, smoke checks and blockers (M5 source) | [Checks and blockers](PROJECT_CHECKS.md), [M5 acceptance](qualification-0.54.0/PROJECT_CHECKS_M5.md) |
 | Early startup, care and full browser chat/files/media/coding (unshipped 0.54.0 source) | [Availability and remote chat](AVAILABILITY_AND_REMOTE_CHAT.md), [full-client acceptance](qualification-0.54.0/REMOTE_FULL_CHAT.md), [earlier portal](qualification-0.54.0/AVAILABILITY_REMOTE.md) |
 | Conversation durability | [States](SESSION_STATES.md), [bundles](SESSION_BUNDLES.md), [recovery/startup](RECOVERY_AND_STARTUP.md) |
 | Speech and vision | [Speech](SPEECH_MODELS.md), [voice conversation](CONVERSATIONAL_VOICE.md), [vision](VISION_MODELS.md), [visual voice](VISUAL_VOICE.md) |

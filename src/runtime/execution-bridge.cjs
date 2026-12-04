@@ -285,6 +285,7 @@ class ExecutionBridge {
       ![
         'resolve',
         'projectCode',
+        'projectChecks',
         'measure',
         'capabilityCall',
         'capabilityAck',

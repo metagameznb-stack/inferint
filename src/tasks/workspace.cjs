@@ -81,7 +81,7 @@ class CodingWorkspace {
  async command(name,{signal,callId=null}={}){
   const recipe=this.config.commands.find(c=>c.name===name);if(!recipe)throw Error('Command recipe was not approved');signal?.throwIfAborted();noLinks(this.root);
   if(this.isolated)return this.isolated.command(recipe,{signal,callId});
-  if(process.platform==='win32'&&fs.existsSync(helperPath())){const report=await runNative({recipe,cwd:this.root,environment:environmentFor(this.policy),policy:this.policy,dataRoot:this.dataRoot,taskId:this.taskId,callId,signal});this.onProcess(report);return report;}
+  if(process.platform==='win32'&&fs.existsSync(helperPath())){const report=await runNative({recipe,cwd:this.root,environment:environmentFor(this.policy),policy:this.policy,dataRoot:this.dataRoot,taskId:this.taskId,callId,signal,onStart:this.onProcess});this.onProcess(report);return report;}
   const id=crypto.randomUUID(),log=path.join(this.dataRoot,'task-processes',this.taskId,id+'.json');
   const child=spawn(recipe.executable,recipe.args,{cwd:this.root,env:environmentFor(this.policy),windowsHide:true,shell:false,detached:process.platform!=='win32',stdio:['ignore','pipe','pipe']});
   const completion=new Promise(resolve=>{child.once('error',error=>resolve({exitCode:null,error:error.message}));child.once('close',(exitCode,exitSignal)=>resolve({exitCode,exitSignal}));});

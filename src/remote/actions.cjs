@@ -98,7 +98,7 @@ const ALLOWED = new Set([
   "github-disconnect",
 ]);
 const read = (name) =>
-  /status$|^(bootstrap|chat-history|chat-open|project-(list|read|readiness)|task-(read|discover-project)|context-(info|measure)|token-(encode|decode)|repository-(status|diff)|checkpoint-list|session-(list|preview)|web-(details|settings)|memory-(list|spaces|notes|search)|vision-(preview|profiles)|cowork-pc-list)$/.test(
+  /status$|^(bootstrap|chat-history|chat-open|project-(list|read|readiness|evidence-view)|task-(read|discover-project)|context-(info|measure)|token-(encode|decode)|repository-(status|diff)|checkpoint-list|session-(list|preview)|web-(details|settings)|memory-(list|spaces|notes|search)|vision-(preview|profiles)|cowork-pc-list)$/.test(
     name,
   );
 const stream = (name) =>

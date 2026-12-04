@@ -13,6 +13,7 @@ const FIELDS = [
   'messages',
   'taskRecord',
   'projectId',
+  'projectChecksRequired',
   'summary',
   'lastSystem',
   'lastExecutionMode',
@@ -21,6 +22,7 @@ const FIELDS = [
 const chatMode = (config) => config?.mode === 'chat';
 const taskId = (chat) => chat.taskRecord?.id || chat.id;
 function validateChat(chat, config) {
+  if(chat?.projectChecksRequired!==undefined&&typeof chat.projectChecksRequired!=='boolean')throw Error('Invalid project check policy marker');
   if (
     !chat ||
     !uuid(chat.id) ||

@@ -1,9 +1,9 @@
 # Project coding workflow: specification and milestones
 
-Status: **contract accepted; M4 implemented in source for review**. On
+Status: **contract accepted; M5 implemented in source for review**. On
 2026-12-01 the user added this feature to the current alpha scope and then said
 “Continue” after specification review. The defaults below guide implementation.
-M1–M4 have been implemented and source-tested; M5–M6 remain pending.
+M1–M5 have been implemented and source-tested; M6 remains pending.
 
 ## Purpose and user experience
 
@@ -277,7 +277,7 @@ primary and supports an existing pasted/uploaded spec without required form edit
 M2 completes T05–T08: reviewed dependency graphs, stopping policies, durable
 progress, source-change review and safe resume. See [M2 evidence](../qualification-0.54.0/PROJECT_MILESTONES_M2.md)
 for P03–P06 coverage and limits. P12's execution evidence/blocker integration
-remains in M5; planning questions/decisions are already covered.
+is now completed by M5; planning questions/decisions were already covered.
 
 M3 completes T09–T12 for review: bounded approved-source maps/read tools,
 JS/TS and Python syntax analysis, edit/external-change freshness and related
@@ -293,7 +293,12 @@ bounded project cache, and preserve existing notebook behavior. M4 now completes
 T13–T16: reviewed project/worktree binding, existing-provider reuse, a separate
 encrypted incremental cache, resource/freshness handling and a provenance panel.
 See [M4 evidence](../qualification-0.54.0/PROJECT_MEMORY_M4.md) for P09–P10,
-cross-project exclusion and actual CPU Qwen retrieval/restart. Stop after M4
-for review. M5–M6 remain pending. Benchmark definitions and real-model comparison remain in the later
+cross-project exclusion and actual CPU Qwen retrieval/restart. M5 now completes
+T17–T20: approved pre-edit baselines, requirement-linked focused/regression/actual
+smoke evidence, stale/completion gates, owner manual observations and visible
+waivers, evidence-backed blockers and durable answers, and the shared review UI.
+See [M5 acceptance](../qualification-0.54.0/PROJECT_CHECKS_M5.md) for P11–P12,
+native execution, interrupted-action recovery and source/restart evidence.
+Stop after M5 for review. M6 remains pending. Benchmark definitions and real-model comparison remain in the later
 qualification work; M0 review acceptance does not imply those are already done.
 Installed production and the alpha package remain unchanged.
