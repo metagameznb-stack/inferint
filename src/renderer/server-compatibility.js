@@ -332,7 +332,7 @@
           body = el("section");
         dialog.style = "width:min(1000px,92vw);max-height:88vh;overflow:auto";
         dialog.append(
-          el("h3", "Native settings for " + model.value),
+          el("h3", "Server-specific settings for " + model.value),
           el(
             "p",
             "Token budgets and context remain subject to existing control/resource checks. A staged value is not an applied or verified effect.",

@@ -66,7 +66,7 @@
           report.source.replaceAll('_', ' ') +
           '. File references are preserved; external files are checked when used.',
       ),
-      el('h3', 'Context and cache'),
+      el('h3', 'Conversation and saved server memory'),
       el('p', report.context.text),
       el('h3', 'Interrupted'),
       el(

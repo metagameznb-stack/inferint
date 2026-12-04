@@ -32,6 +32,7 @@ async function run({
     "remote environment ready",
   );
   result.sharedComposer = true;
+  await require("./ui-help.cjs").run({win,browser,wait,result,root,restart});
   result.primaryModelShared = true;
   const layout = await web(
     '(()=>{const m=document.querySelector("main").getBoundingClientRect(),t=document.getElementById("remote-toolbar").getBoundingClientRect();return {width:m.width,left:m.left,right:m.right,top:m.top,toolbarBottom:t.bottom,viewport:innerWidth}})()',
@@ -57,7 +58,7 @@ async function run({
       "browser confirmation",
     );
     await web(
-      'document.querySelectorAll(".remote-question button")[1].click()',
+      'document.querySelectorAll(".remote-question > button")[1].click()',
     );
   };
   if (!restart) {

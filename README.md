@@ -15,6 +15,8 @@ See [release status](docs/EXECUTION_STATUS.md) and
 
 **Installed 0.54.3** adds [optional hands-free conversation](docs/HANDS_FREE_VOICE.md): speak, pause to send and hear replies without holding Talk. Headphones support spoken interruptions. Stop voice or Escape closes the microphone. Recorded-input tests passed with native speech services; physical acoustics remain a hardware acceptance check. See [installation and qualification](docs/qualification-0.54.3/DEPLOYMENT.md).
 
+**Source usability follow-up:** [clearer interface labels and shared tooltips](docs/INTERFACE_HELP.md), with a saved **Tooltips: on/off** button. This follow-up and the desktop model-switching changes await a qualified installed-app update.
+
 **0.54.2** adds [spoken-answer completeness checks and an in-chat voice picker](docs/CONVERSATIONAL_VOICE.md#spoken-answer-completeness), with saved model voices and stoppable samples. The exact packaged executable passed recorded-input voice chat with native CPU STT/TTS and a fixture chat model. See [installation and qualification](docs/qualification-0.54.2/DEPLOYMENT.md).
 
 **0.54.1** repairs premature stream completion and adds [portable projects and

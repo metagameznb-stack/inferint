@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "tests": 1417,
+  "pass": 1417,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "durationMs": 234769.2169,
+  "sourceHash": "6292e49c5a5f9603d605ab51c78c9921b07e422395e32c7dca51a876400b3cdf",
+  "log": {
+    "file": ".cache/usability/regression-release.log",
+    "sha256": "12a3f04b33e55545a12e9e07f01e8b68c9c9d7714037ef7fcae7906aa7191f9b"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "chat": {
+    "controls": 40,
+    "missing": [],
+    "fallback": []
+  },
+  "servers": {
+    "controls": 27,
+    "missing": [],
+    "fallback": []
+  },
+  "health": {
+    "controls": 23,
+    "missing": [],
+    "fallback": []
+  },
+  "runners": {
+    "controls": 10,
+    "missing": [],
+    "fallback": []
+  },
+  "coding": {
+    "controls": 2,
+    "missing": [],
+    "fallback": []
+  },
+  "memory": {
+    "controls": 6,
+    "missing": [],
+    "fallback": []
+  },
+  "cowork": {
+    "controls": 64,
+    "missing": [],
+    "fallback": []
+  },
+  "vision": {
+    "controls": 21,
+    "missing": [],
+    "fallback": []
+  },
+  "speech": {
+    "controls": 21,
+    "missing": [],
+    "fallback": []
+  },
+  "web": {
+    "controls": 21,
+    "missing": [],
+    "fallback": []
+  },
+  "extensions": {
+    "controls": 60,
+    "missing": [],
+    "fallback": []
+  },
+  "logs": {
+    "controls": 0,
+    "missing": [],
+    "fallback": []
+  }
+}

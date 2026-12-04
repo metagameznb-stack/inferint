@@ -9,7 +9,7 @@
     if (parent.dataset.fingerprint === fingerprint) return;
     const drafts = new Map([...parent.querySelectorAll('article[data-feature]')].map(node => [node.dataset.feature, {revision: node.dataset.revision, enabled: node.querySelector('input').checked, provider: node.querySelector('select').value}]));
     parent.dataset.fingerprint = fingerprint;
-    parent.replaceChildren(el('h3', 'Capability availability and providers'), el('p', 'Disable capabilities for this installation or select an available provider. Environment restrictions take precedence. Unimplemented providers cannot be enabled; failures never select another provider automatically.'));
+    parent.replaceChildren(el('h3', 'Available tools and services'), el('p', 'Disable capabilities for this installation or select an available provider. Environment restrictions take precedence. Unimplemented providers cannot be enabled; failures never select another provider automatically.'));
     if (!runtime.available) { const error = el('p', runtime.error); error.setAttribute('role', 'alert'); parent.append(error); return; }
     const restrictions = [];
     if (runtime.managed.localOnly) restrictions.push('Local-only capability providers (chat server settings are separate)');

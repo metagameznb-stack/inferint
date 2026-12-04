@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "sourceHash": "6292e49c5a5f9603d605ab51c78c9921b07e422395e32c7dca51a876400b3cdf",
+  "scope": "Actual source desktop and authenticated full portal, disposable profiles, loopback model/tunnel fixtures; all twelve views, focus events, panel guides, on/off toggle, desktop restart and browser reload. Hidden-window focusin events are delivered explicitly. No physical keyboard/touch-device or public tunnel acceptance.",
+  "desktop": {
+    "enabled": true,
+    "controls": 355,
+    "covered": 355,
+    "panels": 37,
+    "uncovered": [],
+    "sources": {
+      "catalog": 150,
+      "action": 61,
+      "type": 114,
+      "panel": 12,
+      "context": 17,
+      "existing": 1
+    }
+  },
+  "portal": {
+    "enabled": true,
+    "controls": 298,
+    "covered": 298,
+    "panels": 34,
+    "uncovered": [],
+    "sources": {
+      "context": 5,
+      "action": 44,
+      "catalog": 150,
+      "panel": 12,
+      "existing": 1,
+      "type": 86
+    }
+  },
+  "desktopRestartPreference": true,
+  "portalReloadPreference": true,
+  "freshPrivateBrowserDefault": true,
+  "desktopModelSwap": true,
+  "portalModelSwapDenied": true,
+  "views": 12,
+  "receipts": [
+    {
+      "file": ".cache/remote-full-784c38aa-afc8-44b7-9792-c7a3f2215187/availability-acceptance.json",
+      "sha256": "6e7a989572c2f44cd0ecad92782d5a73174fb366082aea1884adcf889b57141f"
+    },
+    {
+      "file": ".cache/remote-full-784c38aa-afc8-44b7-9792-c7a3f2215187/availability-restart.json",
+      "sha256": "13064712a99abe755b99d611e3cb9243334bb4421e3d298db3527ec37690ba5a"
+    },
+    {
+      "file": ".cache/remote-full-784c38aa-afc8-44b7-9792-c7a3f2215187/interface-help-audit.json",
+      "sha256": "1dcf80dfe27da6d18236846bbf9ffff04b68cdaecca6f407d2e1a35b4f2cbca8"
+    }
+  ]
+}

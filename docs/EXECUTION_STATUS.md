@@ -15,6 +15,15 @@ remain open. No reboot or startup-policy change; first normal production launch
 is pending. See [qualification and installation](qualification-0.54.3/DEPLOYMENT.md)
 and [usage and limits](HANDS_FREE_VOICE.md).
 
+## Interface usability and help source follow-up
+
+2026-12-03: clearer navigation and setting labels, shared dynamic control/panel
+help, and a saved **Tooltips: on/off** switch are implemented in source. All twelve
+views had zero missing help entries; desktop and authenticated portal workflows,
+reload/restart preferences and **1,417 source tests** passed. Physical phone and
+complete accessibility acceptance remain separate. Installed production stays
+**0.54.3**. [Guide](INTERFACE_HELP.md) and [qualification](qualification-interface-help/REPORT.md).
+
 ## Desktop-only model switching source follow-up
 
 2026-12-03: the desktop model selector preserves the current conversation, draft,

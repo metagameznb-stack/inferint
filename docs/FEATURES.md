@@ -19,6 +19,11 @@ thread](MODEL_SWITCHING.md), preserving draft, messages and project links. Voice
 pauses and native context routing is rebuilt. The portal follows the desktop
 and cannot initiate a swap. This source change is not yet in installed 0.54.3.
 
+**Interface-help source follow-up:** [plain labels and shared tooltips](INTERFACE_HELP.md)
+cover the twelve desktop views and the full browser workspace. A saved on/off
+button controls ordinary tooltips, panel guides and server-setting help. This
+source update is not yet in installed 0.54.3.
+
 ## 1. What support labels mean
 
 **Installed 0.54.1, availability/remote increment:** [Availability and remote chat](AVAILABILITY_AND_REMOTE_CHAT.md)

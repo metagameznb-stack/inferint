@@ -1,0 +1,10 @@
+.ui-tooltip-toggle{padding:8px 12px;margin:0 0 12px;text-align:left;font-size:12px}
+#onboarding .ui-tooltip-toggle{display:block;margin:0 0 20px auto}
+.ui-panel-help{display:inline-grid;place-items:center;vertical-align:middle;margin-left:9px;padding:0;width:25px;height:25px;border-radius:50%;font-size:13px;font-weight:700;border-color:#8196aa;background:#172a39;color:#edf6ff;cursor:help}
+.ui-panel-help:focus-visible,.ui-tooltip-toggle:focus-visible{outline:2px solid #a9e8cf;outline-offset:3px}
+.ui-help-tooltip{position:fixed;z-index:10010;box-sizing:border-box;width:min(380px,calc(100vw - 16px));max-height:calc(100vh - 24px);overflow:auto;padding:15px 18px;background:#152331;border:1px solid #9eb3c7;border-radius:10px;color:#e7f0f7;box-shadow:0 10px 35px #0009;font-size:13px;line-height:1.55}
+.ui-help-tooltip strong{color:#b6ecd5;font-size:14px}.ui-help-tooltip p{margin:9px 0 0;color:inherit}
+.ui-help-guide{box-sizing:border-box;background:#162330;color:#e7f0f7;border:1px solid #8196aa;border-radius:12px;padding:24px;width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto}
+.ui-help-guide::backdrop{background:#0009}.ui-help-guide h2{font-size:21px}.ui-help-guide button{min-height:40px}.ui-help-guide dt{margin-top:18px;font-weight:650;color:#b6ecd5}.ui-help-guide dd{margin:6px 0 0;line-height:1.6;font-size:13px}
+html[data-ui-tooltips="off"] .ui-panel-help,html[data-ui-tooltips="off"] .setting-help-trigger{display:none!important}
+@media(max-width:800px){.ui-tooltip-toggle{min-height:44px}.ui-panel-help{width:32px;height:32px}.ui-help-guide{padding:20px}.ui-help-guide button{min-height:44px}}

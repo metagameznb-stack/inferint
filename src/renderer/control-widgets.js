@@ -4,7 +4,7 @@
 
 'use strict';
 
-const TITLES={response:'Response length',sampling:'Sampling',placement:'GPU placement',batching:'Batching',generation:'Generation',capacity:'Context & concurrency',compute:'Compute',cache:'KV cache',extension:'Context extension / YaRN','extension-advanced':'Advanced YaRN tuning',other:'Other controls'};
+const TITLES={response:'Response length',sampling:'Response style',placement:'GPU placement',batching:'Batching',generation:'Generation',capacity:'Conversation size & simultaneous requests',compute:'Compute',cache:'Conversation memory',extension:'Context extension / YaRN','extension-advanced':'Advanced YaRN tuning',other:'Other controls'};
 
 function descriptor(def,value){return {id:def.id,widget:def.type==='boolean'?'toggle':def.type==='enum'?'choice':'slider',group:def.ui?.group||'other',step:def.ui?.step??(def.type==='integer'?1:0.01),min:def.min,max:def.max,value:value??null,known:value!==undefined&&value!==null};}
 
