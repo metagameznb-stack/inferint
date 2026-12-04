@@ -104,6 +104,39 @@ It requires the original unchanged model/server/corpus pins and sufficient
 observed RAM, VRAM and disk headroom. It downloads nothing. It is not the command
 for creating or qualifying a production installer.
 
+## Requested 32K follow-up
+
+A subsequent user-requested replay increased context from **16,384 to 32,768**
+tokens. The actual server log confirmed `n_ctx_slot = 32768`; the harness received
+the same context value. Model/server/corpus pins, seed, temperature, output limit,
+two-minute task budget, thread count and disabled compression were retained.
+The context change is explicitly recorded rather than represented as an unchanged
+frozen benchmark. Launch admission added a conservative 2 GiB reserve for the
+larger cache, with the existing live resource sampling retained.
+
+| 32K check | Result |
+| --- | --- |
+| Natural-language planning | Passed on first attempt; proposal still requires owner review |
+| `09-save-state` | Completed; independent checks passed; 64.4 seconds; peak observed prompt **18,406 tokens** |
+| `19-json-store` | Completed; independent checks passed; 51.7 seconds |
+
+The overall probe passed, source pins stayed unchanged, and the owned inference
+server stopped with confirmation. All 27 native command receipts confirmed
+termination, with no pending tool action. Peak GPU use was **5.15 GiB of 15.92
+GiB** and available RAM stayed above **104.6 GiB**. No resource stop or OOM occurred.
+The production state hash stayed unchanged.
+
+This run demonstrates that the previously interrupted save-state workload can
+complete with more context, and actually used more than 16K prompt tokens. It is
+one development replay; it does not establish general model reliability or
+replace the original matrix. Both earlier 16K outcomes remain in the evidence.
+Production context defaults and the installed archive were not changed.
+See the [sanitized 32K receipt](context-32k.json).
+
+```powershell
+node scripts/qualify-coding-reliability.cjs --run --config .cache/m6-config.json --output .cache/coding-reliability-new-32k --context 32768
+```
+
 ## Remaining release gates
 
 Coding remains experimental. The original Qwen comparison did not establish a

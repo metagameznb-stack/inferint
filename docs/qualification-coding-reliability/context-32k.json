@@ -1,0 +1,118 @@
+{
+  "schema": "inferint.coding-reliability-context-comparison/1",
+  "date": "2026-12-02",
+  "scope": "One explicitly requested 32K development replay of the existing planning and persistence checks; not a new benchmark matrix",
+  "reportSha256": "1c50630ef879f962b4c9743924873607a10899c454ec39d6dc889c56ecf7c040",
+  "logSha256": "8ec9c2a790b0e4f321979529013e3232c0b1fa01ad5f6d0c62a8f5a602fd6f3b",
+  "sourceHash": "f83e5f20ab8d5c20c05b2210e06e210a1309b790cd90960ae8842f1619d03754",
+  "probeSha256": "23bf66cb061acdb6977a8448747067deaf77e3d7cccc238ba4201ad8bdd87986",
+  "originalReportSha256": "6bc95d8911a3b5bbbc145a10e11138a2dc13201e7c8954c6c6c7541c4952bd05",
+  "model": {
+    "id": "qwen35-4b",
+    "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+  },
+  "serverSha256": "81f65c6681d66099e5d48757aa2c050ba958dc43816e584f0bb4181eb7c910d8",
+  "originalSettings": {
+    "taskMinutes": 2,
+    "generation": {
+      "temperature": 0,
+      "seed": 42,
+      "max_tokens": 1024
+    },
+    "context": 16384,
+    "threads": 8
+  },
+  "settings": {
+    "taskMinutes": 2,
+    "generation": {
+      "temperature": 0,
+      "seed": 42,
+      "max_tokens": 1024
+    },
+    "context": 32768,
+    "threads": 8
+  },
+  "settingsChanges": {
+    "context": {
+      "from": 16384,
+      "to": 32768
+    }
+  },
+  "compressionEnabled": false,
+  "effectiveServerContextConfirmed": true,
+  "planning": {
+    "passed": true,
+    "attempts": 1,
+    "recovery": {
+      "attempts": 1,
+      "failures": []
+    },
+    "observedQuestionIds": [
+      "Q001",
+      "Q002",
+      "Q003",
+      "Q004",
+      "Q005"
+    ],
+    "reviewRequired": true
+  },
+  "results": [
+    {
+      "id": "09-save-state",
+      "solved": true,
+      "execution": "complete",
+      "independentChecksPassed": true,
+      "durationMs": 64396,
+      "maxObservedPromptTokens": 18406,
+      "usage": {
+        "promptTokens": 146642,
+        "completionTokens": 916,
+        "responsesWithUsage": 12,
+        "responses": 12
+      },
+      "taskUsage": {
+        "rounds": 12,
+        "actions": 13,
+        "recoveries": 0
+      },
+      "pendingTool": false,
+      "native": {
+        "receipts": 14,
+        "unconfirmed": 0
+      }
+    },
+    {
+      "id": "19-json-store",
+      "solved": true,
+      "execution": "complete",
+      "independentChecksPassed": true,
+      "durationMs": 51671,
+      "maxObservedPromptTokens": 10429,
+      "usage": {
+        "promptTokens": 68074,
+        "completionTokens": 1368,
+        "responsesWithUsage": 10,
+        "responses": 10
+      },
+      "taskUsage": {
+        "rounds": 10,
+        "actions": 11,
+        "recoveries": 0
+      },
+      "pendingTool": false,
+      "native": {
+        "receipts": 13,
+        "unconfirmed": 0
+      }
+    }
+  ],
+  "minimumAvailableRamBytes": 112362848256,
+  "maximumUsedGpuBytes": 5534384128,
+  "totalGpuBytes": 17094934528,
+  "additionalContextAdmissionBytes": 2147483648,
+  "serverStopConfirmed": true,
+  "sourceUnchanged": true,
+  "passed": true,
+  "productionStateSha256": "9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30",
+  "productionUpdated": false
+}

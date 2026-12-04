@@ -8,6 +8,10 @@ milestone graphs use the same validator feedback loop. See
 Final source regression: **1,366 passed**, zero failures. Both isolated app/restart
 journeys passed. Real-model planning passed; repeated persistence checks retained
 a context-limit interruption, so coding remains experimental.
+A subsequent requested **32K** replay passed planning and both persistence
+workloads; save-state used an 18,406-token prompt. Context was the only inference
+setting changed. Production context defaults remain unchanged. See the
+[32K follow-up](qualification-coding-reliability/REPORT.md#requested-32k-follow-up).
 Installed production remains **0.54.1**; this increment has no production-package
 or independent-PC acceptance claim. The frozen M6 scores remain unchanged.
 

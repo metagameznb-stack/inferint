@@ -1,6 +1,7 @@
 "use strict";
 // Explicit post-fix replay, not a fresh benchmark or held-out quality score.
-// Reuses the original model/server/settings pins and only owns new test data
+// Reuses original model/server pins; explicit context variants are labelled.
+// It only owns new test data
 // and a new loopback server. Production profiles and running servers are untouched.
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto"),
   { spawn } = require("node:child_process"), { once } = require("node:events");
@@ -17,7 +18,7 @@ async function fileHash(file) {
 async function main() {
   const option = name => process.argv[process.argv.indexOf(name) + 1];
   if (!process.argv.includes("--run") || !process.argv.includes("--config") || !process.argv.includes("--output"))
-    throw Error("Use --run --config <M6 local config> --output <new .cache directory>");
+    throw Error("Use --run --config <M6 local config> --output <new .cache directory> [--context 16384|32768]");
   const config = JSON.parse(fs.readFileSync(option("--config"), "utf8")),
     originalPath = path.resolve(config.followupFrom || ".cache/m6-coding-20261202", "report.json"),
     original = JSON.parse(fs.readFileSync(originalPath, "utf8")),
@@ -30,13 +31,17 @@ async function main() {
     throw Error("Original model and unchanged corpus pins are required");
   if (await fileHash(model.file) !== pin.sha256 || await fileHash(config.server) !== original.server.sha256)
     throw Error("Model/server no longer matches original qualification pins");
+  const context = process.argv.includes("--context") ? Number(option("--context")) : original.settings.context;
+  if (![16384, 32768].includes(context)) throw Error("Choose the original 16384 context or the explicit 32768 comparison");
   fs.mkdirSync(root, { recursive: true });
   fs.writeFileSync(path.join(root, ".coding-reliability-probe"), "Owned disposable post-fix replay");
-  const platform = new PlatformAdapter(), settings = original.settings,
+  const platform = new PlatformAdapter(), settings = { ...original.settings, context },
     report = { schema: "inferint.coding-reliability-probe/1", started: new Date().toISOString(),
       scope: "Post-fix replay of two previously observed persistence workloads plus real-model planning. No fresh holdout, paired comparison or general quality claim.",
       originalReportSha256: await fileHash(originalPath), sourceHash: sourceHash(),
       probeSha256: await fileHash(__filename), model: pin, server: original.server,
+      originalSettings: original.settings,
+      settingsChanges: context === original.settings.context ? {} : { context: { from: original.settings.context, to: context } },
       settings, resources: [], results: [] };
   const save = () => core.atomic(path.join(root, "report.json"), report);
   let child, timer, sampling = false;
@@ -44,7 +49,10 @@ async function main() {
   const sample = async () => { report.resources.push(await guard(platform, root)); };
   save();
   try {
-    report.resources.push(await guard(platform, root, fs.statSync(model.file).size));
+    // Reserve extra launch headroom for the larger cache. This is conservative
+    // admission padding, not a prediction of actual KV-cache allocation.
+    report.additionalContextAdmissionBytes = context > original.settings.context ? 2 * 1024 ** 3 : 0;
+    report.resources.push(await guard(platform, root, fs.statSync(model.file).size + report.additionalContextAdmissionBytes));
     const port = await freePort(), base = "http://127.0.0.1:" + port,
       slots = path.join(root, "slots"), log = fs.openSync(path.join(root, "server.log"), "w");
     fs.mkdirSync(slots);
