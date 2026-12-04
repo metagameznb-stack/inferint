@@ -12,6 +12,7 @@ const FIELDS = [
   'model',
   'messages',
   'taskRecord',
+  'projectId',
   'summary',
   'lastSystem',
   'lastExecutionMode',

@@ -1,11 +1,17 @@
-# Alpha scope expansion: project coding workflow specification
+# Alpha scope expansion: project planning M1 implemented
 
 2026-12-01: the user added a pre-coding spec/brainstorming phase, durable
 milestones/tasks, code mapping and edit-impact search, project embedding memory,
 requirement-linked test/smoke/regression evidence and a coding benchmark to the
-current alpha scope. A [draft specification and milestone plan](plans/2026-12-01-project-coding-workflow.md)
-now defines the proposed acceptance contract. It awaits the pre-coding review;
-these additions have not been implemented or qualified as a unified workflow.
+current alpha scope. The user accepted continuing the
+[specification and milestone plan](plans/2026-12-01-project-coding-workflow.md).
+[Project planning M1](PROJECT_PLANNING.md) now implements durable specs,
+tool-free brainstorming, confirmed answers/assumptions, explicit acceptance and
+host execution gates. Full regression: 1,168 passed; final focused checks: 31
+passed (overlapping). Actual source-app file-backed planning and restart passed
+using a deterministic local model fixture. See [M1 evidence and limits](qualification-0.54.0/PROJECT_PLANNING_M1.md).
+Multi-task milestones, code map/impact search, project embeddings, evidence
+orchestration and comparative benchmarks remain pending. Stop here for M1 review.
 
 Alpha packaging step 2 remains complete. The standalone build is deferred while
 this expanded feature goes through specification and implementation review. The

@@ -362,7 +362,7 @@ function registerSpriteDesktop({
       )
         return;
       if (
-        /^(send|submit-prompt|prompt-|task-(?:start|answer|resume|run|create)|runner|save-profile|control-|config-native-|optimization-|session-|deployment-|backup-|lifecycle-|master-prompt-|memory-|worker-|connect|refresh|new-chat|delete-chat|chat-|voice-|speech-|vision-|cowork-)/.test(
+        /^(send|submit-prompt|project-|prompt-|task-(?:start|answer|resume|run|create)|runner|save-profile|control-|config-native-|optimization-|session-|deployment-|backup-|lifecycle-|master-prompt-|memory-|worker-|connect|refresh|new-chat|delete-chat|chat-|voice-|speech-|vision-|cowork-)/.test(
           name,
         )
       )

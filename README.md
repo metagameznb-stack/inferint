@@ -36,10 +36,14 @@ the candidate identity and the remaining packaging and acceptance gates. The
 [step 2 packaging review](docs/qualification-0.54.0/PACKAGING_REVIEW.md) records
 starter-resource integrity and the generated alpha build/profile identity.
 
-The alpha scope now also includes a proposed [project coding workflow](docs/plans/2026-12-01-project-coding-workflow.md):
+The alpha scope now also includes the [project coding workflow](docs/plans/2026-12-01-project-coding-workflow.md):
 specification and brainstorming before coding, resumable milestones, code mapping,
-project memory and requirement-linked verification. Its specification is awaiting
-review; the unified feature is not implemented yet. The standalone alpha build
+project memory and requirement-linked verification. Its first milestone adds
+[project planning](docs/PROJECT_PLANNING.md): versioned specs, tool-free brainstorming,
+explicit acceptance and a gate tying coding to the accepted requirements.
+[M1 source acceptance](docs/qualification-0.54.0/PROJECT_PLANNING_M1.md) passed;
+multi-task milestones, code mapping, project memory and benchmarks remain pending.
+The standalone alpha build
 is deferred until this expanded scope has been implemented and qualified.
 
 The **0.50.0 release** adds [automatic first-run server discovery and executable setup](docs/AUTOMATIC_SERVER_SETUP.md).

@@ -9,6 +9,12 @@ included in 0.50.0. See [installed qualification and limits](qualification-0.50.
 
 ## 1. What support labels mean
 
+**Unshipped 0.54.0 source, project planning M1:** [Plan before coding](PROJECT_PLANNING.md)
+adds durable specifications, file-backed brainstorming, stable requirements,
+explicit acceptance and host checks against stale/unbound project tasks. New Coding
+conversations use planning; existing legacy tasks keep their workflow. Multi-task
+milestones, project indexing/embeddings and coding benchmarks remain pending.
+
 **Unshipped 0.54.0 source:** [avatar controls](AVATAR_GENERATION.md) include three
 starter avatars, static pictures, [documented sheet imports](SPRITE_SHEET_FORMAT.md),
 and optional CPU/Vulkan Klein generation with resource admission, authorized model

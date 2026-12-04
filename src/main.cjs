@@ -60,7 +60,7 @@ const {
 } = require('./web/continuation.cjs');
 let webContinuation;
 const { RecoveryService } = require('./execution/recovery-service.cjs');
-let recoveryService, lifecycleDesktop, spriteDesktop;
+let recoveryService, lifecycleDesktop, spriteDesktop, projectSpecs, projectDesktop;
 // 2. Refresh authoritative tool outcomes before accepting a new conversation action.
 async function ensureRecovery(chatId) {
   if (capabilityControls?.snapshot.available)
@@ -301,6 +301,7 @@ async function initializeExecutionRuntime() {
 async function executionHost({ chatId, taskId, config, method, args, signal }) {
   if (config.mode === 'chat')
     return chatHost({ chatId, config, method, args, signal });
+  projectSpecs?.assertExecution(chatId);
   const chat = store.state.chats.find((c) => c.id === chatId),
     current = store.state.taskWorkspaces?.[taskId];
   if (
@@ -450,6 +451,7 @@ function snapshot() {
     github: github?.status() || null,
     backupDestination: backupDestination?.status() || null,
     taskRepositories: repositories?.summary() || {},
+    projectPlans: projectSpecs?.summary() || [],
     notificationStatus,
     taskAttention: taskAttention?.list() || [],
     connections: store.state.connections.map(publicConnection),
@@ -1385,6 +1387,7 @@ async function startRoutedCoding(chatId, requestId, options = {}) {
   return { completion };
 }
 function startAutonomous(chatId) {
+  projectSpecs?.assertExecution(chatId);
   recoveryService?.assertCanContinue(chatId);
   if (repositories?.busy)
     throw Error('Finish the current Git review before running a task');
@@ -1964,9 +1967,15 @@ async function main() {
         !!store.state.chats.find((c) => c.id === id)?.runtimeExecution),
     onUpdate: emit,
   });
+  projectSpecs = new (require('./projects/service.cjs').ProjectSpecs)({
+    store,
+    busy: (id) => controllers.has(id) || !!executionBridge?.owns(id),
+    changed: emit,
+  });
   promptRouter = new PromptRouter({
     store,
     tasks: taskService,
+    projects:projectSpecs,
     busy: (id) => controllers.has(id),
   });
   sessionService = new SessionService({
@@ -3550,6 +3559,7 @@ async function main() {
     return { started: true };
   });
   handle('task-create-next', async (p) => {
+    if(taskService.chat(p.chatId).projectId)throw Error('Create project tasks from the accepted specification');
     const current = taskService.record(p.chatId),
       managed = store.state.taskRepositories?.[current.id];
     if (managed && !['accepted', 'discarded'].includes(managed.status))
@@ -3566,6 +3576,7 @@ async function main() {
     return { kind: 'coding', started: true, chatId };
   });
   handle('task-create', async (p) => {
+    if(taskService.chat(p.chatId).projectId)throw Error('Create project tasks from the accepted specification');
     const result = taskService.create(p);
     await sessionService.autosave(p.chatId);
     return result;
@@ -3752,6 +3763,94 @@ async function main() {
     busy: (id) => controllers.has(id) || !!executionBridge?.owns(id),
     onUpdate: emit,
     extractPDF: (bytes, options) => pdfSandbox.extract(bytes, options),
+  });
+  projectDesktop = require('./projects/desktop.cjs').register({
+    service: projectSpecs,
+    tasks: taskService,
+    handle,
+    changed: emit,
+    prepare: async (id, request) => {
+      if (controllers.has(id) || executionBridge?.owns(id))
+        throw Error('Conversation is running');
+      const controller = new AbortController();
+      controllers.set(id, controller);
+      emit();
+      try {
+        return await chatAttachments.prepare(
+          id,
+          request.text,
+          request.input.attachments.map((a) => a.id),
+          composerPreparation(id, controller, request.imageMode || 'describe'),
+        );
+      } finally {
+        if (controllers.get(id) === controller) controllers.delete(id);
+        emit();
+      }
+    },
+    complete: async (id, messages, signal) => {
+      const chat = taskService.chat(id),
+        original = connection(chat.connectionId);
+      if (controllers.has(id) || executionBridge?.owns(id))
+        throw Error('Conversation is running');
+      runnerControl.assertCanSend(original.base, chat.model);
+      const identity = JSON.stringify([chat.connectionId, chat.model]),
+        entry = { signal, abort: () => projectSpecs.cancel(chat.projectId) };
+      controllers.set(id, entry);
+      emit();
+      try {
+        await capabilityControls.client.call('modelResourcesNeed', {
+          owner: 'chat',
+        });
+        signal.throwIfAborted();
+        const c = {
+          ...publicConnection(original),
+          model:
+            runnerControl.targetModel(original.base, chat.model) || chat.model,
+          context:
+            runnerControl.context(original.base, chat.model, original.context) ??
+            original.context,
+        };
+        const maxTokens = Math.min(
+            4096,
+            core.chatBudget([], '', c.context).maxTokens,
+          ),
+          count = await contextManager.measure(c, messages, []);
+        if (c.context && count.tokens + maxTokens > c.context - 8)
+          throw Error(
+            'Planning inputs exceed the model context. Use a smaller source or edit the draft manually.',
+          );
+        const timeout = new AbortController(),
+          timer = setTimeout(
+            () => timeout.abort(Error('Planning request timed out')),
+            180000,
+          ),
+          linked = AbortSignal.any([signal, timeout.signal]),
+          guard = new OutputGuard();
+        let result;
+        try {
+          result = await core.complete(c, keyFor(original), messages, {
+            maxTokens,
+            generation: { temperature: 0.2 },
+            signal: linked,
+            onDelta: (d) => {
+              if (d.text && guard.observe('planning', d.text))
+                timeout.abort(
+                  Error('Planning response repeated without progress'),
+                );
+            },
+          });
+        } finally {
+          clearTimeout(timer);
+        }
+        linked.throwIfAborted();
+        if (identity !== JSON.stringify([chat.connectionId, chat.model]))
+          throw Error('The planning model changed; proposal was not applied');
+        return result;
+      } finally {
+        if (controllers.get(id) === entry) controllers.delete(id);
+        emit();
+      }
+    },
   });
   handle('chat-attachment-add', async (p) => {
     if (!p || Object.keys(p).some((k) => k !== 'chatId'))
@@ -4913,6 +5012,11 @@ async function main() {
       !!optimizer?.active,
   });
   if (process.argv.includes('--inferint-self-test')) {
+    if (process.argv.includes('--project-spec-self-test')) {
+      try {await require('./testing/project-plan.cjs').run({app,win,store,projects:projectSpecs,attachments:chatAttachments,renderErrors});}
+      catch(e){console.error(e);app.exit(1);return;}
+      app.quit();return;
+    }
     if (process.argv.includes('--sprite-self-test')) {
       try { await require('./testing/sprite.cjs').run({app,win,store,dialog,sprite:spriteDesktop,renderErrors}); }
       catch(e){ console.error(e); app.exit(1); return; }
@@ -5243,6 +5347,7 @@ app.on('before-quit', (event) => {
   event.preventDefault();
   quitting = true;
   lifecycleDesktop?.close();
+  projectDesktop?.close();
   webContinuation?.close();
   voiceDesktop?.stop().catch(() => {});
   clearInterval(environmentTimer);

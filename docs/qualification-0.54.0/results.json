@@ -69,5 +69,62 @@
     "durationMs": 245662.9468,
     "logSha256": "692ff8ef3a4c79ff09f947b3c64e8cf41eb81a30588539b498f94b81f6f5e046",
     "command": "node --test --test-concurrency=4 --test-timeout=120000 test/*.test.cjs"
+  },
+  "projectPlanningM1": {
+    "date": "2026-12-01",
+    "scope": "source-only",
+    "realModelQualityQualified": false,
+    "regression": {
+      "passed": 1168,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 247149.8688,
+      "logSha256": "08066d7e54f15ec7f60c76e7065546f308cc0dda2ad682b71f3b8a39916d33e5",
+      "command": "node --test --test-concurrency=4 --test-timeout=120000 test/*.test.cjs"
+    },
+    "finalFocused": {
+      "passed": 31,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "overlapsRegression": 28,
+      "addedFixtures": 3,
+      "logSha256": "67bffa8254620f3918e9641ceb40564dd122f0ecbccec49e196576747bac6e52",
+      "command": "node --test test/project-spec.test.cjs test/prompt-router.test.cjs"
+    },
+    "desktop": {
+      "passed": true,
+      "sourceApp": true,
+      "modelFixture": true,
+      "restart": false,
+      "specRevision": 5,
+      "fileSources": true,
+      "toolFreePlanning": true,
+      "modelApprovalRejected": true,
+      "explicitAcceptance": true,
+      "taskBoundToRevision": true,
+      "noWorkspaceAuthority": true,
+      "changedSpecBlocksExecution": true
+    },
+    "restart": {
+      "passed": true,
+      "sourceApp": true,
+      "modelFixture": true,
+      "restart": true,
+      "restoredDraft": true
+    },
+    "sourceAppCommand": "node scripts/check-project-planning.cjs",
+    "renderedPlanInspected": true,
+    "logs": {
+      "sourceSha256": "2daae39126f8f17c762bf75d4c77723cead9dc598d1b6c2be2303dfc069369d1",
+      "restartSha256": "05c0c0256a241f6541d29f104d28d58f26365ca2ad360050d455f381ce6c3ec8",
+      "planScreenshotSha256": "fce6c12fe0f0dfd3a58d898b86b8e7754951022d644a6ca352291411515be8a4"
+    },
+    "productionStateUnchanged": true,
+    "installerBuilt": false,
+    "githubPushed": false,
+    "privateProfilesExcluded": true,
+    "nextMilestone": "M2 - durable milestones; not started"
   }
 }

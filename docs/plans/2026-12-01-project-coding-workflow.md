@@ -1,8 +1,9 @@
 # Project coding workflow: specification and milestones
 
-Status: **draft 1, awaiting the pre-coding review**. On 2026-12-01 the user added
-this feature to the current alpha scope. This document defines the proposed
-completion contract; it does not claim that the feature is implemented.
+Status: **contract accepted for implementation; M1 ready for review**. On
+2026-12-01 the user added this feature to the current alpha scope and then said
+“Continue” after specification review. The defaults below guide implementation.
+Only M1 has been implemented and source-tested; later milestones remain pending.
 
 ## Purpose and user experience
 
@@ -62,8 +63,8 @@ IDs, expected artifacts, allowed scope and verification evidence. A task must be
 small enough to finish or checkpoint within the configured execution budget.
 
 The user can run one task, run to a selected milestone, or explicitly authorize
-continuing through accepted milestones. **Proposed default: pause for review after
-each milestone.** This is a proposed product default, not permission to pause a
+continuing through accepted milestones. **Accepted implementation default: pause for review after
+each milestone.** This is a product default, not permission to pause a
 user's active run without their selected stopping policy.
 
 **Pause after this task** waits for the current task's safe boundary, saves its
@@ -90,7 +91,7 @@ entry points, dependencies, tests, configuration and documentation. Give the mod
 a bounded map and retrieve current excerpts as needed. Show supported indexing
 coverage rather than claiming complete analysis of dynamic code.
 
-**Proposed alpha coverage:** ordinary approved text/code projects retain exact
+**Accepted alpha coverage target:** ordinary approved text/code projects retain exact
 search and file navigation. JavaScript/TypeScript and Python receive the first
 language-aware indexing adapters. Other languages visibly use lexical/semantic
 candidates until an appropriate adapter is available.
@@ -268,13 +269,16 @@ tag as history; qualify the expanded source afresh before making the tester buil
 ## Current implementation state and review choices
 
 The task/worktree/checkpoint/verification and local embedding foundations already
-exist. The project-level spec gate, milestone coordinator, automatic code map,
-edit-triggered project index and integrated evidence panel described here do not
-yet exist as this unified workflow.
+exist. M1 now adds the durable project/spec gate, brainstorming and Plan UI.
+See [M1 acceptance and scope limits](../qualification-0.54.0/PROJECT_PLANNING_M1.md).
+T01–T04 are complete for review. P01–P02 are covered, P03 is covered through a
+single bound task, and P12 is covered for planning questions/decisions; the full
+milestone graph and execution evidence/blocker coverage belong to M2 and M5.
 
-Proposed defaults for this review are: pause at each milestone, use JS/TS and
-Python as the first enhanced indexing adapters, keep other languages usable with
-explicit fallback coverage, reuse the accepted embedding engine, and preserve
-existing notebook behavior. Confirm or revise these with the acceptance table
-before implementation. No application source, alpha package or installed product
-is changed by writing this specification.
+Defaults accepted by continuing: pause at each milestone, use JS/TS and Python
+as the first enhanced indexing adapters, keep other languages usable with
+explicit fallback coverage, reuse the accepted embedding engine in a separate
+bounded project cache, and preserve existing notebook behavior. M2–M6 remain
+pending. Benchmark definitions and real-model comparison remain in the later
+qualification work; M0 review acceptance does not imply those are already done.
+Installed production and the alpha package remain unchanged.

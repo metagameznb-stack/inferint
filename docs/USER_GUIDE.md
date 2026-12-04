@@ -108,6 +108,11 @@ The **Auto / Chat / Coding** selector chooses the execution workflow.
 - **Coding** uses a tracked task and an approved project/command configuration.
   Missing setup is saved for review rather than bypassed.
 
+**Unshipped 0.54.0 source:** new Coding conversations first open
+[project planning](PROJECT_PLANNING.md). Write or attach a specification,
+brainstorm, define observable checks and accept the current revision before
+creating its tracked task. Existing legacy tasks keep the earlier workflow.
+
 **Attach file or image** copies a selected original into conversation storage.
 Choose the image operation where appropriate, then send your question. Attaching
 does not itself run image inference. Drafts and selected-source records are

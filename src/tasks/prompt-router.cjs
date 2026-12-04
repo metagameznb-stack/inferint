@@ -8,9 +8,10 @@ const {reference,validateInput}=require('../chat/attachments.cjs');
 const {codingIntent,analyzeIntent}=require('../renderer/prompt-intent.js');
 
 class PromptRouter {
- constructor({store,tasks,busy=()=>false}){Object.assign(this,{store,tasks,busy});}
+ constructor({store,tasks,busy=()=>false,projects=null}){Object.assign(this,{store,tasks,busy,projects});}
  readiness(chatId){
   const chat=this.tasks.chat(chatId),t=chat.taskRecord;
+  const project=this.projects?.readiness(chatId);if(project)return project;
   if(!t)return {ready:false,step:'task',reason:'Define the coding objective and acceptance criteria first.'};
   try{this.tasks.record(chatId);}catch(e){return {ready:false,step:'recovery',reason:e.message};}
   if(t.status==='complete'||t.cancelled)return {ready:false,step:'task',reason:'Define a new coding task; the completed task will remain in this conversation history.'};

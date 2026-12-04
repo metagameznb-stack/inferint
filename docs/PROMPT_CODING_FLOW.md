@@ -1,5 +1,13 @@
 # Coding from the standard prompt — Inferint 0.16.0
 
+## Project planning — unshipped 0.54.0 source
+
+New Coding conversations now start with [a project specification](PROJECT_PLANNING.md):
+submit an idea/file, brainstorm with the selected model, define observable checks
+and accept the current revision before creating its coding task. Workspace and
+command approval still follow. Existing legacy tasks retain the earlier flow
+below. Multi-task milestone execution is a later milestone.
+
 ## Uploaded sources in the shared composer — 2026-11-23
 
 **Attach file or image** copies a chosen file into managed conversation storage.
