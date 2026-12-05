@@ -29,6 +29,7 @@
 !/docs/PERFORMANCE_PASS_2026-12-04.results.json
 !/docs/worker-net8.results.json
 !/docs/reference/*.docx
+!/docs/qualification-vision/fixtures/screenshot.png
 
 # Generated dependencies, native binaries and downloaded model weights.
 node_modules/

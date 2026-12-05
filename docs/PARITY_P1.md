@@ -135,6 +135,14 @@ catalog. Workload definitions now declare canonical UTF-8/LF hashes, with tests
 that retain invalidation for actual content edits. This normalization applies
 only to those text definitions; the worker IPC golden bytes are unchanged.
 
+Clean CI also exposed a missing synthetic screenshot test fixture and a runner
+test coupled to private historical benchmark artifacts. The screenshot is now
+tracked; the synthetic runner/report test supplies its own frozen dataset
+boundary. Actual benchmark baseline verification remains unchanged. Starter
+assets retain their original byte pins across checkouts. During context assembly,
+a read invalidated by a concurrent project-memory update gets one fresh validated
+retry; persistent changes, revoked grants and cancellation still fail closed.
+
 ## Local evidence and remaining acceptance
 
 Local Linux validation uses Ubuntu 24.04 WSL/WSLg, not the native reference

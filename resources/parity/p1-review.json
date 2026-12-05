@@ -181,7 +181,26 @@
       "linux": 8,
       "failures": 0
     },
-    "status": "corrective run pending"
+    "status": "next clean-checkout run pending",
+    "correctiveRun": "https://github.com/metagameznb-stack/inferint/actions/runs/47483660023",
+    "additionalFindings": [
+      "Track the missing synthetic screenshot fixture",
+      "Decouple synthetic runner/report tests from private historical model benchmark prerequisites",
+      "Preserve exact starter resource bytes in Git",
+      "Retry a context-only stale project-memory read once; preserve repeated-change/denial/cancellation failures"
+    ],
+    "checkoutFixFocusedTests": {
+      "windows": {
+        "pass": 41,
+        "skipped": 0,
+        "fail": 0
+      },
+      "linux": {
+        "pass": 39,
+        "skipped": 2,
+        "fail": 0
+      }
+    }
   },
   "remaining": [
     "Native Ubuntu 24.04 GNOME/Wayland install/update/remove, clean-user and desktop association acceptance",

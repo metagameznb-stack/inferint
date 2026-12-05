@@ -5,6 +5,14 @@ const { test } = require("node:test"),
   path = require("node:path"),
   os = require("node:os"),
   crypto = require("node:crypto");
+test('context memory retries only a stale read once and preserves denial and cancellation',async()=>{
+ const {currentMemory}=require('../src/projects/code/tools.cjs');let calls=0;
+ const changed=()=>Error('Project memory sources changed during retrieval; search again');
+ assert.deepEqual(await currentMemory(async()=>{if(++calls===1)throw changed();return {generation:'fresh'};}),{generation:'fresh'});assert.equal(calls,2);
+ calls=0;await assert.rejects(currentMemory(async()=>{calls++;throw changed();}),/sources changed/);assert.equal(calls,2);
+ calls=0;await assert.rejects(currentMemory(async()=>{calls++;throw Error('grant revoked');}),/grant revoked/);assert.equal(calls,1);
+ const cancel=new AbortController();calls=0;await assert.rejects(currentMemory(async()=>{calls++;cancel.abort(Error('stop'));throw changed();},cancel.signal),/stop/);assert.equal(calls,1);
+});
 const { Store } = require("../src/core.cjs"),
   { TaskService } = require("../src/tasks/service.cjs"),
   { ProjectSpecs } = require("../src/projects/service.cjs"),

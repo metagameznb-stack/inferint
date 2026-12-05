@@ -143,6 +143,17 @@ test('answers at the token limit remain ineligible for final grading', async t =
   const r = {...record(c, result.answer), possibleTruncation: true}; assert.throws(() => g.gradeReview(r, c, review(r)), /Token-limit/);
 });
 test('full runner seals every case, pending report stays ungraded, and edited outputs are rejected', async t => {
+  // This is a synthetic runner/report contract test. Historical model-quality
+  // evidence stays a separate benchmark prerequisite, never a checkout fixture.
+  t.mock.method(g, 'loadDataset', async directory => {
+    const freeze = await g.read(path.join(directory, 'freeze.json'));
+    assert.equal(freeze.schema, 'inferint.memory-grounding-freeze/1');
+    const bytes = await fs.readFile(path.join(directory, 'dataset.json'));
+    assert.equal(g.sha(bytes), freeze.datasetSha256);
+    await g.verifyHashes(freeze.fileSha256);
+    const dataset = JSON.parse(bytes); g.validateDataset(dataset);
+    return {freeze, dataset};
+  });
   const f = await fixture(t), root = await fs.mkdtemp(path.join(g.ROOT, '.cache/grounding-test-'));
   t.after(async () => {assert.ok(root.startsWith(path.join(g.ROOT, '.cache/grounding-test-'))); await fs.rm(root, {recursive: true, force: true});});
   const input = path.join(root, 'dataset'), output = path.join(root, 'run'); await fs.mkdir(input);

@@ -6,7 +6,7 @@ const {CodingWorkspace}=require('./workspace.cjs');
 const {executionPolicy,assertLocalPolicy,assertApproved}=require('../execution/policy.cjs');
 const {assertVerification}=require('../execution/verification-integrity.cjs');
 const {RunJournal}=require('../execution/run-journal.cjs');
-const {TOOLS:PROJECT_TOOLS,ACTIONS:PROJECT_ACTIONS,compact:compactProjectMap,memoryContext}=require('../projects/code/tools.cjs');
+const {TOOLS:PROJECT_TOOLS,ACTIONS:PROJECT_ACTIONS,compact:compactProjectMap,memoryContext,currentMemory}=require('../projects/code/tools.cjs');
 const {DiagnosticRecovery,classify}=require('./diagnostic-recovery.cjs');
 function tool(name,description,properties,required=[]){return {type:'function',function:{name,description,parameters:{type:'object',properties,required,additionalProperties:false}}};}
 const str={type:'string'};
@@ -53,10 +53,10 @@ class TaskExecutor {
         codeContext = compactProjectMap(map);
         if (map.memory?.enabled) {
           try {
-            const remembered = await this.projectCode('memory-search', {
+            const remembered = await currentMemory(() => this.projectCode('memory-search', {
               query: this.tasks.record(chatId).objective.slice(0, 500),
               mode: 'lexical',
-            });
+            }), signal);
             codeContext += memoryContext(remembered);
           } catch (e) {
             codeContext +=

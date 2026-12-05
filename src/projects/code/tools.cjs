@@ -130,4 +130,15 @@ function memoryContext(answer) {
     JSON.stringify(excerpts)
   );
 }
-module.exports = { TOOLS, ACTIONS, compact, memoryContext };
+// Context assembly may race a just-recorded task update. Retry that read once
+// from a fresh validated snapshot; never retry tools with effects or grant errors.
+async function currentMemory(read, signal) {
+  signal?.throwIfAborted();
+  try { return await read(); }
+  catch (error) {
+    if (error.message !== 'Project memory sources changed during retrieval; search again') throw error;
+    signal?.throwIfAborted();
+    return read();
+  }
+}
+module.exports = { TOOLS, ACTIONS, compact, memoryContext, currentMemory };
