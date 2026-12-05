@@ -96,13 +96,42 @@ those actions. The supervisor cannot itself run chat tools or tune a model.
 
 ## Evidence and remaining acceptance
 
-Local focused tests cover native binary stream preservation and detached-child
-cancellation on Linux; foreign-unit refusal and failed registration; and locked
-storage, duplicate monitors and monitor replacement on both OSes. The existing
-disposable Windows qualification also verifies two retries, exhaustion, changed
-application rejection, pause and simulated session-end holding. No production
-task was registered by these checks. Full-suite/CI results are recorded after
-the final tested revision; these tests are not physical login or boot evidence.
+[Clean Windows and Ubuntu CI](https://github.com/metagameznb-stack/inferint/actions/runs/47551986743)
+passed on runtime source commit `316036cdaa0b70884b1cbbadbf1c2e251c67bfef`:
+
+| Platform | Passed | Platform skips | Failures | Preview build |
+| --- | ---: | ---: | ---: | --- |
+| Windows standard user | 1,549 | 6 | 0 | Passed |
+| Ubuntu 24.04 | 1,533 | 22 | 0 | Debian and portable passed |
+
+Local packaged smoke checks passed on Windows and Linux/WSLg: the UI rendered,
+the preload bridge worked, renderer Node access remained unavailable, the
+profile was writable and browser sandboxing stayed enabled. Both packaged
+native inventories verified the worker, supervisor and runtime notices.
+
+Focused tests cover native binary stream preservation, finite lifetime with
+open stdin and detached-child cancellation on Linux; foreign-unit refusal and
+failed registration; and locked storage, duplicate monitors and monitor
+replacement on both OSes. The existing disposable Windows qualification also
+verifies two retries, exhaustion, changed application rejection, pause and
+simulated session-end holding. No production task was registered by these checks.
+
+An additional opt-in Linux smoke creates only a fresh **transient** user unit,
+kills its monitor, verifies systemd restarts it, confirms that waiting for a
+session consumes no app retries, then checks pause/disable and removes the unit.
+Run from the checkout after building the native helpers, as a normal Linux user
+with no active graphical-session target:
+
+```sh
+INFERINT_P3_LIFECYCLE_CHECK=1 node scripts/parity/p3-lifecycle.cjs
+```
+
+It records `.cache/parity-p3/linux-monitor-fault.json`. The script was executed
+successfully under WSL; it neither enables login/boot registration nor changes
+lingering. This repeatable QA script and the evidence documentation were added
+after the tested runtime revision; packaged runtime files are unchanged.
+The [machine-readable receipt](../resources/parity/p3-qualification.json) separates
+these checks from unperformed native desktop/boot acceptance.
 
 Still required within P3: the functional headless core and its explicit unlock
 policy; a Windows boot provider; native GNOME login/logout, monitor/app/server

@@ -5,11 +5,11 @@
 Parity implementation includes the [P3 process/startup checkpoint](PARITY_P3.md),
 with native install/update/remove and [P0 GNOME/keyring evidence](PARITY_P0.md)
 still pending. The production installation has not been updated.
-The suite counts below are the recorded worker qualification baseline; focused
-P0 audit/tool checks are reported separately in that checkpoint.
+The current source/build counts are shown below; physical desktop, model and
+boot acceptance remain separate from CI and WSL evidence.
 
-The latest [P2 clean CI run](https://github.com/metagameznb-stack/inferint/actions/runs/47526991071)
-passed 1,541 Windows checks (6 platform skips) and 1,525 Ubuntu checks (22 platform
+The latest [P3 clean CI run](https://github.com/metagameznb-stack/inferint/actions/runs/47551986743)
+passed 1,549 Windows checks (6 platform skips) and 1,533 Ubuntu checks (22 platform
 skips), with zero failures and successful core-preview package builds. These
 source/build gates do not qualify native GNOME desktop or model-bundle behavior.
 
@@ -22,7 +22,7 @@ Windows-specific worker sources are excluded from the Linux build.
 | --- | --- | --- |
 | Command worker | Native Job Object execution; existing AppContainer/account providers | Current-user execution through a systemd user manager and cgroup v2; no unrestricted fallback |
 | Runtime crash recovery | Named-pipe restart checks pass | Abstract Unix socket is released on crash; restart, exclusive writer and authentication checks pass |
-| Source regression suite | 1,516 passed, 4 Linux-only skips, zero failures | 1,498 passed, 22 platform-specific skips, zero failures; tested under Ubuntu WSL |
+| Source regression suite | 1,549 passed, 6 platform skips, zero failures; clean standard-user CI | 1,533 passed, 22 platform skips, zero failures; clean Ubuntu 24.04 CI |
 | Full desktop, media and hardware qualification | Windows/NVIDIA pilot evidence below; source desktop/portal/restart checks pass | Not qualified by the worker/source tests |
 | Packaging and launchers | Existing Windows NSIS and PowerShell/CMD paths; portable release driver | Engineering core-preview `.deb` and `.tar.gz`, desktop entry and launcher; WSLg packaged smoke only; native desktop startup acceptance pending |
 

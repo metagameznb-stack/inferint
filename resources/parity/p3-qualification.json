@@ -1,0 +1,88 @@
+{
+  "schema": "inferint.parity-qualification/1",
+  "milestone": "P3",
+  "status": "partial",
+  "appVersion": "0.54.4",
+  "runtimeSourceCommit": "316036cdaa0b70884b1cbbadbf1c2e251c67bfef",
+  "ci": {
+    "url": "https://github.com/metagameznb-stack/inferint/actions/runs/47551986743",
+    "windows": {
+      "passed": 1549,
+      "skipped": 6,
+      "failed": 0,
+      "standardUser": true,
+      "previewBuild": "passed"
+    },
+    "linux": {
+      "passed": 1533,
+      "skipped": 22,
+      "failed": 0,
+      "runner": "ubuntu-24.04",
+      "previewBuilds": [
+        "deb",
+        "tar.gz"
+      ]
+    }
+  },
+  "localEvidence": {
+    "packagedSmoke": {
+      "windows": "passed",
+      "linuxWSLg": "passed",
+      "nativeSupervisorInManifest": true,
+      "browserSandboxBypassed": false
+    },
+    "windowsDisposableWatchdog": {
+      "retryExhaustion": true,
+      "modifiedAppRejected": true,
+      "pause": true,
+      "simulatedSessionEnd": true,
+      "permanentTaskRegistered": false
+    },
+    "linuxTransientWatchdog": {
+      "monitorKilledAndRestartedBySystemd": true,
+      "sessionWaitingConsumesNoAppRetries": true,
+      "pauseAndDisableObserved": true,
+      "unitCleanedUp": true,
+      "lingeringChanged": false
+    },
+    "binaryHelperTransport": {
+      "stdinStdoutStderrPreserved": true,
+      "detachedDescendantsTerminated": true,
+      "openStdinDeadlineEnforced": true
+    },
+    "workerLegacyCodec": "byte-identical golden fixtures passed"
+  },
+  "repeatableQA": {
+    "script": "scripts/parity/p3-lifecycle.cjs",
+    "sha256": "063881fed631f666c745929e3f1ea37d8381abe0c1ed98d79ba52718ce488b2b",
+    "explicitOptIn": "INFERINT_P3_LIFECYCLE_CHECK=1"
+  },
+  "production": {
+    "updated": false,
+    "startupSettingsChanged": false,
+    "rebooted": false,
+    "stateSha256": "9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30",
+    "appAsarSha256": "7ff4f02d19320e1e9c300ab55af681da9c255cc3ed7755f6521124e977a73938"
+  },
+  "remaining": [
+    "Functional unprivileged headless chat core with explicit protected-storage unlock policy",
+    "Windows pre-login provider and its qualification",
+    "Native Ubuntu GNOME/Wayland login/logout and startup registration/removal",
+    "Native app/core/server fault injection and separately authorized physical boot acceptance",
+    "Linux media consumer integration and model/runtime bundles in P5"
+  ],
+  "physicalBootOrLogoffTested": false,
+  "nativeGNOMEDesktopQualified": false,
+  "preLoginChatSupported": false,
+  "p4Started": false,
+  "linuxLocalArtifacts": [
+    {
+      "file": "Inferint-0.54.4-linux-amd64-core-preview.deb",
+      "sha256": "c2c058b81d9f1bc26f35fca903efa8b0b7fca1c400c0b42bc0d832aa4adf585a"
+    },
+    {
+      "file": "Inferint-0.54.4-linux-x64-core-preview.tar.gz",
+      "sha256": "922a44945e4a5cf8e79086874d51e195f09e3fad739915f3c0cdd1aedb555190"
+    }
+  ]
+}
