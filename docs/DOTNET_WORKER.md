@@ -4,7 +4,8 @@
 
 The Node command adapter launches a self-contained .NET 8 worker on Windows x64
 and Linux x64. Users of a published worker do not need to install .NET. Building
-it requires the .NET 8 SDK or a newer SDK capable of targeting `net8.0`.
+it requires the pinned .NET 8 SDK in `global.json`; the build-tool preparation
+helper can download and verify it without a global installation.
 This change does not port the startup supervisor, speech, vision, desktop
 automation, installers, or the rest of Inferint to Linux.
 

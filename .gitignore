@@ -6,6 +6,7 @@
 !/README.md
 !/package.json
 !/package-lock.json
+!/global.json
 !/Start-Inferint*.ps1
 !/Start-Inferint.cmd
 !/Start-Harbor*.ps1

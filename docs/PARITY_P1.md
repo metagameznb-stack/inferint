@@ -13,6 +13,8 @@ desktop portal and keyring gates also remain open.
   in `resources/build-toolchain.json`. Downloads use HTTPS, verify existing cache
   entries, and reject mismatches. SDK preparation is private to the selected
   cache; it does not install a global SDK.
+  `global.json` selects that SDK even on hosts with newer SDKs installed; runtime
+  targeting alone does not select a build SDK.
 - Release outputs must be new directories. Existing installers and the running
   production profile are not overwritten. Disk checks require 2 GiB free before
   tool preparation/build; allow extra room for extracted SDKs and archives.

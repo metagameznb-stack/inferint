@@ -188,7 +188,8 @@
       "Decouple synthetic runner/report tests from private historical model benchmark prerequisites",
       "Preserve exact starter resource bytes in Git",
       "Retry a context-only stale project-memory read once; preserve repeated-change/denial/cancellation failures",
-      "Track the memory-grounding prompt and rubric used by the synthetic runner/report contract test"
+      "Track the memory-grounding prompt and rubric used by the synthetic runner/report contract test",
+      "Pin SDK selection with global.json so a preinstalled newer SDK cannot change release provenance"
     ],
     "checkoutFixFocusedTests": {
       "windows": {

@@ -10,7 +10,7 @@ async function build({platform=process.platform,profile=platform==='linux'?'core
  require('./release/platform.cjs').configuration({root,platform,profile,formats,output:root,metadata:root,icons:root});
  const tools=await require('./prepare-build-tools.cjs').prepare({platform,cache,withSdk:prepareSdk});
  const sdk=tools.dotnet||process.env.INFERINT_DOTNET||'dotnet';
- if(execFileSync(sdk,['--version'],{encoding:'utf8',windowsHide:true}).trim()!==pins.dotnet.version)throw Error('Release SDK differs from the pinned toolchain');
+ if(execFileSync(sdk,['--version'],{cwd:root,encoding:'utf8',windowsHide:true}).trim()!==pins.dotnet.version)throw Error('Release SDK differs from the pinned toolchain');
  const out=path.resolve(output||path.join(root,'.cache','platform-releases',target.rid+'-'+crypto.randomUUID()));
  if(fs.existsSync(out))throw Error('Release output must be a new directory');fs.mkdirSync(out,{recursive:true});
  if(fs.statfsSync(out).bavail*fs.statfsSync(out).bsize<2*1024**3)throw Error('Release build requires at least 2 GiB free');

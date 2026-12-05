@@ -9,7 +9,7 @@ async function prepare({platform=process.platform,cache=path.join(ROOT,'.cache',
  if(withSdk){const sdk=path.join(folder,'sdk'),name='dotnet'+(platform==='win32'?'.exe':''),archive=await download(pins.dotnet[target.rid],path.join(folder,platform==='win32'?'dotnet-sdk.zip':'dotnet-sdk.tar.gz'));
   if(platform!==process.platform)throw Error('Extract an SDK on its matching host');
   if(!fs.existsSync(path.join(sdk,name))){fs.mkdirSync(sdk,{recursive:true});if(platform==='linux')execFileSync('/usr/bin/tar',['-xzf',archive,'-C',sdk],{stdio:'inherit'});else{const seven=require('7zip-bin').path7za;execFileSync(seven,['x',archive,'-o'+sdk,'-y'],{stdio:'inherit',windowsHide:true});}}
-  dotnet=path.join(sdk,name);const version=execFileSync(dotnet,['--version'],{encoding:'utf8',windowsHide:true,env:{...process.env,DOTNET_CLI_HOME:path.join(folder,'cli'),DOTNET_CLI_TELEMETRY_OPTOUT:'1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE:'1'}}).trim();if(version!==pins.dotnet.version)throw Error('Prepared SDK version mismatch');
+  dotnet=path.join(sdk,name);const version=execFileSync(dotnet,['--version'],{cwd:ROOT,encoding:'utf8',windowsHide:true,env:{...process.env,DOTNET_CLI_HOME:path.join(folder,'cli'),DOTNET_CLI_TELEMETRY_OPTOUT:'1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE:'1'}}).trim();if(version!==pins.dotnet.version)throw Error('Prepared SDK version mismatch');
  }
  return {target,electron,electronVersion:pins.electron.version,dotnet,cache:folder};
 }
