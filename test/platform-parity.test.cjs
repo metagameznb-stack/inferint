@@ -22,6 +22,9 @@ test('repository evidence cannot point to an external absolute path or an escapi
  for(const file of ['../outside','/etc/passwd','C:/outside','src\\native\\WorkerLinux.cs'])assert.throws(()=>C.reference(file),/Invalid repository reference/);
 });
 test('changed workload definitions require explicit baseline review',()=>{
+ assert.equal(C.sourceDigest(Buffer.from('case\r\n42\r\n')),C.sourceDigest(Buffer.from('case\n42\n')),'Checkout line endings cannot change a text workload baseline');
+ assert.notEqual(C.sourceDigest(Buffer.from('case\n43\n')),C.sourceDigest(Buffer.from('case\n42\n')),'Actual workload edits must still invalidate the pin');
+ assert.throws(()=>C.sourceDigest(Buffer.from([255])),/encoded data/);
  const input=copy();input.workloads[0].sha256='0'.repeat(64);assert.throws(()=>C.validate(input,{guards}),/Workload source changed/);
  const dependency=copy();dependency.workloads.find(w=>w.id==='coding').dependencies[0].sha256='0'.repeat(64);assert.throws(()=>C.validate(dependency,{guards}),/Workload source changed/);
 });

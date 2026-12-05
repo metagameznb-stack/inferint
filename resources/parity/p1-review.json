@@ -172,7 +172,16 @@
   ],
   "ci": {
     "definitionAdded": true,
-    "githubRunReviewed": false
+    "githubRunReviewed": true,
+    "passingGithubRun": false,
+    "firstRun": "https://github.com/metagameznb-stack/inferint/actions/runs/47483358845",
+    "firstRunFailure": "P0 text workload digests depended on checkout CRLF; corrected with explicit UTF-8/LF canonical text digests; actual edits still invalidate pins",
+    "correctionFocusedTests": {
+      "windows": 8,
+      "linux": 8,
+      "failures": 0
+    },
+    "status": "corrective run pending"
   },
   "remaining": [
     "Native Ubuntu 24.04 GNOME/Wayland install/update/remove, clean-user and desktop association acceptance",

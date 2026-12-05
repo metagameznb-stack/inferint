@@ -1032,63 +1032,71 @@
       "id": "text-stream",
       "compute": "cpu",
       "source": "resources/parity/cpu-workloads.json",
-      "sha256": "cf8634e19b5dfa32e31f6931dace2da5b6e0593098ed90305a10fd8b7306332f",
+      "sha256": "580b3aa486d022394df54b6e48108722aa86786977e7333039a1a6c0fa1ff3cc",
       "success": "Complete streamed answer, bounded token reservation, TTFT/prefill/decode and cancellation receipts",
-      "assetState": "Definitions pinned; native assets/model/runtime pins required before physical acceptance"
+      "assetState": "Definitions pinned; native assets/model/runtime pins required before physical acceptance",
+      "encoding": "utf8-lf"
     },
     {
       "id": "files-reopen",
       "compute": "cpu",
       "source": "resources/parity/cpu-workloads.json",
-      "sha256": "cf8634e19b5dfa32e31f6931dace2da5b6e0593098ed90305a10fd8b7306332f",
+      "sha256": "580b3aa486d022394df54b6e48108722aa86786977e7333039a1a6c0fa1ff3cc",
       "success": "Original bytes and source identity survive import, conversation checkpoint and reopening",
-      "assetState": "Definitions pinned; native assets/model/runtime pins required before physical acceptance"
+      "assetState": "Definitions pinned; native assets/model/runtime pins required before physical acceptance",
+      "encoding": "utf8-lf"
     },
     {
       "id": "coding",
       "compute": "cpu",
       "source": "resources/parity/cpu-workloads.json",
-      "sha256": "cf8634e19b5dfa32e31f6931dace2da5b6e0593098ed90305a10fd8b7306332f",
+      "sha256": "580b3aa486d022394df54b6e48108722aa86786977e7333039a1a6c0fa1ff3cc",
       "success": "All existing 20 reference defects reject and reference fixes pass independent holdouts",
       "assetState": "Definitions pinned; native assets/model/runtime pins required before physical acceptance",
       "dependencies": [
         {
           "source": "scripts/project-benchmark/fixtures.cjs",
-          "sha256": "99eb23bf5771c902b33afb7960b5acf455189fa68a9e405f4f24a5118ba6cdca"
+          "sha256": "99eb23bf5771c902b33afb7960b5acf455189fa68a9e405f4f24a5118ba6cdca",
+          "encoding": "utf8-lf"
         }
-      ]
+      ],
+      "encoding": "utf8-lf"
     },
     {
       "id": "voice-turns",
       "compute": "cpu",
       "source": "resources/parity/cpu-workloads.json",
-      "sha256": "cf8634e19b5dfa32e31f6931dace2da5b6e0593098ed90305a10fd8b7306332f",
+      "sha256": "580b3aa486d022394df54b6e48108722aa86786977e7333039a1a6c0fa1ff3cc",
       "success": "Two hands-free turns, selected voice/sample, interrupted playback and resumed capture; recording/model assets required",
-      "assetState": "Definitions pinned; native assets/model/runtime pins required before physical acceptance"
+      "assetState": "Definitions pinned; native assets/model/runtime pins required before physical acceptance",
+      "encoding": "utf8-lf"
     },
     {
       "id": "vision",
       "compute": "cpu",
       "source": "resources/parity/cpu-workloads.json",
-      "sha256": "cf8634e19b5dfa32e31f6931dace2da5b6e0593098ed90305a10fd8b7306332f",
+      "sha256": "580b3aa486d022394df54b6e48108722aa86786977e7333039a1a6c0fa1ff3cc",
       "success": "OCR retains VISION-42, image analysis retains source identity, capture/cancel does not leave workers",
-      "assetState": "Definitions pinned; native assets/model/runtime pins required before physical acceptance"
+      "assetState": "Definitions pinned; native assets/model/runtime pins required before physical acceptance",
+      "encoding": "utf8-lf"
     },
     {
       "id": "memory",
       "compute": "cpu",
       "source": "resources/parity/cpu-workloads.json",
-      "sha256": "cf8634e19b5dfa32e31f6931dace2da5b6e0593098ed90305a10fd8b7306332f",
+      "sha256": "580b3aa486d022394df54b6e48108722aa86786977e7333039a1a6c0fa1ff3cc",
       "success": "Recall returns only the selected project code and remains isolated across restart",
-      "assetState": "Definitions pinned; native assets/model/runtime pins required before physical acceptance"
+      "assetState": "Definitions pinned; native assets/model/runtime pins required before physical acceptance",
+      "encoding": "utf8-lf"
     },
     {
       "id": "recovery",
       "compute": "cpu",
       "source": "resources/parity/cpu-workloads.json",
-      "sha256": "cf8634e19b5dfa32e31f6931dace2da5b6e0593098ed90305a10fd8b7306332f",
+      "sha256": "580b3aa486d022394df54b6e48108722aa86786977e7333039a1a6c0fa1ff3cc",
       "success": "No uncertain side effect is replayed; saved conversation and operation state are retained",
-      "assetState": "Definitions pinned; native assets/model/runtime pins required before physical acceptance"
+      "assetState": "Definitions pinned; native assets/model/runtime pins required before physical acceptance",
+      "encoding": "utf8-lf"
     }
   ]
 }

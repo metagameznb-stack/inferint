@@ -130,6 +130,11 @@ Workflow definitions alone are not a passing CI run. GitHub execution must be
 reviewed independently. These jobs cannot qualify physical GNOME permissions or
 keyring unlock behavior.
 
+The first clean-checkout run exposed CRLF-versus-LF hashes in P0's text workload
+catalog. Workload definitions now declare canonical UTF-8/LF hashes, with tests
+that retain invalidation for actual content edits. This normalization applies
+only to those text definitions; the worker IPC golden bytes are unchanged.
+
 ## Local evidence and remaining acceptance
 
 Local Linux validation uses Ubuntu 24.04 WSL/WSLg, not the native reference
