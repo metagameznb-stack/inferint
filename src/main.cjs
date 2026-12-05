@@ -191,7 +191,9 @@ const brandCompat = require('./brand-compat.cjs');
 brandCompat.environment(process.env);
 const home =
   notificationProfileFromArgs(process.argv) ||
-  brandCompat.dataHome(app.getPath('exe'), process.env.INFERINT_DATA_DIR);
+  brandCompat.dataHome(app.getPath('exe'), process.env.INFERINT_DATA_DIR, {
+    profile: require('../package.json').inferintRelease?.profile === 'core-preview' ? 'inferint-core-preview' : 'inferint',
+  });
 try {
   fs.mkdirSync(home, { recursive: true });
   app.setPath('userData', home);

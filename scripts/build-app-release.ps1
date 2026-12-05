@@ -21,7 +21,7 @@ if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 & node.exe scripts/prepare-app-release.cjs
 if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 $releaseConfig=Get-Content -LiteralPath $configFile -Raw | ConvertFrom-Json
-if($releaseConfig.directories.output -ne ('dist-'+$releaseVersion) -or $releaseConfig.files -notcontains 'src/**/*' -or -not $releaseConfig.electronDist){throw 'Release packaging settings are incomplete'}
+if($releaseConfig.directories.output -ne ('dist-'+$releaseVersion) -or $releaseConfig.files -notcontains 'src/**/*'){throw 'Release packaging settings are incomplete'}
 & node.exe node_modules/electron-builder/cli.js --win --x64 --dir --config $configFile *> (Join-Path $qualification 'build.log')
 $releaseExit=$LASTEXITCODE
 Get-Content (Join-Path $qualification 'build.log') -Tail 20

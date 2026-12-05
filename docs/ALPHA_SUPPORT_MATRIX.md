@@ -2,8 +2,9 @@
 
 ## Current platform status
 
-Parity implementation has reached the [P0 review checkpoint](PARITY_P0.md), with
-native GNOME/keyring evidence still pending. This adds no shipping capabilities.
+Parity implementation has reached the [P1 engineering checkpoint](PARITY_P1.md),
+with native install/update/remove and [P0 GNOME/keyring evidence](PARITY_P0.md)
+still pending. The production installation has not been updated.
 The suite counts below are the recorded worker qualification baseline; focused
 P0 audit/tool checks are reported separately in that checkpoint.
 
@@ -18,11 +19,12 @@ Windows-specific worker sources are excluded from the Linux build.
 | Runtime crash recovery | Named-pipe restart checks pass | Abstract Unix socket is released on crash; restart, exclusive writer and authentication checks pass |
 | Source regression suite | 1,516 passed, 4 Linux-only skips, zero failures | 1,498 passed, 22 platform-specific skips, zero failures; tested under Ubuntu WSL |
 | Full desktop, media and hardware qualification | Windows/NVIDIA pilot evidence below; source desktop/portal/restart checks pass | Not qualified by the worker/source tests |
-| Packaging and launchers | Existing Windows NSIS and PowerShell/CMD paths | No Linux installer, launcher or startup-supervisor port in this scope |
+| Packaging and launchers | Existing Windows NSIS and PowerShell/CMD paths; portable release driver | Engineering core-preview `.deb` and `.tar.gz`, desktop entry and launcher; WSLg packaged smoke only; native desktop acceptance and startup supervisor pending |
 
-Packaging still uses `electron-builder --win nsis --x64` and development-machine
-Electron paths. The separate Windows startup supervisor still uses its Framework
-compiler. Those components were deliberately left outside the worker port.
+The release driver now selects per-platform targets with checksum-pinned build
+tools and no developer-drive Electron path. Linux core previews exclude the model
+bundles awaiting P5; they do not establish full desktop/media parity. The separate
+Windows startup supervisor still uses its Framework compiler.
 Linux worker support does **not** establish Linux desktop/installer support,
 macOS support, or AMD/Intel acceleration qualification.
 See [worker build and requirements](DOTNET_WORKER.md) and the

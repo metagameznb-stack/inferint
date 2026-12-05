@@ -16,6 +16,7 @@
 !/schemas/
 !/docs/
 !/resources/
+!/.github/
 
 # Documentation reports are source; raw qualification profiles/evidence are not.
 /docs/**

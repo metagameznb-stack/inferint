@@ -11,6 +11,11 @@ qualified source improvements beyond the packaged installation; those are listed
 under [Recent improvements](#recent-improvements). Updating a checkout does not
 update an installed application. Planned features are identified separately.
 
+Linux x64 now has an [engineering core-preview build path](docs/PARITY_P1.md)
+for Debian and portable archives. Packaged launch checks pass under WSLg;
+native Ubuntu GNOME acceptance and Linux model bundles remain pending. This does
+not change the Windows preview's production qualification or claim feature parity.
+
 ## Feature inventory
 
 ### Environment discovery and inference-server connections

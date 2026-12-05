@@ -8,10 +8,9 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test test/*.test.cjs",
-    "dist": "electron-builder --win nsis --x64",
+    "dist": "node scripts/build-platform-release.cjs",
     "build:native": "node scripts/build-native.cjs",
     "prepare:embeddings": "node scripts/prepare-qwen-memory.cjs",
-    "predist": "npm run build:native && npm run prepare:embeddings",
     "qualify": "node test/qualify-real-model.cjs",
     "grounding:prepare": "node scripts/prepare-memory-grounding.cjs",
     "grounding:run": "node scripts/benchmark-memory-grounding.cjs",
@@ -49,13 +48,12 @@
       "createDesktopShortcut": true
     },
     "electronDownload": {
-      "cache": "E:/agent/inferint/.cache/electron"
+      "cache": ".cache/electron"
     },
     "asarUnpack": [
       "src/native/*.exe",
       "src/native/InferintWorker"
     ],
-    "electronDist": "E:/agent/inferint/node_modules/electron/dist",
     "npmRebuild": false
   },
   "devDependencies": {

@@ -1,0 +1,189 @@
+{
+  "schema": "inferint.parity-p1-review/1",
+  "date": "2026-12-05",
+  "baselineCommit": "c8599c7d67c7fc5aa5378289414c3b87e0d57004",
+  "complete": false,
+  "engineeringImplementation": "review-ready",
+  "productionUpdated": false,
+  "tests": {
+    "windows": {
+      "tests": 1532,
+      "pass": 1528,
+      "fail": 0,
+      "skipped": 4,
+      "logSha256": "43ab5d0b379573061b0fc8df1ff570c5e95151379b94c351a6fa9c73f6da6694"
+    },
+    "linuxWsl": {
+      "tests": 1532,
+      "pass": 1510,
+      "fail": 0,
+      "skipped": 22,
+      "logSha256": "885d2a36a56db3039cfc68df43b3f8a54a7f831411f68218d6c4b8d26e913a4e"
+    },
+    "focusedWindows": {
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0,
+      "logSha256": "ee742860c5bde0163c33d56d7fee7103a3d260df5c22b2e0a4acbf62e2ed3de9"
+    }
+  },
+  "packages": {
+    "windows": {
+      "schema": "inferint.package-check/1",
+      "target": {
+        "platform": "win32",
+        "arch": "x64",
+        "rid": "win-x64"
+      },
+      "profile": "core-preview",
+      "integrity": {
+        "verified": true,
+        "target": {
+          "platform": "win32",
+          "arch": "x64",
+          "rid": "win-x64"
+        },
+        "files": 3
+      },
+      "workerProbe": true,
+      "smoke": {
+        "rendered": true,
+        "bridge": true,
+        "nodeUnavailable": true,
+        "writableProfile": true,
+        "sandboxBypass": false,
+        "environment": "desktop"
+      }
+    },
+    "linuxPortable": {
+      "schema": "inferint.package-check/1",
+      "target": {
+        "platform": "linux",
+        "arch": "x64",
+        "rid": "linux-x64"
+      },
+      "profile": "core-preview",
+      "integrity": {
+        "verified": true,
+        "target": {
+          "platform": "linux",
+          "arch": "x64",
+          "rid": "linux-x64"
+        },
+        "files": 3
+      },
+      "workerProbe": true,
+      "windowsNativeFiles": 0,
+      "smoke": {
+        "rendered": true,
+        "bridge": true,
+        "nodeUnavailable": true,
+        "writableProfile": true,
+        "sandboxBypass": false,
+        "environment": "WSLg; native GNOME acceptance still required"
+      }
+    },
+    "linuxDebExtracted": {
+      "schema": "inferint.package-check/1",
+      "target": {
+        "platform": "linux",
+        "arch": "x64",
+        "rid": "linux-x64"
+      },
+      "profile": "core-preview",
+      "integrity": {
+        "verified": true,
+        "target": {
+          "platform": "linux",
+          "arch": "x64",
+          "rid": "linux-x64"
+        },
+        "files": 3
+      },
+      "workerProbe": true,
+      "windowsNativeFiles": 0,
+      "smoke": {
+        "rendered": true,
+        "bridge": true,
+        "nodeUnavailable": true,
+        "writableProfile": true,
+        "sandboxBypass": false,
+        "environment": "WSLg; native GNOME acceptance still required"
+      }
+    }
+  },
+  "linuxArtifacts": {
+    "schema": "inferint.release-files/1",
+    "target": {
+      "platform": "linux",
+      "arch": "x64",
+      "rid": "linux-x64"
+    },
+    "profile": "core-preview",
+    "artifacts": [
+      {
+        "file": "Inferint-0.54.4-linux-amd64-core-preview.deb",
+        "bytes": 145944416,
+        "sha256": "d4bbdd84b2ded7e48105f85a663c00d501d09cb21d07e8358728a0f424f73d70"
+      },
+      {
+        "file": "Inferint-0.54.4-linux-x64-core-preview.tar.gz",
+        "bytes": 176784950,
+        "sha256": "afb97ea1f127a2a8458fbb8f46f3ed9ddf87337cef62dccce4eaaa23b368ebaa"
+      }
+    ]
+  },
+  "workers": {
+    "win-x64": {
+      "schema": "inferint.worker-build/1",
+      "rid": "win-x64",
+      "sdk": "8.0.428",
+      "targetFramework": "net8.0",
+      "runtime": "8.0.34",
+      "sha256": "4452885b4e439a3cdb8f19d30134bfdd8a59725ed249b4c367581090584a1e19",
+      "bytes": 67585094
+    },
+    "linux-x64": {
+      "schema": "inferint.worker-build/1",
+      "rid": "linux-x64",
+      "sdk": "8.0.428",
+      "targetFramework": "net8.0",
+      "runtime": "8.0.34",
+      "sha256": "0619abfaa8c9e7bac691454007f79b99b5f3ef8e259499a5858d5f62a1036f22",
+      "bytes": 66823588
+    }
+  },
+  "productionHashes": {
+    "desktop-data/state.json": "9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30",
+    "dist-0.54.4/win-unpacked/resources/app.asar": "7ff4f02d19320e1e9c300ab55af681da9c255cc3ed7755f6521124e977a73938"
+  },
+  "auditPasses": [
+    {
+      "pass": 1,
+      "scope": "source configuration, legacy/explicit/XDG/preview profiles, artifact boundaries, notices, supported targets",
+      "result": "passed focused checks"
+    },
+    {
+      "pass": 2,
+      "scope": "actual builds, worker startup, packaged UI, Windows/WSLg, both Linux archives in Unicode/space paths",
+      "result": "passed within stated environment"
+    }
+  ],
+  "ci": {
+    "definitionAdded": true,
+    "githubRunReviewed": false
+  },
+  "remaining": [
+    "Native Ubuntu 24.04 GNOME/Wayland install/update/remove, clean-user and desktop association acceptance",
+    "P0 physical desktop portal and secret-store feasibility gates",
+    "P5 Linux-native model/runtime bundles; full-assets target stays disabled",
+    "Native AppImage FUSE/sandbox acceptance; target stays disabled",
+    ".NET runtime support policy, real Debian release contact, signing/redistribution review before broad distribution"
+  ],
+  "excludedRuns": [
+    "Initial tool-sandbox Windows run was unsuitable for native permissions and fixture paths",
+    "Unbounded Windows native run had one HTTP smoke baseline failure; isolated retry and final concurrency-4 full gate passed",
+    "An overlapping Windows worker rebuild failed on a test-held executable lock; subsequent isolated build passed"
+  ]
+}
