@@ -1,6 +1,16 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');const fs=require('node:fs'),path=require('node:path'),os=require('node:os');const core=require('../src/core.cjs');const {PlatformAdapter,evidence,parseWindowsArgs,parseNetstat,parseProcNet,parseNvidia,redactArgs}=require('../src/platform.cjs');const {EnvironmentService,sanitize,localBase}=require('../src/environment-service.cjs');
 const temp=()=>fs.mkdtempSync(path.join(os.tmpdir(),'inferint-environment-'));
+test('Windows process metadata has a bounded cold-start budget and still reports failed reads as unknown',async()=>{
+ let fail=false,metadataCalls=0;
+ const adapter=new PlatformAdapter({platform:'win32',exec:async(command,args,timeout)=>{
+  if(command==='netstat.exe')return ' TCP 127.0.0.1:8080 0.0.0.0:0 LISTENING 42';
+  metadataCalls++;assert.equal(timeout,15000);if(fail)throw Error('metadata timeout');
+  return JSON.stringify({ProcessId:42,ExecutablePath:'C:\\runner.exe',CommandLine:'runner.exe --embedding',ParentProcessId:1});
+ }});
+ const observed=await adapter.processAt(8080);assert.equal(observed.pid.value,42);assert.equal(observed.executable.value,'C:\\runner.exe');
+ fail=true;const unknown=await adapter.processAt(8080);assert.equal(unknown.executable.value,null);assert.match(unknown.executable.reason,/metadata timeout/);assert.equal(metadataCalls,2);
+});
 function fakeAdapter(available=true){let tick=0;return {platform:'win32',inventory:async()=>({arch:'x64',cpu:evidence('Fixture CPU','fixture'),gpus:[]}),processAt:async()=>({pid:evidence(available?42:null,'fixture',available?null:'Denied'),executable:evidence(available?'C:/runner.exe':null,'fixture'),arguments:evidence(available?['--model','E:/model.gguf','--api-key','[REDACTED]']:null,'fixture')}),sample:async()=>({at:new Date().toISOString(),cpuPercent:evidence(++tick===1?null:20,'fixture'),ramAvailableBytes:evidence(1000,'fixture'),gpus:[],gpuState:'unavailable'})};}
 function fixture({metadata=true}={}){const store=new core.Store(temp()),adapter=fakeAdapter(metadata),calls=[],logs=[];let online=true,model='fixture-model';const inspect=async base=>{calls.push(base);if(!online)throw new Error('Connection refused');return {base,kind:'llama.cpp',models:[{id:model}],context:4096,props:{build_info:'fixture/1'},status:null,slots:[]};};const service=new EnvironmentService({store,adapter,inspect,onAudit:(a,d)=>logs.push({a,d}),onConnection:c=>{const old=store.state.connections.find(x=>x.base===c.base);if(old)Object.assign(old,c);else store.state.connections.push({id:'test',...c});store.save();}});return {service,store,calls,logs,adapter,inspect,setOnline:x=>online=x,setModel:x=>model=x};}
 test('Windows command-line parser preserves spaces, empty args and escaped quotes',()=>{assert.deepEqual(parseWindowsArgs('"C:\\Program Files\\runner.exe" -m "E:\\models\\test model.gguf" --name ""'),['C:\\Program Files\\runner.exe','-m','E:\\models\\test model.gguf','--name','']);assert.deepEqual(parseWindowsArgs('runner.exe "say \\"hello\\""'),['runner.exe','say "hello"']);});

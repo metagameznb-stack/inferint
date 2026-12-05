@@ -189,7 +189,8 @@
       "Preserve exact starter resource bytes in Git",
       "Retry a context-only stale project-memory read once; preserve repeated-change/denial/cancellation failures",
       "Track the memory-grounding prompt and rubric used by the synthetic runner/report contract test",
-      "Pin SDK selection with global.json so a preinstalled newer SDK cannot change release provenance"
+      "Pin SDK selection with global.json so a preinstalled newer SDK cannot change release provenance",
+      "Windows cold WMI metadata timeout: allow 15 seconds while retaining mandatory executable/PID checks; local ownership and environment tests 30/30"
     ],
     "checkoutFixFocusedTests": {
       "windows": {
@@ -202,6 +203,13 @@
         "skipped": 2,
         "fail": 0
       }
+    },
+    "linuxPassedRun": "https://github.com/metagameznb-stack/inferint/actions/runs/47484837988",
+    "linuxPassedCounts": {
+      "tests": 1533,
+      "pass": 1511,
+      "fail": 0,
+      "skipped": 22
     }
   },
   "remaining": [

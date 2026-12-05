@@ -37,6 +37,6 @@ exit $LASTEXITCODE
  $stdout=Join-Path $root '.cache/ci-standard-user.stdout.log'
  $stderr=Join-Path $root '.cache/ci-standard-user.stderr.log'
  $process=Start-Process -FilePath 'powershell.exe' -Credential $credential -LoadUserProfile -WindowStyle Hidden -ArgumentList $arguments -RedirectStandardOutput $stdout -RedirectStandardError $stderr -Wait -PassThru
- Get-Content -LiteralPath $stdout,$stderr -Tail 100
+ Get-Content -LiteralPath $stdout,$stderr -Encoding UTF8 -Tail 100
  if($process.ExitCode -ne 0){throw ('Standard-user platform gate failed: '+$process.ExitCode)}
 }finally{if(Get-LocalUser -Name $name -ErrorAction SilentlyContinue){Remove-LocalUser -Name $name}}

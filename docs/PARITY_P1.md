@@ -150,6 +150,9 @@ boundary. Actual benchmark baseline verification remains unchanged. Starter
 assets retain their original byte pins across checkouts. During context assembly,
 a read invalidated by a concurrent project-memory update gets one fresh validated
 retry; persistent changes, revoked grants and cancellation still fail closed.
+Windows process-metadata reads have a bounded 15-second cold-start deadline;
+missing metadata remains unknown and executable/PID ownership checks remain
+mandatory. This addresses a hosted-runner timeout without an identity fallback.
 
 ## Local evidence and remaining acceptance
 
