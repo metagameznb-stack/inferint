@@ -5,6 +5,15 @@ native GNOME/Wayland desktop, KWallet unlock dialogs, or a production installer
 update. Production and its profile have not been updated. P1's .NET support,
 dependency and distribution gates remain open.
 
+The [clean Windows/Ubuntu CI run](https://github.com/metagameznb-stack/inferint/actions/runs/47526991071)
+passed both full source suites and preview package builds on code commit
+`6f2b5739c355d63fb1d67ecf0e794b0004a79cb8`:
+
+| Platform | Passed | Platform skips | Failures | Preview build |
+| --- | ---: | ---: | ---: | --- |
+| Windows standard user | 1,541 | 6 | 0 | Passed |
+| Ubuntu 24.04 | 1,525 | 22 | 0 | Debian and portable passed |
+
 ## Where your data lives
 
 Fresh installed Windows builds use a per-user profile under `%APPDATA%/inferint`
@@ -32,6 +41,10 @@ the installation, and select that copy with `INFERINT_DATA_DIR` or the existing
 profile-bound launcher argument. Verify chats and protected data before removing
 the original. Automatic cross-volume profile relocation and native legacy
 installer-update acceptance are not claimed by the adoption mechanism.
+Keep using that profile-bound launcher, or configure the environment variable
+persistently; a one-off override does not replace the saved default location.
+For source development, explicitly choose a durable `INFERINT_DATA_DIR` outside
+dependencies before reinstalling them.
 
 A Linux filesystem must actually enforce owner-only directory permissions. WSL
 NTFS mounts without Linux permission metadata are refused for profile storage;

@@ -82,7 +82,29 @@
     "dist-0.54.4/win-unpacked/resources/app.asar": "7ff4f02d19320e1e9c300ab55af681da9c255cc3ed7755f6521124e977a73938"
   },
   "ci": {
-    "status": "clean-checkout run pending"
+    "status": "passed source and preview-build gates; native desktop acceptance remains open",
+    "passed": {
+      "sourceCommit": "6f2b5739c355d63fb1d67ecf0e794b0004a79cb8",
+      "run": "https://github.com/metagameznb-stack/inferint/actions/runs/47526991071",
+      "platforms": {
+        "windows": {
+          "tests": 1547,
+          "pass": 1541,
+          "fail": 0,
+          "skipped": 6,
+          "packageBuild": true,
+          "jobId": 145695630523
+        },
+        "linux": {
+          "tests": 1547,
+          "pass": 1525,
+          "fail": 0,
+          "skipped": 22,
+          "packageBuild": true,
+          "jobId": 145695630792
+        }
+      }
+    }
   },
   "remainingAcceptance": [
     "Native Ubuntu 24.04 GNOME/Wayland dialogs, clipboard/keyboard, notifications, OS login/password changes and package update",

@@ -8,8 +8,8 @@ still pending. The production installation has not been updated.
 The suite counts below are the recorded worker qualification baseline; focused
 P0 audit/tool checks are reported separately in that checkpoint.
 
-The latest [P1 clean CI run](https://github.com/metagameznb-stack/inferint/actions/runs/47485761666)
-passed 1,530 Windows checks (4 platform skips) and 1,512 Ubuntu checks (22 platform
+The latest [P2 clean CI run](https://github.com/metagameznb-stack/inferint/actions/runs/47526991071)
+passed 1,541 Windows checks (6 platform skips) and 1,525 Ubuntu checks (22 platform
 skips), with zero failures and successful core-preview package builds. These
 source/build gates do not qualify native GNOME desktop or model-bundle behavior.
 
