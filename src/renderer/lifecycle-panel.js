@@ -18,7 +18,7 @@ window.InferintLifecycle = {
     );
     add(
       'p',
-      'Startup runs as your account. Chat and protected credentials require desktop sign-in. A Linux boot monitor can wait for that session; it does not run chat before sign-in.',
+      'Startup runs as your account. Desktop mode waits for sign-in. Background chat can run without a desktop window once the OS password store is unlocked. Windows boot startup is not yet available.',
     );
     const status = add('p', 'Loading startup status…');
     status.setAttribute('role', 'status');
@@ -41,6 +41,11 @@ window.InferintLifecycle = {
       current.startAtLogin,
     );
     const boot = current.bootMonitoringSupported ? check('Start a Linux boot monitor (requires user lingering enabled separately)',current.startAtBoot) : null;
+    const modeLabel=add('label','How Inferint starts');
+    const mode=document.createElement('select');mode.setAttribute('aria-label','Startup mode');
+    for(const [value,text] of [['desktop','Open the desktop app'],['headless','Run background chat through my portal']]){const option=document.createElement('option');option.value=value;option.textContent=text;mode.append(option);}
+    mode.value=current.launchMode||'desktop';modeLabel.append(mode);
+    add('p','Background chat requires an enabled full chat portal and an unlocked OS password store. It shares the same conversations and workflows. Opening the desktop app hands over this profile when background work is idle.');
     const label = add('label', 'Related inference server to launch');
     const runner = document.createElement('select');
     runner.setAttribute('aria-label', 'Related inference server');
@@ -60,7 +65,9 @@ window.InferintLifecycle = {
       'p',
       'Only saved managed profiles with recovery enabled appear here. Changed executable bytes or launch settings require setup review again. Resource checks and an available loopback port are required before launch.',
     );
+    let returnBackground;
     const show = (s) => {
+      if(returnBackground)returnBackground.hidden=s.launchMode!=='headless';
       status.textContent =
         (s.error ? s.error + ' · ' : '') +
         (s.monitor?.message ||
@@ -96,6 +103,7 @@ window.InferintLifecycle = {
         enabled: enabled.checked,
         startAtLogin: login.checked,
         startAtBoot: boot?.checked || false,
+        launchMode: mode.value,
         runnerProfileId: runner.value || null,
       });
       token = plan.token;
@@ -120,7 +128,7 @@ window.InferintLifecycle = {
       await refresh();
     });
     apply.hidden = true;
-    for (const input of [enabled, login, runner, ...(boot?[boot]:[])])
+    for (const input of [enabled, login, runner, mode, ...(boot?[boot]:[])])
       input.onchange = () => {
         token = null;
         apply.hidden = true;
@@ -139,6 +147,8 @@ window.InferintLifecycle = {
       show(await call('lifecycle-resume'));
       await refresh();
     });
+    returnBackground=button('Switch to background chat now',async()=>{await call('lifecycle-resume',{returnToBackground:true});});
+    returnBackground.hidden=current.launchMode!=='headless';
     button('Refresh status', async () => show(await call('lifecycle-status')));
     button('Close', () => {
       dialog.close();

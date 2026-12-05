@@ -78,7 +78,7 @@ function registerAvailability({
   };
   const status = () => ({
     startupNote:
-      "The existing Windows watchdog runs after sign-in; it is not a pre-sign-in system service",
+      "Startup follows the reviewed desktop or background mode. Background chat waits for protected storage; Windows boot startup is not yet available",
     care: care?.status() || { error: careError },
     improvement: reviewScheduler.status(),
     portal: portal?.status() || { error: portalError },
@@ -150,7 +150,7 @@ function registerAvailability({
               "Only selected models and portal-created text conversations are shared",
               "No desktop tools, files, coding or administration are exposed",
               "Tailscale Funnel uses HTTPS port 8443; no existing service is replaced",
-              "Inferint and the model server must be running; Windows watchdog starts after sign-in",
+              "Inferint and the model server must be running; automatic startup follows your reviewed startup settings",
             ],
       targets: plan.targets,
     };

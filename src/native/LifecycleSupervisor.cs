@@ -107,7 +107,10 @@ static class LifecycleSupervisor {
         var args = (IEnumerable)Value(policy, "args");
         var start = new ProcessStartInfo(Text(policy, "command")) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(Text(policy, "command")) };
         foreach (object arg in args) start.ArgumentList.Add(Convert.ToString(arg));
-        if(Linux)foreach(var pair in SessionEnvironment())start.Environment[pair.Key]=pair.Value;
+        if(Linux){
+            if(Text(policy,"launchMode")=="headless"){start.Environment["XDG_RUNTIME_DIR"]="/run/user/"+geteuid();start.Environment["DBUS_SESSION_BUS_ADDRESS"]="unix:path=/run/user/"+geteuid()+"/bus";start.Environment.Remove("DISPLAY");start.Environment.Remove("WAYLAND_DISPLAY");}
+            else foreach(var pair in SessionEnvironment())start.Environment[pair.Key]=pair.Value;
+        }
         start.EnvironmentVariables.Remove("ELECTRON_RUN_AS_NODE");
         start.EnvironmentVariables["INFERINT_DATA_DIR"] = Text(policy, "dataRoot");
         start.EnvironmentVariables["INFERINT_SUPERVISED"] = "1";
@@ -162,12 +165,12 @@ static class LifecycleSupervisor {
                         else healthySince = 0;
                         var beat=Read(Path.Combine(Root,"heartbeat.json"));
                         bool locked=fresh&&Value(beat,"protectedStorageReady") is bool&&!Yes(beat,"protectedStorageReady");
-                        Status(locked?"waiting_for_unlock":fresh ? "running" : "waiting", locked?"Inferint is open; unlock protected storage in the desktop. No restart is needed.":fresh ? "Inferint is running" : "Process exists; waiting for a fresh heartbeat. It will not be killed or duplicated.", launches);
+                        Status(locked?"waiting_for_unlock":fresh ? "running" : "waiting", locked?"Inferint is running; unlock OS-protected storage to continue.":fresh ? "Inferint is running" : "Process exists; waiting for a fresh heartbeat. It will not be killed or duplicated.", launches);
                     } else {
                         healthySince = 0;
                         // Observe a valid existing app even in a remote/headless
                         // session, but never launch a desktop without sign-in.
-                        if(Linux&&!GraphicalSession()) {Status("waiting_for_session","Waiting for desktop sign-in; no model, tool or secret is loaded",launches);Thread.Sleep(2000);continue;}
+                        if(Linux&&Text(policy,"launchMode")!="headless"&&!GraphicalSession()) {Status("waiting_for_session","Waiting for desktop sign-in; no model, tool or secret is loaded",launches);Thread.Sleep(2000);continue;}
                         if (launches >= 3) Status("needs_review", "Initial start and two retries failed. Open Inferint manually, inspect recovery, then choose Resume automatic restart.", launches);
                         else if (Now() >= nextLaunch) {
                             if (launched != null) { launched.Dispose(); launched = null; }

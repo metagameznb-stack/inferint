@@ -15,6 +15,8 @@ function createLifecycle({
   resources,
   running,
   protectedStorage,
+  background=false,
+  busy=()=>false,
 }) {
   const service = new LifecycleService({ store, app, protectedStorage });
   let timer,
@@ -33,6 +35,7 @@ function createLifecycle({
   // 2. The monitor is independent. Closing the desktop window keeps it alive;
   // Quit and pause is a separate, explicit operation, never an accidental retry.
   function updateTray() {
+    if(background)return;
     const { Tray, Menu, nativeImage } = require('electron');
     if (!service.status().enabled) {
       tray?.destroy();
@@ -132,7 +135,8 @@ function createLifecycle({
       cancelId: 0,
       message: 'Change automatic startup and crash restart?',
       detail:
-        'Run as your current account. Desktop chat waits for sign-in and protected-storage unlock. No interrupted task is replayed.\n\n' +
+        (preview.plan.launchMode==='headless'?'Run background chat through the saved portal without a desktop window. Wait for OS-protected storage to unlock. Stop background mode before opening this profile in the desktop app.\n\n':'Run as your current account after desktop sign-in.\n\n') +
+        'No interrupted task is replayed.\n' +
         (preview.plan.runner
           ? 'Selected runner launch is also authorized after resource checks.\n'
           : 'No additional runner is selected.\n') +
@@ -148,9 +152,11 @@ function createLifecycle({
     notify();
     return value;
   });
-  handle('lifecycle-resume', () => {
+  handle('lifecycle-resume', (p={}) => {
+    if(p.returnToBackground&&(background||service.policy()?.launchMode!=='headless'||busy()))throw Error('Finish active work and review background startup before switching');
     const value = service.resume();
     notify();
+    if(p.returnToBackground)setTimeout(()=>app.quit(),200);
     return value;
   });
 

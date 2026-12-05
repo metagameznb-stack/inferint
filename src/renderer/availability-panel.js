@@ -64,7 +64,7 @@ window.InferintAvailability = {
         node("h3", "1. Automatic startup and crash recovery"),
         node(
           "p",
-          "Recommended during setup: enable the independent watchdog to restart Inferint after a crash or when it is no longer running. Optionally start after Windows sign-in and launch an approved related inference server. Interrupted tasks stay paused.",
+          "Recommended during setup: enable the independent watchdog to restart Inferint after a crash or when it is no longer running. Optionally start after desktop sign-in and launch an approved related inference server. Interrupted tasks stay paused.",
         ),
         node("p", state.startupNote),
       );

@@ -7,6 +7,7 @@ if (
   require('./deployment/setup.cjs').boot();
   return;
 }
+if(process.argv.includes('--inferint-secret-readiness-probe')){require('./lifecycle/secret-probe.cjs').boot();return;}
 const {
   app,
   BrowserWindow,
@@ -18,6 +19,9 @@ const {
   protocol,
   session,
 } = require('electron');
+const HEADLESS=process.argv.includes('--inferint-headless-core');
+if(HEADLESS){if(!app.isReady())app.disableHardwareAcceleration();if(process.platform==='linux'){app.commandLine.appendSwitch('ozone-platform','headless');app.commandLine.appendSwitch('password-store','gnome-libsecret');}}
+let headlessCore,closeOwnerChannel,headlessBusy=()=>true,headlessYielding=false;
 const RemoteContext = require('./remote/full.cjs');
 RemoteContext.installAdapters(dialog, shell);
 const remoteActions = new Map();
@@ -192,7 +196,7 @@ brandCompat.environment(process.env);
 const profileLayout = (()=>{try{return require('./storage/desktop-profile.cjs').configure({
   app, explicit: notificationProfileFromArgs(process.argv) || process.env.INFERINT_DATA_DIR,
   profile: require('../package.json').inferintRelease?.profile === 'core-preview' ? 'inferint-core-preview' : 'inferint',
-});}catch(error){dialog.showErrorBox('Inferint profile could not open',error.message);app.exit(1);throw error;}})();
+});}catch(error){if(!HEADLESS)dialog.showErrorBox('Inferint profile could not open',error.message);app.exit(1);throw error;}})();
 const secrets = new (require('./storage/secrets.cjs').SecretStorage)({native:safeStorage});
 
 let capabilities,
@@ -549,6 +553,7 @@ function assertSender(event) {
 // 5. Every renderer action passes sender validation, operation locks and diagnostics.
 function handle(name, fn) {
   const dispatch = async (...args) => {
+    if(headlessYielding)throw Error('Inferint is handing this profile to the desktop; refresh after the switch.');
     if(['send','task-run','project-run','project-evidence-run','prompt-continue','task-answer','voice-start','primary-select','skills-build','project-brainstorm','project-plan-generate','speech-speak','vision-analyze','cowork-ask'].includes(name)){
       const p=args[0];await automations?.yield(typeof p==='string'?p:p?.chatId||p?.id);RemoteContext.context.getStore()?.check();
     }
@@ -1842,6 +1847,7 @@ async function main() {
     !!executionBridge?.running() ||
     !!runnerControl?.locks.size ||
     restarting.size > 0;
+  headlessBusy=()=>headlessCore?.phase==='initializing'||reviewBusy()||!!optimizer?.active||!!baseline?.controller||!!reviewScheduler?.controller||!!capabilityJob||!!availabilityDesktop?.care?.pending||!!availabilityDesktop?.full?.resources.size||!!voiceDesktop?.state().active;
   reviewSources = new ReviewSources({
     store,
     getScopeEpoch: () =>
@@ -2445,7 +2451,7 @@ async function main() {
   if (
     process.platform === 'win32' &&
     app.isPackaged &&
-    alphaMode.registerNotificationShortcut &&
+    !HEADLESS && alphaMode.registerNotificationShortcut &&
     (!process.argv.includes('--inferint-self-test') ||
       process.argv.includes('--notification-delivery-self-test'))
   ) {
@@ -2503,7 +2509,7 @@ async function main() {
     };
   win = new BrowserWindow({
     show:
-      !process.argv.includes('--inferint-self-test') &&
+      !HEADLESS && !process.argv.includes('--inferint-self-test') &&
       !process.argv.includes('--web-ui-test'),
     width: 1440,
     height: 940,
@@ -2562,6 +2568,8 @@ async function main() {
     resources: resourcePlanner,
     running,
     protectedStorage: () => secrets.status(),
+    background: HEADLESS,
+    busy: ()=>reviewBusy()||!!availabilityDesktop?.full?.resources.size||!!voiceDesktop?.state().active,
   });
   availabilityDesktop = require('./availability/desktop.cjs').registerAvailability({
     store, handle, dialog, window: () => win, emit, shell, reviewScheduler,
@@ -4784,7 +4792,7 @@ async function main() {
         2000,
       );
   });
-  await win.loadFile(path.join(__dirname, 'renderer/index.html'));
+  if(!HEADLESS)await win.loadFile(path.join(__dirname, 'renderer/index.html'));
   if (capabilityControls.feature('web')?.effective && store.state.advancedMode)
     enableExtension('web', true).catch((e) =>
       push('error', { message: e.message }),
@@ -5718,6 +5726,7 @@ async function main() {
   lifecycleDesktop.start();
   await availabilityDesktop.start();
   await automations.start().catch(e=>{automations.error=e.message;emit();});
+  if(HEADLESS)headlessCore.ready();
   if (store.state.deployment) {
     try {
       await require('./deployment/startup.cjs').start({
@@ -5762,15 +5771,27 @@ async function main() {
       }
 }
 // 12. Single-instance ownership and orderly shutdown protect one data profile.
-app.requestSingleInstanceLock({profile:profileLayout.root}) || (app.quit(), process.exit(0));
+async function acquireProfile(){
+  if(app.requestSingleInstanceLock({profile:profileLayout.root}))return true;
+  if(HEADLESS)return false;
+  try{
+    const result=await require('./lifecycle/owner-channel.cjs').request(profileLayout.root);
+    if(!result.accepted){dialog.showErrorBox('Inferint is working in the background',result.reason);return false;}
+    for(let attempt=0;attempt<100;attempt++){await new Promise(r=>setTimeout(r,100));app.releaseSingleInstanceLock();if(app.requestSingleInstanceLock({profile:profileLayout.root})){require('./lifecycle/owner-channel.cjs').completeHandoff(profileLayout.root,result.handoffToken);return true;}}
+    dialog.showErrorBox('Background mode is still closing','Wait for its active work and saved state to close, then open Inferint again.');
+  }catch{}return false;
+}
 app.on('second-instance', (_event,args,_cwd,data) => {
   if(!require('./storage/desktop-profile.cjs').activation(profileLayout.root,args,data))return;
-  win?.show();
-  win?.focus();
+  if(!HEADLESS){win?.show();win?.focus();}
 });
-app
-  .whenReady()
-  .then(main)
+Promise.resolve(acquireProfile()).then(async owned=>{if(!owned){app.quit();return;}await app.whenReady();if(HEADLESS){
+    closeOwnerChannel=await require('./lifecycle/owner-channel.cjs').serve(profileLayout.root,async()=>{
+      if(quitting||headlessYielding||store&&headlessBusy())throw Error('Active background work');
+      const policyFile=path.join(profileLayout.root,'lifecycle/config.json'),policy=require('./lifecycle/headless.cjs').read(policyFile,1024**2);
+      const handoffToken=crypto.randomUUID();headlessYielding=true;core.atomic(policyFile,{...policy,paused:true,desktopHandoff:{token:handoffToken,at:Date.now()}});
+      setTimeout(()=>app.quit(),200);return {accepted:true,handoffToken};
+    });headlessCore=new(require('./lifecycle/headless.cjs').HeadlessCore)({root:profileLayout.root,app});if(!await headlessCore.start()||quitting){if(!quitting)app.quit();return;}}await main();})
   .catch((e) => {
     try {
       diagnostics.observe(
@@ -5779,7 +5800,7 @@ app
         componentLogs.failure(e),
       );
     } catch {}
-    dialog.showErrorBox('Inferint could not start', e.message);
+    if(HEADLESS)headlessCore?.failed();else dialog.showErrorBox('Inferint could not start', e.message);
     app.quit();
   });
 app.on('window-all-closed', () => app.quit());
@@ -5788,6 +5809,8 @@ app.on('before-quit', (event) => {
   if (quitting) return;
   event.preventDefault();
   quitting = true;
+  closeOwnerChannel?.();
+  headlessCore?.close();
   stateNotifier.dispose();
   lifecycleDesktop?.close();
   projectDesktop?.close();

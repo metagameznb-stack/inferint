@@ -132,10 +132,13 @@ class LifecycleService {
       return {
         supported: ['win32','linux'].includes(this.platform),
         mechanism: this.platform==='linux'?'Linux user-service supervisor':'Windows user-session supervisor',
-        starts: this.platform==='linux'?(p?.startAtBoot?'Boot monitor; desktop waits for sign-in':'After desktop sign-in'):'After Windows sign-in; not before sign-in',
+        starts: p?.launchMode==='headless'?'Background chat after OS-protected storage unlock':this.platform==='linux'?(p?.startAtBoot?'Boot monitor; desktop waits for sign-in':'After desktop sign-in'):'After Windows sign-in; not before sign-in',
         startAtBoot: !!p?.startAtBoot,
         bootMonitoringSupported: this.platform==='linux',
-        preLoginChatSupported: false,
+        preLoginChatSupported: p?.launchMode==='headless',
+        preLoginChatQualified: false,
+        launchMode: p?.launchMode || 'desktop',
+        headless: read(path.join(this.root,'headless-status.json'),null),
         enabled: !!p?.enabled,
         paused: !!p?.paused,
         startAtLogin: !!p?.startAtLogin,
@@ -156,11 +159,13 @@ class LifecycleService {
   }
 
   // 4. Preview -> native confirmation -> apply. No setup runs merely by opening it.
-  prepare({ enabled, startAtLogin, startAtBoot = false, runnerProfileId = null }) {
+  prepare({ enabled, startAtLogin, startAtBoot = false, runnerProfileId = null, launchMode = 'desktop' }) {
     if (!['win32','linux'].includes(this.platform))throw Error('Automatic startup supports Windows and Linux x64');
     if (typeof enabled!=='boolean'||typeof startAtLogin!=='boolean'||typeof startAtBoot!=='boolean')throw Error('Choose startup and supervision settings');
     if (!enabled&&(startAtLogin||startAtBoot))throw Error('Enable supervision before enabling sign-in startup');
     if (startAtBoot&&this.platform!=='linux')throw Error('Pre-sign-in monitoring is not yet qualified on Windows');
+    if(!['desktop','headless'].includes(launchMode))throw Error('Choose desktop or background startup');
+    const portalGrant=enabled&&launchMode==='headless'?require('./headless.cjs').portalGrant(this.store.root).grant:null;
     const before = this.policy();
     let runner = null;
     if (runnerProfileId) {
@@ -196,11 +201,15 @@ class LifecycleService {
       paused: false,
       startAtLogin,
       startAtBoot,
+      launchMode,
+      portalGrant,
+      credentialPolicy: 'os-unlock-required',
       runner,
       command,
       args: [
         ...(this.app.isPackaged ? [] : [appRoot]),
         notificationProfileArg(this.store.root),
+        ...(launchMode==='headless'?['--inferint-headless-core',...(this.platform==='linux'?['--ozone-platform=headless','--disable-gpu']:[])]:[]),
       ],
       executableHash: enabled ? digest(command) : null,
       archive,
@@ -227,8 +236,10 @@ class LifecycleService {
       dataRoot: plan.dataRoot,
       executable: command,
       startAtBoot,
-      mechanism: this.platform==='linux'?'Runs as your current Linux account; desktop waits for sign-in':'Runs as your current Windows account after sign-in',
+      launchMode,
+      mechanism: launchMode==='headless'?'Background portal as your current account; waits for OS-protected storage':this.platform==='linux'?'Runs as your current Linux account; desktop waits for sign-in':'Runs as your current Windows account after sign-in',
       effects: [
+        ...(launchMode==='headless'?['Start background chat without a desktop window. Wait for OS-protected storage to unlock; never store its password. Desktop and background mode cannot write this profile at the same time.']:[]),
         'Restart Inferint after unexpected exits, with at most two retries per ten minutes.',
         'Closing the window keeps Inferint available only where the desktop provides a notification area.',
         this.platform==='linux'
@@ -239,7 +250,7 @@ class LifecycleService {
           : 'Do not automatically launch an additional runner.',
       ],
       limits: [
-        'No pre-sign-in chat service is installed; protected secrets must be unlocked in the desktop session.',
+        launchMode==='headless'?'Background chat waits until the OS password store can open the existing protected data. Physical boot and Windows pre-login support remain unqualified.':'No pre-sign-in chat service is installed; protected secrets must be unlocked in the desktop session.',
         'No interrupted command, tool action or model request is automatically replayed.',
         'A live but unresponsive process is reported for review; it is not killed.',
       ],
@@ -272,6 +283,7 @@ class LifecycleService {
         digest(plan.supervisor) !== plan.supervisorHash)
     )
       throw Error('Application changed after preview');
+    if(plan.enabled&&plan.portalGrant&&fingerprint(require('./headless.cjs').portalGrant(this.store.root).grant)!==fingerprint(plan.portalGrant))throw Error('Portal settings changed after preview');
     // Persist disabled until the OS confirms startup registration/removal. Failed
     // setup cannot accidentally grant a partially configured restart policy.
     atomic(this.file, { ...plan, enabled: false });

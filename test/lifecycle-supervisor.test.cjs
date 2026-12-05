@@ -8,7 +8,7 @@ test('native watchdog holds locked storage without relaunch, excludes duplicate 
  if(!['win32','linux'].includes(process.platform))return;
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'inferint-monitor-')),children=[];fs.mkdirSync(path.join(root,'src'));
  fs.writeFileSync(path.join(root,'package.json'),JSON.stringify({main:'src/main.cjs'}));
- fs.writeFileSync(path.join(root,'src/main.cjs'),`const fs=require('fs'),path=require('path'),root=process.env.INFERINT_DATA_DIR;function beat(){const file=path.join(root,'lifecycle/heartbeat.json'),temp=file+'.'+process.pid+'.tmp';try{fs.writeFileSync(temp,JSON.stringify({pid:process.pid,dataRoot:root,at:Date.now(),processStarted:Math.round((Date.now()-process.uptime()*1000)/1000),protectedStorageReady:false}));fs.renameSync(temp,file);}catch(e){process.stderr.write(e.stack+'\\n');process.exit(1);}}beat();setInterval(beat,300);`);
+ fs.writeFileSync(path.join(root,'src/main.cjs'),`const fs=require('fs'),path=require('path'),root=process.env.INFERINT_DATA_DIR;function beat(){const file=path.join(root,'lifecycle/heartbeat.json'),temp=file+'.'+process.pid+'.tmp';try{fs.writeFileSync(temp,JSON.stringify({pid:process.pid,dataRoot:root,at:Date.now(),processStarted:Math.round((Date.now()-process.uptime()*1000)/1000),protectedStorageReady:false}));fs.renameSync(temp,file);}catch(e){process.stderr.write(e.stack+'\\n');}}beat();setInterval(beat,300);`);
  const service=new LifecycleService({store:{root,state:{profiles:[]},audit(){}},app:{getPath:()=>process.execPath,getAppPath:()=>root},runTask:async()=>{},launch(){}});
  await service.apply(service.prepare({enabled:true,startAtLogin:false}).token);
  const launch=(exe,args,env=process.env)=>{const child=spawn(exe,args,{windowsHide:true,env,stdio:['ignore','ignore','pipe']});child.diagnostic='';child.stderr.on('data',d=>child.diagnostic+=d);children.push(child);return child;};
@@ -20,4 +20,15 @@ test('native watchdog holds locked storage without relaunch, excludes duplicate 
  const initial=service.status().monitor.launches;await new Promise(r=>setTimeout(r,2200));assert.equal(service.status().monitor.launches,initial,diagnostic());assert.equal(app.exitCode,null,diagnostic());
  monitor.kill();await wait(()=>exited(monitor),diagnostic);assert.equal(app.exitCode,null,diagnostic());
  const replacement=launch(service.supervisor,['--config',service.file]);await wait(()=>service.status().monitor?.supervisorPid===replacement.pid&&service.status().monitor.state==='waiting_for_unlock',diagnostic);assert.equal(app.exitCode,null,diagnostic());
+});
+test('native supervisor launches the approved background process without a graphical session',{timeout:30000},async t=>{
+ if(!['win32','linux'].includes(process.platform))return;
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'inferint-background-launch-'));fs.mkdirSync(path.join(root,'src'));fs.writeFileSync(path.join(root,'package.json'),JSON.stringify({main:'src/main.cjs'}));
+ fs.writeFileSync(path.join(root,'src/main.cjs'),`const fs=require('fs'),path=require('path'),root=process.env.INFERINT_DATA_DIR;fs.writeFileSync(path.join(root,'started.json'),JSON.stringify({pid:process.pid,headless:process.argv.includes('--inferint-headless-core'),display:!!process.env.DISPLAY||!!process.env.WAYLAND_DISPLAY}));setInterval(()=>{},1000);`);
+ atomic(path.join(root,'remote/portal.json'),{schema:'inferint.portal/2',access:'full-chat',enabled:true,id:require('crypto').randomUUID(),port:65530,origin:'https://fixture.ts.net:8443',salt:'a'.repeat(32),passwordHash:'b'.repeat(64),targets:[{connectionId:require('crypto').randomUUID(),model:'fixture'}]});
+ let monitor,pid;const service=new LifecycleService({store:{root,state:{profiles:[]},audit(){}},app:{getPath:()=>process.execPath,getAppPath:()=>root},runTask:async()=>{},launch(){}});
+ t.after(async()=>{atomic(service.file,{...service.policy(),enabled:false});if(pid)try{process.kill(pid);}catch{}if(monitor&&!exited(monitor))monitor.kill();if(monitor)await wait(()=>exited(monitor));fs.rmSync(root,{recursive:true,force:true});});
+ await service.apply(service.prepare({enabled:true,startAtLogin:false,launchMode:'headless'}).token);fs.unlinkSync(path.join(service.root,'heartbeat.json'));
+ monitor=spawn(service.supervisor,['--config',service.file],{stdio:'ignore',windowsHide:true});await wait(()=>fs.existsSync(path.join(root,'started.json')));
+ const started=JSON.parse(fs.readFileSync(path.join(root,'started.json')));pid=started.pid;assert.equal(started.headless,true);if(process.platform==='linux')assert.equal(started.display,false);assert.notEqual(pid,process.pid);
 });

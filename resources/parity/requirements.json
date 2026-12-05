@@ -150,20 +150,22 @@
         "Report locked credentials or absent desktop as waiting rather than a restart loop"
       ],
       "windows": {
-        "provider": "Windowless .NET 8 user-session supervisor",
+        "provider": "Windowless .NET 8 session monitor and shared background core; boot provider pending",
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
           "docs/WORKER_NET8_QUALIFICATION.md",
-          "docs/PARITY_P3.md"
+          "docs/PARITY_P3.md",
+          "docs/PARITY_P3_HEADLESS.md"
         ]
       },
       "linux": {
-        "provider": "Linux user unit and model-free boot monitor; headless chat pending",
+        "provider": "Linux user unit and shared background chat core with OS-unlock gate",
         "implementation": "partial",
         "evidenceLevel": "source-native",
         "evidence": [
-          "docs/PARITY_P3.md"
+          "docs/PARITY_P3.md",
+          "docs/PARITY_P3_HEADLESS.md"
         ]
       }
     },

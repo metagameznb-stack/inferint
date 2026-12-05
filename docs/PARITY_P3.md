@@ -2,8 +2,9 @@
 
 P3 is an **engineering checkpoint, not completed platform parity**. The shared
 supervisor, Linux startup controls and streaming transport are implemented.
-Functional chat before login, native GNOME startup/logout acceptance and Linux
-media integration remain open. Production has not been updated or rebooted.
+[The shared background chat core](PARITY_P3_HEADLESS.md) is now implemented,
+with an OS-unlock gate and owner handoff. Windows boot startup, native GNOME
+startup/logout acceptance and Linux media integration remain open. Production has not been updated or rebooted.
 
 ## What is implemented
 
@@ -76,8 +77,9 @@ the monitor reports `waiting_for_unlock` and leaves that app running. The user
 uses the existing protected-storage recovery controls; there is no plaintext
 fallback, key replacement or restart storm.
 
-**A boot monitor is not a functional pre-login chat service.** The shared headless
-chat core and Windows pre-login provider remain unimplemented. Windows boot
+**Desktop-mode boot monitoring is not a pre-login chat service.** The opt-in
+[background core](PARITY_P3_HEADLESS.md) can run without a display, but waits for
+OS-protected storage. The Windows pre-login provider remains unimplemented. Windows boot
 tasks require administrator registration, and S4U tasks cannot access encrypted
 files or network credentials. Those requirements must be designed and qualified
 before promising pre-login portal availability.
@@ -133,8 +135,7 @@ after the tested runtime revision; packaged runtime files are unchanged.
 The [machine-readable receipt](../resources/parity/p3-qualification.json) separates
 these checks from unperformed native desktop/boot acceptance.
 
-Still required within P3: the functional headless core and its explicit unlock
-policy; a Windows boot provider; native GNOME login/logout, monitor/app/server
+Still required within P3: a Windows boot provider; native GNOME login/logout, monitor/app/server
 fault injection and actual startup registration/removal; and separately
 authorized physical boot acceptance. WSL and CI cannot substitute for those
 desktop/boot checks. P4 is not started by this checkpoint.

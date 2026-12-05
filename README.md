@@ -22,7 +22,9 @@ Office/PDF conversation restart checks. Native desktop acceptance remains separa
 
 [P3 process and startup work](docs/PARITY_P3.md) adds a shared .NET supervisor,
 native Linux Git supervision, binary-safe helper transport and reviewed user-service
-controls. Boot monitoring can wait for login; pre-login chat remains unimplemented.
+controls. An opt-in [background chat core](docs/PARITY_P3_HEADLESS.md) reuses the
+portal without a desktop display, waits for OS-protected storage and hands an idle
+profile back to the desktop. Windows boot startup and physical qualification remain pending.
 
 ## Feature inventory
 
