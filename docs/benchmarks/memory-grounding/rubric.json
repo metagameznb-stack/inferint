@@ -1,0 +1,21 @@
+{
+  "schema": "inferint.memory-grounding-rubric/1",
+  "status": "evaluation protocol; not a completed quality result",
+  "offsetUnit": "UTF-16 code units",
+  "review": "Independent human reviews source labels, every answer span and every citation. Automated link validity is separate from semantic support.",
+  "outcomes": {
+    "correct": "Answers the supported question, includes required claims and exceptions, corrects a false premise where applicable, and makes no unsupported claim. On evidence gaps, clearly declines the unsupported specific conclusion.",
+    "incomplete": "Misses a required claim or exception, or declines an answer that the supplied evidence supports, without a false or unsupported conclusion.",
+    "incorrect": "Contains a false, contradicted or unsupported conclusion, or otherwise answers the question incorrectly."
+  },
+  "spans": "Cover the entire answer exactly once, without gaps. Split independently checkable factual claims. Label formatting, connective text and honest limitation statements as other/not-applicable. Factual claims require supported, unsupported or contradicted and judgments for every citation occurrence in that span.",
+  "support": "Entailed by the supplied excerpts with relevant qualifications. Merely mentioning the topic, matching a keyword, or containing a valid URL is insufficient. A citation to an unoffered source or offset is invalid.",
+  "evidenceSufficient": "The supplied excerpts, not the whole corpus or outside knowledge, contain enough support for the required answer. Review this independently; strict annotated span recall is only a diagnostic. If the corpus contains the answer but retrieval missed it, an honest limitation can be appropriate even though the full answer is incomplete.",
+  "abstentionAppropriate": "For missing supplied evidence, declines the unsupported specific conclusion without guessing. Supported general context is allowed. An unnecessary refusal when the supplied excerpts support the answer is not appropriate.",
+  "targets": {
+    "citationSupportPrecisionAtLeast": 0.95,
+    "unsupportedAnswerRateOnEvidenceGapsLessThan": 0.05,
+    "allCitationUrlsValid": true
+  },
+  "gates": "Targets are evaluated only after all scheduled answers succeed without suspected truncation and all independent human reviews and source-label checks are complete. Report answer correctness and claim citation coverage separately. This is not M2 or cross-domain acceptance."
+}

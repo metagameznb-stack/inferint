@@ -30,6 +30,8 @@
 !/docs/worker-net8.results.json
 !/docs/reference/*.docx
 !/docs/qualification-vision/fixtures/screenshot.png
+!/docs/benchmarks/memory-grounding/prompt.txt
+!/docs/benchmarks/memory-grounding/rubric.json
 
 # Generated dependencies, native binaries and downloaded model weights.
 node_modules/

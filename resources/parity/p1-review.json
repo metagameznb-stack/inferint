@@ -187,7 +187,8 @@
       "Track the missing synthetic screenshot fixture",
       "Decouple synthetic runner/report tests from private historical model benchmark prerequisites",
       "Preserve exact starter resource bytes in Git",
-      "Retry a context-only stale project-memory read once; preserve repeated-change/denial/cancellation failures"
+      "Retry a context-only stale project-memory read once; preserve repeated-change/denial/cancellation failures",
+      "Track the memory-grounding prompt and rubric used by the synthetic runner/report contract test"
     ],
     "checkoutFixFocusedTests": {
       "windows": {
@@ -207,11 +208,24 @@
     "P0 physical desktop portal and secret-store feasibility gates",
     "P5 Linux-native model/runtime bundles; full-assets target stays disabled",
     "Native AppImage FUSE/sandbox acceptance; target stays disabled",
-    ".NET runtime support policy, real Debian release contact, signing/redistribution review before broad distribution"
+    ".NET runtime support policy, real Debian release contact, signing/redistribution review before broad distribution",
+    "Review Zod GHSA-mrhx-c7xc-m3w5 through @lmstudio/sdk before distribution; automatic SDK downgrade is not a compatible fix"
   ],
   "excludedRuns": [
     "Initial tool-sandbox Windows run was unsuitable for native permissions and fixture paths",
     "Unbounded Windows native run had one HTTP smoke baseline failure; isolated retry and final concurrency-4 full gate passed",
     "An overlapping Windows worker rebuild failed on a test-held executable lock; subsequent isolated build passed"
-  ]
+  ],
+  "dependencyAudit": {
+    "date": "2026-12-05",
+    "scope": "production dependencies",
+    "highPackageEntries": 2,
+    "criticalPackageEntries": 0,
+    "advisory": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+    "affectedPackages": [
+      "@lmstudio/sdk",
+      "zod"
+    ],
+    "fixApplied": false
+  }
 }

@@ -53,6 +53,12 @@ Checksums establish byte identity, not independent publisher trust or a fully
 reproducible signed build. OS toolchain/package dependencies are not hermetically
 vendored.
 
+The production-dependency audit on 2026-12-05 also reports a high-severity
+[Zod resource-exhaustion advisory](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)
+through `@lmstudio/sdk` (two affected package entries, not two independent flaws).
+This is an additional distribution-review gate. The automated suggestion is a
+breaking SDK downgrade; it was not applied without compatibility work.
+
 ## Build on Linux
 
 Use Ubuntu 24.04 x64, Node 24.14.0, a normal user and enough free disk space.
