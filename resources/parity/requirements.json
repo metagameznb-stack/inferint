@@ -1,0 +1,1094 @@
+{
+  "schema": "inferint.platform-parity/1",
+  "baselineCommit": "2014e93be1742aad877b53b377884303e6b93994",
+  "planCommit": "57d8f1fc7ce1a8b960d7732bd0f3da92a9950e86",
+  "milestones": [
+    "P0",
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8",
+    "P9"
+  ],
+  "targets": [
+    {
+      "id": "windows-x64",
+      "platform": "win32",
+      "arch": "x64",
+      "session": "Windows interactive desktop pilot",
+      "nativeMachineAvailable": true
+    },
+    {
+      "id": "ubuntu2404-gnome-wayland-x64",
+      "platform": "linux",
+      "arch": "x64",
+      "session": "Ubuntu 24.04 LTS GNOME/Wayland; user confirmed reference target",
+      "nativeMachineAvailable": false
+    }
+  ],
+  "requirements": [
+    {
+      "id": "PAR-001",
+      "title": "Command worker and IPC",
+      "owner": "src/native/WorkerLinux.cs",
+      "milestone": "P3",
+      "nativeDesktopEvidenceRequired": false,
+      "acceptance": [
+        "Preserve request, receipt and raw stream bytes on both targets",
+        "Cancel, time out and lose the controller with confirmed descendant cleanup"
+      ],
+      "windows": {
+        "provider": "Windows Job Objects and compatibility codec",
+        "implementation": "partial",
+        "evidenceLevel": "source-native",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Linux systemd/cgroup worker",
+        "implementation": "partial",
+        "evidenceLevel": "source-native",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      }
+    },
+    {
+      "id": "PAR-002",
+      "title": "Secure files and coding isolation",
+      "owner": "src/tasks/workspace.cjs",
+      "milestone": "P4",
+      "nativeDesktopEvidenceRequired": true,
+      "acceptance": [
+        "Reject host secret, filesystem and denied-network escapes including race fixtures",
+        "Protect approved verifier files and preserve uncertain mutation receipts"
+      ],
+      "windows": {
+        "provider": "Windows leased file operations and AppContainer",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Planned descriptor-relative files and namespace isolation",
+        "implementation": "missing",
+        "evidenceLevel": "none",
+        "evidence": []
+      }
+    },
+    {
+      "id": "PAR-003",
+      "title": "Scoped identities",
+      "owner": "src/execution/account-manager.cjs",
+      "milestone": "P4",
+      "nativeDesktopEvidenceRequired": true,
+      "acceptance": [
+        "Bind grants to the correct unprivileged owner and approved project roots",
+        "Revoke and remove identities without adopting unrelated accounts or granting model privilege"
+      ],
+      "windows": {
+        "provider": "Windows scoped account provider",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Planned dedicated UID and narrowly authorized broker",
+        "implementation": "missing",
+        "evidenceLevel": "none",
+        "evidence": []
+      }
+    },
+    {
+      "id": "PAR-004",
+      "title": "Git workspaces and helper supervision",
+      "owner": "src/repositories/git.cjs",
+      "milestone": "P3",
+      "nativeDesktopEvidenceRequired": false,
+      "acceptance": [
+        "Disable hooks and filters and prevent unmanaged process descendants",
+        "Preserve user edits and uncertain acceptance across cancellation and restart"
+      ],
+      "windows": {
+        "provider": "Native supervised Git commands",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Portable Git; native supervision integration planned",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      }
+    },
+    {
+      "id": "PAR-005",
+      "title": "Startup and watchdog",
+      "owner": "src/lifecycle/service.cjs",
+      "milestone": "P3",
+      "nativeDesktopEvidenceRequired": true,
+      "acceptance": [
+        "Bound restart attempts and keep pause/quit distinct from crash recovery",
+        "Report locked credentials or absent desktop as waiting rather than a restart loop"
+      ],
+      "windows": {
+        "provider": "Windows sign-in/session supervisor",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Planned Linux user service and explicit pre-login mode",
+        "implementation": "missing",
+        "evidenceLevel": "none",
+        "evidence": []
+      }
+    },
+    {
+      "id": "PAR-006",
+      "title": "Build and package installation",
+      "owner": "scripts/build-native.cjs",
+      "milestone": "P1",
+      "nativeDesktopEvidenceRequired": true,
+      "acceptance": [
+        "Build and launch without developer cache paths or Windows binaries on Linux",
+        "Install, upgrade, rollback and remove only owned files with Chromium sandbox enabled"
+      ],
+      "windows": {
+        "provider": "Windows NSIS release pipeline",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Planned Linux deb and portable release",
+        "implementation": "missing",
+        "evidenceLevel": "none",
+        "evidence": []
+      }
+    },
+    {
+      "id": "PAR-007",
+      "title": "Profile paths and launchers",
+      "owner": "src/brand-compat.cjs",
+      "milestone": "P2",
+      "nativeDesktopEvidenceRequired": true,
+      "acceptance": [
+        "Preserve existing identities and user data when moving to platform paths",
+        "Handle spaces, Unicode, permissions and incompatible cross-OS filename collisions"
+      ],
+      "windows": {
+        "provider": "Windows launchers and profile compatibility",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Planned XDG paths and desktop entry",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      }
+    },
+    {
+      "id": "PAR-008",
+      "title": "Protected credential and asset storage",
+      "owner": "src/runtime/vault.cjs",
+      "milestone": "P2",
+      "nativeDesktopEvidenceRequired": true,
+      "acceptance": [
+        "Reject insecure storage and never replace an unreadable existing key",
+        "Test locked, missing, changed and restored credentials on native desktops"
+      ],
+      "windows": {
+        "provider": "Electron native protected storage",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Validated keyring integration required",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      }
+    },
+    {
+      "id": "PAR-009",
+      "title": "Native speech synthesis wrappers",
+      "owner": "src/native/SpeechHost.cs",
+      "milestone": "P5",
+      "nativeDesktopEvidenceRequired": true,
+      "acceptance": [
+        "Generate valid bounded audio through byte-compatible worker frames",
+        "Preserve selected model and speaker identity or request an explicit reviewed replacement"
+      ],
+      "windows": {
+        "provider": "Windows Kokoro/Magpie wrappers",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Planned Linux ABI wrappers and pinned libraries",
+        "implementation": "missing",
+        "evidenceLevel": "none",
+        "evidence": []
+      }
+    },
+    {
+      "id": "PAR-010",
+      "title": "Interactive media process supervision",
+      "owner": "src/native/SpeechSupervisor.cs",
+      "milestone": "P3",
+      "nativeDesktopEvidenceRequired": false,
+      "acceptance": [
+        "Keep child protocol bytes separate from lifecycle/control metadata",
+        "Terminate detached descendants on cancellation or controller death without leaking input"
+      ],
+      "windows": {
+        "provider": "Windows Job Object media supervisors",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Planned interactive cgroup supervisor",
+        "implementation": "missing",
+        "evidenceLevel": "none",
+        "evidence": []
+      }
+    },
+    {
+      "id": "PAR-011",
+      "title": "Speech defaults and conversational voice",
+      "owner": "src/speech/deployment.cjs",
+      "milestone": "P5",
+      "nativeDesktopEvidenceRequired": true,
+      "acceptance": [
+        "List and sample voices and complete two hands-free turns with interruption",
+        "Recover from device removal and enforce capture ownership across clients"
+      ],
+      "windows": {
+        "provider": "CPU STT/TTS defaults and resident routes",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Linux model/runtime bundles required",
+        "implementation": "missing",
+        "evidenceLevel": "none",
+        "evidence": []
+      }
+    },
+    {
+      "id": "PAR-012",
+      "title": "Vision and OCR defaults",
+      "owner": "src/vision/launch.cjs",
+      "milestone": "P5",
+      "nativeDesktopEvidenceRequired": true,
+      "acceptance": [
+        "OCR and visual answers retain source identity and supported native model evidence",
+        "Cancel or restart without orphan workers or unapproved backend changes"
+      ],
+      "windows": {
+        "provider": "Windows CPU/CUDA native and resident routes",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Linux CPU runtime and backend qualification required",
+        "implementation": "missing",
+        "evidenceLevel": "none",
+        "evidence": []
+      }
+    },
+    {
+      "id": "PAR-013",
+      "title": "Camera motion and video/audio",
+      "owner": "src/cowork/motion.cjs",
+      "milestone": "P5",
+      "nativeDesktopEvidenceRequired": true,
+      "acceptance": [
+        "Preserve frame/audio timestamps, source identity and resource budgets",
+        "Stop capture on revocation, device loss, lock or ownership change"
+      ],
+      "windows": {
+        "provider": "Electron capture and staged browser assets",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Native Linux media and capture acceptance required",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      }
+    },
+    {
+      "id": "PAR-014",
+      "title": "Embeddings and scoped project memory",
+      "owner": "src/memory/qwen-server.cjs",
+      "milestone": "P5",
+      "nativeDesktopEvidenceRequired": true,
+      "acceptance": [
+        "Return only authorized notebook or project evidence with native embeddings",
+        "Persist encrypted vectors and handle stale source or missing keys without false recall"
+      ],
+      "windows": {
+        "provider": "Pinned Windows embedding runtime",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Linux executable/shared-library bundle required",
+        "implementation": "missing",
+        "evidenceLevel": "none",
+        "evidence": []
+      }
+    },
+    {
+      "id": "PAR-015",
+      "title": "Avatars and image generation",
+      "owner": "src/sprite/local-assets.cjs",
+      "milestone": "P5",
+      "nativeDesktopEvidenceRequired": true,
+      "acceptance": [
+        "Support presets, static/reference images and validated sprite sheets with all three display modes",
+        "Unload conflicts and restore the main model/context after completion or cancellation"
+      ],
+      "windows": {
+        "provider": "Windows Klein CPU/Vulkan generation and display",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Linux generator, probe and display acceptance required",
+        "implementation": "missing",
+        "evidenceLevel": "none",
+        "evidence": []
+      }
+    },
+    {
+      "id": "PAR-016",
+      "title": "Native desktop co-work",
+      "owner": "src/cowork/pc.cjs",
+      "milestone": "P6",
+      "nativeDesktopEvidenceRequired": true,
+      "acceptance": [
+        "Observe and act only on the selected granted target and fresh observation",
+        "Revoke access safely across focus, monitor, window and session changes"
+      ],
+      "windows": {
+        "provider": "Windows UI Automation provider",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Planned Wayland portal/AT-SPI and separate X11 provider",
+        "implementation": "missing",
+        "evidenceLevel": "none",
+        "evidence": []
+      }
+    },
+    {
+      "id": "PAR-017",
+      "title": "Browser co-work and web assistance",
+      "owner": "src/web/service.cjs",
+      "milestone": "P6",
+      "nativeDesktopEvidenceRequired": true,
+      "acceptance": [
+        "Resume the original research task only after valid user handoff completion",
+        "Preserve budgets and provenance and handle expired sessions without challenge text as evidence"
+      ],
+      "windows": {
+        "provider": "Shared browser workflow with Windows acceptance",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Shared workflow; native Linux browser acceptance required",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      }
+    },
+    {
+      "id": "PAR-018",
+      "title": "Notifications tray and shell integration",
+      "owner": "src/lifecycle/desktop.cjs",
+      "milestone": "P2",
+      "nativeDesktopEvidenceRequired": true,
+      "acceptance": [
+        "Route notification activation to the correct profile and conversation",
+        "Keep Stop and Quit reachable without a tray and after session changes"
+      ],
+      "windows": {
+        "provider": "Windows notifications and tray",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Linux shell integration acceptance required",
+        "implementation": "missing",
+        "evidenceLevel": "none",
+        "evidence": []
+      }
+    },
+    {
+      "id": "PAR-019",
+      "title": "Inference discovery and native controls",
+      "owner": "src/managed-runner-process.cjs",
+      "milestone": "P7",
+      "nativeDesktopEvidenceRequired": true,
+      "acceptance": [
+        "Verify listener ancestry, owner/start identity and settings readback before restart",
+        "Roll back failed startup without stopping an unrelated endpoint or adopting its ownership"
+      ],
+      "windows": {
+        "provider": "Native process ownership and per-family adapters",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Linux probes exist; native server trials required",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      }
+    },
+    {
+      "id": "PAR-020",
+      "title": "Optimization and hardware evidence",
+      "owner": "src/optimization/portfolio-native.cjs",
+      "milestone": "P7",
+      "nativeDesktopEvidenceRequired": false,
+      "acceptance": [
+        "Measure TTFT, prefill, decode and context against three models and three shared servers",
+        "Use incremental headroom admission with quality checks and no host OOM failures"
+      ],
+      "windows": {
+        "provider": "Windows measured trials and backend probes",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Linux CPU/GPU native trials required",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      }
+    },
+    {
+      "id": "PAR-021",
+      "title": "Configured export and redeployment",
+      "owner": "src/deployment/contract.cjs",
+      "milestone": "P8",
+      "nativeDesktopEvidenceRequired": true,
+      "acceptance": [
+        "Reproduce a complete reviewed setup across five independent destinations",
+        "Resolve verified target binaries and new credentials instead of copying incompatible OS state"
+      ],
+      "windows": {
+        "provider": "Windows packages and provider registry",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Real Linux packaging and deployment not implemented",
+        "implementation": "missing",
+        "evidenceLevel": "none",
+        "evidence": []
+      }
+    },
+    {
+      "id": "PAR-022",
+      "title": "Backup portable state and restore",
+      "owner": "src/portable/setup.cjs",
+      "milestone": "P8",
+      "nativeDesktopEvidenceRequired": true,
+      "acceptance": [
+        "Retain prompts, projects, workflows, avatars and conversations with correct scope",
+        "Rekey destination credentials and reuse KV only when ABI/model/runtime compatibility is proven"
+      ],
+      "windows": {
+        "provider": "Private backup and portable conversation/project state",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Shared source behavior; native destination acceptance required",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      }
+    },
+    {
+      "id": "PAR-023",
+      "title": "Remote portal and Tailscale",
+      "owner": "src/remote/portal.cjs",
+      "milestone": "P8",
+      "nativeDesktopEvidenceRequired": true,
+      "acceptance": [
+        "Use full authorized chat functions and scoped files from iOS Safari and Android Chrome",
+        "Handle disconnect, revocation and desktop takeover without exposing remote model administration"
+      ],
+      "windows": {
+        "provider": "Authenticated portal and shared full-chat client",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Native Linux tunnel and device workflows unqualified",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      }
+    },
+    {
+      "id": "PAR-024",
+      "title": "Maintenance repair and release assurance",
+      "owner": "src/availability/desktop.cjs",
+      "milestone": "P9",
+      "nativeDesktopEvidenceRequired": true,
+      "acceptance": [
+        "Run scheduled maintenance with bounded resource and ownership policy and cancellation",
+        "Publish only evidence-backed support claims and preserve rollback/user data during repair"
+      ],
+      "windows": {
+        "provider": "Windows source/packaged maintenance and recovery",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      },
+      "linux": {
+        "provider": "Native Linux maintenance acceptance required",
+        "implementation": "partial",
+        "evidenceLevel": "source",
+        "evidence": [
+          "docs/WORKER_NET8_QUALIFICATION.md"
+        ]
+      }
+    }
+  ],
+  "workflows": [
+    {
+      "id": "install-chat",
+      "requirements": [
+        "PAR-006",
+        "PAR-007",
+        "PAR-008",
+        "PAR-019"
+      ],
+      "acceptance": "Fresh unprivileged installation reaches a complete first chat without cache or security bypasses"
+    },
+    {
+      "id": "discover-optimize-apply",
+      "requirements": [
+        "PAR-001",
+        "PAR-019",
+        "PAR-020"
+      ],
+      "acceptance": "Native controls measure, apply, verify and roll back a resource-safe server configuration"
+    },
+    {
+      "id": "composer-routing",
+      "requirements": [
+        "PAR-009",
+        "PAR-011",
+        "PAR-012",
+        "PAR-013",
+        "PAR-017"
+      ],
+      "acceptance": "Every supported composer input routes to its existing service and persists in the same thread"
+    },
+    {
+      "id": "hands-free-voice",
+      "requirements": [
+        "PAR-009",
+        "PAR-010",
+        "PAR-011",
+        "PAR-023"
+      ],
+      "acceptance": "Two automatic voice turns, selected voice/sample and interruption preserve conversation and capture ownership"
+    },
+    {
+      "id": "coding-review",
+      "requirements": [
+        "PAR-001",
+        "PAR-002",
+        "PAR-003",
+        "PAR-004",
+        "PAR-008"
+      ],
+      "acceptance": "Isolated coding and verification produce reviewable results without host/network escapes or repeated uncertain actions"
+    },
+    {
+      "id": "memory-restart",
+      "requirements": [
+        "PAR-008",
+        "PAR-014",
+        "PAR-022"
+      ],
+      "acceptance": "Scoped vector recall survives restart and never returns another project or notebook"
+    },
+    {
+      "id": "desktop-actions",
+      "requirements": [
+        "PAR-013",
+        "PAR-016",
+        "PAR-018"
+      ],
+      "acceptance": "Granted fresh observations permit only selected-target actions and revoked grants terminate control"
+    },
+    {
+      "id": "avatar-handoff",
+      "requirements": [
+        "PAR-010",
+        "PAR-012",
+        "PAR-015",
+        "PAR-019",
+        "PAR-022"
+      ],
+      "acceptance": "Validated generation and display restore the main model and interrupted context after cancellation or success"
+    },
+    {
+      "id": "crash-recovery",
+      "requirements": [
+        "PAR-001",
+        "PAR-005",
+        "PAR-008",
+        "PAR-010",
+        "PAR-022",
+        "PAR-024"
+      ],
+      "acceptance": "UI, core, worker and server crash recovery retain state without replaying uncertain side effects"
+    },
+    {
+      "id": "boot-remote",
+      "requirements": [
+        "PAR-005",
+        "PAR-007",
+        "PAR-008",
+        "PAR-019",
+        "PAR-023",
+        "PAR-024"
+      ],
+      "acceptance": "Startup explicitly distinguishes pre-login/core availability from desktop/keyring prerequisites"
+    },
+    {
+      "id": "web-assistance",
+      "requirements": [
+        "PAR-017",
+        "PAR-022",
+        "PAR-023"
+      ],
+      "acceptance": "A human-completed blocked page resumes its original budgeted task only after valid evidence"
+    },
+    {
+      "id": "portal-takeover",
+      "requirements": [
+        "PAR-011",
+        "PAR-012",
+        "PAR-013",
+        "PAR-016",
+        "PAR-017",
+        "PAR-023"
+      ],
+      "acceptance": "Mobile HTTPS chat, files and authorized tools survive reconnect and explicit desktop takeover"
+    },
+    {
+      "id": "five-destinations",
+      "requirements": [
+        "PAR-003",
+        "PAR-006",
+        "PAR-007",
+        "PAR-008",
+        "PAR-014",
+        "PAR-015",
+        "PAR-019",
+        "PAR-021",
+        "PAR-022",
+        "PAR-023"
+      ],
+      "acceptance": "Five destinations reproduce all required components with reviewed target artifacts, fresh identity and credentials"
+    },
+    {
+      "id": "upgrade-repair-remove",
+      "requirements": [
+        "PAR-005",
+        "PAR-006",
+        "PAR-007",
+        "PAR-008",
+        "PAR-018",
+        "PAR-021",
+        "PAR-022",
+        "PAR-024"
+      ],
+      "acceptance": "Interrupted update, repair, rollback and uninstall preserve data and remove only owned services and files"
+    }
+  ],
+  "windowsOnlyChecks": [
+    {
+      "id": "LNX-SKIP-001",
+      "file": "test/alpha-packaging.test.cjs",
+      "name": "an unrendered launcher exits before creating any alpha profile",
+      "requirement": "PAR-006",
+      "milestone": "P1",
+      "disposition": "native-equivalent-required",
+      "linuxAcceptance": "A packaged Linux launcher must exit before profile creation when UI rendering fails."
+    },
+    {
+      "id": "LNX-SKIP-002",
+      "file": "test/executor.test.cjs",
+      "name": "instruction-only skills remain available to isolated deny-network coding tasks",
+      "requirement": "PAR-002",
+      "milestone": "P4",
+      "disposition": "native-equivalent-required",
+      "linuxAcceptance": "A real Linux isolated/file provider must enforce this guarantee with native denial, cancellation and recovery evidence."
+    },
+    {
+      "id": "LNX-SKIP-003",
+      "file": "test/executor.test.cjs",
+      "name": "isolated Node commands apply validated source patches but cannot alter host files outside the project",
+      "requirement": "PAR-002",
+      "milestone": "P4",
+      "disposition": "native-equivalent-required",
+      "linuxAcceptance": "A real Linux isolated/file provider must enforce this guarantee with native denial, cancellation and recovery evidence."
+    },
+    {
+      "id": "LNX-SKIP-004",
+      "file": "test/executor.test.cjs",
+      "name": "network-denied coding tasks cannot bypass their policy through a host connector",
+      "requirement": "PAR-002",
+      "milestone": "P4",
+      "disposition": "native-equivalent-required",
+      "linuxAcceptance": "A real Linux isolated/file provider must enforce this guarantee with native denial, cancellation and recovery evidence."
+    },
+    {
+      "id": "LNX-SKIP-005",
+      "file": "test/native-settings-process.test.cjs",
+      "name": "a declared launch adapter restarts an owned generic server using an exact staged argument array",
+      "requirement": "PAR-019",
+      "milestone": "P7",
+      "disposition": "native-equivalent-required",
+      "linuxAcceptance": "Owned Linux process trials must verify exact settings/readback, rollback and rejection of unrelated listeners."
+    },
+    {
+      "id": "LNX-SKIP-006",
+      "file": "test/native-settings-process.test.cjs",
+      "name": "native Strata apply changes a private config through a real owned child restart and rolls back failed startup",
+      "requirement": "PAR-019",
+      "milestone": "P7",
+      "disposition": "native-equivalent-required",
+      "linuxAcceptance": "Owned Linux process trials must verify exact settings/readback, rollback and rejection of unrelated listeners."
+    },
+    {
+      "id": "LNX-SKIP-007",
+      "file": "test/native-worker.test.cjs",
+      "name": "AppContainer cannot connect to a host controller pipe that the normal user can reach",
+      "requirement": "PAR-002",
+      "milestone": "P4",
+      "disposition": "platform-primitive",
+      "linuxAcceptance": "A real Linux isolated/file provider must enforce this guarantee with native denial, cancellation and recovery evidence."
+    },
+    {
+      "id": "LNX-SKIP-008",
+      "file": "test/native-worker.test.cjs",
+      "name": "AppContainer denies host secrets, outside writes and network while permitting its project",
+      "requirement": "PAR-002",
+      "milestone": "P4",
+      "disposition": "platform-primitive",
+      "linuxAcceptance": "A real Linux isolated/file provider must enforce this guarantee with native denial, cancellation and recovery evidence."
+    },
+    {
+      "id": "LNX-SKIP-009",
+      "file": "test/native-worker.test.cjs",
+      "name": "AppContainer descendant inherits denial of host secrets and outside writes",
+      "requirement": "PAR-002",
+      "milestone": "P4",
+      "disposition": "platform-primitive",
+      "linuxAcceptance": "A real Linux isolated/file provider must enforce this guarantee with native denial, cancellation and recovery evidence."
+    },
+    {
+      "id": "LNX-SKIP-010",
+      "file": "test/native-worker.test.cjs",
+      "name": "controller death stops the supervised worker and leaves a durable receipt",
+      "requirement": "PAR-001",
+      "milestone": "P3",
+      "disposition": "existing-equivalent",
+      "linuxAcceptance": "The real Linux worker must preserve native receipts and confirm termination under this approved command/control policy.",
+      "linuxTest": {
+        "file": "test/native-worker-parity.test.cjs",
+        "name": "controller loss stops native work and retains its receipt"
+      }
+    },
+    {
+      "id": "LNX-SKIP-011",
+      "file": "test/native-worker.test.cjs",
+      "name": "native helper supports durable receipts beyond legacy MAX_PATH",
+      "requirement": "PAR-002",
+      "milestone": "P4",
+      "disposition": "native-equivalent-required",
+      "linuxAcceptance": "A real Linux isolated/file provider must enforce this guarantee with native denial, cancellation and recovery evidence."
+    },
+    {
+      "id": "LNX-SKIP-012",
+      "file": "test/native-worker.test.cjs",
+      "name": "native job enforces memory and child-process quotas",
+      "requirement": "PAR-001",
+      "milestone": "P3",
+      "disposition": "existing-equivalent",
+      "linuxAcceptance": "The real Linux worker must preserve native receipts and confirm termination under this approved command/control policy.",
+      "linuxTest": {
+        "file": "test/native-worker-parity.test.cjs",
+        "name": "Linux cgroup limits are applied and memory exhaustion terminates the group"
+      }
+    },
+    {
+      "id": "LNX-SKIP-013",
+      "file": "test/native-worker.test.cjs",
+      "name": "native job launches a real child, inherits only supplied environment and reports confirmed process termination",
+      "requirement": "PAR-001",
+      "milestone": "P3",
+      "disposition": "existing-equivalent",
+      "linuxAcceptance": "The real Linux worker must preserve native receipts and confirm termination under this approved command/control policy.",
+      "linuxTest": {
+        "file": "test/native-worker-parity.test.cjs",
+        "name": "native worker starts real commands with only supplied environment on both OS"
+      }
+    },
+    {
+      "id": "LNX-SKIP-014",
+      "file": "test/native-worker.test.cjs",
+      "name": "native job terminates descendants after parent exit and on timeout",
+      "requirement": "PAR-001",
+      "milestone": "P3",
+      "disposition": "existing-equivalent",
+      "linuxAcceptance": "The real Linux worker must preserve native receipts and confirm termination under this approved command/control policy.",
+      "linuxTest": {
+        "file": "test/native-worker-parity.test.cjs",
+        "name": "native supervision terminates detached descendants after the parent exits"
+      }
+    },
+    {
+      "id": "LNX-SKIP-015",
+      "file": "test/native-worker.test.cjs",
+      "name": "native provider rejects malformed limits, missing controller and linked project without launching",
+      "requirement": "PAR-002",
+      "milestone": "P4",
+      "disposition": "native-equivalent-required",
+      "linuxAcceptance": "A real Linux isolated/file provider must enforce this guarantee with native denial, cancellation and recovery evidence."
+    },
+    {
+      "id": "LNX-SKIP-016",
+      "file": "test/native-worker.test.cjs",
+      "name": "native worker accepts an explicitly approved complex-command deadline beyond five minutes",
+      "requirement": "PAR-001",
+      "milestone": "P3",
+      "disposition": "native-equivalent-required",
+      "linuxAcceptance": "The real Linux worker must preserve native receipts and confirm termination under this approved command/control policy."
+    },
+    {
+      "id": "LNX-SKIP-017",
+      "file": "test/native-worker.test.cjs",
+      "name": "request owner token handoff is PID/SID/hash bound and remains unelevated",
+      "requirement": "PAR-003",
+      "milestone": "P4",
+      "disposition": "platform-primitive",
+      "linuxAcceptance": "UID/start identity and reviewed request hashes must reject another owner or changed request without elevated execution."
+    },
+    {
+      "id": "LNX-SKIP-018",
+      "file": "test/native-worker.test.cjs",
+      "name": "scope review rejects hard links and control-data intersections without provisioning",
+      "requirement": "PAR-002",
+      "milestone": "P4",
+      "disposition": "native-equivalent-required",
+      "linuxAcceptance": "A real Linux isolated/file provider must enforce this guarantee with native denial, cancellation and recovery evidence."
+    },
+    {
+      "id": "LNX-SKIP-019",
+      "file": "test/native-worker.test.cjs",
+      "name": "worker output reader rejects hard links, junctions and a concurrent writer",
+      "requirement": "PAR-002",
+      "milestone": "P4",
+      "disposition": "native-equivalent-required",
+      "linuxAcceptance": "A real Linux isolated/file provider must enforce this guarantee with native denial, cancellation and recovery evidence."
+    },
+    {
+      "id": "LNX-SKIP-020",
+      "file": "test/project-code.test.cjs",
+      "name": "the real Windows batch reader enforces the same source exclusions and bounds",
+      "requirement": "PAR-002",
+      "milestone": "P4",
+      "disposition": "native-equivalent-required",
+      "linuxAcceptance": "A real Linux isolated/file provider must enforce this guarantee with native denial, cancellation and recovery evidence."
+    },
+    {
+      "id": "LNX-SKIP-021",
+      "file": "test/settings-runtime.test.cjs",
+      "name": "an endpoint owned by a different process is rejected without stopping either process",
+      "requirement": "PAR-019",
+      "milestone": "P7",
+      "disposition": "native-equivalent-required",
+      "linuxAcceptance": "Owned Linux process trials must verify exact settings/readback, rollback and rejection of unrelated listeners."
+    },
+    {
+      "id": "LNX-SKIP-022",
+      "file": "test/settings-runtime.test.cjs",
+      "name": "owned process commits new settings and recovers from process exit and model mismatch",
+      "requirement": "PAR-019",
+      "milestone": "P7",
+      "disposition": "native-equivalent-required",
+      "linuxAcceptance": "Owned Linux process trials must verify exact settings/readback, rollback and rejection of unrelated listeners."
+    }
+  ],
+  "workloads": [
+    {
+      "id": "text-stream",
+      "compute": "cpu",
+      "source": "resources/parity/cpu-workloads.json",
+      "sha256": "cf8634e19b5dfa32e31f6931dace2da5b6e0593098ed90305a10fd8b7306332f",
+      "success": "Complete streamed answer, bounded token reservation, TTFT/prefill/decode and cancellation receipts",
+      "assetState": "Definitions pinned; native assets/model/runtime pins required before physical acceptance"
+    },
+    {
+      "id": "files-reopen",
+      "compute": "cpu",
+      "source": "resources/parity/cpu-workloads.json",
+      "sha256": "cf8634e19b5dfa32e31f6931dace2da5b6e0593098ed90305a10fd8b7306332f",
+      "success": "Original bytes and source identity survive import, conversation checkpoint and reopening",
+      "assetState": "Definitions pinned; native assets/model/runtime pins required before physical acceptance"
+    },
+    {
+      "id": "coding",
+      "compute": "cpu",
+      "source": "resources/parity/cpu-workloads.json",
+      "sha256": "cf8634e19b5dfa32e31f6931dace2da5b6e0593098ed90305a10fd8b7306332f",
+      "success": "All existing 20 reference defects reject and reference fixes pass independent holdouts",
+      "assetState": "Definitions pinned; native assets/model/runtime pins required before physical acceptance",
+      "dependencies": [
+        {
+          "source": "scripts/project-benchmark/fixtures.cjs",
+          "sha256": "99eb23bf5771c902b33afb7960b5acf455189fa68a9e405f4f24a5118ba6cdca"
+        }
+      ]
+    },
+    {
+      "id": "voice-turns",
+      "compute": "cpu",
+      "source": "resources/parity/cpu-workloads.json",
+      "sha256": "cf8634e19b5dfa32e31f6931dace2da5b6e0593098ed90305a10fd8b7306332f",
+      "success": "Two hands-free turns, selected voice/sample, interrupted playback and resumed capture; recording/model assets required",
+      "assetState": "Definitions pinned; native assets/model/runtime pins required before physical acceptance"
+    },
+    {
+      "id": "vision",
+      "compute": "cpu",
+      "source": "resources/parity/cpu-workloads.json",
+      "sha256": "cf8634e19b5dfa32e31f6931dace2da5b6e0593098ed90305a10fd8b7306332f",
+      "success": "OCR retains VISION-42, image analysis retains source identity, capture/cancel does not leave workers",
+      "assetState": "Definitions pinned; native assets/model/runtime pins required before physical acceptance"
+    },
+    {
+      "id": "memory",
+      "compute": "cpu",
+      "source": "resources/parity/cpu-workloads.json",
+      "sha256": "cf8634e19b5dfa32e31f6931dace2da5b6e0593098ed90305a10fd8b7306332f",
+      "success": "Recall returns only the selected project code and remains isolated across restart",
+      "assetState": "Definitions pinned; native assets/model/runtime pins required before physical acceptance"
+    },
+    {
+      "id": "recovery",
+      "compute": "cpu",
+      "source": "resources/parity/cpu-workloads.json",
+      "sha256": "cf8634e19b5dfa32e31f6931dace2da5b6e0593098ed90305a10fd8b7306332f",
+      "success": "No uncertain side effect is replayed; saved conversation and operation state are retained",
+      "assetState": "Definitions pinned; native assets/model/runtime pins required before physical acceptance"
+    }
+  ]
+}

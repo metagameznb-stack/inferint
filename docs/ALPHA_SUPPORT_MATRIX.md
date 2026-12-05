@@ -2,6 +2,11 @@
 
 ## Current platform status
 
+Parity implementation has reached the [P0 review checkpoint](PARITY_P0.md), with
+native GNOME/keyring evidence still pending. This adds no shipping capabilities.
+The suite counts below are the recorded worker qualification baseline; focused
+P0 audit/tool checks are reported separately in that checkpoint.
+
 The source command worker targets **.NET 8** and supports Windows x64 and Linux
 x64. `scripts/build-native.cjs` routes both targets through `dotnet publish`;
 the worker no longer uses the Framework compiler or a custom Windows manifest.

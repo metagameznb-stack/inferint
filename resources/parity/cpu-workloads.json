@@ -1,0 +1,61 @@
+{
+  "schema": "inferint.parity-cpu-workloads/1",
+  "scope": "Pinned case definitions; model/recording/native-runtime artifacts must be qualified separately before P5/P7 acceptance",
+  "cases": [
+    {
+      "id": "text-stream",
+      "input": "Reply with exactly the integer result of 19 + 23.",
+      "maxInputTokens": 1024,
+      "maxOutputTokens": 128,
+      "expectedText": "42",
+      "success": "Complete streamed answer, bounded token reservation, TTFT/prefill/decode and cancellation receipts"
+    },
+    {
+      "id": "files-reopen",
+      "input": "Fixture cafe: café. Unicode: 漢字. Expected answer: FILE-42.",
+      "success": "Original bytes and source identity survive import, conversation checkpoint and reopening"
+    },
+    {
+      "id": "coding",
+      "fixtureSource": "scripts/project-benchmark/fixtures.cjs",
+      "success": "All existing 20 reference defects reject and reference fixes pass independent holdouts"
+    },
+    {
+      "id": "voice-turns",
+      "turns": [
+        "What is nineteen plus twenty-three?",
+        "Now say the result once more."
+      ],
+      "referenceAnswer": "42",
+      "success": "Two hands-free turns, selected voice/sample, interrupted playback and resumed capture; recording/model assets required"
+    },
+    {
+      "id": "vision",
+      "fixture": "Render a plain image containing the text VISION-42 and one red square.",
+      "success": "OCR retains VISION-42, image analysis retains source identity, capture/cancel does not leave workers"
+    },
+    {
+      "id": "memory",
+      "notes": [
+        {
+          "project": "A",
+          "text": "The unique code is MEMORY-A42."
+        },
+        {
+          "project": "B",
+          "text": "The unique code is MEMORY-B91."
+        }
+      ],
+      "success": "Recall returns only the selected project code and remains isolated across restart"
+    },
+    {
+      "id": "recovery",
+      "steps": [
+        "begin a tool operation",
+        "kill the controller",
+        "restart against the same profile"
+      ],
+      "success": "No uncertain side effect is replayed; saved conversation and operation state are retained"
+    }
+  ]
+}

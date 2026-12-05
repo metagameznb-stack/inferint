@@ -1,7 +1,8 @@
 # Windows/Linux feature parity plan
 
-Status: planned; two audit passes completed. No product implementation or release
-promotion is authorized by this planning document alone.
+Status: P0 review package prepared; native GNOME/keyring feasibility evidence is
+still pending. See [P0 results and open gates](../PARITY_P0.md). P1 has not started.
+Two audit passes completed. This document does not authorize production promotion.
 Baseline: `2014e93be1742aad877b53b377884303e6b93994`, Inferint source 0.54.4.
 Existing results: Windows 1,516 passed / 4 Linux-only skips; Ubuntu WSL 1,498
 passed / 22 platform skips; zero failures. These are the starting evidence,

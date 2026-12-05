@@ -1,0 +1,200 @@
+{
+  "schema": "inferint.parity-p0-review/1",
+  "recorded": "2026-12-05T00:09:38.701Z",
+  "milestone": "P0",
+  "state": "review-ready-with-native-evidence-pending",
+  "complete": false,
+  "scope": "Qualification tooling and planning data only; not a shipping provider",
+  "targetConfirmed": "Ubuntu 24.04 GNOME/Wayland x64",
+  "contract": {
+    "valid": true,
+    "requirements": 24,
+    "workflows": 14,
+    "auditedWindowsChecks": 22,
+    "parityComplete": false,
+    "reason": "Native desktop evidence and later milestone implementations are still required"
+  },
+  "tests": {
+    "windows": {
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    "linux": {
+      "tests": 25,
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "environments": {
+    "windows": {
+      "schema": "inferint.parity-environment/1",
+      "recorded": "2026-12-04T23:55:09.826Z",
+      "platform": "win32",
+      "arch": "x64",
+      "kernel": "10.0.26300",
+      "node": "24.14.0",
+      "cpu": {
+        "model": "AMD Ryzen 7 5800X 8-Core Processor             ",
+        "logical": 16
+      },
+      "ramBytes": 137343954944,
+      "environment": "native",
+      "doesNotProve": [
+        "Desktop permission grant or revocation",
+        "Keyring unlock or before-login availability",
+        "Physical device or GPU acceptance"
+      ],
+      "source": {
+        "workerProject": "e63d1fc2f2c211469ff8362fbe9b84aca24693862bb6257889fc077674610209",
+        "runtime": "4a317efcbef1c0590dfa8cfe3ad931ecd4fb943931bc32d6af9627973fe363d8",
+        "vault": "6b2e6ee9f7550b05a5d541cc85c542902d788ad97e0c790de0988c35fe04ae00"
+      }
+    },
+    "linux": {
+      "schema": "inferint.parity-environment/1",
+      "recorded": "2026-12-04T23:55:10.243Z",
+      "platform": "linux",
+      "arch": "x64",
+      "kernel": "6.6.87.2-microsoft-standard-WSL2",
+      "node": "24.14.0",
+      "cpu": {
+        "model": "AMD Ryzen 7 5800X 8-Core Processor",
+        "logical": 12
+      },
+      "ramBytes": 50515329024,
+      "environment": "wsl",
+      "doesNotProve": [
+        "Desktop permission grant or revocation",
+        "Keyring unlock or before-login availability",
+        "Physical device or GPU acceptance"
+      ],
+      "source": {
+        "workerProject": "e63d1fc2f2c211469ff8362fbe9b84aca24693862bb6257889fc077674610209",
+        "runtime": "4a317efcbef1c0590dfa8cfe3ad931ecd4fb943931bc32d6af9627973fe363d8",
+        "vault": "6b2e6ee9f7550b05a5d541cc85c542902d788ad97e0c790de0988c35fe04ae00"
+      },
+      "distribution": {
+        "id": "ubuntu",
+        "version": "24.04"
+      },
+      "session": {
+        "displayPresent": true,
+        "waylandPresent": true,
+        "desktop": null,
+        "type": null,
+        "graphicalTargetActive": false
+      },
+      "services": {
+        "desktopPortal": false,
+        "secretService": false,
+        "kwallet5": false,
+        "kwallet6": false
+      },
+      "facilities": {
+        "cgroupV2": true,
+        "systemd": "systemd 255 (255.4-1ubuntu8.18)",
+        "userAndNetworkNamespaces": true
+      },
+      "lifecycle": {
+        "linger": "yes",
+        "probeChangedStartup": false
+      }
+    }
+  },
+  "sandbox": {
+    "schema": "inferint.parity-sandbox-feasibility/1",
+    "environment": "wsl",
+    "passed": true,
+    "checks": {
+      "hostRead": false,
+      "hostWrite": false,
+      "connected": false,
+      "allowed": true,
+      "capabilitiesDropped": true,
+      "noNewPrivileges": true,
+      "inheritedSecret": null,
+      "runtimeVersion": "v22.22.1",
+      "hostLoopbackDenied": true,
+      "parentDeathRevokedDescendants": true,
+      "unrelatedListenerPreserved": true
+    },
+    "sandbox": {
+      "version": "bubblewrap 0.9.0",
+      "sha256": "e318903862396f96de3df57264e0158682b952fd3fb53ac23d876413e7b30f71"
+    },
+    "limits": [
+      "Mechanism feasibility only; not the production namespace/file provider",
+      "Read-only system libraries are mounted; host home and sockets are absent",
+      "Cgroup limits and privileged identity setup require separate provider integration"
+    ]
+  },
+  "storage": {
+    "platform": "win32",
+    "electron": "45.0.0",
+    "api": {
+      "isEncryptionAvailable": true,
+      "encryptString": true,
+      "decryptString": true,
+      "isAsyncEncryptionAvailable": true,
+      "encryptStringAsync": true,
+      "decryptStringAsync": true
+    },
+    "backend": "dpapi",
+    "mode": "availability-only",
+    "status": "availability-observed",
+    "roundtripPerformed": false
+  },
+  "portal": {
+    "schema": "inferint.parity-portal-feasibility/1",
+    "passed": false,
+    "environment": "wsl",
+    "status": "blocked",
+    "scope": "RemoteDesktop pointer/keyboard permission and revocation mechanism only",
+    "reason": "Requires a native Linux desktop; WSL is not reference-host evidence"
+  },
+  "nativeGate": {
+    "referenceHostAvailable": false,
+    "permissionGrantObserved": false,
+    "permissionDenialObserved": false,
+    "permissionRevocationObserved": false,
+    "keyringStatesObserved": false,
+    "reviewAccepted": false
+  },
+  "runtimeDecision": {
+    "baselineTarget": "net8.0",
+    "baselineRuntime": "8.0.34",
+    "recommendedTarget": "net10.0",
+    "status": "recommended-for-review; no retarget performed"
+  },
+  "sourceSha256": {
+    "resources/parity/requirements.json": "5c3bb1a861b28e293d63c1c210939dbf7d9d20f5bd20c824d56afbd196505949",
+    "resources/parity/cpu-workloads.json": "cf8634e19b5dfa32e31f6931dace2da5b6e0593098ed90305a10fd8b7306332f",
+    "scripts/parity/contract.cjs": "0de064b172f2bcfdec1e756ea3ab056e7cc9db963638d5de83d4b5153001e3ed",
+    "scripts/parity/environment.cjs": "96a4fdd0b56efbef57170819c3beb24da2cd5adb567481b20ade6b8ffe7a9776",
+    "scripts/parity/sandbox-feasibility.cjs": "6c894b13ae76a92217ff9f0f51488a95652210dcc0eb7a804786f23c6663417b",
+    "scripts/parity/portal-feasibility.py": "3ea4914ac5c94cfd65a240d1c7155c643635b2229203a1790333a1524dd255b1",
+    "scripts/parity/electron-storage-probe.cjs": "f43cbc60590b9e4f6dcef02f34fef72dec1cbfa2ca38cc465797bb3beecd349f",
+    "test/platform-parity.test.cjs": "2cf8b83f5f50a190511f9986d0e9de3c936b43b3c4bb60192d8aa30cad097cc3"
+  },
+  "rawEvidenceSha256": {
+    "windows-tests.log": "a8992449e3643e20a535fb171664b9bb5a325d18d64f88914b2c2e76902a2c87",
+    "linux-tests.log": "301b45ae8c7fe8eb6e34bfa2b5a5292dacfc920e30d16c88d909cddc3f9b61d2",
+    "windows-environment.json": "9ddab5624d085298f339425636cb4fec7c86b4199955a316785269e03e5e2de3",
+    "linux-environment.json": "f02ab7057da2cbfd6a4ca75eb740657daa08cb6e2b25106173deb567ced80aea",
+    "sandbox-feasibility.json": "8b7bf22362eea07c93f984f77f6b6e58ef7e122107dd32b27b1a9ea3eee003a9",
+    "electron-storage.json": "00b39f35296d0221c8bff22a5819d0febae7eb9a47555860bc5b2b14cf27545e",
+    "portal-readiness.json": "82ec2e5f1834cf62b5efe918ee13937a7b0cabfe2e0762215f7919d444b1c7e0"
+  },
+  "preservation": {
+    "productionStateSha256": "9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30",
+    "installedArchiveSha256": "7ff4f02d19320e1e9c300ab55af681da9c255cc3ed7755f6521124e977a73938",
+    "productCodeChanged": false,
+    "productionUpdated": false,
+    "startupChanged": false,
+    "systemPackagesInstalled": false,
+    "rebooted": false
+  }
+}
