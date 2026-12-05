@@ -36,8 +36,11 @@ for (const c of cases)
         py
           ? ["-B", "workflow.py", String(port)]
           : ["workflow.cjs", String(port)],
-        { cwd: root, windowsHide: true, stdio: "ignore" },
+        { cwd: root, windowsHide: true, stdio: ["ignore", "ignore", "pipe"] },
       );
+    let launchError, stderr = "";
+    child.on("error", error => { launchError = error; });
+    child.stderr.on("data", bytes => { stderr = (stderr + bytes).slice(-4000); });
     t.after(async () => {
       const ended = new Promise((r) => child.once("exit", r));
       if (child.exitCode === null && child.signalCode === null) {
@@ -47,7 +50,13 @@ for (const c of cases)
       fs.rmSync(root, { recursive: true, force: true });
     });
     let response;
-    for (let n = 0; n < 40; n++) {
+    // A fresh standard-user profile may cold-load Python extensions while the
+    // full suite runs concurrently. Bound startup, not an arbitrary poll count.
+    const deadline = performance.now() + 10000;
+    while (performance.now() < deadline) {
+      if (launchError) throw launchError;
+      if (child.exitCode !== null || child.signalCode !== null)
+        throw Error("Reference workflow exited before serving: " + stderr);
       try {
         const r = await fetch("http://127.0.0.1:" + port, {
           signal: AbortSignal.timeout(500),
@@ -58,7 +67,7 @@ for (const c of cases)
         await new Promise((r) => setTimeout(r, 25));
       }
     }
-    assert.equal(response?.status, 200, JSON.stringify(response));
+    assert.equal(response?.status, 200, JSON.stringify({response, stderr, exitCode: child.exitCode}));
     assert.equal(response.text, c.expected);
   });
 for (const c of cases)
