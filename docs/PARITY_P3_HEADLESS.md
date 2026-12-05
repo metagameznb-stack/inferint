@@ -76,6 +76,20 @@ logon/profile/DPAPI behavior needs a separate provider and qualification.
 
 ## Verification and its limits
 
+[Clean Windows and Ubuntu CI](https://github.com/metagameznb-stack/inferint/actions/runs/47563042422)
+passed on runtime source commit `c35adb735e15a546e1a542b4b7029b352c9de1b6`:
+
+| Platform | Passed | Platform skips | Failures | Preview build |
+| --- | ---: | ---: | ---: | --- |
+| Windows standard user | 1,562 | 6 | 0 | Passed |
+| Ubuntu 24.04 | 1,546 | 22 | 0 | Debian and portable passed |
+
+The [qualification receipt](../resources/parity/p3-headless-qualification.json)
+records these exact source gates separately from local engineering-preview
+smokes and the remaining physical acceptance. The final evidence commit changes
+only documentation and the receipt; tested runtime files remain unchanged.
+
+
 Local source checks exercise the real compiled supervisor launching background
 mode, protected-store waiting, token authentication, busy refusal, one-use owner
 handoff tickets and changed-portal refusal. The legacy worker codec remains under

@@ -1,0 +1,106 @@
+{
+  "schema": "inferint.parity-qualification/1",
+  "milestone": "P3",
+  "substep": "shared-background-core",
+  "status": "partial",
+  "appVersion": "0.54.4",
+  "runtimeSourceCommit": "c35adb735e15a546e1a542b4b7029b352c9de1b6",
+  "ci": {
+    "status": "passed",
+    "url": "https://github.com/metagameznb-stack/inferint/actions/runs/47563042422",
+    "sourceCommit": "c35adb735e15a546e1a542b4b7029b352c9de1b6",
+    "windows": {
+      "passed": 1562,
+      "skipped": 6,
+      "failed": 0,
+      "standardUser": true,
+      "previewBuild": "passed"
+    },
+    "linux": {
+      "passed": 1546,
+      "skipped": 22,
+      "failed": 0,
+      "runner": "ubuntu-24.04",
+      "previewBuilds": [
+        "deb",
+        "tar.gz"
+      ]
+    }
+  },
+  "implemented": [
+    "Opt-in background mode reusing the existing main/runtime/portal handlers",
+    "OS-unlock gate before conversations, runtime databases, models and tools",
+    "Fresh supervised credential probes with bounded retention",
+    "Generic waiting page without credentials, conversations or action routes",
+    "Private idle owner handoff with actual Electron profile lock and one-use ticket",
+    "No new work accepted during ownership changes",
+    "Active upload/download/confirmation/portal-work handoff guards",
+    "Unattended native UI denied while authenticated portal prompts remain available",
+    "Linux controller identity pinned before launch and rechecked at finalization"
+  ],
+  "localEvidence": {
+    "windowsRealHeadlessChat": {
+      "passed": true,
+      "visibleWindow": false,
+      "actualOSProtectedStorage": true,
+      "authenticatedPortal": true,
+      "syntheticModelReplySaved": true,
+      "idleOwnerHandoffAccepted": true
+    },
+    "linuxPrivateGnomeNoDisplay": {
+      "passed": true,
+      "displayAbsent": true,
+      "actualOSProtectedStorage": true,
+      "lockedStoreLeftConversationsUnchanged": true,
+      "runtimeAndModelNotStartedWhileLocked": true,
+      "resumedAfterOriginalOsStoreUnlocked": true,
+      "syntheticModelReplySaved": true
+    },
+    "twoProcessDesktopHandoff": {
+      "windows": "passed",
+      "linuxNoDisplay": "passed",
+      "realProfileLockOwned": true,
+      "conversationRetained": true,
+      "priorStartupGrantResumed": true,
+      "linuxTraySuppressedForNoDisplayQa": true
+    },
+    "packagedStartup": {
+      "windowsDesktop": "passed",
+      "linuxWSLgDesktop": "passed",
+      "packagedBackgroundCore": "passed on Windows and Linux private GNOME",
+      "packagedReadinessProbe": "passed",
+      "packagedSupervisor": "passed",
+      "qualification": "engineering previews built during this step; final clean CI separately names its exact source revision"
+    },
+    "controllerLoss": {
+      "nativeLinuxSuite": "passed",
+      "immediateChildTriggeredLossStressRuns": 20,
+      "allStressRunsConfirmedCleanup": true,
+      "unchangedWindowsProviderRegression": "passed",
+      "legacyCodecGoldenBytes": "unchanged and passed"
+    },
+    "benchmarks": {
+      "referenceFixtureColdStartupDeadlineMs": 10000,
+      "earlyExitDiagnostics": true,
+      "exactHttpAndHoldoutAssertionsPreserved": true
+    },
+    "tunnelAndModelScope": "Tunnel readback and model output in functional portal smokes are fixtures; no Tailscale setup or inference-quality claim"
+  },
+  "production": {
+    "updated": false,
+    "startupSettingsChanged": false,
+    "rebooted": false,
+    "stateSha256": "9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30",
+    "appAsarSha256": "7ff4f02d19320e1e9c300ab55af681da9c255cc3ed7755f6521124e977a73938"
+  },
+  "remaining": [
+    "Windows boot provider with qualified logon/profile/protected-storage behavior",
+    "Native Ubuntu GNOME/Wayland startup, permissions and login/logout acceptance",
+    "Native managed inference-server fault coverage and separately authorized physical boot acceptance",
+    "Linux media/runtime bundle work in P5"
+  ],
+  "physicalBootOrLogoffTested": false,
+  "nativeGnomeDesktopQualified": false,
+  "p3Complete": false,
+  "p4Started": false
+}

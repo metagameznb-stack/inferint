@@ -96,9 +96,10 @@ No saved tool call, unfinished model request or uncertain external action is
 automatically replayed by the watchdog. Existing crash-recovery review governs
 those actions. The supervisor cannot itself run chat tools or tune a model.
 
-## Evidence and remaining acceptance
+## Initial foundation evidence and remaining acceptance
 
-[Clean Windows and Ubuntu CI](https://github.com/metagameznb-stack/inferint/actions/runs/47551986743)
+The later shared-core result is recorded in the [background checkpoint](PARITY_P3_HEADLESS.md).
+The initial [Windows and Ubuntu CI](https://github.com/metagameznb-stack/inferint/actions/runs/47551986743)
 passed on runtime source commit `316036cdaa0b70884b1cbbadbf1c2e251c67bfef`:
 
 | Platform | Passed | Platform skips | Failures | Preview build |
