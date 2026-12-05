@@ -44,3 +44,9 @@ test('desktop resumes existing grants only for a current one-use handoff ticket 
  assert.throws(()=>channel.completeHandoff(f.root,'wrong',1100),/expired/);assert.throws(()=>channel.completeHandoff(f.root,ticket,32000),/expired/);assert.equal(JSON.parse(fs.readFileSync(target)).paused,true);
  channel.completeHandoff(f.root,ticket,1100);const policy=JSON.parse(fs.readFileSync(target));assert.equal(policy.paused,false);assert.equal(policy.desktopHandoff,undefined);assert.deepEqual(policy.portalGrant,f.policy.portalGrant);assert.throws(()=>channel.completeHandoff(f.root,ticket,1200),/expired/);
 });
+test('background jobs cannot open native UI or imply consent; portal-owned prompts still use the remote adapter',async()=>{
+ let owner=null,calls=0;const notices=[],dialog={},shell={};for(const name of ['showMessageBox','showOpenDialog','showSaveDialog','showErrorBox','showMessageBoxSync'])dialog[name]=()=>{calls++;return {remote:true};};for(const name of ['openExternal','openPath','showItemInFolder'])shell[name]=()=>{calls++;return {remote:true};};
+ require('../src/lifecycle/headless-ui.cjs').install({dialog,shell,current:()=>owner,onAttention:method=>notices.push(method)});
+ await assert.rejects(dialog.showMessageBox({}),/needs your attention/);assert.throws(()=>dialog.showMessageBoxSync({}),/needs your attention/);assert.throws(()=>shell.openExternal('https://example.test'),/needs your attention/);dialog.showErrorBox('Secret title','Must not reach native UI');assert.equal(calls,0);assert.equal(notices.length,4);
+ owner={};assert.deepEqual(dialog.showMessageBox({}),{remote:true});assert.deepEqual(shell.openExternal('https://example.test'),{remote:true});assert.equal(calls,2);
+});

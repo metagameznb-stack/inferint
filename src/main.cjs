@@ -24,6 +24,7 @@ if(HEADLESS){if(!app.isReady())app.disableHardwareAcceleration();if(process.plat
 let headlessCore,closeOwnerChannel,headlessBusy=()=>true,headlessYielding=false;
 const RemoteContext = require('./remote/full.cjs');
 RemoteContext.installAdapters(dialog, shell);
+if(HEADLESS)require('./lifecycle/headless-ui.cjs').install({dialog,shell,current:()=>RemoteContext.context.getStore(),onAttention:method=>{if(store)store.audit('headless.owner_attention',{method});}});
 const remoteActions = new Map();
 const PrimaryModel = require('./remote/primary.cjs');
 require('./native/protocols.cjs').registerAppSchemes(protocol);

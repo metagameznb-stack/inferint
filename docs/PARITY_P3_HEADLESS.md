@@ -52,6 +52,11 @@ After the OS store is unlocked, the waiting listener closes and the existing
 authenticated portal takes over. Interrupted requests retain the existing
 recovery rules; nothing is replayed just because storage became ready.
 
+Unattended jobs cannot open native dialogs, file pickers or desktop browser
+windows. They report owner attention instead of assuming consent or waiting for
+an invisible click. Portal-bound requests retain the existing authenticated
+remote prompt, upload and download adapters.
+
 ## What boot support means
 
 Linux can start this background core without DISPLAY or WAYLAND_DISPLAY. Reviewed
