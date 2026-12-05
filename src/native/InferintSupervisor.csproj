@@ -15,5 +15,6 @@
   <ItemGroup>
     <Compile Include="WorkerJson.cs" />
     <Compile Include="LifecycleSupervisor.cs" />
+    <Compile Include="LifecycleWindows.cs" />
   </ItemGroup>
 </Project>

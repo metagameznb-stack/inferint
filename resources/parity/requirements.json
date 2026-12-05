@@ -150,7 +150,7 @@
         "Report locked credentials or absent desktop as waiting rather than a restart loop"
       ],
       "windows": {
-        "provider": "Windowless .NET 8 session monitor and shared background core; boot provider pending",
+        "provider": "Windowless .NET 8 monitor, shared background core and OS-managed password-logon boot enrollment; physical qualification pending",
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [

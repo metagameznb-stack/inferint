@@ -2,7 +2,7 @@
 // Local owner only, separate from the portal and worker wire. A private random
 // token authorizes one narrow action: yield an idle background core to desktop.
 const fs=require('node:fs'),path=require('node:path'),net=require('node:net'),crypto=require('node:crypto'),{atomic}=require('../core.cjs');
-function address(root){const id=crypto.createHash('sha256').update((process.platform==='linux'?process.getuid()+':':'')+fs.realpathSync(root)).digest('hex').slice(0,40);return process.platform==='win32'?'\\\\.\\pipe\\inferint-owner-'+id:'\0inferint-owner-'+id;}
+function address(root){const resolved=fs.realpathSync.native(root),id=crypto.createHash('sha256').update(process.platform==='win32'?resolved.toLowerCase():process.getuid()+':'+resolved).digest('hex').slice(0,40);return process.platform==='win32'?'\\\\.\\pipe\\inferint-owner-'+id:'\0inferint-owner-'+id;}
 const file=root=>path.join(root,'lifecycle/headless-owner.json');
 async function serve(root,yieldOwner){
  const token=crypto.randomBytes(32).toString('hex'),server=net.createServer(socket=>{

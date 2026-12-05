@@ -56,6 +56,11 @@ Source follow-up: [coding diagnosis, measured tuning and harness performance pas
 
 ## Comparative research and proposed work
 
+[Machines](machines.md) defines the target contract for machine ownership,
+startup and recovery, isolation, desktop co-work, runtime resources, deployment
+and native acceptance. It is the scaffold for upcoming implementation work;
+its requirements are not evidence of shipped capabilities.
+
 Current selected targets: [coding diagnostics, personal memory, executable
 workflows and event-triggered automation](plans/2026-12-04-existing-feature-reinforcement.md).
 This is the next implementation plan; multi-agent work is deferred.

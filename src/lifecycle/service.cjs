@@ -52,6 +52,7 @@ class LifecycleService {
     app,
     supervisor = null,
     linuxStartup = null,
+    windowsStartup = null,
     protectedStorage = () => ({available:true}),
     runTask = null,
     launch = null,
@@ -66,6 +67,7 @@ class LifecycleService {
       'Inferint-' +
       fingerprint(platform==='win32'?path.resolve(store.root).toLowerCase():path.resolve(store.root)).slice(0, 16);
     this.linuxStartup = platform==='linux' ? (linuxStartup || new (require('./linux.cjs').LinuxStartup)({name:this.taskName,config:this.file,supervisor})) : null;
+    this.windowsStartup = platform==='win32' ? (windowsStartup || new (require('./windows.cjs').WindowsStartup)({config:this.file,supervisor,now})) : null;
     this.runTask =
       runTask ||
       ((script) =>
@@ -132,11 +134,13 @@ class LifecycleService {
       return {
         supported: ['win32','linux'].includes(this.platform),
         mechanism: this.platform==='linux'?'Linux user-service supervisor':'Windows user-session supervisor',
-        starts: p?.launchMode==='headless'?'Background chat after OS-protected storage unlock':this.platform==='linux'?(p?.startAtBoot?'Boot monitor; desktop waits for sign-in':'After desktop sign-in'):'After Windows sign-in; not before sign-in',
+        starts: p?.launchMode==='headless'?(p?.startAtBoot?'Boot background chat after OS-protected storage unlock':'Background chat after OS-protected storage unlock'):this.platform==='linux'?(p?.startAtBoot?'Boot monitor; desktop waits for sign-in':'After desktop sign-in'):'After Windows sign-in; not before sign-in',
         startAtBoot: !!p?.startAtBoot,
-        bootMonitoringSupported: this.platform==='linux',
+        bootMonitoringSupported: ['win32','linux'].includes(this.platform),
+        bootSetup: this.platform==='win32'?'Windows administrator approval and account password; background mode only':'User lingering enabled separately',
+        platform: this.platform,
         backgroundModeSupported: ['win32','linux'].includes(this.platform),
-        preLoginChatSupported: this.platform==='linux'&&p?.launchMode==='headless',
+        preLoginChatSupported: ['win32','linux'].includes(this.platform)&&p?.launchMode==='headless'&&!!p?.startAtBoot,
         preLoginChatQualified: false,
         launchMode: p?.launchMode || 'desktop',
         headless: read(path.join(this.root,'headless-status.json'),null),
@@ -164,8 +168,8 @@ class LifecycleService {
     if (!['win32','linux'].includes(this.platform))throw Error('Automatic startup supports Windows and Linux x64');
     if (typeof enabled!=='boolean'||typeof startAtLogin!=='boolean'||typeof startAtBoot!=='boolean')throw Error('Choose startup and supervision settings');
     if (!enabled&&(startAtLogin||startAtBoot))throw Error('Enable supervision before enabling sign-in startup');
-    if (startAtBoot&&this.platform!=='linux')throw Error('Pre-sign-in monitoring is not yet qualified on Windows');
     if(!['desktop','headless'].includes(launchMode))throw Error('Choose desktop or background startup');
+    if(startAtBoot&&this.platform==='win32'&&launchMode!=='headless')throw Error('Windows boot startup requires background chat; the desktop opens after sign-in');
     const portalGrant=enabled&&launchMode==='headless'?require('./headless.cjs').portalGrant(this.store.root).grant:null;
     const before = this.policy();
     let runner = null;
@@ -244,14 +248,15 @@ class LifecycleService {
         'Restart Inferint after unexpected exits, with at most two retries per ten minutes.',
         'Closing the window keeps Inferint available only where the desktop provides a notification area.',
         this.platform==='linux'
-          ? (startAtBoot?'Register a user boot monitor; requires separately enabled user lingering. No chat or tool runs before desktop sign-in.':startAtLogin?'Register a current-user desktop sign-in service.':'Remove this profile’s owned startup unit if present.')
-          : startAtLogin?'Register a current-user Windows sign-in task.':'Remove this profile’s owned sign-in task if present.',
+          ? (startAtBoot?'Register a user boot monitor; requires separately enabled user lingering. Background chat waits for OS-protected storage; desktop mode waits for sign-in.':startAtLogin?'Register a current-user desktop sign-in service.':'Remove this profile’s owned startup unit if present.')
+          : startAtBoot?'Ask Windows for administrator approval and this account’s password (not a PIN). Windows stores the credential for a least-privilege boot task; Inferint does not save it.':before?.startAtBoot?'Ask Windows for administrator approval to replace or remove this profile’s boot task.':startAtLogin?'Register a current-user Windows sign-in task.':'Remove this profile’s owned sign-in task if present.',
         runner
           ? 'Launch the selected, unchanged runner only after resource and port checks.'
           : 'Do not automatically launch an additional runner.',
       ],
       limits: [
-        launchMode==='headless'?'Background chat waits until the OS password store can open the existing protected data. Physical boot and Windows pre-login support remain unqualified.':'No pre-sign-in chat service is installed; protected secrets must be unlocked in the desktop session.',
+        launchMode==='headless'?'Background chat waits until the OS password store can open the existing protected data. Physical boot behavior remains unqualified.':'No pre-sign-in chat service is installed; protected secrets must be unlocked in the desktop session.',
+        ...(this.platform==='win32'&&startAtBoot?['Windows boot startup requires a password-capable local or domain user account and batch-logon permission. Windows Hello-only, Azure AD-only and expired passwords require another setup. A password change may require startup setup again.']:[]),
         'No interrupted command, tool action or model request is automatically replayed.',
         'A live but unresponsive process is reported for review; it is not killed.',
       ],
@@ -287,10 +292,16 @@ class LifecycleService {
     if(plan.enabled&&plan.portalGrant&&fingerprint(require('./headless.cjs').portalGrant(this.store.root).grant)!==fingerprint(plan.portalGrant))throw Error('Portal settings changed after preview');
     // Persist disabled until the OS confirms startup registration/removal. Failed
     // setup cannot accidentally grant a partially configured restart policy.
+    const priorBoot=this.policy()?.startAtBoot;
     atomic(this.file, { ...plan, enabled: false });
+    const pendingHash=digest(this.file);
     try {
       if(this.platform==='linux')await this.linuxStartup.apply(plan);
+      else if(plan.startAtBoot||priorBoot)await this.windowsStartup.apply(plan);
       else await this.runTask(this.taskScript(plan));
+      if(digest(this.file)!==pendingHash)throw Error('Startup policy changed during setup; review again');
+      if(plan.enabled&&(digest(plan.command)!==plan.executableHash||digest(plan.archive)!==plan.archiveHash||digest(plan.supervisor)!==plan.supervisorHash))throw Error('Application changed during startup setup');
+      if(plan.enabled&&plan.portalGrant&&fingerprint(require('./headless.cjs').portalGrant(this.store.root).grant)!==fingerprint(plan.portalGrant))throw Error('Portal settings changed during startup setup');
     } catch (error) {
       this.error = error.message;
       throw error;

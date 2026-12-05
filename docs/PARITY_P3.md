@@ -3,8 +3,9 @@
 P3 is an **engineering checkpoint, not completed platform parity**. The shared
 supervisor, Linux startup controls and streaming transport are implemented.
 [The shared background chat core](PARITY_P3_HEADLESS.md) is now implemented,
-with an OS-unlock gate and owner handoff. Windows boot startup, native GNOME
-startup/logout acceptance and Linux media integration remain open. Production has not been updated or rebooted.
+with an OS-unlock gate and owner handoff. The [Windows boot provider](PARITY_P3_BOOT.md)
+is implemented; native GNOME startup/logout, physical boot acceptance and Linux
+media integration remain open. Production has not been updated or rebooted.
 
 ## What is implemented
 
@@ -79,10 +80,10 @@ fallback, key replacement or restart storm.
 
 **Desktop-mode boot monitoring is not a pre-login chat service.** The opt-in
 [background core](PARITY_P3_HEADLESS.md) can run without a display, but waits for
-OS-protected storage. The Windows pre-login provider remains unimplemented. Windows boot
-tasks require administrator registration, and S4U tasks cannot access encrypted
-files or network credentials. Those requirements must be designed and qualified
-before promising pre-login portal availability.
+OS-protected storage. The [Windows boot provider](PARITY_P3_BOOT.md) uses administrator registration
+and an OS-managed password-logon task rather than S4U, which cannot access
+encrypted files or network credentials. Actual pre-login availability remains
+unqualified until native account/storage and physical boot tests pass.
 
 ## Related inference servers and interrupted work
 
@@ -136,8 +137,9 @@ after the tested runtime revision; packaged runtime files are unchanged.
 The [machine-readable receipt](../resources/parity/p3-qualification.json) separates
 these checks from unperformed native desktop/boot acceptance.
 
-Still required within P3: a Windows boot provider; native GNOME login/logout, monitor/app/server
-fault injection and actual startup registration/removal; and separately
+Windows boot enrollment and automated core/server faults are now implemented
+(see the [boot checkpoint](PARITY_P3_BOOT.md)). Still required within P3: native
+GNOME login/logout, native target fault acceptance, startup registration/removal; and separately
 authorized physical boot acceptance. WSL and CI cannot substitute for those
 desktop/boot checks. P4 is not started by this checkpoint.
 

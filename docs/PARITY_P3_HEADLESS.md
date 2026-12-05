@@ -70,9 +70,10 @@ core starts at boot but chat waits. An administrator may arrange an appropriate
 OS unlock mechanism, but Inferint does not silently bypass that requirement.
 This is not a promise that every configuration is immediately usable before login.
 
-Windows background mode works under an ordinary signed-in user. A Windows boot
-provider remains unimplemented and rejected by setup. Actual pre-login Windows
-logon/profile/DPAPI behavior needs a separate provider and qualification.
+Windows background mode works under an ordinary signed-in user. The opt-in
+[Windows boot provider](PARITY_P3_BOOT.md) is also implemented: Windows owns the
+password-logon task credential and runs it with normal user permissions. Native
+batch/profile/DPAPI and physical pre-login behavior still require acceptance.
 
 ## Verification and its limits
 
@@ -119,9 +120,10 @@ keyring lab, and can enable `INFERINT_HEADLESS_LOCK_TEST=1` or
 normal source gate includes `test/headless-core.test.cjs` and
 `test/lifecycle-supervisor.test.cjs`.
 
-P3 still requires the Windows boot provider, native GNOME startup/permission
-acceptance, native app/core/server fault coverage and separately authorized
-physical boot qualification. Linux media bundles remain P5 work. This step does
+The [boot-provider checkpoint](PARITY_P3_BOOT.md) adds Windows enrollment, a
+cross-session profile lease and repeatable core/server fault coverage. P3 still
+requires native GNOME startup/permission acceptance, native target fault
+acceptance and separately authorized physical boot qualification. Linux media bundles remain P5 work. This step does
 not start P4 or update the installed production app.
 
 ## Code guide

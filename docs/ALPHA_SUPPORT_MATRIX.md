@@ -30,8 +30,9 @@ The release driver now selects per-platform targets with checksum-pinned build
 tools and no developer-drive Electron path. Linux core previews exclude the model
 bundles awaiting P5; they do not establish full desktop/media parity. The independent startup supervisor now also uses .NET 8 on both platforms.
 Linux user-service controls and the shared [background core](PARITY_P3_HEADLESS.md)
-are engineering work. The core waits for OS-protected storage; Windows boot
-startup and physical pre-login qualification remain pending.
+are engineering work. The core waits for OS-protected storage. The reviewed
+[Windows boot provider](PARITY_P3_BOOT.md) is implemented; native account/storage,
+GNOME desktop and physical pre-login qualification remain pending.
 Linux worker support does **not** establish Linux desktop/installer support,
 macOS support, or AMD/Intel acceleration qualification.
 See [worker build and requirements](DOTNET_WORKER.md) and the

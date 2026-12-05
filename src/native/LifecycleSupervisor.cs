@@ -121,6 +121,7 @@ static class LifecycleSupervisor {
     // on a crash. No model, saved tool or account credential is read here.
     [STAThread]
     static int Main(string[] args) {
+        if(args.Length>0 && args[0].StartsWith("--windows-",StringComparison.Ordinal))return LifecycleWindows.Run(args);
         if (args.Length != 2 || args[0] != "--config" || !Path.IsPathRooted(args[1])) return 2;
         if(Linux && geteuid()==0)return 2;
         Config = Path.GetFullPath(args[1]); Root = Path.GetDirectoryName(Config);
@@ -171,6 +172,7 @@ static class LifecycleSupervisor {
                         // Observe a valid existing app even in a remote/headless
                         // session, but never launch a desktop without sign-in.
                         if(Linux&&Text(policy,"launchMode")!="headless"&&!GraphicalSession()) {Status("waiting_for_session","Waiting for desktop sign-in; no model, tool or secret is loaded",launches);Thread.Sleep(2000);continue;}
+                        if(!Linux&&Text(policy,"launchMode")!="headless"&&!Environment.UserInteractive){Status("waiting_for_session","Desktop startup requires an interactive Windows sign-in; no model, tool or secret is loaded",launches);Thread.Sleep(2000);continue;}
                         if (launches >= 3) Status("needs_review", "Initial start and two retries failed. Open Inferint manually, inspect recovery, then choose Resume automatic restart.", launches);
                         else if (Now() >= nextLaunch) {
                             if (launched != null) { launched.Dispose(); launched = null; }

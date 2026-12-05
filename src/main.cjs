@@ -21,7 +21,7 @@ const {
 } = require('electron');
 const HEADLESS=process.argv.includes('--inferint-headless-core');
 if(HEADLESS){if(!app.isReady())app.disableHardwareAcceleration();if(process.platform==='linux'){app.commandLine.appendSwitch('ozone-platform','headless');app.commandLine.appendSwitch('password-store','gnome-libsecret');}}
-let headlessCore,closeOwnerChannel,headlessBusy=()=>true,headlessYielding=false;
+let headlessCore,closeOwnerChannel,profileLease,headlessBusy=()=>true,headlessYielding=false;
 const RemoteContext = require('./remote/full.cjs');
 RemoteContext.installAdapters(dialog, shell);
 if(HEADLESS)require('./lifecycle/headless-ui.cjs').install({dialog,shell,current:()=>RemoteContext.context.getStore(),onAttention:method=>{if(store)store.audit('headless.owner_attention',{method});}});
@@ -5774,12 +5774,22 @@ async function main() {
 }
 // 12. Single-instance ownership and orderly shutdown protect one data profile.
 async function acquireProfile(){
-  if(app.requestSingleInstanceLock({profile:profileLayout.root}))return true;
+  const leases=require('./lifecycle/profile-lease.cjs');
+  const claim=async()=>{
+    const release=await leases.acquire(profileLayout.root);
+    if(release&&app.requestSingleInstanceLock({profile:profileLayout.root})){profileLease=release;return true;}
+    release?.();
+    // Preserve Electron's existing desktop activation even when the extra
+    // cross-session lease has already prevented a second profile writer.
+    if(!release&&app.requestSingleInstanceLock({profile:profileLayout.root}))app.releaseSingleInstanceLock();
+    return false;
+  };
+  if(await claim())return true;
   if(HEADLESS)return false;
   try{
     const result=await require('./lifecycle/owner-channel.cjs').request(profileLayout.root);
     if(!result.accepted){dialog.showErrorBox('Inferint is working in the background',result.reason);return false;}
-    for(let attempt=0;attempt<100;attempt++){await new Promise(r=>setTimeout(r,100));app.releaseSingleInstanceLock();if(app.requestSingleInstanceLock({profile:profileLayout.root})){require('./lifecycle/owner-channel.cjs').completeHandoff(profileLayout.root,result.handoffToken);return true;}}
+    for(let attempt=0;attempt<100;attempt++){await new Promise(r=>setTimeout(r,100));app.releaseSingleInstanceLock();if(await claim()){require('./lifecycle/owner-channel.cjs').completeHandoff(profileLayout.root,result.handoffToken);return true;}}
     dialog.showErrorBox('Background mode is still closing','Wait for its active work and saved state to close, then open Inferint again.');
   }catch{}return false;
 }
@@ -5807,6 +5817,7 @@ Promise.resolve(acquireProfile()).then(async owned=>{if(!owned){app.quit();retur
     app.quit();
   });
 app.on('window-all-closed', () => app.quit());
+app.on('will-quit',()=>{profileLease?.();profileLease=null;});
 // 13. Abort new work, let optimizer rollback finish, flush journals, then exit.
 app.on('before-quit', (event) => {
   if (quitting) return;

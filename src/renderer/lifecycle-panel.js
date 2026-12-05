@@ -18,7 +18,7 @@ window.InferintLifecycle = {
     );
     add(
       'p',
-      'Startup runs as your account. Desktop mode waits for sign-in. Background chat can run without a desktop window once the OS password store is unlocked. Windows boot startup is not yet available.',
+      'Startup runs as your account. Desktop mode waits for sign-in. Background chat can run without a desktop window once the OS password store is unlocked.',
     );
     const status = add('p', 'Loading startup status…');
     status.setAttribute('role', 'status');
@@ -40,7 +40,8 @@ window.InferintLifecycle = {
       'Start after I sign into this computer',
       current.startAtLogin,
     );
-    const boot = current.bootMonitoringSupported ? check('Start a Linux boot monitor (requires user lingering enabled separately)',current.startAtBoot) : null;
+    const boot = current.bootMonitoringSupported ? check(current.platform==='win32'?'Start background chat when Windows starts (administrator approval and account password required)':'Start a Linux boot monitor (requires user lingering enabled separately)',current.startAtBoot) : null;
+    if(boot)boot.title=current.bootSetup||'Boot startup waits for OS-protected storage to unlock.';
     const modeLabel=add('label','How Inferint starts');
     const mode=document.createElement('select');mode.setAttribute('aria-label','Startup mode');
     for(const [value,text] of [['desktop','Open the desktop app'],['headless','Run background chat through my portal']]){const option=document.createElement('option');option.value=value;option.textContent=text;mode.append(option);}

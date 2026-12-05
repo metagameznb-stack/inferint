@@ -137,6 +137,7 @@ function createLifecycle({
       detail:
         (preview.plan.launchMode==='headless'?'Run background chat through the saved portal without a desktop window. Wait for OS-protected storage to unlock. Stop background mode before opening this profile in the desktop app.\n\n':'Run as your current account after desktop sign-in.\n\n') +
         'No interrupted task is replayed.\n' +
+        (process.platform==='win32'&&(preview.plan.startAtBoot||service.policy()?.startAtBoot)?'Windows will request administrator approval. Boot setup also asks for this account’s password on the Windows secure desktop. Windows stores the task credential; Inferint does not save it. The app and server run with normal account permissions.\n\n':'') +
         (preview.plan.runner
           ? 'Selected runner launch is also authorized after resource checks.\n'
           : 'No additional runner is selected.\n') +
