@@ -554,7 +554,7 @@ function assertSender(event) {
 // 5. Every renderer action passes sender validation, operation locks and diagnostics.
 function handle(name, fn) {
   const dispatch = async (...args) => {
-    if(headlessYielding)throw Error('Inferint is handing this profile to the desktop; refresh after the switch.');
+    if(quitting||headlessYielding)throw Error('Inferint is closing or switching modes; wait for the next session.');
     if(['send','task-run','project-run','project-evidence-run','prompt-continue','task-answer','voice-start','primary-select','skills-build','project-brainstorm','project-plan-generate','speech-speak','vision-analyze','cowork-ask'].includes(name)){
       const p=args[0];await automations?.yield(typeof p==='string'?p:p?.chatId||p?.id);RemoteContext.context.getStore()?.check();
     }
@@ -986,6 +986,7 @@ async function runtimeChat(
     propagateErrors = false,
   } = {},
 ) {
+  if(quitting||headlessYielding)throw Error('Inferint is closing or switching modes; wait for the next session.');
   if(!automation)await automations?.yield(id);
   if(spriteDesktop?.busy())throw Error('Avatar generation is holding inference resources; finish, cancel or recover it first');
   if (
@@ -1840,7 +1841,7 @@ async function main() {
   resourcePlanner.suggestions = suggestions;
   const reviewBusy = (ignoreAutomations=false) =>
     (!ignoreAutomations&&(!!automations?.active||!!automations?.planning)) ||
-    quitting ||
+    (quitting||headlessYielding) ||
     !!spriteDesktop?.busy() ||
     !!projectChecks?.jobs.size ||
     !!runnerCompatibility?.jobs.size ||

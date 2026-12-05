@@ -156,7 +156,7 @@ function createLifecycle({
     if(p.returnToBackground&&(background||service.policy()?.launchMode!=='headless'||busy()))throw Error('Finish active work and review background startup before switching');
     const value = service.resume();
     notify();
-    if(p.returnToBackground)setTimeout(()=>app.quit(),200);
+    if(p.returnToBackground)app.quit();
     return value;
   });
 
