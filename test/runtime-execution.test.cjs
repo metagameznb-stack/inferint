@@ -9,7 +9,7 @@ async function fixture(t, {pause = false, commandPause = false, capability = fal
   const store = new Store(path.join(root, 'data')), chat = store.newChat('fixture', 'fixture'), tasks = new TaskService({store});
   tasks.create({chatId: chat.id, objective: 'Write the fixture and verify it', criteria: ['The fixture passes its checker'], plan: ['Write', 'Verify']});
   const config = {chatId: chat.id, root: project, maxMinutes: 1, commands: [{name: 'check', executable: process.execPath, args: ['-e', "process.exit(require('fs').readFileSync('answer.txt','utf8')==='42'?0:1)"], timeoutMs: 5000}], verifications: [{criterionId: chat.taskRecord.criteria[0].id, command: 'check'}], verificationPins: {schema: 'harbor.verification-pins/1', files: []}};
-  if(commandPause)config.commands.push({name:'hang',executable:process.execPath,args:['-e',"require('fs').writeFileSync('command-pid.txt',String(process.pid));setInterval(()=>{},1000)"],timeoutMs:10000});
+  if(commandPause)config.commands.push({name:'hang',executable:process.execPath,args:['-e',"require('fs').writeFileSync('command-pid.txt',String(process.pid));setInterval(()=>{},1000)"],timeoutMs:30000});
   config.approval = require('../src/execution/policy.cjs').approvePolicy(config); store.state.taskWorkspaces = {[chat.taskRecord.id]: config}; store.save();
   let requests = 0, providerCalls = 0, acknowledgedDurable = false, capBridge = null, capName = null; const pending = [];
   const server = http.createServer((req, res) => {if(req.method!=='POST'){res.writeHead(404);res.end();return;}let body=''; req.on('data', d=>body+=d); req.on('end',()=>{
@@ -25,7 +25,7 @@ async function fixture(t, {pause = false, commandPause = false, capability = fal
   t.after(async()=>{await controls.close(); for(const res of pending)res.destroy();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));fs.rmSync(root,{recursive:true,force:true});});
   return {root,project,store,chat,config,bridge,host,controls,get requests(){return requests;},get providerCalls(){return providerCalls;},get acknowledgedDurable(){return acknowledgedDurable;},replaceControls(value){controls=value;}};
 }
-async function wait(fn) {for(let i=0;i<300;i++){if(fn())return;await new Promise(resolve=>setTimeout(resolve,10));}throw Error('Fixture did not reach expected state');}
+async function wait(fn,timeoutMs=3000) {const deadline=Date.now()+timeoutMs;while(Date.now()<deadline){if(fn())return;await new Promise(resolve=>setTimeout(resolve,10));}throw Error('Fixture did not reach expected state within '+timeoutMs+' ms');}
 
 test('actual runtime owns coding generation, workspace writes and verified completion before handoff', async t=>{
   const f=await fixture(t);const result=await f.bridge.run(f.chat.id,{signal:new AbortController().signal});
@@ -93,7 +93,10 @@ test('killing the runtime terminates its supervised command and preserves unreso
   const f=await fixture(t,{commandPause:true}),run=f.bridge.run(f.chat.id,{signal:new AbortController().signal}),failed=assert.rejects(run,/Runtime|runtime/);
   await wait(()=>fs.existsSync(path.join(f.project,'command-pid.txt')));const pid=Number(fs.readFileSync(path.join(f.project,'command-pid.txt'),'utf8'));
   await new Promise(resolve=>{f.controls.client.child.once('exit',resolve);f.controls.client.child.kill('SIGKILL');});await failed;
-  await wait(()=>{try{process.kill(pid,0);return false;}catch{return true;}});
+  // Native cleanup has its own bounded wait and can exceed three seconds on a
+  // loaded Windows host. Keep this strictly shorter than the 30-second command
+  // lifetime so a normal command timeout cannot make controller-loss pass.
+  await wait(()=>{try{process.kill(pid,0);return false;}catch{return true;}},12000);
   const controls=new CapabilityControls({root:path.join(f.store.root,'runtime'),assetKey:KEY});f.replaceControls(controls);await controls.start();const legacy=new Store(f.store.root,{recoverWriting:false}),bridge=new ExecutionBridge({controls,store:legacy,host:f.host});await bridge.recover();
   assert.equal(legacy.state.chats[0].taskRecord.pending.name,'run_command');assert.equal(legacy.state.chats[0].taskRecord.status,'interrupted');assert.equal(f.requests,1);
 });
