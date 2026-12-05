@@ -1848,7 +1848,7 @@ async function main() {
     !!executionBridge?.running() ||
     !!runnerControl?.locks.size ||
     restarting.size > 0;
-  headlessBusy=()=>headlessCore?.phase==='initializing'||reviewBusy()||!!optimizer?.active||!!baseline?.controller||!!reviewScheduler?.controller||!!capabilityJob||!!availabilityDesktop?.care?.pending||!!availabilityDesktop?.full?.resources.size||!!voiceDesktop?.state().active;
+  headlessBusy=()=>headlessCore?.phase==='initializing'||reviewBusy()||!!optimizer?.active||!!baseline?.controller||!!reviewScheduler?.controller||!!capabilityJob||!!availabilityDesktop?.care?.pending||require('./lifecycle/headless.cjs').portalBusy(availabilityDesktop?.portal,availabilityDesktop?.full)||!!voiceDesktop?.state().active;
   reviewSources = new ReviewSources({
     store,
     getScopeEpoch: () =>
@@ -2570,7 +2570,7 @@ async function main() {
     running,
     protectedStorage: () => secrets.status(),
     background: HEADLESS,
-    busy: ()=>reviewBusy()||!!availabilityDesktop?.full?.resources.size||!!voiceDesktop?.state().active,
+    busy: ()=>reviewBusy()||require('./lifecycle/headless.cjs').portalBusy(availabilityDesktop?.portal,availabilityDesktop?.full)||!!voiceDesktop?.state().active,
   });
   availabilityDesktop = require('./availability/desktop.cjs').registerAvailability({
     store, handle, dialog, window: () => win, emit, shell, reviewScheduler,
@@ -5791,6 +5791,7 @@ Promise.resolve(acquireProfile()).then(async owned=>{if(!owned){app.quit();retur
       if(quitting||headlessYielding||store&&headlessBusy())throw Error('Active background work');
       const policyFile=path.join(profileLayout.root,'lifecycle/config.json'),policy=require('./lifecycle/headless.cjs').read(policyFile,1024**2);
       const handoffToken=crypto.randomUUID();headlessYielding=true;core.atomic(policyFile,{...policy,paused:true,desktopHandoff:{token:handoffToken,at:Date.now()}});
+      await availabilityDesktop?.portal?.close();
       setTimeout(()=>app.quit(),200);return {accepted:true,handoffToken};
     });headlessCore=new(require('./lifecycle/headless.cjs').HeadlessCore)({root:profileLayout.root,app});if(!await headlessCore.start()||quitting){if(!quitting)app.quit();return;}}await main();})
   .catch((e) => {

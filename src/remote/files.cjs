@@ -40,6 +40,7 @@ class Files {
     this.uploads = new Map();
     this.downloads = new Map();
     this.active = 0;
+    this.activeDownloads = 0;
     this.reserved = 0;
     fs.mkdirSync(this.root, { recursive: true, mode: 0o700 });
     if (
@@ -193,6 +194,7 @@ class Files {
     if (s.ino !== r.ino || s.size !== r.size || s.mtimeMs !== r.mtime)
       throw Error("File changed; request a current download");
     const handle = fs.openSync(r.file, "r");
+    this.activeDownloads++;
     try {
       const current = fs.fstatSync(handle);
       if (current.ino !== s.ino || current.size !== s.size)
@@ -220,6 +222,7 @@ class Files {
         res,
       );
     } finally {
+      this.activeDownloads--;
       fs.closeSync(handle);
     }
   }

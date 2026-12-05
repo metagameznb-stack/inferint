@@ -20,8 +20,8 @@ The monitor then starts background mode. Merely choosing a startup mode does not
 interrupt the current desktop conversation.
 
 Opening the desktop app while background mode owns the profile requests a local
-handoff. Active generation, coding, optimization, automation and remote media
-resources prevent transfer. An idle core stops accepting new actions, pauses
+handoff. Active generation, coding, optimization, automation, file transfers, pending
+confirmations and remote media resources prevent transfer. An idle core stops accepting new actions, pauses
 automatic relaunch and closes its existing services before yielding the real
 Electron profile lock. The desktop restores the existing startup grant using a
 short-lived, one-use handoff ticket. Conversations remain in the same profile;

@@ -72,4 +72,5 @@ class HeadlessCore {
  failed(){try{this.write('failed');}catch{}}
  close(){if(this.closed)return;this.closed=true;this.controller.abort();clearTimeout(this.timer);clearInterval(this.heartbeat);void this.closeListener();this.finish?.(false);this.finish=null;}
 }
-module.exports={HeadlessCore,portalGrant,read,unlocked,readiness};
+function portalBusy(portal,full){return !!portal?.logins||!!full?.resources.size||!!full?.prompts.size||!!full?.files.active||!!full?.files.activeDownloads||!!full?.records.some(row=>row.state==='dispatched');}
+module.exports={HeadlessCore,portalGrant,read,unlocked,readiness,portalBusy};

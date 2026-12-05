@@ -50,3 +50,13 @@ test('background jobs cannot open native UI or imply consent; portal-owned promp
  await assert.rejects(dialog.showMessageBox({}),/needs your attention/);assert.throws(()=>dialog.showMessageBoxSync({}),/needs your attention/);assert.throws(()=>shell.openExternal('https://example.test'),/needs your attention/);dialog.showErrorBox('Secret title','Must not reach native UI');assert.equal(calls,0);assert.equal(notices.length,4);
  owner={};assert.deepEqual(dialog.showMessageBox({}),{remote:true});assert.deepEqual(shell.openExternal('https://example.test'),{remote:true});assert.equal(calls,2);
 });
+test('background ownership waits for file streams, pending confirmations and dispatched portal actions',()=>{
+ const {portalBusy}=require('../src/lifecycle/headless.cjs'),portal={logins:0},full={resources:new Map(),prompts:new Map(),files:{active:0,activeDownloads:0,uploads:new Map([['completed',{}]])},records:[{state:'completed'}]};
+ assert.equal(portalBusy(portal,full),false);for(const name of ['active','activeDownloads']){full.files[name]=1;assert.equal(portalBusy(portal,full),true);full.files[name]=0;}full.prompts.set('owner',{});assert.equal(portalBusy(portal,full),true);full.prompts.clear();full.records.push({state:'dispatched'});assert.equal(portalBusy(portal,full),true);
+});
+test('a backpressured download keeps background ownership busy until the actual stream settles',async t=>{
+ const f=await fixture(t),{Files}=require('../src/remote/files.cjs'),files=new Files(f.root),source=path.join(f.root,'download.bin');fs.writeFileSync(source,Buffer.alloc(128*1024,42));const ticket=files.grant(source,'owner');
+ const response=new(require('node:stream').PassThrough)({highWaterMark:1});response.writeHead=()=>{};
+ const full={resources:new Map(),prompts:new Map(),files,records:[]},busy=require('../src/lifecycle/headless.cjs').portalBusy;
+ const download=files.download(ticket.id,'owner',response,()=>{});assert.equal(busy(null,full),true);response.resume();await download;assert.equal(busy(null,full),false);assert.equal(fs.statSync(source).size,128*1024);
+});
