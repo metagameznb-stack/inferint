@@ -12,7 +12,9 @@ class LinuxStartup {
   this.marker='# inferint-owned-profile: '+config;
  }
  text(plan){return [this.marker,'[Unit]','Description=Inferint profile watchdog','StartLimitIntervalSec=600','StartLimitBurst=3','[Service]','Type=exec','ExecStart='+quote(this.supervisor)+' --config '+quote(this.config),
-  'UMask=0077','NoNewPrivileges=yes',
+  // Preserve the desktop's Chromium sandbox choices. Inheriting
+  // NoNewPrivileges would break its setuid sandbox on hosts without userns.
+  'UMask=0077',
   // Deliberate: stopping a monitor does not terminate the user's open app.
   // Tool/media children use separate control groups through the native worker.
   'KillMode=process','TimeoutStopSec=5','Restart=on-failure','RestartSec=10',

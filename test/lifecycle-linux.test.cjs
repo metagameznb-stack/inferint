@@ -4,7 +4,7 @@ const {LinuxStartup,quote}=require('../src/lifecycle/linux.cjs'),{LifecycleServi
 function fixture(t){const root=fs.mkdtempSync(path.join(os.tmpdir(),'inferint-startup-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));const calls=[],provider=new LinuxStartup({name:'Inferint-1234567890abcdef',config:path.join(root,'data/lifecycle/config.json'),supervisor:path.join(root,'monitor'),home:root,env:{},execute:async(exe,args)=>{calls.push([exe,args]);return args.includes('show')?'LoadState=not-found\nFragmentPath=\nDropInPaths=\n':'yes\n';}});return {root,calls,provider};}
 test('Linux unit preview escapes specifiers and shell syntax; registration never enables lingering',async t=>{
  const f=fixture(t),p=f.provider;assert.equal(fs.existsSync(p.file),false);assert.equal(quote('a%u$HOME"b'),'"a%%u$$HOME\\"b"');
- assert.throws(()=>quote('a\nb'),/path/);assert.match(p.text({startAtBoot:false}),/WantedBy=graphical-session.target/);assert.match(p.text({startAtBoot:true}),/WantedBy=default.target/);
+ assert.throws(()=>quote('a\nb'),/path/);assert.match(p.text({startAtBoot:false}),/WantedBy=graphical-session.target/);assert.match(p.text({startAtBoot:true}),/WantedBy=default.target/);assert.doesNotMatch(p.text({}),/NoNewPrivileges=yes|--no-sandbox/);
  // Windows can inspect Linux unit bytes; ownership/mode checks run natively.
  if(process.platform==='linux'){
   await p.apply({enabled:true,startAtLogin:true});assert.equal(fs.statSync(p.file).mode&0o777,0o600);assert.match(fs.readFileSync(p.file,'utf8'),/KillMode=process/);

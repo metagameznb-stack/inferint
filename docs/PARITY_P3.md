@@ -49,6 +49,9 @@ unexpected manager definitions, additional drop-ins and changed unit bytes.
 It never runs a shell assembled from model output. If registration or startup
 fails, the newly requested policy stays disabled and reports the failure.
 Stopping a monitor does not terminate the user's existing app.
+The unit preserves Chromium's normal sandbox selection; it neither injects
+`--no-sandbox` nor prevents the installed setuid sandbox from working on hosts
+where unprivileged user namespaces are unavailable.
 
 App recovery permits an initial launch and two retries; ten healthy minutes
 replenish the allowance. A replacement monitor reads the persisted allowance.
