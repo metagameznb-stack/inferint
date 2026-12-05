@@ -64,3 +64,9 @@ test('settings changed during a successful credential probe cannot authorize sta
  const f=await fixture(t);let complete;const gate=new HeadlessCore({root:f.root,probe:()=>new Promise(resolve=>{complete=resolve;})});t.after(()=>gate.close());const pending=gate.start();await wait(()=>complete);
  atomic(path.join(f.root,'lifecycle/config.json'),{...f.policy,args:['changed during probe']});complete(true);assert.equal(await pending,false);assert.equal(gate.phase,'failed');assert.equal(fs.existsSync(path.join(f.root,'runtime')),false);
 });
+test('background capability does not imply a Windows boot provider or physical qualification',async t=>{
+ const f=await fixture(t);for(const platform of ['win32','linux']){
+  const service=new LifecycleService({platform,store:{root:f.root,state:{profiles:[]}},app:{},linuxStartup:{}});atomic(service.file,{...f.policy,taskName:service.taskName});
+  const status=service.status();assert.equal(status.backgroundModeSupported,true);assert.equal(status.preLoginChatSupported,platform==='linux');assert.equal(status.preLoginChatQualified,false);
+ }
+});
