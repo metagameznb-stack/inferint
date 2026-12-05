@@ -60,3 +60,7 @@ test('a backpressured download keeps background ownership busy until the actual 
  const full={resources:new Map(),prompts:new Map(),files,records:[]},busy=require('../src/lifecycle/headless.cjs').portalBusy;
  const download=files.download(ticket.id,'owner',response,()=>{});assert.equal(busy(null,full),true);response.resume();await download;assert.equal(busy(null,full),false);assert.equal(fs.statSync(source).size,128*1024);
 });
+test('settings changed during a successful credential probe cannot authorize startup',async t=>{
+ const f=await fixture(t);let complete;const gate=new HeadlessCore({root:f.root,probe:()=>new Promise(resolve=>{complete=resolve;})});t.after(()=>gate.close());const pending=gate.start();await wait(()=>complete);
+ atomic(path.join(f.root,'lifecycle/config.json'),{...f.policy,args:['changed during probe']});complete(true);assert.equal(await pending,false);assert.equal(gate.phase,'failed');assert.equal(fs.existsSync(path.join(f.root,'runtime')),false);
+});

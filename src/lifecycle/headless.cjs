@@ -41,6 +41,7 @@ class HeadlessCore {
  async start(){
   const policy=read(path.join(this.directory,'config.json'),1024**2),{config,grant}=portalGrant(this.root);
   if(policy.schema!=='inferint.lifecycle/1'||policy.dataRoot!==this.root||!policy.enabled||policy.paused||policy.launchMode!=='headless'||hash(policy.portalGrant)!==hash(grant))throw Error('Review and enable background startup for this profile first');
+  const authorized=()=>{if(hash(portalGrant(this.root).grant)!==hash(grant)||hash(read(path.join(this.directory,'config.json'),1024**2))!==hash(policy))throw Error('Reviewed background settings changed');};
   this.write();
   // A waiting page reveals no profile, models, credentials or conversation. The
   // existing authenticated portal replaces it only after the gate succeeds.
@@ -57,11 +58,9 @@ class HeadlessCore {
   return new Promise(resolve=>{this.finish=resolve;const check=async()=>{
    if(this.closed)return;
    try{
-    if(hash(portalGrant(this.root).grant)!==hash(grant))throw Error('Portal settings changed during background startup');
-    const current=read(path.join(this.directory,'config.json'),1024**2);
-    if(!current.enabled||current.paused||current.revision!==policy.revision)throw Error('Startup permission changed');
+    authorized();
     if(await this.probe({root:this.root,app:this.app,signal:this.controller.signal})){
-     if(this.closed)return;await this.closeListener();clearInterval(this.heartbeat);this.write('initializing');this.finish=null;return resolve(true);
+     if(this.closed)return;authorized();await this.closeListener();clearInterval(this.heartbeat);this.write('initializing');this.finish=null;return resolve(true);
     }
    }catch{this.write('failed');this.close();return;}
    if(!this.closed)this.timer=setTimeout(check,this.interval);
