@@ -173,7 +173,7 @@
   "ci": {
     "definitionAdded": true,
     "githubRunReviewed": true,
-    "passingGithubRun": false,
+    "passingGithubRun": true,
     "firstRun": "https://github.com/metagameznb-stack/inferint/actions/runs/47483358845",
     "firstRunFailure": "P0 text workload digests depended on checkout CRLF; corrected with explicit UTF-8/LF canonical text digests; actual edits still invalidate pins",
     "correctionFocusedTests": {
@@ -181,7 +181,7 @@
       "linux": 8,
       "failures": 0
     },
-    "status": "next clean-checkout run pending",
+    "status": "source and package gates passed; native desktop acceptance remains open",
     "correctiveRun": "https://github.com/metagameznb-stack/inferint/actions/runs/47483660023",
     "additionalFindings": [
       "Track the missing synthetic screenshot fixture",
@@ -210,6 +210,28 @@
       "pass": 1511,
       "fail": 0,
       "skipped": 22
+    },
+    "passed": {
+      "sourceCommit": "628791f86bcf3c26011a1a1e0d509801a9548f8c",
+      "run": "https://github.com/metagameznb-stack/inferint/actions/runs/47485761666",
+      "platforms": {
+        "windows": {
+          "tests": 1534,
+          "pass": 1530,
+          "fail": 0,
+          "skipped": 4,
+          "packageBuild": true,
+          "jobId": 145566910273
+        },
+        "linux": {
+          "tests": 1534,
+          "pass": 1512,
+          "fail": 0,
+          "skipped": 22,
+          "packageBuild": true,
+          "jobId": 145566910443
+        }
+      }
     }
   },
   "remaining": [
@@ -236,5 +258,6 @@
       "zod"
     ],
     "fixApplied": false
-  }
+  },
+  "localArtifactsScope": "Local core previews built and smoke-tested during P1 before subsequent CI corrections. Final code builds are verified by the linked clean CI run; no production qualification."
 }

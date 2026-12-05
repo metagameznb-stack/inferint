@@ -138,6 +138,11 @@ Workflow definitions alone are not a passing CI run. GitHub execution must be
 reviewed independently. These jobs cannot qualify physical GNOME permissions or
 keyring unlock behavior.
 
+The [reviewed clean CI run](https://github.com/metagameznb-stack/inferint/actions/runs/47485761666)
+passed both platform suites and package builds on code commit
+`628791f86bcf3c26011a1a1e0d509801a9548f8c`. The final documentation-only evidence
+update does not change that tested code.
+
 The first clean-checkout run exposed CRLF-versus-LF hashes in P0's text workload
 catalog. Workload definitions now declare canonical UTF-8/LF hashes, with tests
 that retain invalidation for actual content edits. This normalization applies
@@ -166,8 +171,8 @@ Full source suite and build results are recorded in the
 
 | Check | Result |
 | --- | --- |
-| Windows normal-user full gate, concurrency 4 | 1,528 passed, 4 platform skips, zero failures |
-| Ubuntu WSL full gate | 1,510 passed, 22 platform skips, zero failures |
+| Clean GitHub Windows standard-user full gate, concurrency 4 | 1,530 passed, 4 platform skips, zero failures; preview build passed |
+| Clean GitHub Ubuntu 24.04 full gate | 1,512 passed, 22 platform skips, zero failures; Debian/portable builds passed |
 | Final focused release/profile/ledger checks | 17 passed, zero skips/failures |
 | Actual Windows packaged UI/worker | Passed with isolated profile |
 | Actual Linux portable and extracted Debian UI/worker | Passed under WSLg, Unicode/space paths, no sandbox bypass |
