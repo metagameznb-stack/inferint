@@ -1,0 +1,98 @@
+{
+  "schema": "inferint.parity-p2-review/1",
+  "date": "2026-12-05",
+  "baselineCommit": "38fc433de0d01c626f29e7fcd49c0b6abd79b72c",
+  "engineeringImplementation": "review-ready",
+  "complete": false,
+  "productionUpdated": false,
+  "localFullGatesBeforeFinalReview": {
+    "windows": {
+      "tests": 1545,
+      "pass": 1539,
+      "fail": 0,
+      "skipped": 6,
+      "logSha256": "f93a3ddc2db8e60d1d0576598c0391ad3f42672950857be2afe0b5080b24ecc4"
+    },
+    "linuxWsl": {
+      "tests": 1545,
+      "pass": 1523,
+      "fail": 0,
+      "skipped": 22,
+      "logSha256": "cea348d960f6944bc494cb5a7ed667662c63010ed7506b987b9e2bf3284b1310"
+    }
+  },
+  "finalFocused": {
+    "windows": {
+      "tests": 13,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 2,
+      "logSha256": "ce0d9dedfa578b9034e7ef37219b1f2c139c6262cdca7d6cba0bb34a91fb783e"
+    },
+    "linux": {
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0,
+      "logSha256": "18e51b8527f09aed7963968d28732cf525ba3e2f91b144f8b6525b81a601cb7b"
+    }
+  },
+  "faultIsolation": {
+    "tests": 11,
+    "pass": 9,
+    "fail": 0,
+    "skipped": 2,
+    "logSha256": "e9b6db064cebebc24a52d26ee2e45cc4961ce15d77478cd68d6049955f326f29"
+  },
+  "desktop": {
+    "windows": {
+      "passed": true,
+      "scope": "Actual desktop authenticated text/Office/PDF composer and restart with synthetic inference; native desktop grants and secret-store unlock are separate",
+      "logSha256": "1e83ef8fa8348103e1e3c21b35d6ff9fb514511414a3c469ba62cfb9bb744861",
+      "savedCredentialIsCiphertext": true
+    },
+    "linuxWslgPrivateKeyring": {
+      "passed": true,
+      "scope": "Actual desktop authenticated text/Office/PDF composer and restart with synthetic inference; native desktop grants and secret-store unlock are separate",
+      "logSha256": "d8c634f6911b68057eb2f2897cdccdce2aa40d7ec793f1374967782f2402478c"
+    }
+  },
+  "crypto": {
+    "electron": "45.0.0",
+    "gnome": {
+      "type": "real GNOME Keyring/libsecret in isolated D-Bus session",
+      "freshProcessDecrypt": true,
+      "lockedStoreRefused": true,
+      "samePasswordReloginRecoveredOriginalCiphertext": true,
+      "nativeDesktopUnlockQualified": false,
+      "logSha256": "d8c634f6911b68057eb2f2897cdccdce2aa40d7ec793f1374967782f2402478c"
+    },
+    "basicText": {
+      "nativeRefusal": true,
+      "logSha256": "7c7abbfd39824248b88fc35c2b5f89f24c69704c569def52e34c58c87f1b69b5"
+    },
+    "kwallet5": {
+      "nativeMissingStoreRefusal": true,
+      "positiveDesktopUnlockQualified": false,
+      "logSha256": "89f76e324b30abba3d8f86ba66cf7901878e57f92d0d6f1d1567a3f8938e8a71"
+    }
+  },
+  "productionHashes": {
+    "desktop-data/state.json": "9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30",
+    "dist-0.54.4/win-unpacked/resources/app.asar": "7ff4f02d19320e1e9c300ab55af681da9c255cc3ed7755f6521124e977a73938"
+  },
+  "ci": {
+    "status": "clean-checkout run pending"
+  },
+  "remainingAcceptance": [
+    "Native Ubuntu 24.04 GNOME/Wayland dialogs, clipboard/keyboard, notifications, OS login/password changes and package update",
+    "Real KWallet positive unlock/reopen and key-rotation behavior",
+    "Native legacy Windows installer migration; old data beside binaries must be preserved outside the install directory before replacement",
+    "P1 .NET support, Zod advisory and broader distribution gates remain open"
+  ],
+  "outsideScope": [
+    "P3 service/watchdog/boot behavior",
+    "P5 Linux media/model bundles",
+    "Production update or reboot"
+  ]
+}

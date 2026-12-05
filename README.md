@@ -16,6 +16,10 @@ for Debian and portable archives. Packaged launch checks pass under WSLg;
 native Ubuntu GNOME acceptance and Linux model bundles remain pending. This does
 not change the Windows preview's production qualification or claim feature parity.
 
+[P2 profile and credential handling](docs/PARITY_P2.md) adds durable per-user
+locations, one protected-storage policy, visible recovery status and authenticated
+Office/PDF conversation restart checks. Native desktop acceptance remains separate.
+
 ## Feature inventory
 
 ### Environment discovery and inference-server connections

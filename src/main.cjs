@@ -189,17 +189,12 @@ const core = require('./core.cjs');
 const { MCP } = require('./mcp.cjs');
 const brandCompat = require('./brand-compat.cjs');
 brandCompat.environment(process.env);
-const home =
-  notificationProfileFromArgs(process.argv) ||
-  brandCompat.dataHome(app.getPath('exe'), process.env.INFERINT_DATA_DIR, {
-    profile: require('../package.json').inferintRelease?.profile === 'core-preview' ? 'inferint-core-preview' : 'inferint',
-  });
-try {
-  fs.mkdirSync(home, { recursive: true });
-  app.setPath('userData', home);
-} catch {
-  app.setPath('userData', path.join(app.getPath('appData'), 'Inferint'));
-}
+const profileLayout = (()=>{try{return require('./storage/desktop-profile.cjs').configure({
+  app, explicit: notificationProfileFromArgs(process.argv) || process.env.INFERINT_DATA_DIR,
+  profile: require('../package.json').inferintRelease?.profile === 'core-preview' ? 'inferint-core-preview' : 'inferint',
+});}catch(error){dialog.showErrorBox('Inferint profile could not open',error.message);app.exit(1);throw error;}})();
+const secrets = new (require('./storage/secrets.cjs').SecretStorage)({native:safeStorage});
+
 let capabilities,
   capabilityJob = null,
   repositories,
@@ -231,6 +226,11 @@ const running = new Map(),
   restarting = new Set();
 const APP_URL = pathToFileURL(path.join(__dirname, 'renderer/index.html')).href;
 let chatAttachments;
+function protectedAssetKey() {
+  try { const key=require('./runtime/vault.cjs').assetKey(path.join(store.root,'runtime'), secrets);storageNeedsReopen=!key;return key; }
+  catch { secrets.failed(); storageNeedsReopen=true; return null; } // Preserve the existing key; protected actions stay locked.
+}
+let storageNeedsReopen = false;
 // 3. Start protected execution storage before exposing any tool/control IPC.
 async function initializeExecutionRuntime() {
   legacyWebEnabled = store.state.extensions.web;
@@ -243,10 +243,7 @@ async function initializeExecutionRuntime() {
       ? path.join(process.resourcesPath, 'speech/bundle.json')
       : path.join(__dirname, '../.cache/speech/bundle.json'),
     policyFile: process.env.INFERINT_CAPABILITY_POLICY || null,
-    assetKey: require('./runtime/vault.cjs').assetKey(
-      path.join(store.root, 'runtime'),
-      safeStorage,
-    ),
+    assetKey: protectedAssetKey(),
     onChange: capabilityChanged,
     onRevoke: (feature) => {
       coworkDesktop?.revoke(feature);
@@ -444,22 +441,22 @@ function generation(base, model) {
   };
 }
 function keyFor(c) {
-  if (keys.has(c.id)) return keys.get(c.id);
-  if (c.secret && safeStorage.isEncryptionAvailable()) {
-    try {
-      return safeStorage.decryptString(Buffer.from(c.secret, 'base64'));
-    } catch {}
-  }
-  return '';
+  if (c.secret) return secrets.decryptString(Buffer.from(c.secret, 'base64'));
+  return keys.get(c.id) || '';
 }
+
 let inputController=null,skills=null,recall=null,workflowDesktop=null,automations=null,automationHost=null;
 function publicConnection(c) {
   const { secret, ...rest } = c;
-  return { ...rest, authenticated: !!keyFor(c) };
+  try { return {...rest,authenticated:!!keyFor(c),credentialState:secret?'protected':'none'}; }
+  catch { return {...rest,authenticated:false,credentialState:'locked',credentialMessage:secrets.status().message}; }
 }
 // 4. Renderer projection: expose status and reports, never credential material.
 function snapshot() {
+  const publicConnections=store.state.connections.map(publicConnection);
   return {
+    secureStorage: {...secrets.status(),restartRequired:storageNeedsReopen},
+    profileStorage: {layout:profileLayout.layout,selection:profileLayout.selection,message:profileLayout.message,needsMigration:!!profileLayout.needsMigration},
     primarySelection: PrimaryModel.current(store),
     storageIssues:store.storageIssues||[],
     queuedInputs:inputController?.snapshot()||{},
@@ -493,7 +490,7 @@ function snapshot() {
     projectEvidenceStatus: projectChecks?.summaries() || {},
     notificationStatus,
     taskAttention: taskAttention?.list() || [],
-    connections: store.state.connections.map(publicConnection),
+    connections: publicConnections,
     chats: store.state.chats,
     runnerAdapterChoices: ['openai-compatible',...Object.keys(require('./runner-adapters.cjs').CATALOG)],
     profiles: store.state.profiles.map((p) => ({
@@ -1793,6 +1790,7 @@ async function stopRunner(id) {
 // 9. Composition root: recover storage first, then connect services and desktop UI.
 async function main() {
   store = new core.Store(app.getPath('userData'), { recoverWriting: false });
+  require('./storage/desktop-profile.cjs').confirmed(profileLayout);
   recoveryService = new RecoveryService({
     store,
     runtime: () => capabilityControls?.snapshot,
@@ -2809,12 +2807,14 @@ async function main() {
     handle(name, (p) => voiceDesktop[method](p));
   win.webContents.session.setPermissionRequestHandler((w, p, cb, details) =>
     cb(
+      require('./storage/desktop-access.cjs').canWrite(w,p,details,win,APP_URL) ||
       speechDesktop.permissionRequest(w, p, details) ||
         coworkDesktop.permissionRequest(w, p, details),
     ),
   );
   win.webContents.session.setPermissionCheckHandler(
     (w, p, origin, details) =>
+      require('./storage/desktop-access.cjs').canWrite(w,p,details,win,APP_URL) ||
       speechDesktop.permissionCheck(w, p, origin, details) ||
       coworkDesktop.permissionCheck(w, p, origin, details),
   );
@@ -2893,7 +2893,7 @@ async function main() {
   });
   capabilities = new Capabilities({
     store,
-    secureStorage: safeStorage,
+    secureStorage: secrets,
     onAttention: () => {
       emit();
       win.flashFrame(true);
@@ -3052,11 +3052,11 @@ async function main() {
       ? null
       : path.join(__dirname, '../.cache/qwen-memory/dev-settings.json'),
     encrypt: (value) => {
-      if (!safeStorage.isEncryptionAvailable())
+      if (!secrets.isEncryptionAvailable())
         throw Error('Protected Qwen runtime settings are unavailable');
-      return safeStorage.encryptString(value).toString('base64');
+      return secrets.encryptString(value).toString('base64');
     },
-    decrypt: (value) => safeStorage.decryptString(Buffer.from(value, 'base64')),
+    decrypt: (value) => secrets.decryptString(Buffer.from(value, 'base64')),
     authorize: () => capabilityControls.authorize('memory', 'memory.local'),
     isBusy: () =>
       controllers.size > 0 ||
@@ -3080,17 +3080,17 @@ async function main() {
     projects: projectSpecs,
     provider: projectMemoryProvider,
     seal: (value) => {
-      if (!safeStorage.isEncryptionAvailable())
+      if (!secrets.isEncryptionAvailable())
         throw Error('Protected project memory storage is unavailable');
       return {
-        encrypted: safeStorage
+        encrypted: secrets
           .encryptString(JSON.stringify(value))
           .toString('base64'),
       };
     },
     open: (value) =>
       JSON.parse(
-        safeStorage.decryptString(Buffer.from(value.encrypted, 'base64')),
+        secrets.decryptString(Buffer.from(value.encrypted, 'base64')),
       ),
     allowed: () => !!capabilityControls.feature('memory')?.effective,
     isBusy: () => reviewBusy() || !!optimizer?.active,
@@ -3708,6 +3708,18 @@ async function main() {
     return result;
   });
   handle('bootstrap', () => snapshot());
+  handle('clipboard-paste', () => {if(RemoteContext.context.getStore())throw Error('Paste from your browser on this device');return require('./storage/desktop-access.cjs').paste({dialog,window:win,clipboard:require('electron').clipboard});});
+  handle('secure-storage-status', () => secrets.status());
+  handle('secure-storage-retry', async () => {
+    if (RemoteContext.context.getStore()) throw Error('Reopen protected storage from the desktop app');
+    if (reviewBusy() || optimizer?.active || capabilityJob || backupDestination?.snapshots?.active || availabilityDesktop?.care?.pending) throw Error('Finish or stop active work before reopening Inferint');
+    let status = secrets.retry();
+    if(status.available){try{for(const c of store.state.connections)if(c.secret)secrets.decryptString(Buffer.from(c.secret,'base64'));require('./runtime/vault.cjs').assetKey(path.join(store.root,'runtime'),secrets);}catch{secrets.failed();status=secrets.status();}}
+    if (!status.available) emit();
+    const result = await dialog.showMessageBox(win,{type:'question',title:'Reopen protected storage',message:(status.available&&!status.attention?'Protected storage is available.':'The original password store or saved data still needs attention. Reopening lets the operating system check it again.')+' Reopen Inferint using this same profile? Saved conversations are kept. No pending action will be replayed.',buttons:['Cancel','Reopen Inferint'],defaultId:0,cancelId:0});
+    if (result.response === 1) { app.relaunch({args:[...process.argv.slice(1).filter(a=>!a.startsWith('--inferint-profile=')&&!a.startsWith('--'+brandCompat.previous+'-profile=')),notificationProfileArg(store.root)]}); app.quit(); }
+    return status;
+  });
   handle('remote-output-download', ({ chatId, messageId }) => {
     const ctx = RemoteContext.context.getStore();
     if (!ctx) throw Error('Use the authenticated browser');
@@ -4570,18 +4582,12 @@ async function main() {
     }
   });
   handle('connect', async ({ base, key, protocol:apiProtocol='auto', modelHint, compatibilityMode='known' }) => {
-    if (key && typeof key !== 'string') throw new Error('Invalid API key');
+    if (key && (typeof key !== 'string'||key.length>8192||/[\r\n\0]/.test(key))) throw new Error('Invalid API key');
     if(!['known','offline','online'].includes(compatibilityMode)||modelHint!==undefined&&(typeof modelHint!=='string'||!modelHint.trim()||modelHint.length>512||/[\r\n\0]/.test(modelHint)))throw Error('Invalid compatibility connection options');
+    const protectedKey = key ? secrets.encryptString(key).toString('base64') : null;
     const found = await core.inspect(base, key || '',{protocol:apiProtocol,modelHint});
     const c = addConnection({...found,protocolHint:apiProtocol});
-    if (key) {
-      keys.set(c.id, key);
-      if (
-        safeStorage.isEncryptionAvailable() &&
-        safeStorage.getSelectedStorageBackend?.() !== 'basic_text'
-      )
-        c.secret = safeStorage.encryptString(key).toString('base64');
-    }
+    if (protectedKey) c.secret = protectedKey;
     store.save();
     audit('connection.added', { id: c.id, kind: c.kind, base: c.base });
     if(c.models.length)await runnerCompatibility.run({connectionId:c.id,model:c.models[0].id,mode:compatibilityMode});
@@ -5755,8 +5761,9 @@ async function main() {
       }
 }
 // 12. Single-instance ownership and orderly shutdown protect one data profile.
-app.requestSingleInstanceLock() || (app.quit(), process.exit(0));
-app.on('second-instance', () => {
+app.requestSingleInstanceLock({profile:profileLayout.root}) || (app.quit(), process.exit(0));
+app.on('second-instance', (_event,args,_cwd,data) => {
+  if(!require('./storage/desktop-profile.cjs').activation(profileLayout.root,args,data))return;
   win?.show();
   win?.focus();
 });

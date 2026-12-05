@@ -2,7 +2,7 @@
 
 ## Current platform status
 
-Parity implementation has reached the [P1 engineering checkpoint](PARITY_P1.md),
+Parity implementation has reached the [P2 engineering checkpoint](PARITY_P2.md),
 with native install/update/remove and [P0 GNOME/keyring evidence](PARITY_P0.md)
 still pending. The production installation has not been updated.
 The suite counts below are the recorded worker qualification baseline; focused

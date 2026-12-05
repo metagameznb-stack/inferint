@@ -12,7 +12,7 @@ async function fixture(t, {pause = false, commandPause = false, capability = fal
   if(commandPause)config.commands.push({name:'hang',executable:process.execPath,args:['-e',"require('fs').writeFileSync('command-pid.txt',String(process.pid));setInterval(()=>{},1000)"],timeoutMs:10000});
   config.approval = require('../src/execution/policy.cjs').approvePolicy(config); store.state.taskWorkspaces = {[chat.taskRecord.id]: config}; store.save();
   let requests = 0, providerCalls = 0, acknowledgedDurable = false, capBridge = null, capName = null; const pending = [];
-  const server = http.createServer((req, res) => {let body=''; req.on('data', d=>body+=d); req.on('end',()=>{
+  const server = http.createServer((req, res) => {if(req.method!=='POST'){res.writeHead(404);res.end();return;}let body=''; req.on('data', d=>body+=d); req.on('end',()=>{
     const input = JSON.parse(body); requests++; assert.ok(input.tools.some(tool=>tool.function.name==='write_file'));
     if (pause) {pending.push(res); return;}
     const writing=requests===(capability?2:1),name=commandPause?'run_command':capability&&requests===1?capName:writing?'write_file':'finish_task',args=commandPause?{name:'hang'}:capability&&requests===1?{}:writing?{path:'answer.txt',content:'42',expectedSha256:null}:{summary:'Ready to verify'};

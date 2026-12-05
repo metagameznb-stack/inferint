@@ -4,6 +4,8 @@ Status: P0 review package prepared; native GNOME/keyring feasibility evidence is
 still pending. See [P0 results and open gates](../PARITY_P0.md). P1 engineering
 implementation is under review; [P1 release foundation](../PARITY_P1.md) records
 its preview scope and outstanding native install/update/remove acceptance.
+P2's [profile/credential implementation](../PARITY_P2.md) is under engineering
+review; native desktop/password-store and legacy installer acceptance stay open.
 Two audit passes completed. This document does not authorize production promotion.
 Baseline: `2014e93be1742aad877b53b377884303e6b93994`, Inferint source 0.54.4.
 Existing results: Windows 1,516 passed / 4 Linux-only skips; Ubuntu WSL 1,498

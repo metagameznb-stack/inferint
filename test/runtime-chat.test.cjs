@@ -10,7 +10,7 @@ async function fixture(t, options = {}) {
   let controls = new CapabilityControls({root: path.join(store.root, 'runtime'), assetKey: KEY}); await controls.start(); assert.equal(controls.snapshot.available, true);
   const responses = [], bodies = [], deltas = []; let providerCalls = 0, durableAck = false, denied = false;
   const send = (res, delta, finish = true) => {res.write('data: ' + JSON.stringify({choices: [{delta}], usage: {prompt_tokens_details: {cached_tokens: 42}}}) + '\n\n'); if (finish) res.end('data: [DONE]\n\n');};
-  const server = http.createServer((req, res) => {let body = ''; req.on('data', d => body += d); req.on('end', () => {
+  const server = http.createServer((req, res) => {if(req.method!=='POST'){res.writeHead(404);res.end();return;}let body = ''; req.on('data', d => body += d); req.on('end', () => {
     bodies.push(JSON.parse(body)); res.writeHead(200, {'Content-Type': 'text/event-stream'});
     if (options.truncated) {send(res, {content:'Retain this interrupted answer',tool_calls:[{index:0,id:'unfinished',function:{name:'web_fixture',arguments:'{}'}}]},false);res.end();return;}
     if (options.pause) {responses.push(res); send(res, {content: 'partial answer'}, false); return;}

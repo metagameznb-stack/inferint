@@ -14,7 +14,7 @@ async function check(directory,{smoke=false}={}){
  const report={schema:'inferint.package-check/1',target:selected,profile:release.profile,integrity,workerProbe:true,windowsNativeFiles:selected.platform==='linux'?0:undefined,smoke:null};
  if(!smoke)return report;
  if(release.profile!=='core-preview')throw Error('This smoke driver is restricted to disposable core previews');
- const fixture=fs.mkdtempSync(path.join(os.tmpdir(),'inferint-package-smoke-')),env={...process.env,XDG_DATA_HOME:path.join(fixture,'data')};for(const key of ['INFERINT_DATA_DIR','HARBOR_DATA_DIR','ELECTRON_RUN_AS_NODE','NODE_OPTIONS'])delete env[key];
+ const fixture=fs.mkdtempSync(path.join(os.tmpdir(),'inferint-package-smoke-')),env={...process.env,XDG_DATA_HOME:path.join(fixture,'data'),XDG_CONFIG_HOME:path.join(fixture,'config'),XDG_CACHE_HOME:path.join(fixture,'cache'),XDG_STATE_HOME:path.join(fixture,'state')};for(const key of ['INFERINT_DATA_DIR','HARBOR_DATA_DIR','ELECTRON_RUN_AS_NODE','NODE_OPTIONS'])delete env[key];
  // Windows retains its portable profile layout: override only this disposable run.
  const profile=selected.platform==='linux'?path.join(env.XDG_DATA_HOME,'inferint-core-preview'):path.join(fixture,'profile');if(selected.platform==='win32')env.INFERINT_DATA_DIR=profile;
  const executable=path.join(app,selected.platform==='linux'?'inferint-core-preview':'Inferint Core Preview.exe');let log='',child;

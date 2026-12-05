@@ -66,7 +66,8 @@
       paste.type = "button";
       paste.onclick = async () => {
         try {
-          text.value = await navigator.clipboard.readText();
+          if(window.inferint?.remote)text.value = await navigator.clipboard.readText();
+          else {const result=await call('clipboard-paste');if(!result.cancelled)text.value=result.text;}
         } catch {
           status.textContent =
             "Clipboard access is unavailable. Paste directly into the page text box.";
