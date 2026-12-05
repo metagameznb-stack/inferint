@@ -30,6 +30,11 @@ test('controller loss stops native work and retains its receipt',native,async t=
  const pending=run(input);await wait(()=>fs.existsSync(path.join(f.project,'child.pid')));controller.kill();const r=await pending;
  assert.equal(r.receipt.status,'controller_lost');assert.equal(r.receipt.terminationConfirmed,true);await wait(()=>!running(Number(fs.readFileSync(path.join(f.project,'child.pid'),'utf8'))));
 });
+test('a child-triggered controller exit cannot become a finished native receipt',native,async t=>{
+ const f=fixture(t),controller=spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{windowsHide:true,stdio:'ignore'});t.after(()=>controller.kill());
+ const input=request(f,"process.kill(Number(process.env.FIXTURE_CONTROLLER_PID));setInterval(()=>{},1000)");input.controllerPid=controller.pid;input.environment.FIXTURE_CONTROLLER_PID=String(controller.pid);
+ const r=await run(input);assert.equal(r.receipt?.status,'controller_lost',r.stderr.toString());assert.equal(r.receipt.terminationConfirmed,true);if(r.receipt.pid)await wait(()=>!running(r.receipt.pid));
+});
 test('malformed worker limits and controller IDs cannot launch a command',native,async t=>{
  const f=fixture(t);for(const change of [{memoryMiB:1},{maxProcesses:0},{controllerPid:0}]){const input={...request(f,"require('fs').writeFileSync('should-not-run','bad')"),...change},r=await run(input);assert.equal(r.code,125);assert.equal(fs.existsSync(path.join(f.project,'should-not-run')),false);}
 });

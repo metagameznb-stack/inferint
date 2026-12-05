@@ -79,7 +79,12 @@ logon/profile/DPAPI behavior needs a separate provider and qualification.
 Local source checks exercise the real compiled supervisor launching background
 mode, protected-store waiting, token authentication, busy refusal, one-use owner
 handoff tickets and changed-portal refusal. The legacy worker codec remains under
-its golden byte comparisons.
+its golden byte comparisons. Linux now pins controller/supervisor identity before
+launch and rechecks controller loss when finalizing a receipt, preventing an
+immediate controller exit from being mislabeled as finished. The regression
+requires confirmed cleanup, including repeated immediate-loss runs. The coding
+benchmark reference-server fixture also uses a bounded ten-second cold-start
+budget with early-exit diagnostics; exact HTTP and holdout assertions remain.
 
 The real Electron smoke uses the normal main module, actual OS-protected storage
 and authenticated portal. It signs in, uses the configured primary model route,

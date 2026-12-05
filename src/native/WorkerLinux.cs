@@ -91,13 +91,16 @@ public static class WorkerHost {
     var info=StartInfo(Absolute(S(r,"executable")));info.WorkingDirectory=Absolute(S(r,"cwd"));info.Environment.Clear();info.RedirectStandardInput=false;info.RedirectStandardOutput=false;info.RedirectStandardError=false;
     if(r.TryGetValue("environment",out var environment))foreach(var p in (Dictionary<string,object>)environment)info.Environment[p.Key]=Convert.ToString(p.Value);
     if(r.TryGetValue("args",out var args))foreach(object a in (IEnumerable)args)info.ArgumentList.Add(Convert.ToString(a));
+    // Pin both owners before any user code can publish a readiness marker.
+    int owner=N(r,"controllerPid",0),supervisor=N(r,"_supervisorPid",0);string ownerStamp=Controller(owner),supervisorStamp=Controller(supervisor);
     using(var child=new Process {StartInfo=info}){
       child.Start();receipt["pid"]=child.Id;receipt["status"]="running";Report(S(r,"reportPath"),receipt);
-      int owner=N(r,"controllerPid",0),supervisor=N(r,"_supervisorPid",0);string ownerStamp=Controller(owner),supervisorStamp=Controller(supervisor);var clock=Stopwatch.StartNew();
+      var clock=Stopwatch.StartNew();
       while(!child.WaitForExit(25)){
         if(ProcessStamp(owner)!=ownerStamp||ProcessStamp(supervisor)!=supervisorStamp){receipt["status"]="controller_lost";Report(S(r,"reportPath"),receipt);return 125;}
         if(clock.ElapsedMilliseconds>=N(r,"timeoutMs",60000)){receipt["status"]="timeout";Report(S(r,"reportPath"),receipt);return 124;}
       }
+      if(ProcessStamp(owner)!=ownerStamp||ProcessStamp(supervisor)!=supervisorStamp){receipt["status"]="controller_lost";Report(S(r,"reportPath"),receipt);return 125;}
       // systemd KillMode=control-group kills surviving descendants when this
       // service main exits; never wait forever on a descendant's inherited pipe.
       return child.ExitCode;
@@ -106,6 +109,7 @@ public static class WorkerHost {
   static int Run(Dictionary<string,object> r,bool interactive=false){
     r["_interactive"]=interactive;
     Validate(r);if(!File.Exists("/usr/bin/systemd-run")||!File.Exists("/usr/bin/systemctl")||!File.Exists("/sys/fs/cgroup/cgroup.controllers"))throw new Exception("Linux native execution requires a user systemd manager and cgroup v2; host fallback forbidden");
+    int owner=N(r,"controllerPid",0);string ownerStamp=Controller(owner);
     string report=Absolute(S(r,"reportPath")),unit="inferint-worker-"+Guid.NewGuid().ToString("N")+".service",temp=Path.Combine(Path.GetTempPath(),"inferint-worker-"+Guid.NewGuid().ToString("N"));NoLinks(Path.GetDirectoryName(temp));Directory.CreateDirectory(temp,PrivateDirectory);
     string input=Path.Combine(temp,"request.json"),control=Path.Combine(temp,"control.json"),group=null;bool launched=false,stopped=false;Process runner=null;
     var receipt=new Dictionary<string,object>{{"schema","harbor.native-worker/1"},{"ownerSid","uid:"+geteuid()},{"isolation","none"},{"profile",null},{"status","starting"}};Report(report,receipt);
@@ -119,7 +123,7 @@ public static class WorkerHost {
       if(interactive){_ = Console.OpenStandardInput().CopyToAsync(runner.StandardInput.BaseStream).ContinueWith(task=>{try{runner.StandardInput.Close();}catch{}});}
       else runner.StandardInput.Close();
       var output=runner.StandardOutput.BaseStream.CopyToAsync(Console.OpenStandardOutput());var error=runner.StandardError.BaseStream.CopyToAsync(Console.OpenStandardError());
-      int owner=N(r,"controllerPid",0);string ownerStamp=Controller(owner);string reason=null;var clock=Stopwatch.StartNew();bool cancelled=false;
+      string reason=null;var clock=Stopwatch.StartNew();bool cancelled=false;
       using(var termination=PosixSignalRegistration.Create(PosixSignal.SIGTERM,c=>{c.Cancel=true;cancelled=true;}))
       using(var interrupt=PosixSignalRegistration.Create(PosixSignal.SIGINT,c=>{c.Cancel=true;cancelled=true;})){
         while(!runner.WaitForExit(25)){
@@ -134,6 +138,9 @@ public static class WorkerHost {
       try{receipt=Read(report);}catch{}
       if(group!=null&&!EmptyGroup(group)){stopped=StopUnit(unit);for(int i=0;i<100&&!EmptyGroup(group);i++)Thread.Sleep(20);}
       bool empty=group!=null?EmptyGroup(group):!receipt.ContainsKey("pid")&&runner.HasExited;
+      // A quick service exit can precede the outside polling loop. Owner loss
+      // during startup/finalization must not become a false finished receipt.
+      if(reason==null&&S(receipt,"status")!="timeout"&&ProcessStamp(owner)!=ownerStamp)reason="controller_lost";
       string status=reason??(S(receipt,"status")=="timeout"||S(receipt,"status")=="controller_lost"?S(receipt,"status"):"finished");
       int code=status=="timeout"?124:status=="controller_lost"?125:runner.HasExited?runner.ExitCode:125;
       receipt["status"]=empty?status:"termination_unconfirmed";receipt["terminationConfirmed"]=empty;receipt["exitCode"]=code;Report(report,receipt);return empty?code:124;
