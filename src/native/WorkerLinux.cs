@@ -103,7 +103,8 @@ public static class WorkerHost {
       return child.ExitCode;
     }
   }
-  static int Run(Dictionary<string,object> r){
+  static int Run(Dictionary<string,object> r,bool interactive=false){
+    r["_interactive"]=interactive;
     Validate(r);if(!File.Exists("/usr/bin/systemd-run")||!File.Exists("/usr/bin/systemctl")||!File.Exists("/sys/fs/cgroup/cgroup.controllers"))throw new Exception("Linux native execution requires a user systemd manager and cgroup v2; host fallback forbidden");
     string report=Absolute(S(r,"reportPath")),unit="inferint-worker-"+Guid.NewGuid().ToString("N")+".service",temp=Path.Combine(Path.GetTempPath(),"inferint-worker-"+Guid.NewGuid().ToString("N"));NoLinks(Path.GetDirectoryName(temp));Directory.CreateDirectory(temp,PrivateDirectory);
     string input=Path.Combine(temp,"request.json"),control=Path.Combine(temp,"control.json"),group=null;bool launched=false,stopped=false;Process runner=null;
@@ -114,7 +115,9 @@ public static class WorkerHost {
         "--property=MemoryMax="+N(r,"memoryMiB",1024)+"M","--property=MemorySwapMax=0","--property=OOMPolicy=kill","--property=CPUQuota="+N(r,"_cpuQuota",0)+"%",
         "--property=TasksMax="+N(r,"maxProcesses",64),"--property=KillMode=control-group","--property=TimeoutStopSec=2s",
         "--property=RuntimeMaxSec="+((N(r,"timeoutMs",60000)+6999)/1000)+"s",Environment.ProcessPath,"run-linux-child",input,hash);
-      UserBus(info);runner=new Process {StartInfo=info};runner.Start();launched=true;runner.StandardInput.Close();
+      UserBus(info);runner=new Process {StartInfo=info};runner.Start();launched=true;
+      if(interactive){_ = Console.OpenStandardInput().CopyToAsync(runner.StandardInput.BaseStream).ContinueWith(task=>{try{runner.StandardInput.Close();}catch{}});}
+      else runner.StandardInput.Close();
       var output=runner.StandardOutput.BaseStream.CopyToAsync(Console.OpenStandardOutput());var error=runner.StandardError.BaseStream.CopyToAsync(Console.OpenStandardError());
       int owner=N(r,"controllerPid",0);string ownerStamp=Controller(owner);string reason=null;var clock=Stopwatch.StartNew();bool cancelled=false;
       using(var termination=PosixSignalRegistration.Create(PosixSignal.SIGTERM,c=>{c.Cancel=true;cancelled=true;}))
@@ -144,6 +147,15 @@ public static class WorkerHost {
     try{
       if(args.Length==1&&args[0]=="probe"){Console.WriteLine(Json.Serialize(new {schema="harbor.worker-probe/1",sid="uid:"+geteuid(),name=Environment.UserName,elevated=geteuid()==0,jobObjects=false,appContainer=false}));return 0;}
       if(args.Length==3&&args[0]=="run-linux-child")return Child(args[1],args[2]);
+      // Versioned opt-in transport: configuration is a private hash-pinned file;
+      // stdin/stdout/stderr are exclusively the helper's byte streams.
+      if(args.Length==3&&args[0]=="interactive-v1"){
+        OwnedPrivate(args[1]);byte[] bytes=File.ReadAllBytes(args[1]);
+        if(bytes.Length>4*1024*1024||Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant()!=args[2])throw new Exception("Interactive launch request changed");
+        var r=Json.Deserialize<Dictionary<string,object>>(Encoding.UTF8.GetString(bytes));
+        if(S(r,"schema")!="inferint.interactive-launch/1")throw new Exception("Unsupported interactive launch schema");
+        return Run(r,true);
+      }
       if(args.Length==1&&args[0]=="run"){string input=Console.In.ReadToEnd();if(input.Length>4*1024*1024)throw new Exception("Worker request too large");return Run(Json.Deserialize<Dictionary<string,object>>(input));}
       throw new Exception("Selected worker operation is Windows-only or unsupported on Linux; host fallback forbidden");
     }catch(Exception e){Console.Error.WriteLine("Inferint worker: "+e.Message);return 125;}

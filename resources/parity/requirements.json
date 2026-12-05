@@ -46,7 +46,8 @@
         "implementation": "partial",
         "evidenceLevel": "source-native",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/WORKER_NET8_QUALIFICATION.md",
+          "docs/PARITY_P3.md"
         ]
       },
       "linux": {
@@ -54,7 +55,8 @@
         "implementation": "partial",
         "evidenceLevel": "source-native",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/WORKER_NET8_QUALIFICATION.md",
+          "docs/PARITY_P3.md"
         ]
       }
     },
@@ -123,15 +125,17 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/WORKER_NET8_QUALIFICATION.md",
+          "docs/PARITY_P3.md"
         ]
       },
       "linux": {
-        "provider": "Portable Git; native supervision integration planned",
+        "provider": "Native supervised Git through systemd/cgroup worker",
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/WORKER_NET8_QUALIFICATION.md",
+          "docs/PARITY_P3.md"
         ]
       }
     },
@@ -146,18 +150,21 @@
         "Report locked credentials or absent desktop as waiting rather than a restart loop"
       ],
       "windows": {
-        "provider": "Windows sign-in/session supervisor",
+        "provider": "Windowless .NET 8 user-session supervisor",
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/WORKER_NET8_QUALIFICATION.md",
+          "docs/PARITY_P3.md"
         ]
       },
       "linux": {
-        "provider": "Planned Linux user service and explicit pre-login mode",
-        "implementation": "missing",
-        "evidenceLevel": "none",
-        "evidence": []
+        "provider": "Linux user unit and model-free boot monitor; headless chat pending",
+        "implementation": "partial",
+        "evidenceLevel": "source-native",
+        "evidence": [
+          "docs/PARITY_P3.md"
+        ]
       }
     },
     {
@@ -279,14 +286,17 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/WORKER_NET8_QUALIFICATION.md",
+          "docs/PARITY_P3.md"
         ]
       },
       "linux": {
-        "provider": "Planned interactive cgroup supervisor",
-        "implementation": "missing",
-        "evidenceLevel": "none",
-        "evidence": []
+        "provider": "Versioned interactive cgroup transport; media wiring awaits P5",
+        "implementation": "partial",
+        "evidenceLevel": "source-native",
+        "evidence": [
+          "docs/PARITY_P3.md"
+        ]
       }
     },
     {

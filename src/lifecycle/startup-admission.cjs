@@ -50,7 +50,7 @@ function mappedArgs(args) {
 const samePath = (a, b) =>
   typeof a === "string" &&
   typeof b === "string" &&
-  path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
+  (process.platform==='win32'?path.resolve(a).toLowerCase()===path.resolve(b).toLowerCase():path.resolve(a)===path.resolve(b));
 
 async function admit(resources, profile, connection = {}) {
   const assessment = await resources.evaluateProfile(profile, connection, [], {

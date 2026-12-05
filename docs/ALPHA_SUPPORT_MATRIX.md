@@ -2,7 +2,7 @@
 
 ## Current platform status
 
-Parity implementation has reached the [P2 engineering checkpoint](PARITY_P2.md),
+Parity implementation includes the [P3 process/startup checkpoint](PARITY_P3.md),
 with native install/update/remove and [P0 GNOME/keyring evidence](PARITY_P0.md)
 still pending. The production installation has not been updated.
 The suite counts below are the recorded worker qualification baseline; focused
@@ -24,12 +24,13 @@ Windows-specific worker sources are excluded from the Linux build.
 | Runtime crash recovery | Named-pipe restart checks pass | Abstract Unix socket is released on crash; restart, exclusive writer and authentication checks pass |
 | Source regression suite | 1,516 passed, 4 Linux-only skips, zero failures | 1,498 passed, 22 platform-specific skips, zero failures; tested under Ubuntu WSL |
 | Full desktop, media and hardware qualification | Windows/NVIDIA pilot evidence below; source desktop/portal/restart checks pass | Not qualified by the worker/source tests |
-| Packaging and launchers | Existing Windows NSIS and PowerShell/CMD paths; portable release driver | Engineering core-preview `.deb` and `.tar.gz`, desktop entry and launcher; WSLg packaged smoke only; native desktop acceptance and startup supervisor pending |
+| Packaging and launchers | Existing Windows NSIS and PowerShell/CMD paths; portable release driver | Engineering core-preview `.deb` and `.tar.gz`, desktop entry and launcher; WSLg packaged smoke only; native desktop startup acceptance pending |
 
 The release driver now selects per-platform targets with checksum-pinned build
 tools and no developer-drive Electron path. Linux core previews exclude the model
-bundles awaiting P5; they do not establish full desktop/media parity. The separate
-Windows startup supervisor still uses its Framework compiler.
+bundles awaiting P5; they do not establish full desktop/media parity. The independent startup supervisor now also uses .NET 8 on both platforms.
+Linux user-service and boot-monitor controls are engineering work; a functional
+pre-login chat core and Windows pre-login provider remain pending.
 Linux worker support does **not** establish Linux desktop/installer support,
 macOS support, or AMD/Intel acceleration qualification.
 See [worker build and requirements](DOTNET_WORKER.md) and the

@@ -1,11 +1,9 @@
 'use strict';
-// Publish only the worker with .NET 8. The independent Windows supervisor keeps
-// its existing build; Linux does not attempt to build that Windows component.
+// Publish the command worker and independent model-free supervisor with .NET 8.
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..'),at=process.argv.indexOf('--rid');
 const rid=at>=0?process.argv[at+1]:({win32:'win-x64',linux:'linux-x64'})[process.platform];
 if(!['win-x64','linux-x64'].includes(rid)||process.arch!=='x64')throw Error('Worker builds support Windows x64 and Linux x64 only');
-if(process.platform==='win32'&&rid==='win-x64'&&!process.argv.includes('--worker-only'))require('./build-supervisor.cjs');
 const cache=path.join(root,'.cache','worker-build'),publish=path.join(cache,rid),sdk=process.env.INFERINT_DOTNET||'dotnet';
 fs.mkdirSync(cache,{recursive:true});
 const nuget=path.join(cache,'NuGet.Config');
@@ -22,5 +20,12 @@ fs.copyFileSync(source,target);if(process.platform!=='win32')fs.chmodSync(target
 const sha256=require('node:crypto').createHash('sha256').update(fs.readFileSync(target)).digest('hex');
 fs.writeFileSync(path.join(publish,'worker-build.json'),JSON.stringify({schema:'inferint.worker-build/1',rid,sdk:version,targetFramework:'net8.0',runtime,sha256,bytes:fs.statSync(target).size},null,2));
 console.log('Published '+rid+' .NET 8 worker: '+path.relative(root,target));
+if(!process.argv.includes('--worker-only')){
+ const supervisor='InferintSupervisor'+(rid==='win-x64'?'.exe':''),output=path.join(cache,'supervisor',rid);
+ execFileSync(sdk,['publish',path.join(root,'src/native/InferintSupervisor.csproj'),'-c','Release','-r',rid,'-o',output,'--nologo',
+  '-p:RuntimeFrameworkVersion='+runtime,'-p:RestoreConfigFile='+nuget,'-p:BaseIntermediateOutputPath='+path.join(cache,'supervisor-obj',rid)+path.sep,'-p:BaseOutputPath='+path.join(cache,'supervisor-bin',rid)+path.sep],{cwd:root,env,stdio:'inherit',windowsHide:true});
+ const file=path.join(root,'src/native',supervisor);fs.copyFileSync(path.join(output,supervisor),file);if(process.platform!=='win32')fs.chmodSync(file,0o755);
+ fs.writeFileSync(path.join(output,'supervisor-build.json'),JSON.stringify({schema:'inferint.supervisor-build/1',rid,sdk:version,targetFramework:'net8.0',runtime,sha256:require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex'),bytes:fs.statSync(file).size},null,2));
+}
 if(process.argv.includes('--test-fixtures'))execFileSync(sdk,['publish',path.join(root,'test/fixtures/WorkerCodecProbe.csproj'),'-c','Release','-r',rid,'-o',path.join(cache,'codec',rid),'--nologo',
  '-p:RestoreConfigFile='+nuget,'-p:BaseIntermediateOutputPath='+path.join(cache,'codec-obj',rid)+path.sep,'-p:BaseOutputPath='+path.join(cache,'codec-bin',rid)+path.sep],{cwd:root,env,stdio:'inherit',windowsHide:true});

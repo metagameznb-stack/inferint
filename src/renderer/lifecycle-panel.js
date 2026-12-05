@@ -14,11 +14,11 @@ window.InferintLifecycle = {
     add('h2', 'Automatic startup and crash restart');
     add(
       'p',
-      'Keep Inferint available after Windows sign-in. A small independent monitor can restart the app after a crash or when it is no longer running. It does not repeat interrupted tasks.',
+      'Keep Inferint available after desktop sign-in. A small independent monitor can restart the app after a crash or when it is no longer running. It does not repeat interrupted tasks.',
     );
     add(
       'p',
-      'Windows boot and sign-in are different. This setup runs as your account after sign-in. It does not install a service that runs before anyone signs in.',
+      'Startup runs as your account. Chat and protected credentials require desktop sign-in. A Linux boot monitor can wait for that session; it does not run chat before sign-in.',
     );
     const status = add('p', 'Loading startup status…');
     status.setAttribute('role', 'status');
@@ -37,9 +37,10 @@ window.InferintLifecycle = {
       current.enabled,
     );
     const login = check(
-      'Start after I sign into Windows',
+      'Start after I sign into this computer',
       current.startAtLogin,
     );
+    const boot = current.bootMonitoringSupported ? check('Start a Linux boot monitor (requires user lingering enabled separately)',current.startAtBoot) : null;
     const label = add('label', 'Related inference server to launch');
     const runner = document.createElement('select');
     runner.setAttribute('aria-label', 'Related inference server');
@@ -94,6 +95,7 @@ window.InferintLifecycle = {
       const plan = await call('lifecycle-prepare', {
         enabled: enabled.checked,
         startAtLogin: login.checked,
+        startAtBoot: boot?.checked || false,
         runnerProfileId: runner.value || null,
       });
       token = plan.token;
@@ -118,12 +120,17 @@ window.InferintLifecycle = {
       await refresh();
     });
     apply.hidden = true;
-    for (const input of [enabled, login, runner])
+    for (const input of [enabled, login, runner, ...(boot?[boot]:[])])
       input.onchange = () => {
         token = null;
         apply.hidden = true;
         preview.hidden = true;
       };
+    button('Disable and remove startup', async () => {
+      const plan=await call('lifecycle-prepare',{enabled:false,startAtLogin:false,startAtBoot:false});
+      const result=await call('lifecycle-apply',{token:plan.token});
+      if(!result.cancelled){enabled.checked=false;login.checked=false;if(boot)boot.checked=false;show(result);await refresh();}
+    });
     button('Pause automatic restart', async () => {
       show(await call('lifecycle-pause'));
       await refresh();

@@ -14,8 +14,9 @@ function createLifecycle({
   startRunner,
   resources,
   running,
+  protectedStorage,
 }) {
-  const service = new LifecycleService({ store, app });
+  const service = new LifecycleService({ store, app, protectedStorage });
   let timer,
     tray,
     lastError,
@@ -131,7 +132,7 @@ function createLifecycle({
       cancelId: 0,
       message: 'Change automatic startup and crash restart?',
       detail:
-        'Run as your Windows account after sign-in. No pre-sign-in system service is installed.\n\n' +
+        'Run as your current account. Desktop chat waits for sign-in and protected-storage unlock. No interrupted task is replayed.\n\n' +
         (preview.plan.runner
           ? 'Selected runner launch is also authorized after resource checks.\n'
           : 'No additional runner is selected.\n') +

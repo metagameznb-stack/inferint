@@ -230,6 +230,9 @@ installed, permitted, controllable and verified.
 
 ### P3 — Owned processes, watchdog and startup
 
+Engineering implementation and remaining acceptance: [P3 checkpoint](../PARITY_P3.md).
+P3 is partial until headless-core and native desktop/boot acceptance are complete.
+
 - Interactive helper supervision and Linux Git supervision with confirmed
   descendant cleanup; finite cancellation/deadline behavior and exact protocols.
 - Linux user units with explicit enable/disable/remove, executable/profile pins,

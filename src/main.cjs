@@ -2561,6 +2561,7 @@ async function main() {
     startRunner: spawnRunner,
     resources: resourcePlanner,
     running,
+    protectedStorage: () => secrets.status(),
   });
   availabilityDesktop = require('./availability/desktop.cjs').registerAvailability({
     store, handle, dialog, window: () => win, emit, shell, reviewScheduler,

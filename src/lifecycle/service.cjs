@@ -50,20 +50,22 @@ class LifecycleService {
   constructor({
     store,
     app,
-    supervisor = path
-      .join(__dirname, '../native/InferintSupervisor.exe')
-      .replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep),
+    supervisor = null,
+    linuxStartup = null,
+    protectedStorage = () => ({available:true}),
     runTask = null,
     launch = null,
     platform = process.platform,
     now = Date.now,
   }) {
-    Object.assign(this, { store, app, supervisor, platform, now });
+    supervisor ||= path.join(__dirname, '../native/InferintSupervisor'+(platform==='win32'?'.exe':'')).replace('app.asar'+path.sep,'app.asar.unpacked'+path.sep);
+    Object.assign(this, { store, app, supervisor, platform, now, protectedStorage });
     this.root = path.join(store.root, 'lifecycle');
     this.file = path.join(this.root, 'config.json');
     this.taskName =
       'Inferint-' +
-      fingerprint(path.resolve(store.root).toLowerCase()).slice(0, 16);
+      fingerprint(platform==='win32'?path.resolve(store.root).toLowerCase():path.resolve(store.root)).slice(0, 16);
+    this.linuxStartup = platform==='linux' ? (linuxStartup || new (require('./linux.cjs').LinuxStartup)({name:this.taskName,config:this.file,supervisor})) : null;
     this.runTask =
       runTask ||
       ((script) =>
@@ -128,9 +130,12 @@ class LifecycleService {
     try {
       const p = this.policy();
       return {
-        supported: this.platform === 'win32',
-        mechanism: 'Windows user-session supervisor',
-        starts: 'After Windows sign-in; not before sign-in',
+        supported: ['win32','linux'].includes(this.platform),
+        mechanism: this.platform==='linux'?'Linux user-service supervisor':'Windows user-session supervisor',
+        starts: this.platform==='linux'?(p?.startAtBoot?'Boot monitor; desktop waits for sign-in':'After desktop sign-in'):'After Windows sign-in; not before sign-in',
+        startAtBoot: !!p?.startAtBoot,
+        bootMonitoringSupported: this.platform==='linux',
+        preLoginChatSupported: false,
         enabled: !!p?.enabled,
         paused: !!p?.paused,
         startAtLogin: !!p?.startAtLogin,
@@ -142,7 +147,7 @@ class LifecycleService {
       };
     } catch (error) {
       return {
-        supported: this.platform === 'win32',
+        supported: ['win32','linux'].includes(this.platform),
         enabled: false,
         error: error.message,
         needsReview: true,
@@ -151,15 +156,11 @@ class LifecycleService {
   }
 
   // 4. Preview -> native confirmation -> apply. No setup runs merely by opening it.
-  prepare({ enabled, startAtLogin, runnerProfileId = null }) {
-    if (this.platform !== 'win32')
-      throw Error(
-        'Automatic startup is currently implemented for Windows only',
-      );
-    if (typeof enabled !== 'boolean' || typeof startAtLogin !== 'boolean')
-      throw Error('Choose startup and supervision settings');
-    if (!enabled && startAtLogin)
-      throw Error('Enable supervision before enabling sign-in startup');
+  prepare({ enabled, startAtLogin, startAtBoot = false, runnerProfileId = null }) {
+    if (!['win32','linux'].includes(this.platform))throw Error('Automatic startup supports Windows and Linux x64');
+    if (typeof enabled!=='boolean'||typeof startAtLogin!=='boolean'||typeof startAtBoot!=='boolean')throw Error('Choose startup and supervision settings');
+    if (!enabled&&(startAtLogin||startAtBoot))throw Error('Enable supervision before enabling sign-in startup');
+    if (startAtBoot&&this.platform!=='linux')throw Error('Pre-sign-in monitoring is not yet qualified on Windows');
     const before = this.policy();
     let runner = null;
     if (runnerProfileId) {
@@ -194,6 +195,7 @@ class LifecycleService {
       enabled,
       paused: false,
       startAtLogin,
+      startAtBoot,
       runner,
       command,
       args: [
@@ -224,19 +226,20 @@ class LifecycleService {
         : null,
       dataRoot: plan.dataRoot,
       executable: command,
-      mechanism: 'Runs as your current Windows account after sign-in',
+      startAtBoot,
+      mechanism: this.platform==='linux'?'Runs as your current Linux account; desktop waits for sign-in':'Runs as your current Windows account after sign-in',
       effects: [
         'Restart Inferint after unexpected exits, with at most two retries per ten minutes.',
-        'Closing the window keeps Inferint available in the notification area.',
-        startAtLogin
-          ? 'Register a current-user Windows sign-in task.'
-          : 'Remove this profile’s owned sign-in task if present.',
+        'Closing the window keeps Inferint available only where the desktop provides a notification area.',
+        this.platform==='linux'
+          ? (startAtBoot?'Register a user boot monitor; requires separately enabled user lingering. No chat or tool runs before desktop sign-in.':startAtLogin?'Register a current-user desktop sign-in service.':'Remove this profile’s owned startup unit if present.')
+          : startAtLogin?'Register a current-user Windows sign-in task.':'Remove this profile’s owned sign-in task if present.',
         runner
           ? 'Launch the selected, unchanged runner only after resource and port checks.'
           : 'Do not automatically launch an additional runner.',
       ],
       limits: [
-        'No pre-sign-in system service is installed.',
+        'No pre-sign-in chat service is installed; protected secrets must be unlocked in the desktop session.',
         'No interrupted command, tool action or model request is automatically replayed.',
         'A live but unresponsive process is reported for review; it is not killed.',
       ],
@@ -269,11 +272,12 @@ class LifecycleService {
         digest(plan.supervisor) !== plan.supervisorHash)
     )
       throw Error('Application changed after preview');
-    // Persist disabled until Windows confirms task registration/removal. Failed
+    // Persist disabled until the OS confirms startup registration/removal. Failed
     // setup cannot accidentally grant a partially configured restart policy.
     atomic(this.file, { ...plan, enabled: false });
     try {
-      await this.runTask(this.taskScript(plan));
+      if(this.platform==='linux')await this.linuxStartup.apply(plan);
+      else await this.runTask(this.taskScript(plan));
     } catch (error) {
       this.error = error.message;
       throw error;
@@ -287,7 +291,9 @@ class LifecycleService {
     });
     if (plan.enabled) {
       this.heartbeat();
-      this.startMonitor();
+      if(this.platform==='linux'&&(plan.startAtLogin||plan.startAtBoot)){
+        try{await this.linuxStartup.start(plan);}catch(error){atomic(this.file,{...plan,enabled:false});this.error=error.message;throw error;}
+      }else this.startMonitor();
     }
     return this.status();
   }
@@ -357,16 +363,20 @@ $null=$f.RegisterTaskDefinition($name,$d,6,$sid,$null,3)
 
   startMonitor() {
     const p = this.policy();
-    if (p?.enabled && !p.paused)
-      this.launch(this.supervisor, ['--config', this.file]);
+    if (p?.enabled && !p.paused) {
+      if(this.platform==='linux'&&(p.startAtLogin||p.startAtBoot)){void this.linuxStartup.start(p).catch(error=>{this.error=error.message;});}
+      else this.launch(this.supervisor, ['--config', this.file]);
+    }
   }
 
   // 6. Heartbeat proves PID, creation time and data-profile identity. The native
   // monitor checks process identity too, so PID reuse does not authorize control.
+  storageReady() {const state=this.protectedStorage();return state.available===true&&!state.attention;}
   heartbeat() {
     const p = this.policy();
     if (!p?.enabled) return;
     atomic(path.join(this.root, 'heartbeat.json'), {
+      protectedStorageReady: this.storageReady(),
       pid: process.pid,
       boot: this.boot,
       dataRoot: path.resolve(this.store.root),

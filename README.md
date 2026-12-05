@@ -20,6 +20,10 @@ not change the Windows preview's production qualification or claim feature parit
 locations, one protected-storage policy, visible recovery status and authenticated
 Office/PDF conversation restart checks. Native desktop acceptance remains separate.
 
+[P3 process and startup work](docs/PARITY_P3.md) adds a shared .NET supervisor,
+native Linux Git supervision, binary-safe helper transport and reviewed user-service
+controls. Boot monitoring can wait for login; pre-login chat remains unimplemented.
+
 ## Feature inventory
 
 ### Environment discovery and inference-server connections
