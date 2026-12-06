@@ -1,9 +1,11 @@
 # Crash recovery and automatic startup
 
-The recovery/startup foundation introduced in 0.40.0 is retained in installed
-0.50.0. Automatic setup is opt-in. This local update changed no startup policy
-and performed no reboot; the real reboot/sign-in evidence belongs to 0.40.0.
-See [current deployment](qualification-0.50.0/DEPLOYMENT.md).
+Source version **0.54.4** includes the shared Windows/Linux supervisor,
+[background chat core](PARITY_P3_HEADLESS.md) and reviewed
+[Windows boot enrollment](PARITY_P3_BOOT.md). Production and startup settings have
+not been changed by this parity work, and no new reboot was performed. The
+historical packaged results linked below do not qualify this new boot provider.
+Native GNOME and physical startup acceptance remain pending.
 
 ## 1. The recovery promise
 
@@ -103,11 +105,11 @@ for inspection; the authoritative ledgers continue to decide what is blocked.
 
 ## 5. Configure automatic restart and sign-in startup
 
-**Unshipped 0.54.0 source:** the first-run discovery screen now recommends this
+The source first-run discovery screen recommends this
 setup before a connection is required. **Availability and remote chat** in the
 main header also opens the existing reviewed controls, plus scheduled care and
 the optional browser portal. See [availability setup](AVAILABILITY_AND_REMOTE_CHAT.md).
-This does not change the supervisor's after-sign-in scope.
+For background and boot startup, also follow the [current P3 setup](PARITY_P3_BOOT.md).
 
 Open **Managed runners → Configure automatic startup**. Alternatively, with an
 existing conversation in Auto mode, send **Set up Inferint as a service**. That
@@ -137,20 +139,23 @@ sign-in task; an unexpected task with the same name is not overwritten.
 
 ## 6. Understand boot, sign-in and a system service
 
-This implementation starts the desktop harness **after Windows sign-in** as the
-same user. Windows services occupy a separate, noninteractive session; running an
-interactive Electron desktop as a system service would not provide the normal
-desktop and account-key behavior. A true pre-sign-in headless service is not
-implemented here. This is a deliberate scope distinction, not a claim that a
-logon trigger runs before anyone signs in. See Microsoft's
-[interactive-services explanation](https://learn.microsoft.com/en-us/windows/win32/services/interactive-services)
-and [logon-trigger reference](https://learn.microsoft.com/en-us/windows/win32/taskschd/logontrigger).
+Desktop mode starts after sign-in as the current user. The opt-in background
+mode runs the same chat and portal workflows without a desktop window and waits
+for OS-protected storage before opening conversations, models or tools.
 
-For a normal employee PC, reboot, sign in, and the registered task starts the
-monitor. It launches Inferint from the approved on-disk executable if absent.
-An already-present process is checked by executable path and creation time as
-well as heartbeat; a reused PID is not sufficient. One profile should be used by
-one interactive Windows session at a time. Linux service integration is pending.
+Windows boot enrollment requires administrator approval and a password-capable
+local/domain account. Windows collects and stores the task credential; the app
+and related server run with normal account permissions. Linux uses a reviewed
+user unit; boot monitoring requires user lingering to be enabled separately.
+The [P3 boot guide](PARITY_P3_BOOT.md) explains setup, account limitations,
+disable/removal and the remaining native acceptance checks.
+
+An already-present process is checked by executable path, creation time and
+heartbeat; a reused PID is insufficient. A profile-wide lease prevents another
+writer across Windows batch/desktop sessions. Opening the desktop requests an
+idle handoff from background mode and preserves the same conversation. Active
+work or transfers hold the handoff. These source checks do not establish physical
+pre-login availability, and this guide does not authorize a reboot or logout.
 
 ## 7. What the monitor does
 

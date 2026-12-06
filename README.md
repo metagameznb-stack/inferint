@@ -24,7 +24,9 @@ Office/PDF conversation restart checks. Native desktop acceptance remains separa
 native Linux Git supervision, binary-safe helper transport and reviewed user-service
 controls. An opt-in [background chat core](docs/PARITY_P3_HEADLESS.md) reuses the
 portal without a desktop display, waits for OS-protected storage and hands an idle
-profile back to the desktop. Windows boot startup and physical qualification remain pending.
+profile back to the desktop. Reviewed [Windows boot enrollment](docs/PARITY_P3_BOOT.md)
+is implemented in source; native account/storage and physical startup qualification
+remain pending.
 
 ## Feature inventory
 
@@ -294,17 +296,20 @@ accounts. Mobile browser and live public-tunnel acceptance remain device-specifi
   otherwise rebuild context from saved conversation data.
 - Reconcile uncertain external effects before continuing; restoring history does
   not replay historical tools or undo external actions.
-- Optional model-free Windows watchdog, heartbeat/process checks, bounded restart,
-  sign-in startup and separately approved related inference-server launch.
+- Optional model-free Windows/Linux watchdog, heartbeat/process checks, bounded
+  restart, reviewed sign-in/background startup and separately approved related
+  inference-server launch. Source Windows boot enrollment uses an OS-managed
+  password-logon task; Linux boot monitoring requires user lingering.
 - Notification-area controls, Pause/Resume and explicit Quit for supervised operation.
 - OS-protected credentials, scoped execution policies and supported isolation options.
 - Component logs, activity/diagnostic records, timing/resource evidence and health views.
 - Plain interface labels and shared help across desktop views and the browser
   workspace, with a saved **Tooltips: on/off** control.
 
-Windows supervision runs **after user sign-in**, not as a pre-sign-in system
-service. Generic mid-stream resume, portable KV across arbitrary backends and
-power-cut durability are not promised.
+Desktop supervision waits for sign-in. The opt-in background core can start
+without a desktop, but waits for OS-protected storage. Actual pre-login availability
+requires native account and physical startup acceptance. Generic mid-stream resume,
+portable KV across arbitrary backends and power-cut durability are not promised.
 
 [Recovery and startup](docs/RECOVERY_AND_STARTUP.md) ·
 [Session states](docs/SESSION_STATES.md) · [Security](docs/SECURITY.md) ·
@@ -393,8 +398,8 @@ platform qualification are not claimed as shipped features.
 ## Run from source
 
 The qualified native development target is **Windows x64**. Use Node.js 24 with
-built-in SQLite, npm, Git, the .NET 8 SDK (or newer) for the command worker, and
-the Windows .NET Framework C# compiler for the separate startup supervisor. Some coding
+built-in SQLite, npm, Git, and the .NET 8 SDK (or newer) for both the command
+worker and independent startup supervisor. Some coding
 benchmark/workflow checks also need Python 3.
 
 ```powershell

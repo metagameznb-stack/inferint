@@ -1,0 +1,98 @@
+{
+  "schema": "inferint.parity-qualification/1",
+  "milestone": "P3",
+  "substep": "windows-boot-enrollment",
+  "status": "partial",
+  "appVersion": "0.54.4",
+  "implementationSourceCommit": "1c04b3d1fc8b6a69fb03cdd9a114eacda6f5edb6",
+  "qualificationSourceCommit": "b1c493c9fee9dd36d7baddaf4c3d6ebbea2d16a0",
+  "ci": {
+    "status": "passed",
+    "sourceCommit": "b1c493c9fee9dd36d7baddaf4c3d6ebbea2d16a0",
+    "url": "https://github.com/metagameznb-stack/inferint/actions/runs/47584617298",
+    "windows": {
+      "jobId": 145876635920,
+      "passed": 1569,
+      "skipped": 6,
+      "failed": 0,
+      "standardUser": true,
+      "previewBuild": "passed"
+    },
+    "linux": {
+      "jobId": 145876635637,
+      "passed": 1553,
+      "skipped": 22,
+      "failed": 0,
+      "runner": "ubuntu-24.04",
+      "previewBuilds": [
+        "deb",
+        "tar.gz"
+      ]
+    }
+  },
+  "localEvidence": {
+    "windowsTaskDefinition": {
+      "validationOnly": true,
+      "registered": false,
+      "credentialPromptExercised": false,
+      "normalRunLevel": true,
+      "passwordLogon": true,
+      "bootAndSignInTriggers": true,
+      "staleAndChangedRequestsRefused": true,
+      "spaceAndUnicodePathsPassed": true
+    },
+    "nativeCoreFaults": {
+      "windows": "passed",
+      "linux": "passed",
+      "monitorReplacementPreservedRetryCount": true,
+      "exhaustionHeld": true,
+      "explicitResumeRequired": true
+    },
+    "actualSharedMainManagedServerFaults": {
+      "windows": "passed",
+      "linuxPrivateGnome": "passed",
+      "actualChildProcesses": true,
+      "restarts": 2,
+      "retryExhaustionHeld": true,
+      "conversationContinued": true,
+      "resourceAssessmentAndModel": "synthetic fixtures; not hardware/model qualification"
+    },
+    "twoProcessHandoff": {
+      "windows": "passed",
+      "linuxNoDisplay": "passed",
+      "actualProfileLease": true,
+      "originalConversationRetained": true,
+      "linuxTraySuppressedForNoDisplayQa": true
+    },
+    "legacyWorkerCodec": "golden bytes passed unchanged on both OSes",
+    "runtimeCrashFixture": {
+      "passedOnBothOSes": true,
+      "cleanupObservationMs": 12000,
+      "commandTimeoutMs": 30000,
+      "actualChildExitAndUnresolvedCheckpointAssertionsRetained": true
+    },
+    "preflight": {
+      "windows": "target available",
+      "linux": "blocked: WSL, no native GNOME/Wayland desktop"
+    }
+  },
+  "production": {
+    "updated": false,
+    "startupSettingsChanged": false,
+    "rebooted": false,
+    "stateSha256": "9cfa0e039458d4d3e9852a6f678d14ce0c3196211f4add98ecb7e324070def30",
+    "appAsarSha256": "7ff4f02d19320e1e9c300ab55af681da9c255cc3ed7755f6521124e977a73938"
+  },
+  "remaining": [
+    "Native Windows UAC/credential enrollment, batch-profile protected storage and actual registration/removal acceptance",
+    "Native Ubuntu GNOME/Wayland desktop, startup registration, login/logout and target fault acceptance",
+    "Separately authorized physical boot and before-sign-in portal acceptance"
+  ],
+  "physicalBootOrLogoffTested": false,
+  "nativeGnomeDesktopQualified": false,
+  "preLoginChatQualified": false,
+  "p3Complete": false,
+  "p4Started": false,
+  "sourceBranch": "p3-windows-boot",
+  "preservedLocalMainCommit": "ac04e65c6b7a750a634f4a2dcbdac71f03624cf5"
+}

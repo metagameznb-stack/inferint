@@ -90,6 +90,28 @@ keyring lab through `scripts/parity/p3-headless-keyring.sh`. The resulting
 retry exhaustion. The model, resource assessment and tunnel readback are
 synthetic; this is ownership/recovery evidence, not model or hardware tuning.
 
+## Qualification checkpoint
+
+[Clean Windows and Ubuntu CI](https://github.com/metagameznb-stack/inferint/actions/runs/47584617298)
+passed on qualification source `b1c493c9fee9dd36d7baddaf4c3d6ebbea2d16a0`:
+
+| Platform | Passed | Platform skips | Failures | Preview build |
+| --- | ---: | ---: | ---: | --- |
+| Windows standard user | 1,569 | 6 | 0 | Passed |
+| Ubuntu 24.04 | 1,553 | 22 | 0 | Debian and portable passed |
+
+The [qualification receipt](../resources/parity/p3-boot-qualification.json)
+separates exact CI source gates from the local source smokes and remaining
+native acceptance. The runtime-crash fixture observes actual child termination
+within twelve seconds against a thirty-second command lifetime, so ordinary
+command expiry cannot satisfy controller-loss cleanup. Its interrupted-work
+assertions remain unchanged. No production runtime code was changed for that
+fixture correction.
+
+The evidence commit changes documentation and the receipt only. Source is on
+`p3-windows-boot`; the original local machines documentation commit is retained
+on local `main` and its files are unchanged in this review snapshot.
+
 ## Native desktop and physical startup acceptance
 
 These are remaining acceptance tasks, not successful tests inferred from CI.
