@@ -12,9 +12,13 @@ under [Recent improvements](#recent-improvements). Updating a checkout does not
 update an installed application. Planned features are identified separately.
 
 Linux x64 now has an [engineering core-preview build path](docs/PARITY_P1.md)
-for Debian and portable archives. Packaged launch checks pass under WSLg;
-native Ubuntu GNOME acceptance and Linux model bundles remain pending. This does
-not change the Windows preview's production qualification or claim feature parity.
+for Debian and portable archives. Packaged launch checks pass under WSLg, and
+native Ubuntu 24.04 GNOME/Wayland install/launch/remove/purge acceptance was
+completed on Strix Halo hardware with recorded evidence
+([qualification report](docs/evidence/linux-native-qualification-2026-12-08/REPORT.md)).
+Physical boot/login, GPU/UMA acceptance and Linux model bundles remain pending.
+This does not change the Windows preview's production qualification or claim
+feature parity.
 
 [P2 profile and credential handling](docs/PARITY_P2.md) adds durable per-user
 locations, one protected-storage policy, visible recovery status and authenticated
@@ -367,9 +371,12 @@ The current source includes these qualified improvements:
   conversation updates, remote blocked-page sharing, reviewed workflow import,
   selected-history recall, queued steering and the shared automation inbox.
 
-Latest source qualification: **1,505 tests passed**, with zero failures or skipped
-checks, plus actual desktop/portal/restart and native CPU STT/TTS hands-free checks
-using recorded microphone input. The real coding replay passed verification and
+Latest source qualification: the current suite is **1,583 tests — 1,561 passed,
+zero failures** on native Ubuntu 24.04 x64, with 22 platform-gated checks
+skipped (Windows-only isolation, packaging and profile paths); CI passes the
+suite on both Windows and Linux. Earlier hands-on qualification additionally
+covered desktop/portal/restart and native CPU STT/TTS hands-free checks using
+recorded microphone input. The real coding replay passed verification and
 restart/resume with no unrelated edits, tool errors or unconfirmed process exits.
 Physical audio devices, all mobile browsers, independent PCs and every server/model
 combination are not covered by those results.
@@ -393,8 +400,9 @@ platform qualification are not claimed as shipped features.
 ## Run from source
 
 The qualified native development target is **Windows x64**. Use Node.js 24 with
-built-in SQLite, npm, Git, the .NET 10 SDK (or newer) for the command worker, and
-the Windows .NET Framework C# compiler for the separate startup supervisor. Some coding
+built-in SQLite, npm, Git and the .NET 10 SDK (or newer) for the command worker
+and the startup supervisor. Staging the optional Windows speech and vision
+helpers still uses the Windows .NET Framework C# compiler. Some coding
 benchmark/workflow checks also need Python 3.
 
 ```powershell
