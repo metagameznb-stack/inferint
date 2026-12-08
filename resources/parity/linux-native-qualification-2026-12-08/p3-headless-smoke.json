@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "displayAbsent": true,
+  "visibleWindow": false,
+  "actualSharedMain": true,
+  "idleOwnerHandoffAccepted": true,
+  "actualOSProtectedStorage": true,
+  "lockedStoreWaitedWithoutStateChanges": false,
+  "authenticatedPortal": true,
+  "syntheticModelReplySaved": true,
+  "modelCalls": 1,
+  "tunnelReadback": "synthetic; no tunnel changed",
+  "bootOrLoginQualified": false
+}

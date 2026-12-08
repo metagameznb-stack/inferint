@@ -398,8 +398,8 @@ platform qualification are not claimed as shipped features.
 ## Run from source
 
 The qualified native development target is **Windows x64**. Use Node.js 24 with
-built-in SQLite, npm, Git, and the .NET 8 SDK (or newer) for both the command
-worker and independent startup supervisor. Some coding
+built-in SQLite, npm, Git, the .NET 10 SDK (or newer) for the command worker, and
+the Windows .NET Framework C# compiler for the separate startup supervisor. Some coding
 benchmark/workflow checks also need Python 3.
 
 ```powershell

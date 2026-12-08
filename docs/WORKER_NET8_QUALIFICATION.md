@@ -1,6 +1,12 @@
 # .NET 8 command-worker qualification
 
-The source command worker targets `net8.0` and publishes self-contained Windows
+> **Superseded:** the worker baseline migrated to .NET 10 LTS on 2026-12-08
+> (SDK 10.0.404, runtime 10.0.15). This document is retained as the historical
+> .NET 8 qualification record; see
+> [docs/decisions/2026-12-08-dotnet10-lts.md](decisions/2026-12-08-dotnet10-lts.md)
+> and the migration evidence under `resources/parity/dotnet10-migration-2026-12-08/`.
+
+The source command worker targeted `net8.0` and published self-contained Windows
 x64 and Linux x64 executables. Linux runtime crash recovery and portable test
 fixtures are also repaired. This is source qualification; full Linux desktop
 or installer acceptance is not claimed. Production remains unchanged.

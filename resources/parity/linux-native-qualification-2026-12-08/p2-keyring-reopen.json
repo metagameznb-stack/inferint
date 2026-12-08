@@ -1,0 +1,12 @@
+{
+  "phase": "reopen",
+  "platform": "linux",
+  "electron": "45.0.0",
+  "available": true,
+  "attention": false,
+  "backend": "gnome_libsecret",
+  "state": "ready",
+  "message": "Saved credentials are protected by your operating system.",
+  "restartRequired": false,
+  "passed": true
+}

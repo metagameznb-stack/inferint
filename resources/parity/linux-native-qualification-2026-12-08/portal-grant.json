@@ -1,0 +1,12 @@
+{
+  "schema": "inferint.parity-portal-feasibility/1",
+  "passed": false,
+  "environment": "native-linux",
+  "status": "revocation-unverified",
+  "scope": "RemoteDesktop pointer/keyboard permission and revocation mechanism only",
+  "revocationError": "org.freedesktop.DBus.Error.AccessDenied",
+  "grantedDevices": 3,
+  "authorizedZeroMotion": true,
+  "closedSessionRejected": false
+}
+GRANT_EXIT=1

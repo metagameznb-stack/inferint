@@ -46,7 +46,7 @@
         "implementation": "partial",
         "evidenceLevel": "source-native",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md",
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md",
           "docs/PARITY_P3.md"
         ]
       },
@@ -55,7 +55,7 @@
         "implementation": "partial",
         "evidenceLevel": "source-native",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md",
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md",
           "docs/PARITY_P3.md"
         ]
       }
@@ -75,7 +75,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       },
       "linux": {
@@ -100,7 +100,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       },
       "linux": {
@@ -125,7 +125,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md",
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md",
           "docs/PARITY_P3.md"
         ]
       },
@@ -134,7 +134,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md",
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md",
           "docs/PARITY_P3.md"
         ]
       }
@@ -150,11 +150,11 @@
         "Report locked credentials or absent desktop as waiting rather than a restart loop"
       ],
       "windows": {
-        "provider": "Windowless .NET 8 monitor, shared background core and OS-managed password-logon boot enrollment; physical qualification pending",
+        "provider": "Windowless .NET 10 monitor, shared background core and OS-managed password-logon boot enrollment; physical qualification pending",
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md",
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md",
           "docs/PARITY_P3.md",
           "docs/PARITY_P3_HEADLESS.md"
         ]
@@ -184,7 +184,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       },
       "linux": {
@@ -209,7 +209,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       },
       "linux": {
@@ -217,7 +217,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       }
     },
@@ -236,7 +236,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       },
       "linux": {
@@ -244,7 +244,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       }
     },
@@ -263,7 +263,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       },
       "linux": {
@@ -288,7 +288,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md",
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md",
           "docs/PARITY_P3.md"
         ]
       },
@@ -316,7 +316,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       },
       "linux": {
@@ -341,7 +341,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       },
       "linux": {
@@ -366,7 +366,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       },
       "linux": {
@@ -374,7 +374,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       }
     },
@@ -393,7 +393,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       },
       "linux": {
@@ -418,7 +418,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       },
       "linux": {
@@ -443,7 +443,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       },
       "linux": {
@@ -468,7 +468,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       },
       "linux": {
@@ -476,7 +476,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       }
     },
@@ -495,7 +495,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       },
       "linux": {
@@ -520,7 +520,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       },
       "linux": {
@@ -528,7 +528,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       }
     },
@@ -547,7 +547,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       },
       "linux": {
@@ -555,7 +555,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       }
     },
@@ -574,7 +574,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       },
       "linux": {
@@ -599,7 +599,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       },
       "linux": {
@@ -607,7 +607,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       }
     },
@@ -626,7 +626,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       },
       "linux": {
@@ -634,7 +634,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       }
     },
@@ -653,7 +653,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       },
       "linux": {
@@ -661,7 +661,7 @@
         "implementation": "partial",
         "evidenceLevel": "source",
         "evidence": [
-          "docs/WORKER_NET8_QUALIFICATION.md"
+          "docs/evidence/dotnet10-migration-2026-12-08/REPORT.md"
         ]
       }
     }

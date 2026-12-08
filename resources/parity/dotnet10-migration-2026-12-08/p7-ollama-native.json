@@ -1,0 +1,29 @@
+{
+  "schema": "inferint-p7-ollama-native/1",
+  "passed": true,
+  "host": "Strix Halo native Ubuntu 24.04 (no reboot; owned processes only)",
+  "date": "2026-12-08T06:38:09.633Z",
+  "durationMs": 3099,
+  "owned": true,
+  "models": [
+    "qwen3:4b"
+  ],
+  "inference": true,
+  "profile": {
+    "runnerKind": "ollama",
+    "command": "/home/zaibatsu/.hermes/ollama/bin/ollama",
+    "args": [
+      "serve"
+    ],
+    "base": "http://127.0.0.1:19085"
+  },
+  "verificationPath": "src/deployment/providers.cjs verifyRunner -> adapters/ollama.cjs -> adapters/native.cjs verify",
+  "logTail": [
+    "slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy \n",
+    "slot launch_slot_: id  0 | task -1 | sampler params: \n\trepeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000\n\tdry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64\n\ttop_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000\n\tmirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900\nslot l",
+    "slot   operator(): id  0 | task 0 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 16\nslot   operator(): id  0 | task 0 | cached n_tokens = 0, memory_seq_rm [0, end)\n",
+    "slot init_sampler: id  0 | task 0 | init sampler, took 0.01 ms, tokens: text = 16, total = 16\n",
+    "slot print_timing: id  0 | task 0 | prompt eval time =      80.14 ms /    16 tokens (    5.01 ms per token,   199.64 tokens per second)\nslot print_timing: id  0 | task 0 |        eval time =     643.65 ms /    16 tokens (   42.91 ms per token,    23.30 tokens per second)\nslot print_timing: id  0 | task 0 |       total time =     723.79 ms /    32 tokens\nslot print_timing: id  0 | task 0 |    graphs reused =         15\nslot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0  ",
+    "[GIN] 2026/12/08 - 02:38:09 | 200 |    2.75s |       127.0.0.1 | POST     \"/api/generate\"\n"
+  ]
+}

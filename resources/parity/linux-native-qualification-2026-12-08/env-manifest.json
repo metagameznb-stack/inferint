@@ -1,0 +1,50 @@
+{
+  "schema": "inferint.parity-environment/1",
+  "recorded": "2026-12-07T01:56:46.759Z",
+  "platform": "linux",
+  "arch": "x64",
+  "kernel": "7.3.7-zabbly+",
+  "node": "24.14.0",
+  "cpu": {
+    "model": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "logical": 32
+  },
+  "ramBytes": 98750300160,
+  "environment": "native",
+  "doesNotProve": [
+    "Desktop permission grant or revocation",
+    "Keyring unlock or before-login availability",
+    "Physical device or GPU acceptance"
+  ],
+  "source": {
+    "workerProject": "e63d1fc2f2c211469ff8362fbe9b84aca24693862bb6257889fc077674610209",
+    "runtime": "d30c62ab36c4da607ce1a5414110a379ffaaf770eedb023e9112ef14e6200f2e",
+    "vault": "5fd601df265bbfd8080a049402f74cee07b6ae7f5b681409633d4b19f44ec7d5"
+  },
+  "distribution": {
+    "id": "ubuntu",
+    "version": "24.04"
+  },
+  "session": {
+    "displayPresent": false,
+    "waylandPresent": false,
+    "desktop": null,
+    "type": null,
+    "graphicalTargetActive": false
+  },
+  "services": {
+    "desktopPortal": false,
+    "secretService": false,
+    "kwallet5": false,
+    "kwallet6": false
+  },
+  "facilities": {
+    "cgroupV2": true,
+    "systemd": "systemd 255 (255.4-1ubuntu8.19)",
+    "userAndNetworkNamespaces": true
+  },
+  "lifecycle": {
+    "linger": "yes",
+    "probeChangedStartup": false
+  }
+}
