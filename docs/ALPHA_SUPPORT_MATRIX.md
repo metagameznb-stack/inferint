@@ -13,7 +13,7 @@ passed 1,562 Windows checks (6 platform skips) and 1,546 Ubuntu checks (22 platf
 skips), with zero failures and successful core-preview package builds. These
 source/build gates do not qualify native GNOME desktop or model-bundle behavior.
 
-The source command worker targets **.NET 8** and supports Windows x64 and Linux
+The source command worker targets **.NET 10** and supports Windows x64 and Linux
 x64. `scripts/build-native.cjs` routes both targets through `dotnet publish`;
 the worker no longer uses the Framework compiler or a custom Windows manifest.
 Windows-specific worker sources are excluded from the Linux build.
@@ -28,7 +28,7 @@ Windows-specific worker sources are excluded from the Linux build.
 
 The release driver now selects per-platform targets with checksum-pinned build
 tools and no developer-drive Electron path. Linux core previews exclude the model
-bundles awaiting P5; they do not establish full desktop/media parity. The independent startup supervisor now also uses .NET 8 on both platforms.
+bundles awaiting P5; they do not establish full desktop/media parity. The independent startup supervisor now also uses .NET 10 on both platforms.
 Linux user-service controls and the shared [background core](PARITY_P3_HEADLESS.md)
 are engineering work. The core waits for OS-protected storage; Windows boot
 startup and physical pre-login qualification remain pending.
