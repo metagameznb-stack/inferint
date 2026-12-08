@@ -59,8 +59,16 @@ vendored.
 The production-dependency audit on 2026-12-05 also reports a high-severity
 [Zod resource-exhaustion advisory](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)
 through `@lmstudio/sdk` (two affected package entries, not two independent flaws).
-This is an additional distribution-review gate. The automated suggestion is a
-breaking SDK downgrade; it was not applied without compatibility work.
+Disposition (2026-12-08): the advisory is only patched on the zod 4.6.6+ line,
+but `@lmstudio/sdk@2.1.0` — the latest release — fails at require time on
+zod 4 (removed `.innerType()` API; `zod-to-json-schema@3.25.2` also renders
+empty schemas for v4 objects), the underlying CVE-2023-54404 was rejected by
+the CVE numbering authority, and no 3.x backport exists. zod is therefore
+pinned to 3.25.76 via a direct dependency plus npm overrides, with
+`test/dependency-zod-pin.test.cjs` failing loudly if the SDK stops loading or
+the JSON-schema bridge degrades. Revisit when `@lmstudio/sdk` ships zod 4
+support. The automated `npm audit fix --force` suggestion (a breaking SDK
+downgrade to 0.3.0) remains rejected.
 
 ## Build on Linux
 
