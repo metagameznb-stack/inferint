@@ -71,11 +71,15 @@
     "@babel/parser": "7.29.15",
     "@lezer/python": "1.1.20",
     "@lmstudio/sdk": "2.1.0",
+    "zod": "3.25.76",
     "@mozilla/readability": "0.6.0",
     "js-yaml": "4.3.2",
     "linkedom": "0.18.15",
     "pdfjs-dist": "6.5.438",
     "yauzl": "^3.4.0",
     "yazl": "^3.3.1"
+  },
+  "overrides": {
+    "zod": "3.25.76"
   }
 }
