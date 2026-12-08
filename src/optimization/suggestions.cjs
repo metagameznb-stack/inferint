@@ -20,7 +20,7 @@ class Suggestions {
   }
   assessment(evaluation,evidenceId) {
     const {inventory:i,constraints:c}=evaluation;if(!evidenceId)return;
-    const guidance={recurrent_state_unknown:'Collect recurrent-state allocations at representative session counts.',peak_allocation_unknown:'Measure allocator, graph and workspace peaks during loading, prefill and concurrent generation.',memory_topology_unknown:'Establish physical memory topology and overlapping driver residency.'};
+    const guidance={recurrent_state_unknown:'Collect recurrent-state allocations at representative session counts.',peak_allocation_unknown:'Measure allocator, graph and workspace peaks during loading, prefill and concurrent generation.',memory_topology_unknown:'Establish physical memory topology and overlapping driver residency.',uma_residency_unknown:'Account unified-memory (APU) residency overlap: driver carve-out and shared pool bytes are not additive with RAM; measure anonymous and driver residency before GPU-offload advice.'};
     for(const code of new Set(c.unknowns.map(r=>r.code))) {
       const id=hash({kind:'measurement',fingerprint:i.fingerprint,code});
       if(this.get(id))continue;

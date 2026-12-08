@@ -1,6 +1,7 @@
 "use strict";
 // Advice only: discovery does not grant runtime installation or process authority.
 const fs=require('node:fs/promises'),path=require('node:path');
+const platformIntelligence=require('./platform-intelligence.cjs');
 const SOURCES={blackwell:'https://lmstudio.ai/blog/lmstudio-v0.3.15',legacy:'https://developer.nvidia.com/blog/navigating-gpu-architecture-support-a-guide-for-nvidia-cuda-developers',structured:'https://lmstudio.ai/docs/developer/openai-compat/structured-output'};
 const value=x=>x&&typeof x==='object'&&Object.hasOwn(x,'value')?x.value:x;
 function versionCompare(a,b){const aa=a.split('.').map(Number),bb=b.split('.').map(Number);for(let i=0;i<Math.max(aa.length,bb.length);i++){const d=(aa[i]||0)-(bb[i]||0);if(d)return d;}return 0;}
@@ -21,7 +22,8 @@ function assess({hardware={},runtime={},stale=false}={}){const gpus=(hardware.gp
  }
  if(!gpus.length)advice.push({title:'GPU evidence unavailable',recommendation:'Use CPU as the baseline. Accelerator recommendations require observed hardware and an installed runner backend.',severity:'advisory',warnings:[],candidates:[],commands:[]});
  if(advice.some(a=>a.severity==='warning'))status='mismatch';else if(gpus.some(g=>['modern','blackwell','legacy'].includes(g.category)))status='advisory';
- return {contract:'harbor.backend-compatibility/1',status,stale,kind:runtime.kind||null,observedAt:runtime.observedAt||null,installed,selected,running,reason:runtime.reason||null,advice,sources:SOURCES,note:'Recommendations are advisory. Installed packages, selected defaults and running processes are separate evidence. Driver/API requirements, architecture coverage and model capabilities must be validated before use. Runtime changes affect future loads; use reviewed reload controls to preserve conversations.'};
+ const intelligence=platformIntelligence.assess({hardware});
+ return {contract:'harbor.backend-compatibility/1',status,stale,kind:runtime.kind||null,observedAt:runtime.observedAt||null,installed,selected,running,reason:runtime.reason||null,advice,sources:SOURCES,platformIntelligence:intelligence,note:'Recommendations are advisory. Installed packages, selected defaults and running processes are separate evidence. Driver/API requirements, architecture coverage and model capabilities must be validated before use. Runtime changes affect future loads; use reviewed reload controls to preserve conversations.'};
 }
 class BackendInspector{
  constructor({adapter,files=fs}={}){this.adapter=adapter;this.files=files;}

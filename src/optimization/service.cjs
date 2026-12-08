@@ -64,6 +64,11 @@ class ResourceService {
     if (gpus.length && gpus.every(gpu => gpu.vendor === 'NVIDIA' && val(gpu.memoryTotalBytes) != null && !/GB10|Spark|Jetson|Tegra|Orin|Grace/i.test(val(gpu.name) || ''))) {
       topology = 'dedicated';
       for (const gpu of gpus) pools.push({id: gpu.id, kind: 'vram', totalBytes: val(gpu.memoryTotalBytes), availableBytes: val(gpu.memoryTotalBytes) == null || val(gpu.memoryUsedBytes) == null ? null : val(gpu.memoryTotalBytes) - val(gpu.memoryUsedBytes), source: gpu.memoryUsedBytes?.source});
+    } else if (gpus.length && gpus.every(gpu => gpu.unifiedMemory?.value === true)) {
+      // Platform intelligence issue #1: an AMD APU whose GTT total exceeds the driver
+      // VRAM carve-out is unified memory. It is not a dedicated pool and its bytes are
+      // not added to RAM; residency overlap must be accounted before GPU-offload advice.
+      topology = 'unified';
     }
     const current = {...captured.values, ...(binding?.overrides || {})};
     if (!gpus.length && current.gpu_layers === 0 && current.kv_gpu_offload === false) topology = 'cpu-only';

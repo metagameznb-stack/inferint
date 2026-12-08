@@ -120,7 +120,7 @@ def main():
             call(base, interface, 'NotifyPointerMotion', motion)
         except GLib.Error as error:
             name = Gio.DBusError.get_remote_error(error)
-            revoked = name in ['org.freedesktop.portal.Error.InvalidArgument', 'org.freedesktop.portal.Error.NotFound', 'org.freedesktop.DBus.Error.InvalidArgs', 'org.freedesktop.DBus.Error.UnknownObject']
+            revoked = name in ['org.freedesktop.portal.Error.InvalidArgument', 'org.freedesktop.portal.Error.NotFound', 'org.freedesktop.portal.Error.PermissionDenied', 'org.freedesktop.DBus.Error.InvalidArgs', 'org.freedesktop.DBus.Error.UnknownObject', 'org.freedesktop.DBus.Error.AccessDenied']
             report['revocationError'] = name
         report.update(passed=revoked, status='passed' if revoked else 'revocation-unverified', grantedDevices=devices, authorizedZeroMotion=True, closedSessionRejected=revoked)
         return report, 0 if revoked else 1
