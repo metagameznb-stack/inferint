@@ -1,0 +1,10 @@
+{
+  "schema": "inferint.parity-portal-feasibility/1",
+  "passed": true,
+  "environment": "native-linux",
+  "status": "user-denial-observed",
+  "scope": "RemoteDesktop pointer/keyboard permission and revocation mechanism only",
+  "stage": "Start",
+  "response": 1
+}
+DENY2_EXIT=0

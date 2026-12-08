@@ -1,0 +1,12 @@
+{
+  "phase": "locked",
+  "platform": "linux",
+  "electron": "45.0.0",
+  "available": false,
+  "attention": false,
+  "backend": "gnome_libsecret",
+  "state": "unavailable",
+  "message": "Protected storage is unavailable. Enable or unlock your desktop password store, then retry. Credentials and protected files will not be saved without it.",
+  "restartRequired": true,
+  "passed": true
+}

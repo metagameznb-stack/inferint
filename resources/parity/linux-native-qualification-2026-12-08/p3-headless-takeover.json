@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "separateRealProcess": true,
+  "profileLockOwned": true,
+  "originalConversationRetained": true,
+  "priorStartupGrantResumed": true,
+  "visibleWindow": false
+}
