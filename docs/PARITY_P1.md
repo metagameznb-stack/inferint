@@ -49,8 +49,9 @@ pass. Do not add `--no-sandbox` to make a failed launch appear successful.
 These are engineering artifacts, not signed/public Linux releases. The Debian
 preview has an intentionally non-deliverable preview maintainer address; a real
 release contact and redistribution/signing review are required before public
-distribution. The worker remains on the user's requested .NET 8 baseline;
-its support-policy/LTS decision remains an explicit distribution gate from P0.
+distribution. The worker baseline has since migrated from .NET 8 to .NET 10
+LTS (see docs/decisions/2026-12-08-dotnet10-lts.md); the original P0
+support-policy/LTS distribution gate is thereby resolved.
 Checksums establish byte identity, not independent publisher trust or a fully
 reproducible signed build. OS toolchain/package dependencies are not hermetically
 vendored.
