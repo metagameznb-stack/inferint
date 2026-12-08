@@ -3,7 +3,7 @@
 ## 1. Scope and prerequisites
 
 Current native qualification is Windows x64. Use Node.js with built-in SQLite
-support (the maintained workspace uses Node 24), npm, Git and the .NET 8 SDK
+support (the maintained workspace uses Node 24), npm, Git and the .NET 10 SDK
 (or newer) for the command worker. The separate Windows startup supervisor still
 uses the Windows .NET Framework C# compiler. Electron and JavaScript dependencies are pinned in
 `package-lock.json`. Optional media/model preparation needs additional disk,
@@ -28,7 +28,7 @@ npm ci
 npm run build:native -- --test-fixtures
 ```
 
-`build:native` publishes the self-contained .NET 8 command worker and, on Windows,
+`build:native` publishes the self-contained .NET 10 command worker and, on Windows,
 compiles the model-free startup supervisor. Set `INFERINT_DOTNET` to an SDK's
 `dotnet` executable if it is not on PATH. Linux x64 command execution uses a
 systemd user manager and cgroup v2; Windows account/AppContainer providers stay

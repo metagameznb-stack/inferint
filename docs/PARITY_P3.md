@@ -9,7 +9,7 @@ startup/logout acceptance and Linux media integration remain open. Production ha
 ## What is implemented
 
 The command worker and independent startup supervisor both publish with the
-pinned .NET 8 SDK for Windows x64 and Linux x64. The Windows supervisor remains
+pinned .NET 10 SDK for Windows x64 and Linux x64. The Windows supervisor remains
 windowless. The supervisor build no longer depends on the Framework compiler.
 The existing command request/receipt codec and raw command streams are unchanged.
 New release manifests use `inferint.native-artifacts/2`, requiring the worker,

@@ -1,5 +1,5 @@
 // The same synthetic probe is compiled against the legacy serializer to capture
-// golden bytes, then against the worker's .NET 8 codec on both operating systems.
+// golden bytes, then against the worker's .NET 10 codec on both operating systems.
 using System;
 using System.Text;
 using System.Web.Script.Serialization;

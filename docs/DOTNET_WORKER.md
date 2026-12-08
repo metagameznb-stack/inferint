@@ -1,10 +1,10 @@
-# Command worker: .NET 8
+# Command worker: .NET 10
 
 ## Scope
 
-The Node command adapter launches a self-contained .NET 8 worker on Windows x64
+The Node command adapter launches a self-contained .NET 10 worker on Windows x64
 and Linux x64. Users of a published worker do not need to install .NET. Building
-it requires the pinned .NET 8 SDK in `global.json`; the build-tool preparation
+it requires the pinned .NET 10 SDK in `global.json`; the build-tool preparation
 helper can download and verify it without a global installation.
 This change does not port the startup supervisor, speech, vision, desktop
 automation, installers, or the rest of Inferint to Linux.
@@ -52,7 +52,7 @@ Those fields do not enter the Node request or public receipt contract.
 
 The Windows build retains Job Objects, AppContainer, native project-file leases,
 ACL checks, account management and controller-token verification. Removed
-Framework APIs use their .NET 8 equivalents. Single-file executable paths use
+Framework APIs use their .NET equivalents. Single-file executable paths use
 `Environment.ProcessPath`. Account launches receive the explicitly constructed
 Unicode environment and an account-private .NET extraction directory.
 The worker's small confirmation dialog uses `MessageBoxW` without requiring the

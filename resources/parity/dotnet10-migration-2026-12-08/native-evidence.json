@@ -1,0 +1,50 @@
+{
+  "schema": "inferint.dotnet10-native-evidence/1",
+  "date": "2026-12-08",
+  "host": {
+    "os": "Ubuntu 24.04 native (GNOME Wayland session 54, autologin)",
+    "kernel": "7.3.7-zabbly+",
+    "cpu": "AMD Ryzen AI MAX+ 395 (32 logical)",
+    "gpu": "Radeon 8060S gfx1151 (Strix Halo APU, 48GB pool)",
+    "ramBytes": 98750300160,
+    "note": "Native hardware; no VM, no WSL, no reboot (owner directive)."
+  },
+  "toolchain": {
+    "sdk": "10.0.404",
+    "sdkSource": "official builds.dotnet.microsoft.com tarball, sha512 verified against releases.json",
+    "sdkLocation": "~/.dotnet10 (user-local; /usr/bin/dotnet remains the distro 10.0.115 and is NOT used)",
+    "runtime": "10.0.15",
+    "targetFramework": "net10.0",
+    "node": "24.14.0"
+  },
+  "build": {
+    "command": "INFERINT_DOTNET=~/.dotnet10/dotnet node scripts/build-native.cjs --test-fixtures",
+    "workerReceipt": {
+      "schema": "inferint.worker-build/1",
+      "rid": "linux-x64",
+      "sdk": "10.0.404",
+      "targetFramework": "net10.0",
+      "runtime": "10.0.15",
+      "sha256": "73475d6a24af6725fb6458639cffadc74f2fe80ca7527cc0194e68975e81604b",
+      "bytes": 73677918
+    },
+    "supervisorBuilt": true,
+    "codecProbeBuilt": true
+  },
+  "tests": {
+    "command": "TMPDIR=/tmp npm test (node --test test/*.test.cjs)",
+    "pass": 1546,
+    "fail": 0,
+    "skipped": 22,
+    "baselineComparison": "identical to the .NET 8 baseline (1546/0/22)",
+    "goldenWireFormat": "test/native-worker-protocol.test.cjs passes: WorkerCodecProbe output is byte-identical to test/fixtures/worker-wire-golden.json (captured from the original Framework serializer)",
+    "tmpdirNote": "3 lifecycle-linux tests are environment-sensitive: they fail when TMPDIR is under a group-writable ancestor (~/.hermes/cache is drwxrwxr-x) and pass with TMPDIR=/tmp. Pre-existing behavior, unrelated to the runtime migration; the .NET 8 baseline shows the same sensitivity."
+  },
+  "migrationScope": {
+    "decision": "docs/decisions/2026-12-08-dotnet10-lts.md",
+    "ownerApproval": "Mike, 2026-12-08 ('yes to 7')",
+    "changed": ["global.json", "resources/build-toolchain.json", "3 csproj TargetFramework", "scripts/build-native.cjs version gate + receipts", ".github/workflows/platform-gates.yml dotnet-version", "current-state docs"],
+    "unchanged": ["src/native/WorkerJson.cs codec", "test/fixtures/worker-wire-golden.json", "wire format, operation names, harbor.* schemas, receipt keys", "historical .NET 8 qualification records"]
+  },
+  "windowsSide": "platform-gates CI jobs (Windows x64 + Linux x64) run on the migration branch/PR; Windows qualification is provided by CI, not claimed from this host."
+}
