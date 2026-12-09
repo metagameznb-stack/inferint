@@ -371,7 +371,7 @@ The current source includes these qualified improvements:
   conversation updates, remote blocked-page sharing, reviewed workflow import,
   selected-history recall, queued steering and the shared automation inbox.
 
-Latest source qualification: the current suite is **1,583 tests — 1,561 passed,
+Latest source qualification: the current suite is **1,582 tests — 1,560 passed,
 zero failures** on native Ubuntu 24.04 x64, with 22 platform-gated checks
 skipped (Windows-only isolation, packaging and profile paths); CI passes the
 suite on both Windows and Linux. Earlier hands-on qualification additionally
