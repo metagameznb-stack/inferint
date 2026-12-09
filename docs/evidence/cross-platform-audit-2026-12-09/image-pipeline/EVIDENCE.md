@@ -50,9 +50,20 @@ Server launched with the repo's exact recipe (klein.cjs sampling parity):
 - **Prebuilt ROCm binary on gfx1151**: loads and detects the device
   (ROCm 10.1 build vs local ROCm 7.2.1 runtime) but 4-step sampling never
   completed a step in >8 minutes (pathological; GPU ~72% busy). CPU/zen4 backend
-  is the reliable path on this box (86s for the 4-step image). A source-built
-  Vulkan `sd-cli` (target name is `sd-cli`, not `sd`) is the GPU candidate to
-  qualify separately.
+  is the reliable fallback (86s for the 4-step image).
+- **Source-built Vulkan sd-cli: QUALIFIED (2026-12-09).** Built at the pinned
+  commit 0915ceb (`-DSD_VULKAN=ON`, target `sd-cli`, build with `-j4` — `-j16`
+  OOM-kills in the memory-capped worker cgroup). Detects `Vulkan0 = AMD Radeon
+  Graphics (RADV GFX1151)` and generated the same 512×512 4-step fox in
+  **4.9s total** (vs 92–95s CPU — ~19x faster), vision-verified coherent,
+  near-identical output size (692,055 vs 690,247 bytes) at identical
+  seed/recipe. Requires `LD_LIBRARY_PATH=<build>/lib:<build>/bin`.
+  Binary: `~/.hermes/cache/scratch/sd-src/build/bin/sd-cli` (scratch: re-build
+  if pruned — cmake flags and pitfalls recorded in the
+  flux2-klein-image-pipeline skill).
+- **fluxgen transport note**: `--exe` must be an absolute path (relative exe +
+  spawn cwd double-resolves to ENOENT; the tool now resolves and reports spawn
+  errors explicitly).
 - **Background worker cgroups are memory-capped**: the first server run (no
   `--mmap`) was OOM-killed during VAE decode; a `-j16` source build was killed
   too. With `--mmap` (reclaimable file-backed pages) + residency TTL, idle RSS
@@ -72,6 +83,10 @@ Server launched with the repo's exact recipe (klein.cjs sampling parity):
 - Service: sd-server on `127.0.0.1:1244` (CPU, mmap, recipe defaults). Restart:
   see command above from `~/.cache/local-models/flux2-klein/bin/build/bin`
   with `LD_LIBRARY_PATH=.`.
+- Fast GPU path: source-built Vulkan `sd-cli` at
+  `~/.hermes/cache/scratch/sd-src/build/bin/sd-cli` (qualified 2026-12-09,
+  4.9s/image); run via `fluxgen.cjs --exe <abs path> --backend vulkan` with
+  `LD_LIBRARY_PATH=<build>/lib:<build>/bin`.
 
 ## Reproduction
 
