@@ -1,0 +1,75 @@
+{
+  "anchor": "Create ONE detailed pixel-art adventure-game character portrait, waist-up framing showing head, neck, shoulders and upper torso with the tops of the arms visible, flat dark charcoal background. She keeps her thin rectangular eyeglasses and her long dark hair with straight bangs exactly as in the reference. She wears a fitted black V-neck shirt. Neutral calm expression, arms relaxed at her sides. One portrait only, no grid, labels, text, photograph or collage.",
+  "editPrefix": "Edit this exact pixel-art portrait. ",
+  "editSuffix": " Show only this small motion change. Keep the same character, facial proportions, hairstyle, glasses, clothing, jewelry, lighting, canvas, waist-up framing and detailed pixel-art style identical. One portrait only. Do not add new accessories.",
+  "moods": [
+    {
+      "name": "idle",
+      "stages": [
+        "She rests neutrally, chest relaxed, head straight.",
+        "She inhales softly: shoulders lift slightly, chest rises, head tilts a hair upward.",
+        "She returns to neutral rest, shoulders level.",
+        "She exhales softly: shoulders drop slightly, chest lowers, head tilts a hair downward.",
+        "She settles back to neutral rest, ready."
+      ]
+    },
+    {
+      "name": "talk",
+      "stages": [
+        "She begins speaking: mouth slightly open, head level.",
+        "Mid-sentence: mouth open wider, head tilts slightly right.",
+        "Emphasis: mouth in a small round O, head straightens.",
+        "Continuing: mouth open again, head tilts slightly left.",
+        "She finishes: mouth closes to a soft smile, head returns level."
+      ]
+    },
+    {
+      "name": "blink",
+      "stages": [
+        "Eyes open, neutral calm face.",
+        "Eyelids half closed, mid-blink.",
+        "Eyes fully closed, blink peak.",
+        "Eyelids half open, recovering.",
+        "Eyes open again, neutral calm face."
+      ]
+    },
+    {
+      "name": "thinking",
+      "stages": [
+        "She begins to think: gaze drifts slightly up and left, head straight.",
+        "Head tilts slightly, gaze upper left, thoughtful.",
+        "Gaze shifts upper right, chin tucks slightly, pondering.",
+        "Head straightens, gaze drifts back toward center.",
+        "Gaze returns to the viewer, contemplative neutral."
+      ]
+    },
+    {
+      "name": "success",
+      "stages": [
+        "Neutral, composed, ready.",
+        "A spark of joy: eyes brighten, small closed-lip smile, shoulders lift slightly.",
+        "Celebration: broad smile, eyebrows raised, shoulders rise in a small yes gesture, head tilts back a touch.",
+        "Settling into a satisfied grin, shoulders lowering, head straightening.",
+        "Composed proud neutral with a soft smile, ready again."
+      ]
+    },
+    {
+      "name": "error",
+      "stages": [
+        "Neutral, attentive.",
+        "She flinches: shoulders jerk up, head recoils slightly back, eyes widen.",
+        "Wince: eyes squeeze shut, mouth grimaces, head turns slightly away.",
+        "She recovers: head straightens, eyes open with a worried expression, shoulders dropping.",
+        "Back to composed neutral, cautiously attentive."
+      ]
+    }
+  ],
+  "sequences": {
+    "idle": { "fps": 4, "loop": true },
+    "talk": { "fps": 8, "loop": false },
+    "blink": { "fps": 6, "loop": true },
+    "thinking": { "fps": 4, "loop": true },
+    "success": { "fps": 5, "loop": false },
+    "error": { "fps": 5, "loop": false }
+  }
+}
