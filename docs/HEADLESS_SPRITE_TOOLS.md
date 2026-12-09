@@ -24,6 +24,14 @@ path (~90 s/frame). The prebuilt ROCm Linux binary is pathological on gfx1151
   reads as one loop). Starter template:
   `resources/sprite/cases/motion-6moods-5stage.json`. Frame count is exactly
   STAGES × MOODS — the anchor prompt doubles as idle stage 0.
+- `scripts/expression-sheet.cjs` — mood × stage expression grids (e.g. 12
+  moods × 10 stages @ 128 native). Canonical-first: every frame is generated
+  INDEPENDENTLY from the canonical (no chaining), so exposure/framing stay
+  locked across the grid. Starter template:
+  `resources/sprite/cases/expression-12moods-10stage.json`. Mood names map
+  through `seqMap` (chatting→talk, sad→error) and `blink` is derived from a
+  source mood, so one template covers the repo-required six plus free-form
+  moods. See "Expression sheets" below for the small-cell wording rules.
 - `scripts/sprite-postprocess.py` — deterministic post-processing (below). Requires Pillow.
 
 Common env: `INFERINT_FLUX_ASSETS` (model dir, default
@@ -31,7 +39,7 @@ Common env: `INFERINT_FLUX_ASSETS` (model dir, default
 `sd-cli` on PATH — pass an absolute path for the Vulkan build),
 `GEN_SIZE` / `CELL_SIZE` / `COLUMNS` / `ROWS` / `STAGES`.
 
-All three emit `manifest.json` in the repo's `inferint.sprite-sheet/1` format.
+All drivers emit `manifest.json` in the repo's `inferint.sprite-sheet/1` format.
 **Always validate with the repo's own validator** (never eyeball):
 
 ```bash
@@ -96,6 +104,33 @@ canonical-first path produces visibly better sheets:
 - Do NOT use global color-histogram intersection as an identity metric — it
   measures exposure/framing, not identity. Identity = brightness band + vision.
 
+## Expression sheets (mood × stage grids)
+
+The `expression-sheet.cjs` driver + `expression-12moods-10stage.json` template
+produce wide expression sets (12 moods × 10 stages = 120 frames @ 128 native,
+13 sequences). Wording rules qualified 2026-12-09 on the gray canonical —
+these are baked into the starter template:
+
+- **Posture-scale motion for small cells**: at 128px, breathing-scale shoulder
+  motion is invisible — the idle row read as a static portrait. Use head
+  bob/sway, blinks, droops and slumps instead (idle motion mad rose 0.30–1.56
+  → 0.82–4.04 after rewording). Mouth shapes and gaze shifts read fine.
+- **Never fully-close eyes in emotion rows**: "eyes close a hair in delight"
+  and "blinks slowly" rendered as squished/crushed or sleeping eyes that break
+  the mood. Use narrowed/heavy-lidded/downcast; clean full blinks belong to
+  idle/blink stages only.
+- **Pin bust-up framing in the suffix**: prop-inviting stage text ("types at a
+  terminal") renders desks, keyboards and hands that break the grid. The
+  template suffix forbids props/furniture globally and locks head/neck/shoulders.
+- **Isolated-red stamp repair**: generations occasionally drop 1–3px red
+  glitches on lenses. `sprite-postprocess.py --repair-isolated-red` stamps
+  only isolated saturated-red pixels (contiguous red like lips is untouched);
+  verify at 16× zoom after.
+- **mad outliers ≠ broken frames**: per-frame motion mad flags candidates, but
+  big-arc rows (typing, sadness) legitimately run high. Triage every flagged
+  frame with vision before regenerating — of 18 mad-flagged frames in the
+  12×10 run, only 2 were actually broken.
+
 ## Qualification record (bounded summary)
 
 Raw job artifacts stay on the QA host (`~/.cache/local-models/flux2-klein/jobs/`);
@@ -116,6 +151,14 @@ this section is the committed summary.
   (resources/sprite/cases/motion-6moods-5stage.json). Lesson: state amplitude
   caps explicitly ("stays small, only slightly more open") and cap each stage
   at one subtle change — gaze+tilt+chin-tuck stacking warps faces.
+- 2026-12-09: gray-canonical 12×10 expression sheet re-run (120 frames, 13
+  sequences @ 128 native) after review: idle/sad rows reworded to posture-scale
+  motion, success frame 5 squished-eye artifact and two terminal framing breaks
+  (desk/keyboard wide shot, hands-in-frame) regenerated with framing pinned,
+  33 isolated red glitch pixels stamped deterministically on sad frame 5.
+  Verified wording is now the starter template
+  (resources/sprite/cases/expression-12moods-10stage.json); driver
+  smoke-tested at 12 frames with manifest validated.
 - Vulkan `sd-cli` qualification: see
   `docs/evidence/cross-platform-audit-2026-12-09/image-pipeline/EVIDENCE.md`.
 

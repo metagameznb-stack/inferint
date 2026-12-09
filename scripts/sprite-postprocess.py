@@ -67,6 +67,38 @@ def key(im, bg, lo=60, hi=90):
     return rgba
 
 
+def repair_isolated_red(im):
+    """Stamp stray saturated-red artifact pixels (isolated single pixels).
+
+    Model generations occasionally drop 1-3px red glitches on glasses/face.
+    Only pixels with fewer than 3 red neighbours in a 5x5 window are touched —
+    contiguous red regions (lips, mouth lines) are intentional and left alone.
+    Each stray pixel is replaced by the per-channel median of its non-red
+    5x5 neighbours. Returns the number of pixels stamped."""
+    px = im.load()
+    W, H = im.size
+
+    def is_red(p):
+        r, g, b = p[:3]
+        return r > 140 and (r - g) > 60 and (r - b) > 60
+
+    n = 0
+    for y in range(2, H - 2):
+        for x in range(2, W - 2):
+            if not is_red(px[x, y]):
+                continue
+            neigh = [(x + dx, y + dy) for dy in range(-2, 3) for dx in range(-2, 3)]
+            reds = sum(1 for (nx, ny) in neigh if is_red(px[nx, ny]))
+            if reds >= 3:
+                continue
+            nbrs = [px[nx, ny][:3] for (nx, ny) in neigh
+                    if (nx, ny) != (x, y) and not is_red(px[nx, ny])]
+            if nbrs:
+                px[x, y] = tuple(sorted(c[k] for c in nbrs)[len(nbrs) // 2] for k in range(3))
+                n += 1
+    return n
+
+
 def grid(im, cell):
     """Block-MODE downscale from im.size to cell x cell (block = im.size/cell)."""
     px = im.load()
@@ -112,6 +144,9 @@ def main():
                          "(validator compliance for generic/smoke sheets ONLY — real mood "
                          "sheets should use motion-sheet.cjs or pass --sequences)")
     ap.add_argument("--qa", action="store_true", help="print motion/closure stats on keyed frames")
+    ap.add_argument("--repair-isolated-red", action="store_true",
+                    help="stamp stray isolated saturated-red artifact pixels (contiguous "
+                         "red like lips/mouth lines is left untouched); report count per frame")
     args = ap.parse_args()
 
     frames = sorted((f for f in os.listdir(args.frames_dir) if f.lower().endswith(".png")),
@@ -134,6 +169,10 @@ def main():
     keyed, cells = [], []
     for i, name in enumerate(frames):
         im = snap(Image.open(os.path.join(args.frames_dir, name)).convert("RGB"), canon_q)
+        if args.repair_isolated_red:
+            n = repair_isolated_red(im)
+            if n:
+                print(f"  {name}: stamped {n} isolated red pixel(s)")
         k = key(im, bg)
         kp = os.path.join(args.out, f"{i:03d}.keyed.png")
         k.save(kp)

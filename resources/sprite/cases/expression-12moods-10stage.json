@@ -1,0 +1,210 @@
+{
+  "prefix": "Edit this pixel-art portrait. ",
+  "suffix": " Keep the exact same bust-up framing as the reference — head, neck and shoulders only, no desk, no keyboard, no laptop, no hands, no props, no furniture. Keep the same character, facial proportions, pixel scale, color palette, head dimensions, hairstyle, glasses, clothing, silhouette, head position, flat magenta background and detailed pixel-art style identical. Glasses lenses clean and intact, no stray pixels or color glitches. Show only this very small, subtle motion change. One portrait only, no text.",
+  "moods": [
+    {
+      "name": "idle",
+      "stages": [
+        "She rests neutrally, head straight, calm.",
+        "She inhales: shoulders lift a hair, head rises a little.",
+        "Head settles level, neutral rest.",
+        "She exhales: shoulders drop a hair, head settles down a little.",
+        "She blinks softly once, head straight, neutral.",
+        "Head sways very slightly right, calm and relaxed.",
+        "Head returns to center, neutral rest.",
+        "She blinks softly again, head straight.",
+        "Head sways very slightly left, calm.",
+        "Head returns to center, neutral, matching the first stage."
+      ]
+    },
+    {
+      "name": "listening",
+      "stages": [
+        "She listens attentively, head straight, neutral calm.",
+        "She tilts her head very slightly right, listening closer.",
+        "Head returns level, attention steady.",
+        "She tilts her head very slightly left, still listening.",
+        "Head returns level, a small soft smile of attention.",
+        "She nods very slightly once, showing she is following.",
+        "Head settles level, attentive neutral.",
+        "Her gaze warms a hair, still listening.",
+        "She tilts her head very slightly right again, curious.",
+        "Head returns level, patient and attentive."
+      ]
+    },
+    {
+      "name": "thinking",
+      "stages": [
+        "She begins to think: gaze drifts a little up and left, head straight.",
+        "Head tilts very slightly, gaze upper left, thoughtful.",
+        "Gaze shifts a little upper right, head nearly straight, pondering.",
+        "Head straightens, gaze drifts back toward center.",
+        "Gaze returns to the viewer, contemplative neutral.",
+        "Gaze drifts a little down and left, deep in thought.",
+        "Head tilts very slightly, gaze lower left, considering.",
+        "Gaze shifts a little back up, head nearly straight.",
+        "Head straightens, gaze drifts toward center.",
+        "Gaze returns to the viewer, thought settled."
+      ]
+    },
+    {
+      "name": "uncertain",
+      "stages": [
+        "She looks unsure: eyebrows a hair raised, mouth a small tight line.",
+        "Her head tilts very slightly, uncertain.",
+        "Head straightens, gaze flickers a little aside.",
+        "Gaze returns, brows still a hair raised, unsure.",
+        "She shakes her head very slightly once, doubtful.",
+        "Head settles, mouth still a small tight line.",
+        "Eyebrows relax a hair, less unsure.",
+        "Gaze drifts a little aside, still weighing it.",
+        "Gaze returns, head straightens a hair.",
+        "She settles into a careful neutral, slightly less unsure."
+      ]
+    },
+    {
+      "name": "looking",
+      "stages": [
+        "She looks straight ahead, neutral.",
+        "Her gaze drifts a little to the left, head still.",
+        "Gaze returns to center.",
+        "Her gaze drifts a little to the right, head still.",
+        "Gaze returns to center.",
+        "Her gaze lifts a little upward, head tilts a hair back.",
+        "Gaze settles level, head straight.",
+        "Her gaze drops a little downward, head stays straight.",
+        "Gaze returns to the viewer.",
+        "She looks straight ahead, neutral and calm."
+      ]
+    },
+    {
+      "name": "coding",
+      "stages": [
+        "She codes: gaze down and a hair left, focused.",
+        "Gaze stays down, eyebrows a hair drawn together in concentration.",
+        "Gaze shifts a little right along the line, head nearly straight.",
+        "Gaze down again, a small satisfied micro-smile.",
+        "Gaze down and left, concentration steady.",
+        "Head tilts very slightly, still focused down.",
+        "Gaze returns level a moment, thinking over the code.",
+        "Gaze down again, focused.",
+        "A small nod of confirmation, gaze still down.",
+        "Gaze level, focused neutral, ready for the next line."
+      ]
+    },
+    {
+      "name": "working",
+      "stages": [
+        "She works steadily: head straight, calm productive focus.",
+        "Gaze a hair down, shoulders relaxed, working.",
+        "She shifts her weight a hair, head straight.",
+        "Gaze a hair down again, steady rhythm.",
+        "A small productive nod, gaze still down a hair.",
+        "Head straightens, focused neutral.",
+        "Gaze down a hair, shoulders a hair lower, settled in.",
+        "She works on, small steady motion.",
+        "Head tilts very slightly, still focused.",
+        "Gaze level, calm ready neutral."
+      ]
+    },
+    {
+      "name": "terminal",
+      "stages": [
+        "She types at a terminal: gaze down, focused.",
+        "Gaze stays down, a small rhythmic nod as she types.",
+        "Head straightens a hair, eyes still down.",
+        "Gaze shifts a little along the output, reading.",
+        "Gaze down again, typing rhythm steady.",
+        "A small frown of concentration, gaze down.",
+        "Frown relaxes a hair, small nod, output looks right.",
+        "Head tilts very slightly, reading a line.",
+        "Gaze down, typing resumes.",
+        "Gaze level a moment, satisfied neutral."
+      ]
+    },
+    {
+      "name": "chatting",
+      "stages": [
+        "She begins speaking: mouth slightly open, head level.",
+        "Mid-sentence: mouth open a little, head tilts very slightly right.",
+        "Emphasis: mouth in a small soft O, head straightens.",
+        "Continuing: mouth stays small, only slightly more open, head tilts very slightly left.",
+        "She pauses: mouth closes to a soft line, head level.",
+        "She resumes: mouth slightly open again, head level.",
+        "Mid-sentence: mouth open a little, head tilts very slightly right.",
+        "Emphasis: a small soft smile with the mouth, head straightens.",
+        "She winds down: mouth nearly closed, soft.",
+        "She finishes: mouth closes to a soft smile, head returns level."
+      ]
+    },
+    {
+      "name": "success",
+      "stages": [
+        "Neutral, composed, ready.",
+        "A spark of joy: eyes brighten a hair, small closed-lip smile.",
+        "Her smile grows a little, shoulders lift a hair.",
+        "A broad but contained smile, eyebrows raised a hair.",
+        "She smiles broadly, eyes softly narrowed in delight, head tilts back a tiny bit.",
+        "Eyes open, satisfied grin, shoulders settling.",
+        "A small proud nod, grin softening.",
+        "Shoulders level, calm pleased expression.",
+        "Soft smile settles, composed.",
+        "Composed proud neutral with a soft smile, ready again."
+      ]
+    },
+    {
+      "name": "sad",
+      "stages": [
+        "Neutral, attentive.",
+        "Her eyebrows tilt upward a hair, worried softness, head straight.",
+        "Head droops down a little, gaze falls, mouth a small downturn.",
+        "Head droops more, shoulders slump a hair, sad.",
+        "Gaze down and left, eyes soft, sad and quiet.",
+        "Head stays down a hair, eyes open and downcast, a tiny sad smile at the corners.",
+        "She blinks slowly, heavy-lidded, head still down.",
+        "Head lifts very slightly, eyes still soft and downcast.",
+        "Gaze returns level a moment, subdued, head nearly straight.",
+        "She settles into a quiet gentle neutral, head straight, matching the first stage."
+      ]
+    },
+    {
+      "name": "frustrated",
+      "stages": [
+        "Neutral, attentive.",
+        "Her eyebrows draw together a hair, irritation starting.",
+        "A small tight line for a mouth, head straight.",
+        "Head tilts very slightly away, frustrated.",
+        "Eyes squeeze shut a hair, a small grimace.",
+        "Eyes open, brow still drawn, patience thinning.",
+        "She exhales sharply: shoulders drop a hair, head level.",
+        "Brows relax a hair, she recovers.",
+        "Head straightens, a small resigned shake.",
+        "Back to composed neutral, a hair more tense than the first stage."
+      ]
+    }
+  ],
+  "seqMap": {
+    "chatting": "talk",
+    "sad": "error"
+  },
+  "sequences": {
+    "idle": { "fps": 4, "loop": true },
+    "listening": { "fps": 4, "loop": true },
+    "thinking": { "fps": 4, "loop": true },
+    "uncertain": { "fps": 4, "loop": true },
+    "looking": { "fps": 5, "loop": true },
+    "coding": { "fps": 5, "loop": true },
+    "working": { "fps": 4, "loop": true },
+    "terminal": { "fps": 4, "loop": true },
+    "chatting": { "fps": 6, "loop": true },
+    "success": { "fps": 5, "loop": false },
+    "sad": { "fps": 4, "loop": false },
+    "frustrated": { "fps": 4, "loop": true }
+  },
+  "blink": {
+    "from": "idle",
+    "stages": [3, 4, 5],
+    "fps": 6,
+    "loop": true
+  }
+}
