@@ -109,6 +109,13 @@ this section is the committed summary.
   palette snap + chroma key + block-mode grid; gray-shirt canonical (seed 31337)
   passed the characteristics checklist where two other seeds silently dropped
   items; chest shading clean at 128.
+- 2026-12-09: gray-canonical 30-frame sheet v2 (review iteration): talk and
+  thinking stage wording softened after review — mouth-amplitude mad dropped
+  2.15–2.85 → 0.78–1.72 and the thinking-row warp spike 4.99 → flat 0.86–1.07;
+  the verified wording is now in the starter template
+  (resources/sprite/cases/motion-6moods-5stage.json). Lesson: state amplitude
+  caps explicitly ("stays small, only slightly more open") and cap each stage
+  at one subtle change — gaze+tilt+chin-tuck stacking warps faces.
 - Vulkan `sd-cli` qualification: see
   `docs/evidence/cross-platform-audit-2026-12-09/image-pipeline/EVIDENCE.md`.
 

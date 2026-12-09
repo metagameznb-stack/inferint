@@ -17,9 +17,9 @@
       "name": "talk",
       "stages": [
         "She begins speaking: mouth slightly open, head level.",
-        "Mid-sentence: mouth open wider, head tilts slightly right.",
-        "Emphasis: mouth in a small round O, head straightens.",
-        "Continuing: mouth open again, head tilts slightly left.",
+        "Mid-sentence: mouth open a little, head tilts very slightly right.",
+        "Emphasis: mouth in a small soft O, head straightens.",
+        "Continuing: mouth stays small, only slightly more open, head tilts very slightly left.",
         "She finishes: mouth closes to a soft smile, head returns level."
       ]
     },
@@ -36,9 +36,9 @@
     {
       "name": "thinking",
       "stages": [
-        "She begins to think: gaze drifts slightly up and left, head straight.",
-        "Head tilts slightly, gaze upper left, thoughtful.",
-        "Gaze shifts upper right, chin tucks slightly, pondering.",
+        "She begins to think: gaze drifts a little up and left, head straight.",
+        "Head tilts very slightly, gaze upper left, thoughtful.",
+        "Gaze shifts a little upper right, head nearly straight, pondering.",
         "Head straightens, gaze drifts back toward center.",
         "Gaze returns to the viewer, contemplative neutral."
       ]
