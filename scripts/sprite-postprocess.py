@@ -35,11 +35,18 @@ import collections
 import json
 import math
 import os
+import re
 import sys
 
 from PIL import Image, ImageChops, ImageStat
 
 MEDIANCUT = getattr(Image, "MEDIANCUT", 0)  # Pillow's median-cut quantizer
+
+
+def natural_key(name):
+    """Sort 0.png, 1.png, 2.png ... 10.png numerically (lexicographic would
+    scramble driver job dirs where frame count exceeds 9)."""
+    return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", name)]
 
 
 def snap(im, canon_q):
@@ -107,7 +114,8 @@ def main():
     ap.add_argument("--qa", action="store_true", help="print motion/closure stats on keyed frames")
     args = ap.parse_args()
 
-    frames = sorted(f for f in os.listdir(args.frames_dir) if f.lower().endswith(".png"))
+    frames = sorted((f for f in os.listdir(args.frames_dir) if f.lower().endswith(".png")),
+                    key=natural_key)
     if not frames:
         sys.exit(f"no PNG frames in {args.frames_dir}")
     if len(frames) > 128:
