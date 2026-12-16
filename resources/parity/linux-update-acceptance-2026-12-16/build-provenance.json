@@ -1,0 +1,37 @@
+{
+  "schema": "inferint.linux-update-provenance/1",
+  "date": "2026-12-16",
+  "source": {
+    "repo": "metagameznb-stack/inferint",
+    "branch": "main",
+    "commit": "585af4d453c221137cc686f269fde2628d998936",
+    "commitDate": "2026-12-15T00:49:15-04:00",
+    "version": "0.54.4",
+    "profile": "core-preview",
+    "commitsSinceInstalledDec08Build": 22
+  },
+  "toolchain": {
+    "node": "v24.14.0",
+    "electron": "45.0.0",
+    "dotnetSdk": "10.0.404",
+    "dotnetRuntime": "10.0.15",
+    "pinsFile": "resources/build-toolchain.json",
+    "downloadsVerified": "SHA-256/SHA-512 pins enforced by prepare-build-tools.cjs"
+  },
+  "artifacts": [
+    {
+      "file": "Inferint-0.54.4-linux-amd64-core-preview.deb",
+      "bytes": 185411940,
+      "sha256": "89e10f69f590476741a45e8c006d198a4e2a7f1f1d3ecb17d455e64b83c043ef"
+    },
+    {
+      "file": "Inferint-0.54.4-linux-x64-core-preview.tar.gz",
+      "bytes": 221373066,
+      "sha256": "c5b6178026fb963c3458e3a1435496348a51de3a83d0b250fea7816fab27dc1b"
+    }
+  ],
+  "excluded": [
+    "bundled speech, vision, motion and embedding models",
+    "Windows-only native helpers"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "inferint.linux-launch-acceptance/1",
+  "date": "2026-12-16T07:53:51Z",
+  "session": "live GNOME Wayland desktop (seat0 tty2 active, DISPLAY=:0, WAYLAND_DISPLAY=wayland-0)",
+  "launcher": "/opt/Inferint Core Preview/launch-inferint.sh (dependency-checked portable launcher)",
+  "processTreeObserved": [
+    "main (inferint-core-preview)",
+    "zygote x3 (sandbox enabled, no --no-sandbox)",
+    "gpu-process (ozone-platform=wayland, render-node-override=/dev/dri/renderD128)",
+    "renderer (app.asar, --enable-sandbox)",
+    "network.mojom.NetworkService",
+    "node.mojom.NodeService (main-process logic)"
+  ],
+  "userDataDir": "/home/zaibatsu/.local/share/inferint-core-preview",
+  "journalEvidence": {
+    "app.open": "2026-12-16T07:53:51.936Z recovered=false",
+    "environment.reconnected": "3x base=http://127.0.0.1:8084 (auto-discovery of local loom-serve lifeline)",
+    "interpretation": "app opened a window on the live desktop, auto-discovered the local inference environment, and wrote its activity journal"
+  },
+  "shutdown": {
+    "method": "process kill after verification",
+    "logs": "safeStorage deprecation warnings (known Dec-08 finding 2, removal pending Electron 46) and benign closing-mode IPC races during shutdown (vision-status/speech-status/cowork-stop handlers)",
+    "crash": false
+  },
+  "lifelineImpact": "loom-serve :8084 remained LISTEN and healthy throughout",
+  "passed": true
+}

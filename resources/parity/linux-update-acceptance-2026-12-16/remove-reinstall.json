@@ -1,0 +1,23 @@
+{
+  "schema": "inferint.linux-remove-reinstall/1",
+  "date": "2026-12-16",
+  "remove": {
+    "method": "dpkg -r inferint-core-preview",
+    "appDirRemoved": true,
+    "desktopEntryRemoved": true,
+    "userDataPreserved": {
+      "path": "~/.local/share/inferint-core-preview",
+      "sizeAfterRemove": "7.4M",
+      "journalFilePresent": true
+    }
+  },
+  "reinstall": {
+    "method": "apt-get install ./Inferint-0.54.4-linux-amd64-core-preview.deb",
+    "dpkgState": "ii inferint-core-preview 0.54.4 amd64",
+    "launcherRestored": "/opt/Inferint Core Preview/launch-inferint.sh",
+    "desktopEntryRestored": "/usr/share/applications/local.inferint.harness.corepreview.desktop",
+    "userDataStillPresent": true
+  },
+  "note": "Purge (-P) not exercised: it would delete the owner's live profile. Purge semantics were qualified 2026-12-08 on the same package name/scripts; data-preservation across remove was re-verified today.",
+  "passed": true
+}

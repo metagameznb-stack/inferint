@@ -1,0 +1,36 @@
+{
+  "schema": "inferint.parity-environment/1",
+  "recorded": "2026-12-16T07:50:00.000Z",
+  "platform": "linux",
+  "arch": "x64",
+  "kernel": "7.3.7-zabbly+",
+  "node": "24.14.0",
+  "cpu": {
+    "model": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "logical": 32
+  },
+  "ramBytes": 98750300160,
+  "gpu": {
+    "device": "gfx1151 (Radeon 8060S, RDNA 3.5)",
+    "unifiedMemoryBytes": 85899345920,
+    "coResidentLifeline": "loom-serve :8084 (GLM-4.6V vision-mtp, ~53 GB TTM resident)"
+  },
+  "environment": "native",
+  "session": {
+    "displayPresent": true,
+    "waylandPresent": true,
+    "desktop": "GNOME (Wayland)",
+    "seat": "seat0 tty2 active",
+    "graphicalTargetActive": true
+  },
+  "distribution": {
+    "id": "ubuntu",
+    "version": "24.04"
+  },
+  "doesNotProve": [
+    "Physical boot/login acceptance (owner directive: no reboots on this host)",
+    "Keyring unlock dialog interaction (owner-consent action)",
+    "Windows behavior or production installation",
+    "In-app image generation (klein adapter is Windows-pinned; headless tools cover the Linux generation path)"
+  ]
+}

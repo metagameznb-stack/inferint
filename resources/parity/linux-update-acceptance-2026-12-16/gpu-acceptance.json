@@ -1,0 +1,31 @@
+{
+  "schema": "inferint.linux-gpu-acceptance/1",
+  "date": "2026-12-16T08:02:06Z..08:06Z",
+  "host": "Strix Halo gfx1151 (Radeon 8060S), Ubuntu 24.04 native",
+  "concurrentLoad": "loom-serve lifeline :8084 resident (~53 GB unified pool) throughout; app not running during generation",
+  "toolchain": {
+    "sdCli": "~/.cache/local-models/flux2-klein/bin/build/bin/sd-cli (source-built ROCm/HIP, libggml-hip.so)",
+    "backend": "rocm0 (NOTE: 'vulkan' and 'cuda0' are rejected by this build; rocm0/rocm accepted)",
+    "driver": "amdgpu (in-kernel), ROCm 7.x userland"
+  },
+  "workload": {
+    "script": "scripts/avatar-sheet.cjs (repo 12-frame avatar recipe, 512px generation, 4 steps)",
+    "model": "flux-2-klein-4b-Q4_0.gguf + Qwen3-4B-Q4_K_M + flux2-vae",
+    "reference": "/tmp/integ-smoke-avatar/0.png (qualified 512x512 frame)",
+    "frames": 12,
+    "framesOk": 12,
+    "totalMs": 104858,
+    "perFrameMs": "7100-9000 (blink-closed first frame 9.0s; rest ~7.2s)",
+    "outputIntegrity": "all 12 PNGs 263-279 KB (no 60KB blank-corruption pattern); frame 0 vision-inspected: clean pixel-art portrait, no artifacts"
+  },
+  "gpuTelemetry": {
+    "before": "rocm-smi.log BEFORE section",
+    "after": "VRAM Total Used (B): 1097482240 (~1.05 GiB reported; phantom 2GiB dedicated-VRAM figure is known Dec-08 finding 1 - real allocation lives in the unified pool)",
+    "resetsOrCorruption": "none observed; lifeline unaffected (:8084 LISTEN before/after)"
+  },
+  "caveats": [
+    "The Dec-08 qualification used a Vulkan (RADV) sd-cli build; the build currently on this host is the ROCm/HIP one (sd-linux-rocm.zip). This receipt qualifies the ROCm backend path on gfx1151, concurrent with a 53 GB resident LLM.",
+    "rocm-smi --showmeminfo vram on gfx1151 reports the phantom 2 GiB dedicated figure; treat absolute VRAM numbers as UMA-pool signals, not dedicated VRAM (finding 1, 2026-12-08)."
+  ],
+  "passed": true
+}

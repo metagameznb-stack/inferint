@@ -1,0 +1,39 @@
+{
+  "schema": "inferint.linux-platform-gate/1",
+  "date": "2026-12-16",
+  "host": "Strix Halo native Ubuntu 24.04",
+  "toolchain": {
+    "node": "24.14.0 (CI-pinned, re-provisioned after scratch prune)",
+    "dotnetSdk": "10.0.404 via INFERINT_DOTNET=.cache/platform-tools/linux-x64/sdk/dotnet",
+    "tmpdir": "/tmp"
+  },
+  "buildNative": {
+    "command": "node scripts/build-native.cjs --test-fixtures",
+    "worker": "published linux-x64",
+    "supervisor": "published linux-x64",
+    "codecProbeFixture": "published .cache/worker-build/codec/linux-x64"
+  },
+  "gate": {
+    "command": "node scripts/ci-platform-gate.cjs",
+    "exitCode": 0,
+    "tests": 1582,
+    "pass": 1560,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 22,
+    "todo": 0,
+    "durationMs": 156203,
+    "skipInventoryAudit": "22 skips match the 2026-12-07/08 audited inventory exactly (native worker 13, isolated executor 3, native settings process 2, settings runtime ownership 2, project batch reader 1, alpha launcher 1); no drift",
+    "baselineComparison": "2026-12-08: 1568 tests / 1546 pass / 0 fail / 22 skip. Delta: +14 tests (post-Dec-08 commits), same 22 platform skips, still 0 failures"
+  },
+  "parityChecker": {
+    "command": "node scripts/check-platform-parity.cjs",
+    "valid": true,
+    "requirements": 24,
+    "workflows": 14,
+    "auditedWindowsChecks": 22,
+    "parityComplete": false,
+    "reason": "Native desktop evidence and later milestone implementations are still required"
+  },
+  "passed": true
+}
