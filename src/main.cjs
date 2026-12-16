@@ -732,6 +732,7 @@ async function configureCapability(input) {
             'The selected Strata provider is not installed on this machine. No replacement was selected.',
           );
         const client = new MCP(python, [script]);
+        componentLogs.instrument(client, store.root, 'mcp-tools');
         try {
           const list = await client.init();
           await capabilityControls.authorize('web', input.provider);

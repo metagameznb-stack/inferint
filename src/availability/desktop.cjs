@@ -3,7 +3,8 @@
 const crypto = require("node:crypto"),
   { Care } = require("./care.cjs"),
   { Portal } = require("../remote/portal.cjs"),
-  { Tailscale } = require("../remote/tailscale.cjs");
+  { Tailscale } = require("../remote/tailscale.cjs"),
+  componentLogs = require("../observability/components.cjs");
 function registerAvailability({
   store,
   handle,
@@ -69,6 +70,7 @@ function registerAvailability({
       onChange: emit,
       full,
     });
+    componentLogs.instrument(portal, store.root, "remote-portal");
   } catch (e) {
     portalError = e.message;
   }

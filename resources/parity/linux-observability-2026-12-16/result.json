@@ -1,0 +1,111 @@
+{
+  "schema": "inferint.observability-qualification/1",
+  "platform": "linux",
+  "date": "2026-12-16T21:02:08.701Z",
+  "checks": [
+    {
+      "name": "mcp: tools/list and tools/call emit correlation-spanned events",
+      "status": "passed"
+    },
+    {
+      "name": "mcp: tool failure is classified into the journal",
+      "status": "passed"
+    },
+    {
+      "name": "portal: real wiring emits portal lifecycle events",
+      "status": "passed"
+    },
+    {
+      "name": "privacy: portal password never reaches the journal",
+      "status": "passed"
+    }
+  ],
+  "mcpEvents": [
+    {
+      "kind": "diagnostics.component.registered",
+      "code": null
+    },
+    {
+      "kind": "component.operation.started",
+      "method": "init",
+      "code": null
+    },
+    {
+      "kind": "component.operation.started",
+      "method": "request",
+      "code": null
+    },
+    {
+      "kind": "component.operation.completed",
+      "method": "request",
+      "code": null
+    },
+    {
+      "kind": "component.operation.started",
+      "method": "request",
+      "code": null
+    },
+    {
+      "kind": "component.operation.completed",
+      "method": "request",
+      "code": null
+    },
+    {
+      "kind": "component.operation.completed",
+      "method": "init",
+      "code": null
+    },
+    {
+      "kind": "component.operation.started",
+      "method": "call",
+      "code": null
+    },
+    {
+      "kind": "component.operation.started",
+      "method": "request",
+      "code": null
+    },
+    {
+      "kind": "component.operation.completed",
+      "method": "request",
+      "code": null
+    },
+    {
+      "kind": "component.operation.completed",
+      "method": "call",
+      "code": null
+    }
+  ],
+  "mcpFailureCode": "operation_failed",
+  "portalEvents": [
+    {
+      "kind": "diagnostics.component.registered"
+    },
+    {
+      "kind": "component.operation.started",
+      "method": "prepare"
+    },
+    {
+      "kind": "component.operation.started",
+      "method": "validate"
+    },
+    {
+      "kind": "component.operation.completed",
+      "method": "validate"
+    },
+    {
+      "kind": "component.operation.completed",
+      "method": "prepare"
+    },
+    {
+      "kind": "component.operation.started",
+      "method": "revoke"
+    },
+    {
+      "kind": "component.operation.completed",
+      "method": "revoke"
+    }
+  ],
+  "status": "passed",
+  "workdir": "/tmp/inferint-obs-qual-X7OLwP"
+}
