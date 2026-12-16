@@ -5,7 +5,7 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 class KokoroWorker {
  constructor(config,{onAudio=()=>{},launch=spawn}={}){Object.assign(this,{config,onAudio,launch});this.child=null;this.pending=null;this.ready=null;}
  async start(){if(this.ready)return this.ready;this.ready=this.boot().catch(error=>{this.close();throw error;});return this.ready;}
- async boot(){const started=performance.now(),child=this.launch(this.config.worker,[],{cwd:this.config.runtime,windowsHide:true,shell:false,stdio:['pipe','pipe','pipe']});this.child=child;let buffer='',stderr='';
+ async boot(){const started=performance.now(),child=this.launch(this.config.worker,[],{cwd:this.config.runtime,windowsHide:true,shell:false,stdio:['pipe','pipe','pipe'],...(process.platform==='win32'?{}:{env:{...process.env,LD_LIBRARY_PATH:this.config.runtime}})});this.child=child;let buffer='',stderr='';
   const ready=new Promise((resolve,reject)=>{this.bootResolve=resolve;this.bootReject=reject;});
   const fail=error=>{this.bootReject?.(error);if(this.pending){clearTimeout(this.pending.timer);this.pending.reject(error);this.pending=null;}};
   child.on('error',fail);child.once('exit',()=>{if(this.child===child){this.child=null;this.ready=null;fail(Error('Speech synthesis worker stopped'));}});

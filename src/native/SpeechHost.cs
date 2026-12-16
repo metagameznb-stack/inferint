@@ -1,5 +1,7 @@
 // C ABI layout follows sherpa-onnx 2.0.1 c-api.h (Apache-2.0, k2-fsa).
 // Persistent CPU synthesis worker. stdout is bounded JSON/PCM; diagnostics use stderr.
+// Platform partials (SpeechHost.Windows.cs / SpeechHost.Linux.cs) own the native
+// library name and directory preparation; the wire protocol below is unchanged.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -7,8 +9,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Web.Script.Serialization;
-class SpeechHost {
- const string Lib="sherpa-onnx-c-api.dll";
+partial class SpeechHost {
  [StructLayout(LayoutKind.Sequential)] struct Vits {public IntPtr model,lexicon,tokens,data;public float noise,noiseW,length;public IntPtr dict;}
  [StructLayout(LayoutKind.Sequential)] struct Matcha {public IntPtr model,vocoder,lexicon,tokens,data;public float noise,length;public IntPtr dict;}
  [StructLayout(LayoutKind.Sequential)] struct Kokoro {public IntPtr model,voices,tokens,data;public float length;public IntPtr dict,lexicon,lang;}
@@ -25,7 +26,6 @@ class SpeechHost {
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] static extern int SherpaOnnxOfflineTtsNumSpeakers(IntPtr tts);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] static extern IntPtr SherpaOnnxOfflineTtsGenerateWithCallback(IntPtr tts,IntPtr text,int speaker,float speed,Callback callback);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] static extern void SherpaOnnxDestroyOfflineTtsGeneratedAudio(IntPtr audio);
- [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern bool SetDllDirectory(string path);
  static JavaScriptSerializer Json=new JavaScriptSerializer {MaxJsonLength=65536};
  static List<IntPtr> Strings=new List<IntPtr>();
  static IntPtr Utf8(string value){byte[] data=Encoding.UTF8.GetBytes((value??"")+"\0");IntPtr p=Marshal.AllocHGlobal(data.Length);Marshal.Copy(data,0,p,data.Length);Strings.Add(p);return p;}
@@ -35,7 +35,8 @@ class SpeechHost {
   try{
    string first=Console.ReadLine();if(first==null||first.Length>32768)throw new Exception("Invalid worker configuration");
    var row=Json.Deserialize<Dictionary<string,object>>(first);SpeechParent.Watch(Convert.ToInt32(row["parentPid"]));string runtime=Str(row,"runtime"),root=Str(row,"root");
-   if(!Path.IsPathRooted(runtime)||!Path.IsPathRooted(root)||!SetDllDirectory(runtime))throw new Exception("Invalid native runtime directory");
+   if(!Path.IsPathRooted(runtime)||!Path.IsPathRooted(root))throw new Exception("Invalid native runtime directory");
+  PrepareRuntime(runtime);
    Config config=new Config();config.model.threads=Convert.ToInt32(row["threads"]);if(config.model.threads<1||config.model.threads>8)throw new Exception("Invalid thread count");
    config.model.provider=Utf8("cpu");config.model.kokoro.model=Utf8(Path.Combine(root,Str(row,"modelFile","model.onnx")));config.model.kokoro.voices=Utf8(Path.Combine(root,"voices.bin"));config.model.kokoro.tokens=Utf8(Path.Combine(root,"tokens.txt"));config.model.kokoro.data=Utf8(Path.Combine(root,"espeak-ng-data"));config.model.kokoro.lexicon=Utf8(Path.Combine(root,"lexicon-us-en.txt"));config.model.kokoro.lang=Utf8(Str(row,"language","en-us"));config.model.kokoro.length=1;config.sentences=1;config.silence=1;
    tts=SherpaOnnxCreateOfflineTts(ref config);if(tts==IntPtr.Zero)throw new Exception("TTS model could not initialize");

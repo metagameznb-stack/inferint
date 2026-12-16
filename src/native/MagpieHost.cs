@@ -1,7 +1,8 @@
 // Native TTS ABI from NVIDIA NeMo-Speech.cpp 0.3.0 (Apache-2.0).
+// Platform partials (MagpieHost.Windows.cs / MagpieHost.Linux.cs) own the native
+// library name and directory preparation; the wire protocol is unchanged.
 using System;using System.Collections.Generic;using System.Diagnostics;using System.Runtime.InteropServices;using System.Text;using System.Web.Script.Serialization;
-class MagpieHost {
- const string Lib="nemo_speech_tts.dll";
+partial class MagpieHost {
  [StructLayout(LayoutKind.Sequential)] struct Model {public UIntPtr size;public IntPtr magpie,codec,tokenizer,normalizer;}
  [StructLayout(LayoutKind.Sequential)] struct Runtime {public UIntPtr size;public int speaker,threads,codecThreads,seed,steps,topK,chunkFrames,queue,history,future,window;public float temperature;public byte overrideTemperature;public float cfg;public byte overrideCfg;public byte useCfg;public byte local;public byte kv;public byte stateful;public byte codecCpu;public byte flush;public byte verbose;public int ltBackend,samplingBackend,uma,longform;public byte fp32;}
  [StructLayout(LayoutKind.Sequential)] struct Config {public UIntPtr size;public IntPtr model,runtime,language,voice;}
@@ -15,13 +16,12 @@ class MagpieHost {
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] static extern int nemo_speech_tts_speaker_count(IntPtr synthesizer);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] static extern int nemo_speech_tts_synthesize_text(IntPtr synthesizer,ref Options options,IntPtr text,Callback callback,IntPtr user,IntPtr stats);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] static extern IntPtr nemo_speech_tts_last_error();
- [DllImport("kernel32.dll",CharSet=CharSet.Unicode)] static extern bool SetDllDirectory(string value);
  static JavaScriptSerializer Json=new JavaScriptSerializer {MaxJsonLength=65536};static List<IntPtr> memory=new List<IntPtr>();
  static IntPtr Utf8(string value){byte[] bytes=Encoding.UTF8.GetBytes(value+"\0");IntPtr p=Marshal.AllocHGlobal(bytes.Length);Marshal.Copy(bytes,0,p,bytes.Length);memory.Add(p);return p;}
  static IntPtr Struct(object value){IntPtr p=Marshal.AllocHGlobal(Marshal.SizeOf(value));Marshal.StructureToPtr(value,p,false);memory.Add(p);return p;}
  static UIntPtr Size(Type t){return new UIntPtr((uint)Marshal.SizeOf(t));}static void Send(object row){Console.Out.WriteLine(Json.Serialize(row));Console.Out.Flush();}
  static int Main(){IntPtr engine=IntPtr.Zero;Console.InputEncoding=Encoding.UTF8;Console.OutputEncoding=new UTF8Encoding(false);
-  try{string line=Console.ReadLine();if(line==null||line.Length>32768)throw new Exception("Invalid synthesis configuration");var row=Json.Deserialize<Dictionary<string,object>>(line);SpeechParent.Watch(Convert.ToInt32(row["parentPid"]));SetDllDirectory(Convert.ToString(row["runtime"]));
+  try{string line=Console.ReadLine();if(line==null||line.Length>32768)throw new Exception("Invalid synthesis configuration");var row=Json.Deserialize<Dictionary<string,object>>(line);SpeechParent.Watch(Convert.ToInt32(row["parentPid"]));PrepareRuntime(Convert.ToString(row["runtime"]));
    Model model=new Model {size=Size(typeof(Model)),magpie=Utf8(Convert.ToString(row["model"])),codec=Utf8(Convert.ToString(row["codec"])),tokenizer=Utf8(Convert.ToString(row["tokenizer"]))};
    Runtime runtime=nemo_speech_tts_runtime_config_default();runtime.threads=Convert.ToInt32(row["threads"]);runtime.codecThreads=runtime.threads;runtime.verbose=0;runtime.ltBackend=row.ContainsKey("compute")&&Convert.ToString(row["compute"])=="cuda"?2:1;runtime.samplingBackend=runtime.ltBackend;
    Config config=new Config {size=Size(typeof(Config)),model=Struct(model),runtime=Struct(runtime),language=Utf8(Convert.ToString(row["language"]))};

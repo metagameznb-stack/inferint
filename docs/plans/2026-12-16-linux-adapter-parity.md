@@ -1,0 +1,103 @@
+# Linux adapter parity plan — speech, image generation, vision
+
+Status: planned; M1 in progress. This document does not authorize production
+promotion. Baseline: main `0154b51`, Inferint source 0.54.4, Linux
+update-acceptance evidence 2026-12-16 (`docs/evidence/linux-update-acceptance-2026-12-16/`).
+
+Owner direction (2026-12-16): bring every platform-pinned adapter up to Linux
+parity, without increasing perplexity or degrading output quality; where .NET 10
+already runs on Windows, use it for the remaining functions and for Linux.
+
+## Quality guardrail (applies to every milestone)
+
+- **Engines and models never change per platform.** Windows and Linux stage the
+  same engine versions (sherpa-onnx 2.0.1, NeMo-Speech.cpp 0.3.0) and the same
+  platform-neutral weights (Nemotron speech GGUF, Kokoro ONNX, Magpie TTS GGUF,
+  Silero VAD GGUF). Parity work touches host plumbing only — no engine swaps,
+  no re-quantization, no per-platform fallbacks that alter audio or ASR output.
+- **Wire formats stay byte-identical.** The speech hosts keep the existing
+  stdin/stdout JSON protocol; `WorkerJson.cs` (already golden-tested for the
+  worker wire format) replaces .NET Framework's `JavaScriptSerializer`.
+- Every milestone lands with suite-green evidence and a headless smoke on this
+  host before any owner-attended step.
+
+## Inventory: what is platform-pinned today
+
+| Adapter | Windows mechanism | Linux gap | Engine/model portability |
+|---|---|---|---|
+| Kokoro TTS host (`InferintSpeech`) | .NET Framework csc build; `sherpa-onnx-c-api.dll`; kernel32 `SetDllDirectory` | net10.0 csproj + `.so` resolution | sherpa-onnx 2.0.1 has official linux-x64 shared builds; Kokoro ONNX models identical |
+| Magpie TTS host (`InferintMagpie`) | same toolchain; `nemo_speech_tts.dll` | same | NeMo-Speech.cpp 0.3.0 (verify linux prebuild or build from source) |
+| Speech supervisor | .NET Framework; Win32 Job Object kill-on-close | net10.0 + Linux containment (EOF kill; cgroup hardening) | none (process plumbing) |
+| Speech staging (`stage-speech-profiles.cjs`) | win32/x64 hard gate; `nemo-speech.exe` default | linux-x64 branch; `nemo-speech` default | model files identical |
+| ASR (`nemo-speech`) | Windows prebuild 0.3.0 cpu/cuda | Linux prebuild/source build of same version | Nemotron GGUF + Silero VAD identical |
+| Klein image gen (in-app `klein-local`) | pinned `sd-cli.exe` + PowerShell process watch | Linux runtime archive pin + `/proc`-based watch; backend `rocm0` (Vulkan build no longer on host) | same sd-cli recipe; qualified headless 2026-12-16 (12/12 frames ~7.2s) |
+| Vision bundle | `launch.cjs` target gate stages win binaries | stage linux-x64 vision binaries | models platform-neutral |
+| Speech worker launch (`native.cjs`) | cwd=runtime dir | add `LD_LIBRARY_PATH` for `.so` dependencies on Linux | none |
+
+## Milestones
+
+### M1 — Speech hosts on .NET 10, cross-platform (DONE 2026-12-16)
+- `InferintSpeech.csproj`, `InferintMagpie.csproj`, `InferintSpeechSupervisor.csproj`:
+  net10.0 self-contained single-file, RID-conditional compile items, mirroring
+  `InferintWorker.csproj` / `InferintSupervisor.csproj`.
+- Shared host sources keep the wire protocol; platform partials own the native
+  library name and directory preparation (`SetDllDirectory` on Windows,
+  `NativeLibrary` resolver on Linux). Windows supervisor keeps Job Object
+  semantics; Linux supervisor gains a Linux containment partial.
+- `build-speech.cjs` becomes a `dotnet publish` driver (build-native pattern,
+  receipts with sha256) instead of `csc.exe`; `npm run build:native` unchanged.
+- Acceptance: linux-x64 publishes on this host with receipts; win-x64
+  cross-publish verified; full suite green (hosts are fixture-injected in
+  tests, so this is a no-regression check); wire-format goldens untouched.
+  - Evidence (2026-12-16, .NET SDK 10.0.404, node v24.14.0):
+    - linux-x64 publish: InferintSpeech / InferintMagpie /
+      InferintSpeechSupervisor, self-contained, receipts under
+      `.cache/speech-build/linux-x64/` (gitignored).
+    - win-x64 cross-publish from Linux: all three `.exe` publish clean
+      (Windows partials — SetDllDirectory, Job Object — compile under net10).
+    - Linux supervisor containment: child killed on stdin EOF, exit 0.
+    - Wire-protocol smoke on Linux: invalid-config and missing-.so error
+      paths return identical JSON to Windows; `NativeLibrary` resolver loads
+      `libsherpa-onnx-c-api.so` by absolute path.
+    - End-to-end Kokoro TTS on Linux: sherpa-onnx v2.0.1 linux-x64 shared +
+      kokoro-int8-multi-lang-v1_0 → `ready` (24 kHz, 54 speakers), 3.75 s
+      synthesis, 22 streamed PCM chunks, speech-like waveform (RMS 1751).
+    - Platform gate: 1582 tests / 1560 pass / 0 fail / 22 platform skips —
+      identical to the 2026-12-16 morning baseline (no regressions).
+
+### M2 — Linux speech runtime + staging
+- Stage sherpa-onnx v2.0.1 linux-x64 shared and NeMo-Speech.cpp 0.3.0 linux
+  (CPU first; CUDA later, matching the Windows cpu/cuda pair) into
+  `.cache/speech/`, SHA-pinned like the Windows bundle. Confirmed available
+  (2026-12-16), exact-version parity with the Windows pins:
+  - `https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.1/sherpa-onnx-v2.0.1-linux-x64-shared-lib.tar.bz2`
+  - `https://github.com/NVIDIA/NeMo-Speech.cpp/releases/download/v0.3.0/nemo-speech-0.3.0-linux-x86_64-cpu.tar.gz`
+    (cuda/cuda12/cuda13/vulkan variants also published for the same tag)
+- `stage-speech-profiles.cjs` linux-x64 branch; `deployment.cjs` target/asr
+  defaults for linux; `native.cjs` `LD_LIBRARY_PATH` on Linux launches (Kokoro
+  spawn done in M1; NemoWorker env follows staging).
+- Acceptance: headless Kokoro TTS synthesis smoke on this host (same model
+  files as Windows bundle, verified by hash), ASR file-input smoke if the
+  NeMo Linux build qualifies; suite green.
+
+### M3 — Klein image-generation Linux adapter
+- Platform branch in `klein.cjs`: pinned Linux runtime archive (ROCm sd-cli,
+  currently qualified on host), `/proc`-based process watch instead of
+  PowerShell CIM, backend detection (`rocm0`).
+- Acceptance: in-app service harness generates a 12-frame sheet on Linux with
+  output matching the headless tool path; suite green.
+
+### M4 — Vision bundle Linux staging
+- `launch.cjs` gate satisfied by staged linux-x64 vision binaries; models
+  verified identical to Windows pins.
+
+### M5 — Owner-attended qualification (not agent-completable)
+- Real-desktop microphone capture, keyring unlock dialogs, hands-free turns.
+- Physical boot/login requires an owner-directed reboot (standing directive:
+  none). Production promotion is a separate owner decision.
+
+## Non-goals
+
+- No production install, no reboot, no engine/model changes, no new speech
+  profiles beyond the pinned Windows equivalents, no CUDA-on-Linux speech
+  until M2 CPU path qualifies.
