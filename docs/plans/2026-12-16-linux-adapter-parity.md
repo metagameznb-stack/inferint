@@ -1,6 +1,6 @@
 # Linux adapter parity plan — speech, image generation, vision
 
-Status: M1+M2 done (speech parity on Linux, verified end-to-end); M3 next.
+Status: M1+M2+M3 done (speech parity + Klein image-gen parity on Linux, both verified end-to-end); M4 next.
 This document does not authorize production promotion. Baseline: main `0154b51`,
 Inferint source 0.54.4, Linux update-acceptance evidence 2026-12-16
 (`docs/evidence/linux-update-acceptance-2026-12-16/`).
@@ -99,12 +99,23 @@ already runs on Windows, use it for the remaining functions and for Linux.
     structural. Windows-side behavioral re-verification on real hardware
     remains an owner step (TheComputer SSH currently refused).
 
-### M3 — Klein image-generation Linux adapter
+### M3 — Klein image-generation Linux adapter — DONE 2026-12-16
 - Platform branch in `klein.cjs`: pinned Linux runtime archive (ROCm sd-cli,
   currently qualified on host), `/proc`-based process watch instead of
   PowerShell CIM, backend detection (`rocm0`).
 - Acceptance: in-app service harness generates a 12-frame sheet on Linux with
   output matching the headless tool path; suite green.
+- **Delivered**: `assets.linux.json` (same release `master-1163-0915ceb` + identical
+  model hashes as Windows; ROCm archive pin `5d8aa86a…f22c`, 334,657,768 B; Linux
+  extract policy: `build/bin/` prefix strip, 2 GB budget vs Windows 256 MB).
+  `local-assets.cjs`: parameterized extract policy, `roles()`=`["gpu"]` on Linux,
+  `sd-cli` executable name, PowerShell probe Windows-only. `klein.cjs`: `ROCm\d+`
+  backend pattern, ROCm device labels, `/proc` recovery watch (`linuxNativeMatches`).
+- **Acceptance evidence** (`resources/parity/linux-klein-m3-2026-12-16/`): 12/12 frames
+  via `avatar-sheet.cjs` on the pinned archive, backend `ROCm0` (gfx1151), totalMs
+  102,649 (~8.6 s/frame; frame 0 19.0 s incl. load); frame 0 visually verified clean.
+  Platform gate: 1585/1563/0/22 (exit 0), +3 new Linux sprite tests.
+- Remaining: in-app GUI generation on a real desktop session = M5 owner step.
 
 ### M4 — Vision bundle Linux staging
 - `launch.cjs` gate satisfied by staged linux-x64 vision binaries; models

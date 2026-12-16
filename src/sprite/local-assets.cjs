@@ -8,7 +8,10 @@ const { pipeline } = require("node:stream/promises"),
   { Transform, Writable } = require("node:stream"),
   { execFile } = require("node:child_process");
 const { atomic } = require("../core.cjs"),
-  SOURCE = require("./assets.json");
+  SOURCE =
+    process.platform === "linux"
+      ? require("./assets.linux.json")
+      : require("./assets.json");
 async function digest(file, signal) {
   const h = crypto.createHash("sha256");
   for await (const b of fs.createReadStream(file)) {
@@ -51,8 +54,12 @@ const exec = (command, args, options = {}) =>
       (e, out) => (e ? reject(e) : resolve(out)),
     ),
   );
-async function extract(file, target, signal) {
+async function extract(file, target, signal, policy = {}) {
   const yauzl = require("yauzl"),
+    maxEntries = policy.maxEntries || 128,
+    maxTotalBytes = policy.maxTotalBytes || 256 * 1024 ** 2,
+    maxEntryBytes = policy.maxEntryBytes || 128 * 1024 ** 2,
+    prefix = typeof policy.prefix === "string" ? policy.prefix : "",
     zip = await new Promise((r, j) =>
       yauzl.open(file, { lazyEntries: true, strictFileNames: true }, (e, z) =>
         e ? j(e) : r(z),
@@ -69,23 +76,40 @@ async function extract(file, target, signal) {
         (async () => {
           signal?.throwIfAborted();
           if (
-            seen.size >= 128 ||
+            (seen.size >= maxEntries && !entry.fileName.endsWith("/")) ||
             seen.has(entry.fileName) ||
             entry.generalPurposeBitFlag & 1 ||
             ((entry.externalFileAttributes >>> 16) & 0xf000) === 0xa000
           )
             throw Error("Unsupported runtime archive");
+          if (entry.fileName.endsWith("/")) {
+            // Directory entries: skipped under an explicit extract prefix
+            // (the Linux runtime nests everything below build/bin/); anywhere
+            // else they remain an unexpected nested archive.
+            if (!prefix) throw Error("Unexpected nested runtime archive");
+            zip.readEntry();
+            return;
+          }
+          let name = entry.fileName;
+          if (prefix) {
+            if (!name.startsWith(prefix)) {
+              // Launcher scripts outside the runtime prefix are not part of it.
+              zip.readEntry();
+              return;
+            }
+            name = name.slice(prefix.length);
+            if (!name || name.includes("/") || name.includes("\\"))
+              throw Error("Unexpected nested runtime archive");
+          }
           const out = contained(
             target || path.join(os.tmpdir(), "sprite-archive-inspection"),
-            entry.fileName,
+            name,
           );
           seen.add(entry.fileName);
-          if (entry.fileName.endsWith("/"))
-            throw Error("Unexpected nested runtime archive");
           total += entry.uncompressedSize;
           if (
-            total > 256 * 1024 ** 2 ||
-            entry.uncompressedSize > 128 * 1024 ** 2
+            total > maxTotalBytes ||
+            entry.uncompressedSize > maxEntryBytes
           )
             throw Error("Runtime archive exceeds setup budget");
           const stream = await new Promise((r, j) =>
@@ -119,7 +143,7 @@ async function extract(file, target, signal) {
           );
           if (bytes !== entry.uncompressedSize)
             throw Error("Incomplete runtime entry");
-          pins.push({ file: entry.fileName, bytes, sha256: h.digest("hex") });
+          pins.push({ file: name, bytes, sha256: h.digest("hex") });
           zip.readEntry();
         })().catch(reject);
       });
@@ -151,12 +175,20 @@ class LocalAssets {
       this.arch === this.source.architecture
     );
   }
+  roles() {
+    return this.platform === "linux" ? ["gpu"] : ["cpu", "vulkan"];
+  }
+  executable() {
+    return this.platform === "win32" ? "sd-cli.exe" : "sd-cli";
+  }
   file(role) {
     const entry = this.source.files.find((f) => f.role === role);
     if (!entry) throw Error("Missing generator component");
     return contained(this.root, entry.file);
   }
   runtime(compute) {
+    if (this.platform === "linux")
+      return path.join(this.root, "runtime-gpu");
     return path.join(
       this.root,
       compute === "cpu" ? "runtime-cpu" : "runtime-vulkan",
@@ -171,8 +203,9 @@ class LocalAssets {
         this.source.files.every(
           (f) => plain(contained(this.root, f.file)).size === f.bytes,
         ) &&
-        ["cpu", "vulkan"].every(
-          (k) => plain(path.join(this.runtime(k), "sd-cli.exe")).size > 0,
+        this.roles().every(
+          (k) =>
+            plain(path.join(this.runtime(k), this.executable())).size > 0,
         );
     } catch {}
     return {
@@ -183,7 +216,7 @@ class LocalAssets {
       model: "FLUX.2 Klein 4B Q4_0",
       runtime: this.source.release,
       reason: !this.supported()
-        ? "The included native setup is currently Windows x64. Import/static display remains available on other systems."
+        ? "The included native setup is currently Windows x64 and Linux x64 (Ubuntu 24.04, ROCm). Import/static display remains available on other systems."
         : null,
     };
   }
@@ -202,7 +235,7 @@ class LocalAssets {
     await this.verifyRuntimes(signal);
   }
   async verifyRuntimes(signal) {
-    for (const k of ["cpu", "vulkan"]) {
+    for (const k of this.roles()) {
       const archive = this.file("runtime-" + k),
         expected = this.source.files.find((p) => p.role === "runtime-" + k),
         stat = plain(archive),
@@ -214,10 +247,10 @@ class LocalAssets {
           (await digest(archive, signal)) !== expected.sha256
         )
           throw Error("Runtime archive differs from its immutable pin");
-        pins = await extract(archive, null, signal);
+        pins = await extract(archive, null, signal, this.source.extract);
         this.runtimePins.set(signature, pins);
       }
-      if (!pins.some((p) => p.file === "sd-cli.exe"))
+      if (!pins.some((p) => p.file === this.executable()))
         throw Error("Local runtime needs setup again");
       const runtime = this.runtime(k),
         directory = fs.lstatSync(runtime),
@@ -238,12 +271,14 @@ class LocalAssets {
           throw Error("Prepared runtime changed: " + p.file);
       }
     }
-    const probe = path.join(this.root, "probe-native.ps1");
-    if (
-      (await digest(probe, signal)) !==
-      (await digest(path.join(__dirname, "probe-native.ps1"), signal))
-    )
-      throw Error("Hardware probe needs setup again");
+    if (this.platform === "win32") {
+      const probe = path.join(this.root, "probe-native.ps1");
+      if (
+        (await digest(probe, signal)) !==
+        (await digest(path.join(__dirname, "probe-native.ps1"), signal))
+      )
+        throw Error("Hardware probe needs setup again");
+    }
   }
   async install({ signal, progress = () => {} } = {}) {
     if (this.installing) throw Error("Generator setup is already running");
@@ -344,7 +379,7 @@ class LocalAssets {
         }
       }
       const runtimes = {};
-      for (const kind of ["cpu", "vulkan"]) {
+      for (const kind of this.roles()) {
         signal?.throwIfAborted();
         const target = this.runtime(kind),
           temp = target + "-" + crypto.randomUUID();
@@ -354,6 +389,7 @@ class LocalAssets {
             this.file("runtime-" + kind),
             temp,
             signal,
+            this.source.extract,
           );
           if (fs.existsSync(target)) {
             // Only the verified, fixed setup-owned runtime directory is replaced.
@@ -367,10 +403,11 @@ class LocalAssets {
             fs.rmSync(temp, { recursive: true, force: true });
         }
       }
-      fs.copyFileSync(
-        path.join(__dirname, "probe-native.ps1"),
-        path.join(this.root, "probe-native.ps1"),
-      );
+      if (this.platform === "win32")
+        fs.copyFileSync(
+          path.join(__dirname, "probe-native.ps1"),
+          path.join(this.root, "probe-native.ps1"),
+        );
       atomic(path.join(this.root, "ready.json"), {
         id: this.source.id,
         at: new Date().toISOString(),
@@ -384,6 +421,7 @@ class LocalAssets {
   async devices() {
     if (!this.status().installed) return [];
     await this.verifyRuntimes();
+    if (this.platform === "linux") return this.linuxDevices();
     try {
       const text = await this.execute("powershell.exe", [
         "-NoProfile",
@@ -416,6 +454,67 @@ class LocalAssets {
         "Vulkan memory could not be established: " + e.message;
       return [];
     }
+  }
+  async linuxDevices() {
+    const text = await this.execute(
+        path.join(this.runtime("gpu"), this.executable()),
+        ["--list-devices"],
+      ),
+      memory = this.linuxVram();
+    return String(text || "")
+      .split("\n")
+      .map((line) => line.split("\t"))
+      .filter(
+        (parts) => parts.length >= 2 && /^ROCm\d+$/.test(parts[0].trim()),
+      )
+      .map(([id, name]) => ({
+        id: id.trim(),
+        name: (name || "").trim().slice(0, 200),
+        freeBytes: memory ? memory.freeBytes : null,
+        totalBytes: memory ? memory.totalBytes : null,
+        source: "sd-cli --list-devices",
+      }));
+  }
+  linuxVram() {
+    try {
+      for (const card of fs
+        .readdirSync("/sys/class/drm")
+        .filter((n) => /^card\d+$/.test(n))) {
+        try {
+          const total = Number(
+              fs.readFileSync(
+                path.join(
+                  "/sys/class/drm",
+                  card,
+                  "device",
+                  "mem_info_vram_total",
+                ),
+                "utf8",
+              ),
+            ),
+            used = Number(
+              fs.readFileSync(
+                path.join(
+                  "/sys/class/drm",
+                  card,
+                  "device",
+                  "mem_info_vram_used",
+                ),
+                "utf8",
+              ),
+            );
+          if (Number.isSafeInteger(total) && total > 0)
+            return {
+              totalBytes: total,
+              freeBytes:
+                Number.isSafeInteger(used) && used >= 0
+                  ? Math.max(0, total - used)
+                  : null,
+            };
+        } catch {}
+      }
+    } catch {}
+    return null;
   }
   async hardware() {
     return {

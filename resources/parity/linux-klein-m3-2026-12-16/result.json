@@ -1,0 +1,46 @@
+{
+  "milestone": "M3",
+  "date": "2026-12-16",
+  "host": "Evo X2 / Strix Halo gfx1151, Ubuntu 24.04, ROCm 7.2.1",
+  "runtime": {
+    "archive": "sd-master-0915ceb-bin-Linux-Ubuntu-24.04-x86_64-rocm-10.1.0.zip",
+    "release": "master-1163-0915ceb",
+    "bytes": 334657768,
+    "sha256": "5d8aa86a584f19d3ab2ee4cfe2ff2a078dc80d64dc7dfbaab10175ff4524f22c",
+    "entries": 44,
+    "uncompressedBytes": 1632205371,
+    "devices": ["ROCm0 (gfx1151, 81920 MiB)", "CPU (Ryzen AI MAX+ 395)"]
+  },
+  "models": {
+    "diffusion": {
+      "file": "flux-2-klein-4b-Q4_0.gguf",
+      "bytes": 2460378560,
+      "sha256": "d1023499ef3f2f82ff7c50e6778495195c1b6cc34835741778868428111f9ff4"
+    },
+    "textEncoder": {
+      "file": "Qwen3-4B-Q4_K_M.gguf",
+      "bytes": 2497281312,
+      "sha256": "f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a"
+    },
+    "identicalToWindowsPins": true
+  },
+  "acceptance": {
+    "harness": "scripts/avatar-sheet.cjs (workflow.cjs 12-frame recipe)",
+    "backend": "ROCm0",
+    "frames": 12,
+    "framesOk": 12,
+    "totalMs": 102649,
+    "perFrameMs": [19000, 8000, 8800, 8800, 8800, 7200, 7700, 6800, 6800, 7000, 6900, 6800],
+    "frame0VisuallyVerified": "clean pixel-art character, no artifacts",
+    "pass": true
+  },
+  "gate": {
+    "script": "scripts/ci-platform-gate.cjs",
+    "platform": "linux-x64",
+    "tests": 1585,
+    "pass": 1563,
+    "fail": 0,
+    "skipped": 22,
+    "exit": 0
+  }
+}

@@ -1,0 +1,396 @@
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |#######                                           |  14/108 -   0.00MB/s[K  |##################################################| 108/108 - 328.31MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |##                                                |   9/298 -  10.74MB/s[K  |#######################                           | 133/298 -   2.94GB/s[K  |#########################################         | 244/298 -   2.86GB/s[K  |##################################################| 298/298 -   2.99GB/s[K
+[I] loading tensors completed, taking 0.60s (read: 0.50s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 5688 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |##########################                        |  75/149 -   3.43GB/s[K  |##################################################| 149/149 -   5.70GB/s[K
+[I] loading tensors completed, taking 0.40s (read: 0.29s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   5.58s/it - ETA 00:16[K  |=========================>                        | 2/4 -   1.39s/it - ETA 00:06[K  |=====================================>            | 3/4 -   1.41s/it - ETA 00:02[K  |==================================================| 4/4 -   1.38s/it[K
+[I] sampling completed, taking 9.78s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |######                                            |  14/140 -  10.99MB/s[K  |##################################################| 140/140 - 470.86MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.65s --- vae.hpp:372
+[I] save result image 0 to '/tmp/klein-linux-m3/sheet/0.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |#####                                             |   9/108 -   0.61MB/s[K  |##################################################| 108/108 - 326.68MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |#                                                 |   3/298 -   0.00MB/s[K  |###############################                   | 182/298 -   4.13GB/s[K  |##################################################| 298/298 -   4.07GB/s[K
+[I] loading tensors completed, taking 0.44s (read: 0.40s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 814 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |###                                               |   6/149 -   0.00MB/s[K  |###################################               | 102/149 -   5.37GB/s[K  |##################################################| 149/149 -   5.73GB/s[K
+[I] loading tensors completed, taking 0.40s (read: 0.24s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   2.50s/it[K  |=========================>                        | 2/4 -   1.02it/s[K  |=====================================>            | 3/4 -   1.02it/s[K  |==================================================| 4/4 -   1.02it/s[K
+[I] sampling completed, taking 5.44s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |#######                                           |  17/140 -   0.00MB/s[K  |##################################################| 140/140 - 473.22MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.02s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.64s --- vae.hpp:372
+[I] save result image 0 to '/tmp/klein-linux-m3/sheet/1.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |######                                            |  11/108 -   0.00MB/s[K  |##################################################| 108/108 - 328.31MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/298 -   0.00MB/s[K  |###################################               | 208/298 -   4.85GB/s[K  |##################################################| 298/298 -   4.48GB/s[K
+[I] loading tensors completed, taking 0.40s (read: 0.32s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 860 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |##                                                |   4/149 -   0.00MB/s[K  |###########################                       |  79/149 -   3.77GB/s[K  |##################################################| 149/149 -   5.20GB/s[K
+[I] loading tensors completed, taking 0.44s (read: 0.42s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   3.18s/it[K  |=========================>                        | 2/4 -   1.01s/it[K  |=====================================>            | 3/4 -   1.04it/s[K  |==================================================| 4/4 -   1.04it/s[K
+[I] sampling completed, taking 6.12s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |##                                                |   5/140 -   0.00MB/s[K  |##################################################| 140/140 - 473.22MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.03s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.64s --- vae.hpp:372
+[I] save result image 0 to '/tmp/klein-linux-m3/sheet/2.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |####                                              |   8/108 -   8.91MB/s[K  |##################################################| 108/108 - 325.06MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |#                                                 |   3/298 -   0.00MB/s[K  |########################                          | 142/298 -   3.18GB/s[K  |#########################################         | 244/298 -   2.86GB/s[K  |##################################################| 298/298 -   2.99GB/s[K
+[I] loading tensors completed, taking 0.60s (read: 0.50s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 1023 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |##                                                |   3/149 -   0.00MB/s[K  |#####################################             | 110/149 -   6.37GB/s[K  |##################################################| 149/149 -   5.59GB/s[K
+[I] loading tensors completed, taking 0.41s (read: 0.38s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.93s/it[K  |=========================>                        | 2/4 -   1.24s/it[K  |=====================================>            | 3/4 -   1.30s/it[K  |==================================================| 4/4 -   1.23s/it[K
+[I] sampling completed, taking 5.70s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |####                                              |  11/140 -   8.06MB/s[K  |##################################################| 140/140 - 470.86MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.02s, memcpy: 0.00s, convert: 0.04s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.84s --- vae.hpp:372
+[I] save result image 0 to '/tmp/klein-linux-m3/sheet/3.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |######                                            |  11/108 -   9.16MB/s[K  |##################################################| 108/108 - 326.68MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |##                                                |   8/298 -  10.25MB/s[K  |########################                          | 141/298 -   3.17GB/s[K  |##########################################        | 250/298 -   2.93GB/s[K  |##################################################| 298/298 -   2.99GB/s[K
+[I] loading tensors completed, taking 0.60s (read: 0.49s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 1043 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |##                                                |   5/149 -   0.00MB/s[K  |#####################################             | 110/149 -   6.37GB/s[K  |##################################################| 149/149 -   5.48GB/s[K
+[I] loading tensors completed, taking 0.42s (read: 0.39s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.93s/it[K  |=========================>                        | 2/4 -   1.28s/it[K  |=====================================>            | 3/4 -   1.25s/it[K  |==================================================| 4/4 -   1.27s/it[K
+[I] sampling completed, taking 5.73s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |#####                                             |  12/140 -   0.00MB/s[K  |##################################################| 140/140 - 470.86MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.02s, memcpy: 0.00s, convert: 0.03s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.69s --- vae.hpp:372
+[I] save result image 0 to '/tmp/klein-linux-m3/sheet/4.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |#                                                 |   2/108 -   0.00MB/s[K  |##################################################| 108/108 - 326.68MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |##                                                |   8/298 -  10.74MB/s[K  |########################                          | 142/298 -   3.18GB/s[K  |##########################################        | 250/298 -   2.93GB/s[K  |##################################################| 298/298 -   2.99GB/s[K
+[I] loading tensors completed, taking 0.60s (read: 0.49s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 1044 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/149 -   0.00MB/s[K  |#######################################           | 114/149 -   6.66GB/s[K  |##################################################| 149/149 -   5.71GB/s[K
+[I] loading tensors completed, taking 0.40s (read: 0.35s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.57s/it[K  |=========================>                        | 2/4 -   1.07it/s[K  |=====================================>            | 3/4 -   1.10it/s[K  |==================================================| 4/4 -   1.10it/s[K
+[I] sampling completed, taking 4.33s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |####                                              |  10/140 -   0.00MB/s[K  |##################################################| 140/140 - 470.86MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.02s, memcpy: 0.00s, convert: 0.02s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.64s --- vae.hpp:372
+[I] save result image 0 to '/tmp/klein-linux-m3/sheet/5.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |###                                               |   6/108 -   0.00MB/s[K  |##################################################| 108/108 - 326.68MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |#                                                 |   5/298 -   9.77MB/s[K  |#########################                         | 144/298 -   3.20GB/s[K  |###########################################       | 255/298 -   2.99GB/s[K  |##################################################| 298/298 -   2.99GB/s[K
+[I] loading tensors completed, taking 0.60s (read: 0.48s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 893 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |##                                                |   3/149 -   0.00MB/s[K  |##########################################        | 123/149 -   7.86GB/s[K  |##################################################| 149/149 -   5.71GB/s[K
+[I] loading tensors completed, taking 0.40s (read: 0.32s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.47s/it[K  |=========================>                        | 2/4 -   1.09it/s[K  |=====================================>            | 3/4 -   1.21s/it[K  |==================================================| 4/4 -   1.49s/it[K
+[I] sampling completed, taking 5.09s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |####                                              |  11/140 -   0.00MB/s[K  |##################################################| 140/140 - 470.86MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.02s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.64s --- vae.hpp:372
+[I] save result image 0 to '/tmp/klein-linux-m3/sheet/6.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |###                                               |   5/108 -   0.00MB/s[K  |##################################################| 108/108 - 326.68MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/298 -   0.00MB/s[K  |#########################                         | 145/298 -   3.25GB/s[K  |############################################      | 258/298 -   3.00GB/s[K  |##################################################| 298/298 -   2.99GB/s[K
+[I] loading tensors completed, taking 0.60s (read: 0.48s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 890 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |##                                                |   3/149 -   0.00MB/s[K  |##########################################        | 123/149 -   7.82GB/s[K  |##################################################| 149/149 -   5.70GB/s[K
+[I] loading tensors completed, taking 0.40s (read: 0.29s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.47s/it[K  |=========================>                        | 2/4 -   1.08it/s[K  |=====================================>            | 3/4 -   1.09it/s[K  |==================================================| 4/4 -   1.09it/s[K
+[I] sampling completed, taking 4.22s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |######                                            |  15/140 -   0.00MB/s[K  |##################################################| 140/140 - 470.86MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.02s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.64s --- vae.hpp:372
+[I] save result image 0 to '/tmp/klein-linux-m3/sheet/7.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |##                                                |   3/108 -   0.00MB/s[K  |##################################################| 108/108 - 326.68MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/298 -   0.00MB/s[K  |#########################                         | 145/298 -   3.25GB/s[K  |############################################      | 259/298 -   3.03GB/s[K  |##################################################| 298/298 -   2.99GB/s[K
+[I] loading tensors completed, taking 0.60s (read: 0.47s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 890 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/149 -   0.00MB/s[K  |##########################################        | 123/149 -   7.82GB/s[K  |##################################################| 149/149 -   5.71GB/s[K
+[I] loading tensors completed, taking 0.40s (read: 0.28s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.46s/it[K  |=========================>                        | 2/4 -   1.08it/s[K  |=====================================>            | 3/4 -   1.09it/s[K  |==================================================| 4/4 -   1.09it/s[K
+[I] sampling completed, taking 4.22s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |####                                              |   9/140 -   0.00MB/s[K  |##################################################| 140/140 - 473.22MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.02s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.64s --- vae.hpp:372
+[I] save result image 0 to '/tmp/klein-linux-m3/sheet/8.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |#####                                             |   9/108 -   0.00MB/s[K  |##################################################| 108/108 - 326.68MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/298 -   0.00MB/s[K  |#########################                         | 148/298 -   3.25GB/s[K  |#############################                     | 170/298 -   1.91GB/s[K  |###########################################       | 254/298 -   1.98GB/s[K  |##################################################| 298/298 -   2.24GB/s[K
+[I] loading tensors completed, taking 0.80s (read: 0.68s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 1091 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |###                                               |   6/149 -   0.00MB/s[K  |################################                  |  95/149 -   4.73GB/s[K  |##################################################| 149/149 -   5.70GB/s[K
+[I] loading tensors completed, taking 0.40s (read: 0.38s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.47s/it[K  |=========================>                        | 2/4 -   1.08it/s[K  |=====================================>            | 3/4 -   1.09it/s[K  |==================================================| 4/4 -   1.09it/s[K
+[I] sampling completed, taking 4.23s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |###                                               |   8/140 -   0.00MB/s[K  |##################################################| 140/140 - 473.22MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.12s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.64s --- vae.hpp:372
+[I] save result image 0 to '/tmp/klein-linux-m3/sheet/9.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |#                                                 |   2/108 -   0.00MB/s[K  |##################################################| 108/108 - 326.68MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/298 -   0.00MB/s[K  |#####################                             | 122/298 -   2.66GB/s[K  |##################################                | 199/298 -   2.30GB/s[K  |##################################################| 298/298 -   2.87GB/s[K
+[I] loading tensors completed, taking 0.63s (read: 0.57s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 921 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |##                                                |   3/149 -   0.00MB/s[K  |##########################                        |  75/149 -   3.33GB/s[K  |##################################################| 149/149 -   5.71GB/s[K
+[I] loading tensors completed, taking 0.40s (read: 0.36s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.46s/it[K  |=========================>                        | 2/4 -   1.08it/s[K  |=====================================>            | 3/4 -   1.09it/s[K  |==================================================| 4/4 -   1.09it/s[K
+[I] sampling completed, taking 4.22s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |###                                               |   6/140 -   0.00MB/s[K  |##################################################| 140/140 - 473.22MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.02s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.63s --- vae.hpp:372
+[I] save result image 0 to '/tmp/klein-linux-m3/sheet/10.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.cache/sprite-linux/extracted/build/bin/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |####                                              |   7/108 -   0.00MB/s[K  |##################################################| 108/108 - 326.68MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/298 -   0.00MB/s[K  |#####################                             | 123/298 -   2.67GB/s[K  |#######################################           | 232/298 -   2.71GB/s[K  |##################################################| 298/298 -   2.99GB/s[K
+[I] loading tensors completed, taking 0.60s (read: 0.52s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 891 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/149 -   0.00MB/s[K  |###########################################       | 126/149 -   7.96GB/s[K  |##################################################| 149/149 -   5.71GB/s[K
+[I] loading tensors completed, taking 0.40s (read: 0.26s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.47s/it[K  |=========================>                        | 2/4 -   1.04it/s[K  |=====================================>            | 3/4 -   1.09it/s[K  |==================================================| 4/4 -   1.09it/s[K
+[I] sampling completed, taking 4.26s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.cache/local-models/flux2-klein/flux2-vae.safetensors --- model_loader.cpp:1188
+  |###                                               |   8/140 -   8.06MB/s[K  |##################################################| 140/140 - 470.86MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.02s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.63s --- vae.hpp:372
+[I] save result image 0 to '/tmp/klein-linux-m3/sheet/11.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527

@@ -9,15 +9,47 @@ const { atomic } = require("../../core.cjs"),
 const RAM = 8192 * 1024 ** 2,
   VRAM = 5120 * 1024 ** 2;
 function validate(p) {
+  const backendPattern =
+    process.platform === "linux" ? /^(?:CPU|ROCm\d+)$/ : /^(?:CPU|Vulkan\d+)$/;
   if (
     p?.schema !== "inferint.sprite-generator/1" ||
     p.adapter !== "klein-local" ||
     typeof p.backend !== "string" ||
-    !/^(?:CPU|Vulkan\d+)$/.test(p.backend) ||
+    !backendPattern.test(p.backend) ||
     Object.keys(p).some((k) => !["schema", "adapter", "backend"].includes(k))
   )
-    throw Error("Choose an available local Klein CPU or Vulkan backend");
+    throw Error(
+      process.platform === "linux"
+        ? "Choose an available local Klein CPU or ROCm backend"
+        : "Choose an available local Klein CPU or Vulkan backend",
+    );
   return { schema: p.schema, adapter: p.adapter, backend: p.backend };
+}
+async function linuxNativeMatches(job) {
+  const found = [];
+  let entries;
+  try {
+    entries = await fs.promises.readdir("/proc");
+  } catch {
+    return found;
+  }
+  for (const entry of entries) {
+    if (!/^\d+$/.test(entry)) continue;
+    try {
+      const cmdline = await fs.promises.readFile(
+        path.join("/proc", entry, "cmdline"),
+        "utf8",
+      );
+      const argv = cmdline.split("\0").filter(Boolean);
+      if (
+        argv.length &&
+        /(^|[\\/])sd-cli(\.exe)?$/i.test(argv[0]) &&
+        cmdline.includes(job.directory)
+      )
+        found.push(Number(entry));
+    } catch {}
+  }
+  return found;
 }
 function normalize(bytes, nativeImage) {
   const im = nativeImage.createFromBuffer(bytes);
@@ -115,7 +147,7 @@ function create({ assets, nativeImage, root, styleFile, spawnWorker = fork }) {
           },
           ...h.devices.map((d) => ({
             id: d.id,
-            name: d.name + " · Vulkan",
+            name: d.name + (d.id.startsWith("ROCm") ? " · ROCm" : " · Vulkan"),
             available: d.freeBytes !== null && d.totalBytes >= VRAM,
             reason:
               d.freeBytes === null
@@ -200,7 +232,7 @@ function create({ assets, nativeImage, root, styleFile, spawnWorker = fork }) {
         directory,
         executable: path.join(
           assets.runtime(p.backend === "CPU" ? "cpu" : "vulkan"),
-          "sd-cli.exe",
+          process.platform === "win32" ? "sd-cli.exe" : "sd-cli",
         ),
         args,
         references: refs,
@@ -336,16 +368,21 @@ function create({ assets, nativeImage, root, styleFile, spawnWorker = fork }) {
         }
       }
       try {
-        const quoted = "'" + job.directory.replace(/'/g, "''") + "'";
-        const text = await assets.execute("powershell.exe", [
-          "-NoProfile",
-          "-NonInteractive",
-          "-Command",
-          "@(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'sd-cli.exe' -and $_.CommandLine -and $_.CommandLine.IndexOf(" +
-            quoted +
-            ",[StringComparison]::OrdinalIgnoreCase) -ge 0 } | Select-Object ProcessId) | ConvertTo-Json -Compress",
-        ]);
-        const matches = JSON.parse(text || "[]");
+        let matches;
+        if (process.platform === "linux") {
+          matches = await linuxNativeMatches(job);
+        } else {
+          const quoted = "'" + job.directory.replace(/'/g, "''") + "'";
+          const text = await assets.execute("powershell.exe", [
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "@(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'sd-cli.exe' -and $_.CommandLine -and $_.CommandLine.IndexOf(" +
+              quoted +
+              ",[StringComparison]::OrdinalIgnoreCase) -ge 0 } | Select-Object ProcessId) | ConvertTo-Json -Compress",
+          ]);
+          matches = JSON.parse(text || "[]");
+        }
         if (Array.isArray(matches) ? matches.length : matches) return false;
         atomic(path.join(job.directory, "worker-state.json"), {
           status: "interrupted",
@@ -362,4 +399,4 @@ function create({ assets, nativeImage, root, styleFile, spawnWorker = fork }) {
     current: () => current,
   };
 }
-module.exports = { create, validate, normalize, pack, RAM, VRAM };
+module.exports = { create, validate, normalize, pack, linuxNativeMatches, RAM, VRAM };
