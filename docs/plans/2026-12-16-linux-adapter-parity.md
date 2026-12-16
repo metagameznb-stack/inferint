@@ -1,6 +1,6 @@
 # Linux adapter parity plan — speech, image generation, vision
 
-Status: M1+M2+M3+M4 done (speech, Klein image-gen and vision-bundle parity on Linux, all verified end-to-end); M5 = owner-attended qualification; M6 = remaining platform-gate closure — M6a memory-embeddings + M6b process takeover DONE, M6c/M6d tracked below.
+Status: M1+M2+M3+M4 done (speech, Klein image-gen and vision-bundle parity on Linux, all verified end-to-end); M5 = owner-attended qualification; M6 = remaining platform-gate closure — M6a memory-embeddings + M6b process takeover + M6c PC-control helper DONE, M6d documented design limit.
 This document does not authorize production promotion. Baseline: main `0154b51`,
 Inferint source 0.54.4, Linux update-acceptance evidence 2026-12-16
 (`docs/evidence/linux-update-acceptance-2026-12-16/`).
@@ -196,11 +196,30 @@ helper) → M6d (documented design limit).
   rejected; `temporaryUnload` stopped the owned process and released the
   endpoint. environment+control units 32/32.
 
-#### M6c — Co-work PC control Linux helper
-- `cowork/pc.cjs` is win32-only (`InferintDesktop.exe`). Needs a Linux
-  `InferintDesktop` native helper (window enumeration/observation/actions over
-  X11/Wayland) following the speech-host pattern, then M5-style owner
-  qualification on a real desktop. Largest item; may warrant its own plan.
+#### M6c — Co-work PC control Linux helper — DONE
+- `src/native/DesktopHost.Linux.cs` + `InferintDesktop.csproj`: .NET 10
+  self-contained Linux helper mirroring the Windows `DesktopHost.cs` wire
+  protocol (one bounded JSON request on stdin, one `{ok,result}`/`{ok:false,
+  error}` line on stdout). Windows keeps `InferintDesktop.exe`; Linux resolves
+  `../native/InferintDesktop`. `cowork/pc.cjs` `available()` now accepts win32
+  and linux with the protocol unchanged.
+- Linux stack: X11/EWMH (`_NET_CLIENT_LIST`, `_NET_WM_NAME`, `_NET_WM_PID`,
+  `_NET_WM_STATE`) for window discovery; AT-SPI2 (`libatspi.so.0`) for the
+  accessibility tree, bounds, editable text and actions; MIT-SHM
+  (`XShmGetImage`) for capture because plain `XGetImage` returns BadMatch on
+  this XWayland session. `scripts/build-desktop.cjs` gained a linux-x64 branch
+  (pinned SDK 10.0.404, runtime 10.0.15).
+- Safety parity retained: denied-app regex, password-field detection masks the
+  capture and blocks act, consequential-label guard, fingerprint re-check
+  before activation. The AT-SPI walk is scoped to the target window's frame
+  (matched by title + extents) so a sibling window's password field cannot
+  leak into another window's observe.
+- Qualified via `scripts/qualify-desktop-linux.cjs` against a real GTK3 X11
+  probe: list, observe (tree+bounds+PNG), act type, act click, password guard
+  and stale-fingerprint guard all pass. Evidence in
+  `resources/parity/linux-desktop-m6c-2026-12-16/`. Platform gate 1586/1564/0/22.
+- Wayland-native injection/capture is out of scope; XWayland only (matches the
+  host session).
 
 #### M6d — Runner isolation on Linux (design limit — document, do not close)
 - `execution/native-runner.cjs` fails closed on Linux to `current-user` /

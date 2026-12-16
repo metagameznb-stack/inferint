@@ -1,0 +1,73 @@
+{
+  "schema": "inferint.desktop-qualification/1",
+  "platform": "linux",
+  "date": "2026-12-16T18:53:07.667Z",
+  "checks": [
+    {
+      "name": "list: probe windows discovered via EWMH",
+      "status": "passed"
+    },
+    {
+      "name": "observe: AT-SPI tree, bounds and PNG capture",
+      "status": "passed"
+    },
+    {
+      "name": "act: type into observed input changes the fingerprint",
+      "status": "passed"
+    },
+    {
+      "name": "act: click button changes document title",
+      "status": "passed"
+    },
+    {
+      "name": "guard: password windows block actions and mask capture",
+      "status": "passed"
+    },
+    {
+      "name": "guard: stale fingerprint rejected",
+      "status": "passed"
+    }
+  ],
+  "listCount": 2,
+  "listTitles": [
+    "Inferint Desktop Probe",
+    "Inferint Desktop Probe Secure"
+  ],
+  "observeElements": [
+    {
+      "id": "0.0.0",
+      "label": "Name",
+      "role": "input",
+      "bounds": {
+        "x": 38,
+        "y": 73,
+        "width": 592,
+        "height": 34
+      }
+    },
+    {
+      "id": "0.0.1",
+      "label": "Age",
+      "role": "input",
+      "bounds": {
+        "x": 38,
+        "y": 121,
+        "width": 592,
+        "height": 34
+      }
+    },
+    {
+      "id": "0.0.2",
+      "label": "Click me",
+      "role": "button",
+      "bounds": {
+        "x": 38,
+        "y": 169,
+        "width": 592,
+        "height": 34
+      }
+    }
+  ],
+  "status": "passed",
+  "workdir": "/tmp/inferint-desktop-qualify-dm7FsD"
+}
