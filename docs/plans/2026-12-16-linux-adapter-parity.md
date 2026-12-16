@@ -1,6 +1,6 @@
 # Linux adapter parity plan — speech, image generation, vision
 
-Status: M1+M2+M3+M4 done (speech, Klein image-gen and vision-bundle parity on Linux, all verified end-to-end); M5 = owner-attended qualification.
+Status: M1+M2+M3+M4 done (speech, Klein image-gen and vision-bundle parity on Linux, all verified end-to-end); M5 = owner-attended qualification; M6 = remaining platform-gate closure — M6a memory-embeddings Linux DONE, M6b/M6c/M6d tracked below.
 This document does not authorize production promotion. Baseline: main `0154b51`,
 Inferint source 0.54.4, Linux update-acceptance evidence 2026-12-16
 (`docs/evidence/linux-update-acceptance-2026-12-16/`).
@@ -140,6 +140,58 @@ already runs on Windows, use it for the remaining functions and for Linux.
 - Real-desktop microphone capture, keyring unlock dialogs, hands-free turns.
 - Physical boot/login requires an owner-directed reboot (standing directive:
   none). Production promotion is a separate owner decision.
+
+### M6 — Remaining platform-gate closure (opened 2026-12-16 after the parity walk)
+The 2026-12-16 feature walk found four platform gates outside M1–M4. Order of
+attack: M6a (agent-closable, mirrors M2) → M6b (validation) → M6c (new native
+helper) → M6d (documented design limit).
+
+#### M6a — Memory embeddings Linux runtime — DONE 2026-12-16
+- `qwen-model.json` gains `linuxCpuFiles` (61 pins from the same official
+  llama.cpp b11960 ubuntu-x64 tarball as M4; `runtimeBuild` is already
+  `b11960 / 8642541b2` — identical engine pin on both platforms).
+- `qwen-server.cjs`: platform-aware executable name (`llama-server` on Linux),
+  `.so` unverified-library scan, GPU mode fail-closed on Linux
+  ("Windows-qualified only"), artifact lookup platform-aware. Windows paths
+  unchanged.
+- `prepare-qwen-memory.cjs`: Linux branch downloads the pinned Qwen3-Embedding
+  0.6B Q8 GGUF (publisher-revision URL, sha256+bytes verified) and stages from
+  the materialized b11960 runtime; GPU staging Windows-only.
+- Acceptance: `qualify-qwen-memory-linux.cjs` — owned CPU lifecycle + provider
+  identity probe (dimension 1024, pooling last, engine build_info contains
+  11960/8642541b2, model sha == Windows pin), query+segments on the Windows
+  fixture text, key-not-in-status, owned process stopped. Evidence in
+  `resources/parity/linux-memory-m6a-2026-12-16/`. Suite green.
+- GPU (CUDA/ROCm) embeddings lane on Linux: deferred until a pinned Linux GPU
+  runtime qualifies (same fail-closed posture as the Windows GPU lane).
+- **Acceptance evidence** (`resources/parity/linux-memory-m6a-2026-12-16/`):
+  `qualify-qwen-memory-linux.cjs` passed under `systemd-run --user --scope` —
+  owned CPU lifecycle start 724 ms, provider identity probe (dimension 1024,
+  pooling last), `/props` build_info `b11960-8642541b2` == the Windows
+  `runtimeBuild` pin, model sha256 `06507c7b…e439` == the Windows-pinned Q8
+  artifact, query+segments 418 ms on the Windows fixture text, API key absent
+  from status, owned `llama-server` stopped. GPU fail-closed gate verified:
+  `start('gpu')` on Linux throws "GPU embeddings runtime is Windows-qualified
+  only". Model download from the pinned publisher revision hash-verified
+  (639,150,592 B) before staging; 61 runtime files verified against
+  `linuxCpuFiles`.
+
+#### M6b — Native process takeover Linux qualification
+- `control/native-drivers.cjs` `processRecipe` is "Windows-validated only".
+  `platform.cjs` already exposes Linux `/proc` processAt; qualification = run
+  the takeover read/restore/control flows against a Linux llama-server and
+  record evidence. Agent-closable.
+
+#### M6c — Co-work PC control Linux helper
+- `cowork/pc.cjs` is win32-only (`InferintDesktop.exe`). Needs a Linux
+  `InferintDesktop` native helper (window enumeration/observation/actions over
+  X11/Wayland) following the speech-host pattern, then M5-style owner
+  qualification on a real desktop. Largest item; may warrant its own plan.
+
+#### M6d — Runner isolation on Linux (design limit — document, do not close)
+- `execution/native-runner.cjs` fails closed on Linux to `current-user` /
+  `isolation:none` (no scoped-account/AppContainer equivalents). This is a
+  deliberate no-fallback choice, not a missing adapter; keep and document.
 
 ## Non-goals
 

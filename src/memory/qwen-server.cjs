@@ -4,8 +4,8 @@ const {spawn}=require('node:child_process'),{artifact,unchanged,request}=require
 const {PlatformAdapter}=require('../platform.cjs'),DEFAULT=require('./qwen-model.json');
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 class QwenServer {
- constructor({root,bundleRoot,devSettings=null,encrypt,decrypt,authorize,isBusy=()=>false,pauseBackground=async()=>{},onChange=()=>{},manifest=DEFAULT,launch=(exe,args,options)=>spawn(exe,args,options),processAt=port=>new PlatformAdapter().processAt(port),send=request}){
-  Object.assign(this,{root,bundleRoot,devSettings,encrypt,decrypt,authorize,isBusy,pauseBackground,onChange,manifest,launch,processAt,send});this.child=null;this.starting=null;this.epoch=0;this.busy=false;this.profileId=null;this.mode=null;this.reason=null;this.config=null;this.pins=[];
+ constructor({root,bundleRoot,devSettings=null,encrypt,decrypt,authorize,isBusy=()=>false,pauseBackground=async()=>{},onChange=()=>{},manifest=DEFAULT,platform=process.platform,launch=(exe,args,options)=>spawn(exe,args,options),processAt=port=>new PlatformAdapter().processAt(port),send=request}){
+  Object.assign(this,{root,bundleRoot,devSettings,encrypt,decrypt,authorize,isBusy,pauseBackground,onChange,manifest,platform,launch,processAt,send});this.child=null;this.starting=null;this.epoch=0;this.busy=false;this.profileId=null;this.mode=null;this.reason=null;this.config=null;this.pins=[];
  }
  async configuration(){
   if(this.loadingConfig)return this.loadingConfig;if(this.config)return this.config;
@@ -18,7 +18,7 @@ class QwenServer {
  }
  async save(){await fs.mkdir(this.root,{recursive:true});const target=path.join(this.root,'qwen-runtime.json'),temp=target+'.tmp';await fs.writeFile(temp,JSON.stringify(this.config),{mode:0o600});await fs.rename(temp,target);}
  async status(){const config=await this.configuration();let available=false;try{available=(await fs.stat(path.join(this.bundleRoot,this.manifest.modelFile))).size===this.manifest.modelBytes;}catch{}return {name:this.manifest.name,available,running:!!this.child,starting:!!this.starting,compute:this.mode,profileId:this.profileId,gpuConfigured:!!config.gpuExecutable,chatBusy:this.isBusy(),reason:this.reason,dimension:this.manifest.dimension,maxTokens:this.manifest.maxTokens,recipe:{alias:this.manifest.alias,pooling:this.manifest.pooling,queryPrefix:this.manifest.queryPrefix,documentPrefix:''}};}
- async verifyRuntime(executable,mode){if(typeof executable!=='string'||!path.isAbsolute(executable)||path.basename(executable).toLowerCase()!=='llama-server.exe'||(process.platform==='win32'&&!/^[a-z]:[\\/]/i.test(executable)))throw Error('Select the local llama-server.exe from the verified runtime');const entries=mode==='gpu'?this.manifest.gpuFiles:this.manifest.cpuFiles,pins=[];for(const name of await fs.readdir(path.dirname(executable)))if(/\.dll$/i.test(name)&&!entries.some(e=>e.name.toLowerCase()===name.toLowerCase()))throw Error('Runtime contains an unverified library: '+name);for(const entry of entries){const pin=await artifact(path.join(path.dirname(executable),entry.name));if(pin.sha256!==entry.sha256||pin.bytes!==entry.bytes)throw Error('Selected '+mode.toUpperCase()+' runtime differs from the verified build: '+entry.name);pins.push(pin);}return pins;}
+ async verifyRuntime(executable,mode){if(!['win32','linux'].includes(this.platform))throw Error('Qwen embeddings runtime is not qualified on this platform');const win=this.platform==='win32',exe=win?'llama-server.exe':'llama-server';if(typeof executable!=='string'||!path.isAbsolute(executable)||path.basename(executable).toLowerCase()!==exe||(process.platform==='win32'&&!/^[a-z]:[\\/]/i.test(executable)))throw Error('Select the local '+exe+' from the verified runtime');const entries=mode==='gpu'?this.manifest.gpuFiles:(win?this.manifest.cpuFiles:this.manifest.linuxCpuFiles);if(!Array.isArray(entries)||!entries.length)throw Error('No verified '+mode.toUpperCase()+' runtime manifest for this platform');const pins=[];for(const name of await fs.readdir(path.dirname(executable)))if((win?/\.dll$/i:/\.so(\.\d+)*$/i).test(name)&&!entries.some(e=>e.name.toLowerCase()===name.toLowerCase()))throw Error('Runtime contains an unverified library: '+name);for(const entry of entries){const pin=await artifact(path.join(path.dirname(executable),entry.name));if(pin.sha256!==entry.sha256||pin.bytes!==entry.bytes)throw Error('Selected '+mode.toUpperCase()+' runtime differs from the verified build: '+entry.name);pins.push(pin);}return pins;}
  async setGpu(executable){if(this.child||this.starting)throw Error('Stop Qwen before changing its GPU runtime');await this.authorize();await this.verifyRuntime(executable,'gpu');const config=await this.configuration();config.gpuExecutable=executable;await this.save();return this.status();}
  async start(mode){
   const requestEpoch=this.epoch;await this.authorize();if(requestEpoch!==this.epoch)throw Error('Qwen start cancelled');
@@ -29,7 +29,8 @@ class QwenServer {
  }
  async launchOwned(mode){
   const epoch=this.epoch;this.reason=null;await this.authorize();if(mode==='gpu'&&this.isBusy())throw Error('Wait for the active reply to finish before starting GPU embeddings');
-  const config=await this.configuration(),executable=mode==='gpu'?config.gpuExecutable:path.join(this.bundleRoot,'cpu','llama-server.exe');if(!executable)throw Error('Choose the installed verified GPU runtime first, or explicitly select CPU');
+  if(mode==='gpu'&&this.platform!=='win32')throw Error('GPU embeddings runtime is Windows-qualified only; select CPU on this platform');
+  const config=await this.configuration(),executable=mode==='gpu'?config.gpuExecutable:path.join(this.bundleRoot,'cpu',this.platform==='win32'?'llama-server.exe':'llama-server');if(!executable)throw Error('Choose the installed verified GPU runtime first, or explicitly select CPU');
   const modelPath=path.join(this.bundleRoot,this.manifest.modelFile),model=await artifact(modelPath);if(model.sha256!==this.manifest.modelSha256||model.bytes!==this.manifest.modelBytes)throw Error('Qwen model differs from the selected pinned Q8 model');
   this.pins=await this.verifyRuntime(executable,mode);this.pins.push(model);await this.authorize();if(epoch!==this.epoch)throw Error('Qwen start cancelled');
   if(!config.port){const listener=net.createServer();await new Promise((resolve,reject)=>{listener.once('error',reject);listener.listen(0,'127.0.0.1',resolve);});config.port=listener.address().port;await new Promise(resolve=>listener.close(resolve));}
@@ -44,7 +45,7 @@ class QwenServer {
     await delay(125);
    }
    if(!ready)throw Error('Qwen startup timed out');await this.authorize();if(epoch!==this.epoch)throw Error('Qwen start cancelled');
-   this.input={endpoint,model:this.manifest.alias,modelPath,runtimePath:executable,pooling:this.manifest.pooling,queryPrefix:this.manifest.queryPrefix,documentPrefix:'',maxTokens:this.manifest.maxTokens,key};this.artifacts={model,runtime:this.pins.find(pin=>path.basename(pin.path).toLowerCase()==='llama-server.exe')};return this.result();
+   this.input={endpoint,model:this.manifest.alias,modelPath,runtimePath:executable,pooling:this.manifest.pooling,queryPrefix:this.manifest.queryPrefix,documentPrefix:'',maxTokens:this.manifest.maxTokens,key};this.artifacts={model,runtime:this.pins.find(pin=>path.basename(pin.path).toLowerCase()===(this.platform==='win32'?'llama-server.exe':'llama-server'))};return this.result();
   }catch(error){this.reason=error.message;await this.stop(false);throw error;}
  }
  result(){return {input:this.input,artifacts:this.artifacts,compute:this.mode};}

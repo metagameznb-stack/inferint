@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "platform": "linux",
+  "mode": "cpu",
+  "dimension": 1024,
+  "pooling": "last",
+  "modelSha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+  "engineParityPin": "b11960 / 8642541b2",
+  "runtimeBuildInfo": "b11960-8642541b2",
+  "startupMs": 774,
+  "queryAndSourceMs": 404,
+  "queryPreview": [
+    0.004695528652518988,
+    0.005801485385745764,
+    -0.006500412244349718,
+    -0.02297292836010456
+  ],
+  "ownedProcessStopped": true,
+  "scope": "Native owned Qwen CPU lifecycle/provider qualification on Linux; same pinned model and engine build as Windows; GPU CUDA lane stays Windows-qualified"
+}

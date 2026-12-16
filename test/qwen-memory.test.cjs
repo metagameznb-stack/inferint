@@ -7,7 +7,7 @@ function fixture(t){
  const entries=[{name:'llama-server.exe',sha256:hash(runtime),bytes:runtime.length},{name:'ggml.dll',sha256:hash(library),bytes:library.length}],manifest={name:'Fixture Qwen',modelFile:'model.gguf',modelBytes:model.length,modelSha256:hash(model),alias:'qwen-fixture',pooling:'last',dimension:1024,maxTokens:2048,queryPrefix:'Instruct: Retrieve relevant evidence\nQuery:',cpuFiles:entries,gpuFiles:entries};
  const key=crypto.randomBytes(32),encrypt=text=>{const iv=crypto.randomBytes(12),cipher=crypto.createCipheriv('aes-256-gcm',key,iv);return Buffer.concat([iv,cipher.update(text,'utf8'),cipher.final(),cipher.getAuthTag()]).toString('base64');},decrypt=text=>{const b=Buffer.from(text,'base64'),decipher=crypto.createDecipheriv('aes-256-gcm',key,b.subarray(0,12));decipher.setAuthTag(b.subarray(-16));return Buffer.concat([decipher.update(b.subarray(12,-16)),decipher.final()]).toString('utf8');};
  const state={authorized:true,busy:false,launches:[],sends:[],pauses:[],owner:null};let nextPid=10000;
- const options={root:path.join(root,'state'),bundleRoot:bundle,manifest,encrypt,decrypt,authorize:async()=>{if(!state.authorized)throw Error('Memory authorization revoked');},isBusy:()=>state.busy,pauseBackground:async id=>state.pauses.push(id),launch:(exe,args,opts)=>{const child=new EventEmitter();child.pid=nextPid++;child.exitCode=null;child.kill=()=>{child.exitCode=0;queueMicrotask(()=>child.emit('exit',0));return true;};state.child=child;state.launches.push({exe,args,opts});return child;},processAt:async()=>({pid:{value:state.owner??state.child.pid}}),send:async(...args)=>{state.sends.push(args);return {status:'ok'};}};
+ const options={root:path.join(root,'state'),bundleRoot:bundle,manifest,platform:'win32',encrypt,decrypt,authorize:async()=>{if(!state.authorized)throw Error('Memory authorization revoked');},isBusy:()=>state.busy,pauseBackground:async id=>state.pauses.push(id),launch:(exe,args,opts)=>{const child=new EventEmitter();child.pid=nextPid++;child.exitCode=null;child.kill=()=>{child.exitCode=0;queueMicrotask(()=>child.emit('exit',0));return true;};state.child=child;state.launches.push({exe,args,opts});return child;},processAt:async()=>({pid:{value:state.owner??state.child.pid}}),send:async(...args)=>{state.sends.push(args);return {status:'ok'};}};
  const server=new QwenServer(options);t.after(async()=>{await server.close();fs.rmSync(root,{recursive:true,force:true});});return {root,bundle,gpu,manifest,options,state,server};
 }
 function profile(f,id='profile-a'){return {id,model:f.manifest.alias,dimension:1024,modelSha256:f.manifest.modelSha256,profileHash:'a'.repeat(64)};}
@@ -40,6 +40,10 @@ test('a stop during pending authorization cancels startup before spawning',async
 });
 test('runtime settings do not allow a non-port value to reach the launch arguments',async t=>{
  const f=fixture(t);fs.mkdirSync(path.join(f.root,'state'));fs.writeFileSync(path.join(f.root,'state/qwen-runtime.json'),JSON.stringify({port:'--other-option'}));await assert.rejects(f.server.start('cpu'),/port settings/);assert.equal(f.state.launches.length,0);
+});
+
+test('GPU embeddings stay Windows-qualified when the selected platform is Linux',async t=>{
+ const f=fixture(t);f.server.platform='linux';await assert.rejects(f.server.start('gpu'),/Windows-qualified only/);assert.equal(f.state.launches.length,0);
 });
 
 test('concurrent status and start wait for the complete GPU runtime configuration',async t=>{
