@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "platform": "linux",
+  "phase": "native process takeover qualification",
+  "engineBuild": "b11960-8642541b2",
+  "ownedPid": 1827106,
+  "recipe": {
+    "command": "llama-server",
+    "startedAt": "2026-12-16T17:47:08.000Z",
+    "argCount": 18,
+    "modelAbsolute": true
+  },
+  "read": {
+    "context_tokens": 512,
+    "parallel": 1,
+    "threads": 2,
+    "session_cache": "supported",
+    "gpuDetected": null,
+    "readMs": 98
+  },
+  "negativeGate": {
+    "darwin": "rejected as not qualified"
+  },
+  "temporaryUnload": {
+    "ownedProcessStopped": true,
+    "endpointReleased": true
+  },
+  "scope": "Production PlatformAdapter /proc discovery + native-drivers flows against a real owned llama-server on Linux; same engine build b11960 as Windows"
+}

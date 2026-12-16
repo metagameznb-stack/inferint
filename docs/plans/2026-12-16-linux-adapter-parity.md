@@ -1,6 +1,6 @@
 # Linux adapter parity plan — speech, image generation, vision
 
-Status: M1+M2+M3+M4 done (speech, Klein image-gen and vision-bundle parity on Linux, all verified end-to-end); M5 = owner-attended qualification; M6 = remaining platform-gate closure — M6a memory-embeddings Linux DONE, M6b/M6c/M6d tracked below.
+Status: M1+M2+M3+M4 done (speech, Klein image-gen and vision-bundle parity on Linux, all verified end-to-end); M5 = owner-attended qualification; M6 = remaining platform-gate closure — M6a memory-embeddings + M6b process takeover DONE, M6c/M6d tracked below.
 This document does not authorize production promotion. Baseline: main `0154b51`,
 Inferint source 0.54.4, Linux update-acceptance evidence 2026-12-16
 (`docs/evidence/linux-update-acceptance-2026-12-16/`).
@@ -176,11 +176,25 @@ helper) → M6d (documented design limit).
   (639,150,592 B) before staging; 61 runtime files verified against
   `linuxCpuFiles`.
 
-#### M6b — Native process takeover Linux qualification
-- `control/native-drivers.cjs` `processRecipe` is "Windows-validated only".
-  `platform.cjs` already exposes Linux `/proc` processAt; qualification = run
-  the takeover read/restore/control flows against a Linux llama-server and
-  record evidence. Agent-closable.
+#### M6b — Native process takeover Linux qualification — DONE 2026-12-16
+- `platform.cjs` Linux `processAt` now observes `startedAt` via
+  `ps -o lstart=` (absolute creation time — stable across `processMatches`
+  polls; elapsed-time sources would drift and false-trigger "identity
+  changed"). Contained and fail-closed: `ps` failure leaves `startedAt`
+  unavailable and `processRecipe` refuses.
+- `control/native-drivers.cjs` gate widened from win32-only to win32+linux;
+  other platforms stay fail-closed ("not qualified on platform X").
+- `test/environment.test.cjs` Linux fixture injects a deterministic `exec`
+  and asserts the observed creation time.
+- **Acceptance evidence** (`resources/parity/linux-takeover-m6b-2026-12-16/`):
+  `qualify-takeover-linux.cjs` under `systemd-run --user --scope` against a
+  real owned llama-server (b11960-8642541b2) through the production
+  PlatformAdapter `/proc` discovery — `authorize` identified the owned child
+  (pid, absolute command, absolute model path, absolute creation time);
+  `read` observed threads=2/context=512/parallel=1 from launch flags +
+  runtime report with session_cache `supported` on b11960; darwin platform
+  rejected; `temporaryUnload` stopped the owned process and released the
+  endpoint. environment+control units 32/32.
 
 #### M6c — Co-work PC control Linux helper
 - `cowork/pc.cjs` is win32-only (`InferintDesktop.exe`). Needs a Linux
