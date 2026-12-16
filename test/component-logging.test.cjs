@@ -8,6 +8,13 @@ test('component spans preserve sync values, this, thrown identities, async resul
  const service=trace.instrument(new Service(),dir,'test-service');assert.equal(service.outer(),3);assert.throws(()=>service.fail(),e=>e===error);assert.equal(await service.work(),value);await assert.rejects(service.rejected(),e=>e===error);
  const rows=diag.journal(dir).events({limit:200}),outer=rows.find(r=>r.kind==='component.operation.started'&&r.detail.method==='outer'),inner=rows.find(r=>r.kind==='component.operation.started'&&r.detail.method==='inner');assert.equal(inner.correlationId,outer.correlationId);assert.equal(inner.parentId,outer.detail.operationId);assert.equal(rows.filter(r=>r.kind==='component.operation.failed').length,2);assert.ok(!JSON.stringify(rows).includes('PRIVATE_'));assert.ok(trace.coverage(dir).components.some(r=>r.category==='test-service'));
 });
+test('failure classifier does not misread words containing oom as out-of-memory',t=>{
+ assert.equal(trace.failure(Error('CUDA error: out of memory')).code,'out_of_memory');
+ assert.equal(trace.failure(Error('JavaScript heap out of memory')).code,'out_of_memory');
+ assert.equal(trace.failure(Error('OOM killer terminated the process')).code,'out_of_memory');
+ assert.equal(trace.failure(Error('boom')).code,'operation_failed');
+ assert.equal(trace.failure(Error('room for improvement')).code,'operation_failed');
+});
 test('high-rate data is summarized with exact counts, immediate errors and no payloads',t=>{
  const dir=root(t);class Source{validate(){return true;}frame(value){this.validate();if(value.bad)throw Error('PRIVATE_CAMERA_FAILURE');return value;}stop(){}}
  const source=trace.instrument(new Source(),dir,'camera');for(let i=0;i<1000;i++)source.frame({text:'PRIVATE_FRAME',width:640,height:480});assert.throws(()=>source.frame({bad:true}));let rows=diag.journal(dir).events({limit:200});assert.equal(rows.filter(r=>r.kind==='component.activity.summary').length,0);assert.equal(rows.filter(r=>r.kind==='component.operation.failed').length,1);source.stop();rows=diag.journal(dir).events({limit:200});const summary=rows.find(r=>r.kind==='component.activity.summary'&&r.detail.method==='frame');assert.equal(summary.detail.count,1000);assert.equal(summary.detail.width,640);assert.ok(rows.length<10);assert.ok(!JSON.stringify(rows).includes('PRIVATE_'));
