@@ -1,8 +1,9 @@
 # Linux adapter parity plan — speech, image generation, vision
 
-Status: planned; M1 in progress. This document does not authorize production
-promotion. Baseline: main `0154b51`, Inferint source 0.54.4, Linux
-update-acceptance evidence 2026-12-16 (`docs/evidence/linux-update-acceptance-2026-12-16/`).
+Status: M1+M2 done (speech parity on Linux, verified end-to-end); M3 next.
+This document does not authorize production promotion. Baseline: main `0154b51`,
+Inferint source 0.54.4, Linux update-acceptance evidence 2026-12-16
+(`docs/evidence/linux-update-acceptance-2026-12-16/`).
 
 Owner direction (2026-12-16): bring every platform-pinned adapter up to Linux
 parity, without increasing perplexity or degrading output quality; where .NET 10
@@ -65,7 +66,7 @@ already runs on Windows, use it for the remaining functions and for Linux.
     - Platform gate: 1582 tests / 1560 pass / 0 fail / 22 platform skips —
       identical to the 2026-12-16 morning baseline (no regressions).
 
-### M2 — Linux speech runtime + staging
+### M2 — Linux speech runtime + staging (DONE 2026-12-16)
 - Stage sherpa-onnx v2.0.1 linux-x64 shared and NeMo-Speech.cpp 0.3.0 linux
   (CPU first; CUDA later, matching the Windows cpu/cuda pair) into
   `.cache/speech/`, SHA-pinned like the Windows bundle. Confirmed available
@@ -79,6 +80,24 @@ already runs on Windows, use it for the remaining functions and for Linux.
 - Acceptance: headless Kokoro TTS synthesis smoke on this host (same model
   files as Windows bundle, verified by hash), ASR file-input smoke if the
   NeMo Linux build qualifies; suite green.
+  - Progress: `prepare-speech.cjs` + `stage-speech-profiles.cjs` are now
+    cross-platform (win32/x64 and linux/x64 gates, platform-pinned native
+    runtime assets, identical model assets and pins on both platforms).
+  - Silero VAD sidecar re-derived on Linux from the documented provenance
+    (ggml-org/whisper-vad @ 9ffd54a1 → NeMo-Speech.cpp 20999cc9 converter,
+    NumPy 2.5.5 + gguf 0.19.0): byte-identical to the Windows pin
+    (1,240,224 bytes, sha256 7adbffd7…cb661). Deterministic reproduction.
+  - NeMo-Speech.cpp 0.3.0 linux-x86_64-cpu verified runnable on this host
+    (ldd clean via $ORIGIN/../lib rpath; `--help` OK).
+  - Acceptance (2026-12-16, `resources/parity/linux-speech-m2-2026-12-16/`):
+    bundle.json target linux/x64 with 3 profiles (english-stt-cpu,
+    english-tts-cpu, english-tts-kokoro); production-class roundtrip —
+    KokoroWorker synthesized 3.75 s @ 24 kHz (RTF 0.35), NemoWorker
+    (Nemotron 0.6B q8_0, CPU, startup 1.55 s) transcribed it back with
+    word recall 12/12 (exact text match). Same engine versions and
+    hash-identical model files as the Windows bundle → quality parity is
+    structural. Windows-side behavioral re-verification on real hardware
+    remains an owner step (TheComputer SSH currently refused).
 
 ### M3 — Klein image-generation Linux adapter
 - Platform branch in `klein.cjs`: pinned Linux runtime archive (ROCm sd-cli,

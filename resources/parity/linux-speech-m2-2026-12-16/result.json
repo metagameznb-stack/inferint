@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "scope": "M2 Linux acceptance smoke",
+  "platform": "linux",
+  "arch": "x64",
+  "target": {
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "ttsStartup": {
+    "type": "ready",
+    "sampleRate": 24000,
+    "speakers": 54,
+    "pid": 1596669,
+    "startupMs": 710.3498069999999
+  },
+  "tts": {
+    "text": "The easiest thing in the world is to lose touch with someone.",
+    "type": "done",
+    "id": "4422a247-7365-46f2-b510-bc9e9873fb5e",
+    "samples": 90000,
+    "sampleRate": 24000,
+    "firstAudioMs": 1304.9449,
+    "wallMs": 1313.9985,
+    "wav": "/tmp/linux-speech-m2/tts-kokoro.wav",
+    "wavSha256": "dd950907c3233ee05693d775813e629a81c2e99be56cf22f4a20bcde1052b09f",
+    "rtf": 0.3503996
+  },
+  "asrStartup": {
+    "pid": 1596681,
+    "supervisorPid": 1596681,
+    "startupMs": 1554.579647,
+    "inventory": {
+      "data": [
+        {
+          "capability": "transcription",
+          "device": "cpu",
+          "id": ".nemotron-speech-streaming-en-0.6b.q8_0.gguf",
+          "object": "model",
+          "owned_by": "local",
+          "speaker_diarization": false,
+          "streaming": true,
+          "word_timestamps": true
+        }
+      ],
+      "object": "list"
+    }
+  },
+  "asr": {
+    "wallMs": 221.69830900000034,
+    "text": "The easiest thing in the world is to lose touch with someone.",
+    "wordRecall": "12/12",
+    "pass": true
+  }
+}
