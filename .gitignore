@@ -44,6 +44,7 @@ __pycache__/
 /src/native/InferintSpeech
 /src/native/InferintMagpie
 /src/native/InferintSpeechSupervisor
+/src/native/InferintVisionSupervisor
 *.dll
 *.pdb
 *.node

@@ -1,6 +1,6 @@
 # Linux adapter parity plan — speech, image generation, vision
 
-Status: M1+M2+M3 done (speech parity + Klein image-gen parity on Linux, both verified end-to-end); M4 next.
+Status: M1+M2+M3+M4 done (speech, Klein image-gen and vision-bundle parity on Linux, all verified end-to-end); M5 = owner-attended qualification.
 This document does not authorize production promotion. Baseline: main `0154b51`,
 Inferint source 0.54.4, Linux update-acceptance evidence 2026-12-16
 (`docs/evidence/linux-update-acceptance-2026-12-16/`).
@@ -117,9 +117,24 @@ already runs on Windows, use it for the remaining functions and for Linux.
   Platform gate: 1585/1563/0/22 (exit 0), +3 new Linux sprite tests.
 - Remaining: in-app GUI generation on a real desktop session = M5 owner step.
 
-### M4 — Vision bundle Linux staging
+### M4 — Vision bundle Linux staging — DONE 2026-12-16
 - `launch.cjs` gate satisfied by staged linux-x64 vision binaries; models
   verified identical to Windows pins.
+- **Delivered**: official llama.cpp `b11960-bin-ubuntu-x64` tarball pinned in
+  `resources/vision/runtime-linux-cpu.json` (61 files; `llama-server --version`
+  reports build 11960 / commit 8642541b2 — same engine version as the qualified
+  Windows CPU runtime pin). `build-vision.cjs` publishes the linux-x64
+  `InferintVisionSupervisor` (.NET 10, `SpeechSupervisor.Linux.cs`, identical
+  wire protocol; Windows csc.exe path unchanged). `stage-vision.cjs` gained a
+  Linux branch (materializes soname symlinks as real copies; verifies every
+  file against the inventory). Models/OCR staged by the platform-neutral
+  `prepare-vision.cjs` — all hashes byte-identical to the Windows pins.
+- **Acceptance evidence** (`resources/parity/linux-vision-m4-2026-12-16/`): real
+  VisionWorker path (supervisor → llama-server → describe) under
+  `systemd-run --user --scope`. gemma4-e2b-q4 (default profile) matched all
+  three fixture expectations exactly (E42/do-not-delete, INV-2048/$25.00,
+  NO TEXT); smolvlm-500m-q8 correct on content. Platform gate 1585/1563/0/22.
+- Remaining: in-app GUI vision analysis on a real desktop session = M5 owner step.
 
 ### M5 — Owner-attended qualification (not agent-completable)
 - Real-desktop microphone capture, keyring unlock dialogs, hands-free turns.

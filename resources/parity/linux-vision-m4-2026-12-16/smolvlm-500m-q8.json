@@ -1,0 +1,33 @@
+{
+  "profile": "smolvlm-500m-q8",
+  "startupMs": 278.564231,
+  "pid": 1714022,
+  "supervisorPid": 1714014,
+  "compute": "cpu",
+  "items": [
+    {
+      "fixture": "screenshot",
+      "question": "What is the error code, and should the backup be deleted? Answer briefly.",
+      "answer": "12 files copied, Error E42: connection refused, Do not delete the backup.",
+      "firstTokenMs": 1529.7421100000001,
+      "wallMs": 1746.666112,
+      "finishReason": "stop"
+    },
+    {
+      "fixture": "invoice",
+      "question": "Read the invoice number and total. Output only those two values.",
+      "answer": "Invoice number: INV-2048\nDate: 18 November 2026\nCustomer: Northwind Research\nWidget A: 2 x $12.50 = $25.00\nTotal: $25.00\nPayment due in 14 days.",
+      "firstTokenMs": 2516.9095700000003,
+      "wallMs": 3171.709498,
+      "finishReason": "stop"
+    },
+    {
+      "fixture": "blank",
+      "question": "Transcribe any visible text. If there is none, say NO TEXT.",
+      "answer": "",
+      "firstTokenMs": null,
+      "wallMs": 1078.1960179999996,
+      "finishReason": "stop"
+    }
+  ]
+}

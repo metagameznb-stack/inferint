@@ -1,0 +1,33 @@
+{
+  "profile": "gemma4-e2b-q4",
+  "startupMs": 1286.946012,
+  "pid": 1715989,
+  "supervisorPid": 1715981,
+  "compute": "cpu",
+  "items": [
+    {
+      "fixture": "screenshot",
+      "question": "What is the error code, and should the backup be deleted? Answer briefly.",
+      "answer": "**Error Code:** E42: connection refused\n\n**Should the backup be deleted?** No, the message explicitly states, \"Do not delete the backup.\"",
+      "firstTokenMs": 3435.2345120000004,
+      "wallMs": 5048.067511,
+      "finishReason": "stop"
+    },
+    {
+      "fixture": "invoice",
+      "question": "Read the invoice number and total. Output only those two values.",
+      "answer": "Invoice INV-2048 $25.00",
+      "firstTokenMs": 7371.177262,
+      "wallMs": 8146.4418590000005,
+      "finishReason": "stop"
+    },
+    {
+      "fixture": "blank",
+      "question": "Transcribe any visible text. If there is none, say NO TEXT.",
+      "answer": "NO TEXT",
+      "firstTokenMs": 1739.368391,
+      "wallMs": 1902.4206959999974,
+      "finishReason": "stop"
+    }
+  ]
+}
