@@ -59,7 +59,7 @@ class RuntimeStore {
     this.executions.recover();
     this.automations.recover();
   }
-  close() { this.modelIdle?.close();this.vision?.close(); this.speech?.close(); this.web?.close(); this.memory?.dispose(); this.queue.close(); this.assets.close(); this.db.close(); }
+  close() { this.memoryBudget?.stop();this.modelIdle?.close();this.vision?.close(); this.speech?.close(); this.web?.close(); this.memory?.dispose(); this.queue.close(); this.assets.close(); this.db.close(); }
   transaction(fn) {
     this.db.exec('BEGIN IMMEDIATE');
     try { const result = fn(); this.db.exec('COMMIT'); return result; }

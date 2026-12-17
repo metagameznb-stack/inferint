@@ -1,5 +1,10 @@
 'use strict';
 const {randomUUID}=require('node:crypto');
+// Eviction priority under memory pressure: lower evicts first. Background and
+// batch work (sprite generation, memory embeddings, speech) yields before
+// interactive vision; the chat model a user is waiting on evicts last.
+const OWNER_PRIORITY=Object.freeze({sprite:0,memory:1,speech:2,vision:3,chat:4});
+const priorityOf=owner=>Number.isFinite(OWNER_PRIORITY[owner])?OWNER_PRIORITY[owner]:99;
 // Owns idle leases only. Never receives a resident runner or an active request.
 class ModelIdle{
  constructor({idleMs=30000,responseMs=60000,notify=()=>{},now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}={}){Object.assign(this,{idleMs,responseMs,notify,now,setTimer,clearTimer});this.entries=new Map();}
@@ -12,7 +17,10 @@ class ModelIdle{
  release(row){if(this.entries.get(row.key)!==row)return false;if(row.isBusy()){this.active(row.key);return false;}this.active(row.key);row.unload();return true;}
  respond({id,choice}){if(!['unload','keep'].includes(choice))throw Error('Choose unload or keep until needed');const row=[...this.entries.values()].find(r=>r.id===id&&r.phase==='waiting');if(!row)throw Error('This idle model prompt has expired or the worker is active');if(row.isBusy()){this.active(row.key);throw Error('The worker is active');}if(choice==='unload')this.release(row);else{this.clearTimer(row.timer);row.phase='kept';row.expiresAt=null;this.changed();}return this.status();}
  need(owner){let released=0;for(const row of [...this.entries.values()])if(row.owner!==owner&&this.release(row))released++;return {released};}
+ // Release the lowest-priority idle lease (busy models are never touched). Used
+ // by the memory budget under RAM pressure; returns what was released or null.
+ evictLowestPriority(){const rows=[...this.entries.values()].sort((a,b)=>priorityOf(a.owner)-priorityOf(b.owner));for(const row of rows){if(row.isBusy())continue;if(this.release(row))return {owner:row.owner,key:row.key,label:row.label};}return null;}
  close(){for(const row of this.entries.values())this.clearTimer(row.timer);this.entries.clear();}
 }
 function forRuntime(runtime){return runtime.modelIdle??=new ModelIdle();}
-module.exports={ModelIdle,forRuntime};
+module.exports={ModelIdle,forRuntime,OWNER_PRIORITY,priorityOf};
