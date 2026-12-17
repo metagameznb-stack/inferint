@@ -17,16 +17,27 @@ function systemMemory(host) {
 }
 
 class MemoryBudget {
-  constructor({ modelIdle, host = os, floorPercent = 0.1, sampleIntervalMs = 5000, cooldownMs = 30000,
+  constructor({ modelIdle, host = os, floorPercent = 0.1, criticalPercent = 0.05, sampleIntervalMs = 5000, cooldownMs = 30000,
     enabled = true, onEvict = () => {}, onPressure = () => {}, setTimer = setTimeout, clearTimer = clearTimeout,
     now = () => Date.now() } = {}) {
     if (!Number.isFinite(floorPercent) || floorPercent < 0 || floorPercent >= 1) throw Error('Invalid memory floor');
+    if (!Number.isFinite(criticalPercent) || criticalPercent < 0 || criticalPercent >= 1) throw Error('Invalid critical memory floor');
     if (!Number.isSafeInteger(sampleIntervalMs) || sampleIntervalMs < 250) throw Error('Invalid sample interval');
     if (!Number.isSafeInteger(cooldownMs) || cooldownMs < 0) throw Error('Invalid eviction cooldown');
-    Object.assign(this, { modelIdle, host, floorPercent, sampleIntervalMs, cooldownMs, enabled, onEvict, onPressure, setTimer, clearTimer, now });
+    Object.assign(this, { modelIdle, host, floorPercent, criticalPercent, sampleIntervalMs, cooldownMs, enabled, onEvict, onPressure, setTimer, clearTimer, now });
     this.lastSample = null; this.evictions = 0; this.lastEvictAt = null; this.pressure = false; this.timer = null;
   }
   floorBytes() { return Math.floor(this.host.totalmem() * this.floorPercent); }
+  criticalBytes() { return Math.floor(this.host.totalmem() * this.criticalPercent); }
+  // Live memory snapshot for user-facing idle/pressure notices: how much RAM is
+  // free, the safety floor (pressure) and the OOM-risk floor (critical). Read
+  // fresh at call time so an idle prompt always reflects current resource state.
+  context() {
+    const totalBytes = this.host.totalmem(), freeBytes = this.host.freemem();
+    const floorBytes = this.floorBytes(), criticalBytes = this.criticalBytes();
+    return { freeBytes, totalBytes, floorBytes, criticalBytes, floorPercent: this.floorPercent,
+      criticalPercent: this.criticalPercent, pressure: freeBytes < floorBytes, critical: freeBytes < criticalBytes, at: this.now() };
+  }
   sample() {
     const system = systemMemory(this.host);
     const floorBytes = this.floorBytes();
@@ -50,6 +61,7 @@ class MemoryBudget {
   }
   status() {
     return { enabled: this.enabled, floorPercent: this.floorPercent, floorBytes: this.floorBytes(),
+      criticalPercent: this.criticalPercent, criticalBytes: this.criticalBytes(),
       sampleIntervalMs: this.sampleIntervalMs, cooldownMs: this.cooldownMs, evictions: this.evictions,
       pressure: this.pressure, running: !!this.timer, lastSample: this.lastSample };
   }

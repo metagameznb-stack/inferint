@@ -7,9 +7,12 @@ const OWNER_PRIORITY=Object.freeze({sprite:0,memory:1,speech:2,vision:3,chat:4})
 const priorityOf=owner=>Number.isFinite(OWNER_PRIORITY[owner])?OWNER_PRIORITY[owner]:99;
 // Owns idle leases only. Never receives a resident runner or an active request.
 class ModelIdle{
- constructor({idleMs=30000,responseMs=60000,notify=()=>{},now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}={}){Object.assign(this,{idleMs,responseMs,notify,now,setTimer,clearTimer});this.entries=new Map();}
+ constructor({idleMs=30000,responseMs=60000,notify=()=>{},now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout,memoryContext=null}={}){Object.assign(this,{idleMs,responseMs,notify,now,setTimer,clearTimer,memoryContext});this.entries=new Map();}
  status(){return [...this.entries.values()].map(({id,key,owner,label,phase,promptAt,expiresAt})=>({id,key,owner,label,phase,promptAt,expiresAt}));}
- changed(){this.notify({type:'model-idle-event',data:{entries:this.status()}});}
+ // Every idle notification carries the live memory-budget context (or null) so
+ // the user sees system resource state — including floor/OOM risk — when asked
+ // to unload or keep an idle model.
+ changed(){this.notify({type:'model-idle-event',data:{entries:this.status(),memory:this.memoryContext?this.memoryContext():null}});}
  active(key){const row=this.entries.get(key);if(!row)return;this.clearTimer(row.timer);this.entries.delete(key);this.changed();}
  idle(key,{owner,label,unload,isBusy=()=>false,idleMs=this.idleMs}){this.active(key);const row={id:randomUUID(),key,owner,label,unload,isBusy,phase:'idle',promptAt:this.now()+idleMs,expiresAt:null};this.entries.set(key,row);this.schedule(row,idleMs,()=>this.prompt(row));this.changed();}
  schedule(row,ms,fn){this.clearTimer(row.timer);row.timer=this.setTimer(()=>{if(this.entries.get(row.key)===row)fn();},ms);row.timer?.unref?.();}
