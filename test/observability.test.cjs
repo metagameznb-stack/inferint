@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{spawnSync}=require('node:child_process');
-const {Journal,journal,within}=require('../src/observability/journal.cjs'),{Collector,allocation}=require('../src/observability/collector.cjs');
+const {Journal,journal,within,clean}=require('../src/observability/journal.cjs'),{Collector,allocation}=require('../src/observability/collector.cjs');
 function root(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'inferint-diagnostics-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));return dir;}
 test('durable append survives another process, supports cursors, and detects damaged evidence',t=>{
  const dir=root(t),j=new Journal(dir),a=j.append('test.started',{value:1});assert.ok(a);
@@ -59,4 +59,20 @@ test('embedding observations preserve the transport exactly and exclude token ar
  const Wrapped=embeddingClass(Original,dir),p=new Wrapped({model:'embedding-fixture',modelArtifact:{sha256:'a'.repeat(64)},runtime:{sha256:'b'.repeat(64)}}),body={input:[[101,202,303]],privateText:'PRIVATE_TEXT'};
  const value=await p.call('/v1/embeddings',body);assert.equal(actual.body,body);assert.equal(actual.route,'/v1/embeddings');assert.deepEqual(value.data[0].embedding,[.1,.2]);
  const rows=journal(dir).events();assert.equal(rows[0].detail.inputTokens,3);assert.equal(rows[1].detail.vectorCount,1);assert.ok(!JSON.stringify(rows).includes('PRIVATE_TEXT'));assert.equal(rows[0].detail.input,undefined);assert.equal(rows[1].detail.data,undefined);assert.equal(rows[1].detail.embedding,undefined);
+});
+test('journal clean() strips absolute paths, traversal and credential-shaped tokens under whitelisted keys',()=>{
+ const omitted=(v,k)=>{const r=clean(v,k||'model');return !!r&&r.omitted===true;};
+ assert.ok(omitted('/home/zaibatsu/models/llama.Q4_K_M.gguf'));
+ assert.ok(omitted('../../etc/passwd','channel'));
+ assert.ok(omitted('C:\\Users\\Bob\\model.bin','name'));
+ assert.ok(omitted('sk-proj-abc123def456','source'));
+ assert.ok(omitted('ghp_xxxxxxxxxxxx9999','model'));
+ assert.ok(omitted('AKIAIOSFODNN7EXAMPLE','name'));
+ assert.ok(omitted('eyJhbGciOiAI.eyJzdWIiOm5vdCByZWFsbHk.bloop123456','engine'));
+});
+test('journal clean() keeps model identifiers and reduces base URLs to origin only',()=>{
+ assert.equal(clean('Qwen/Qwen3-0.6B','model'),'Qwen/Qwen3-0.6B');
+ assert.equal(clean('gemma4-e2b-q4','engine'),'gemma4-e2b-q4');
+ assert.equal(clean('https://api.example.com/v1/chat/completions','base'),'https://api.example.com');
+ assert.equal(clean('http://127.0.0.1:8084/v1','base'),'http://127.0.0.1:8084');
 });

@@ -19,8 +19,8 @@ function clean(value, key = '', depth = 0) {
   if (typeof value === 'string') {
     if(key==='compute'&&['cpu','cuda','vulkan','metal','rocm','auto','resident'].includes(value))return value;
     if (/^[a-f0-9]{64}$/.test(value)) return value;
-    if(key==='base'){try{const u=new URL(value);if(['http:','https:'].includes(u.protocol)&&!u.username&&!u.password&&!u.search&&!u.hash&&value.length<=300)return value;}catch{}}
-    if ((textField.test(key)||key==='engineClock') && /^[a-zA-Z0-9_.:/@+ -]{1,180}$/.test(value) && !/bearer|https?:|password|secret|api.key/i.test(value)) return value;
+    if(key==='base'){try{const u=new URL(value);if(['http:','https:'].includes(u.protocol)&&!u.username&&!u.password&&!u.search&&!u.hash&&value.length<=300)return u.origin;}catch{}}
+    if ((textField.test(key)||key==='engineClock') && /^[a-zA-Z0-9_.:/@+ -]{1,180}$/.test(value) && !/^(?:\/|[A-Za-z]:[\\/]|\.\.)/.test(value) && !/bearer|https?:|password|secret|api.key/i.test(value) && !/\b(?:sk|ghp|gho|ghu|ghs|ghr|github_pat|xox[baprs]|AKIA|AIza|ya29)[A-Za-z0-9_-]{6,}\b|\bey[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/i.test(value)) return value;
     return {omitted: true, bytes: Buffer.byteLength(value)};
   }
   return {omitted: true};
