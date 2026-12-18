@@ -15,6 +15,20 @@ DPAPI / gnome-libsecret / kwallet), referenced by a stable, **non-secret alias**
 or committed data files. The aliased indirection layer is
 `src/storage/secret-vault.cjs` (`SecretVault`).
 
+The vault is the **preferential store for every access secret**:
+- Connection keys: `src/storage/credential-store.cjs` (`CredentialStore`) stores
+  them as `connection:<id>` vault entries. Legacy ciphertext blobs in state
+  (`connections[].secret`) are migrated into the vault on first resolution and
+  the blob is dropped, so secret material never rides along in state copies,
+  backups or exports. Route correlation uses a non-secret fingerprint derived
+  from the stored ciphertext handle — it changes on rotation, never contains the
+  secret.
+- Chat-pasted credentials: `src/storage/credentials.cjs` sanitizes user input at
+  ingest (secrets → vault, history keeps `[[vault:<alias>]]` references) and
+  `core.conversationHistory(chat, {resolveSecrets:true})` restores values only in
+  the model request — the point of use. Persisted history, session saves,
+  compression summaries and UI projections stay sanitized.
+
 ## 2. Where a secret MAY appear
 - Encrypted at rest in the vault (and only there).
 - Transiently in memory at the point of use.
@@ -46,12 +60,22 @@ secrets in leaky spots.
 
 ## Contract (enforced)
 - `SecretVault` API: `put(alias, secret)`, `get(alias)`, `has(alias)`,
-  `remove(alias)`, `aliases()`. Aliases must be non-secret `kind:id` identifiers.
+  `remove(alias)`, `aliases()`, `fingerprint(alias)`. Aliases must be non-secret
+  `kind:id` identifiers.
 - Values are returned only by `get()`; enumeration never exposes values.
 - Persistence is owner-only (0600) and stores ciphertext handles, never plaintext.
+- `CredentialStore`: `set/get/has/remove/identity/migrate`. Vault-first
+  resolution; a legacy blob decrypts, migrates into the vault and is dropped.
+  Without an OS keystore the host never constructs the store and legacy behavior
+  (state blob) is preserved unchanged.
 
 ## Regression guards
 - `test/secret-vault.test.cjs` — vault indirection: values only via `get()`,
   enumeration/listing/persisted file never contain the secret.
+- `test/credential-store.test.cjs` — vault-preferential connection keys: alias
+  storage, legacy-blob migration, rotation-sensitive non-secret identity.
+- `test/credentials.test.cjs` / `test/credential-handoff.test.cjs` — chat
+  scanner patterns and safe-handoff wiring (sanitize at ingest, resolve at
+  point of use, persisted history stays sanitized).
 - `test/secret-delivery.test.cjs` — local-server keys go in `LLAMA_API_KEY` env
   (never argv) for embeddings + vision; audit query-secret redaction.

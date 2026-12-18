@@ -92,7 +92,9 @@ class ChatExecutor {
       const system = context.system + (invoke('instructions') || '');
       if (this.config.action === 'compact') return {compression: await this.compact(chat, context, system, signal)};
       const nativeOptions = await this.ask('sessionOptions', {system: system + '\n' + grounding.instructions() + '\n' + spoken.instructions()});
-      user = {id: this.config.requestToken||crypto.randomUUID(), role: 'user', content: this.config.text, status: 'complete', ...(this.config.hostContinuation?{hostContinuation:true}:{}), ...(this.config.input?{displayText:this.config.input.text,attachments:this.config.input.attachments}:{}), ...(grounding.active ? {groundingQuestion: grounding.question.slice(0, 500)} : {})};
+      // Safe handoff (docs/secrets-policy.md): user-pasted credentials are vaulted at
+      // ingest; persisted history keeps non-secret [[vault:...]] references.
+      user = {id: this.config.requestToken||crypto.randomUUID(), role: 'user', content: core.sanitizeInput(this.config.text), status: 'complete', ...(this.config.hostContinuation?{hostContinuation:true}:{}), ...(this.config.input?{displayText:core.sanitizeInput(this.config.input.text),attachments:this.config.input.attachments}:{}), ...(grounding.active ? {groundingQuestion: grounding.question.slice(0, 500)} : {})};
       chat.messages.push(user); chat.lastSystem = system; chat.lastExecutionMode = 'chat'; this.store.save();
       if (grounding.active && context.tools.some(t => t.function.name === 'cap_memory_search')) {
         const call = {id: crypto.randomUUID(), type: 'function', function: {name: 'cap_memory_search', arguments: JSON.stringify({query: grounding.question.trim().slice(0, 500)})}};
@@ -108,7 +110,7 @@ class ChatExecutor {
         context = {...context, tools: spoken.attempts ? [] : grounding.tools(context.tools)};
         const {connection: c, key, tools, generation, compression: policy} = context;
         const reply = core.chatBudget([], this.config.text, c.context, system, generation.max_tokens).maxTokens;
-        const build = () => [{role: 'system', content: system + (invoke('guidance') || '') + '\n' + grounding.instructions() + '\n' + spoken.instructions()}, ...core.conversationHistory(chat)];
+        const build = (resolveSecrets = false) => [{role: 'system', content: system + (invoke('guidance') || '') + '\n' + grounding.instructions() + '\n' + spoken.instructions()}, ...core.conversationHistory(chat, resolveSecrets ? {resolveSecrets: true} : undefined)];
         let messages = build(), count = await this.ask('measure', {messages, tools});
         if (c.context && policy.enabled && count.tokens + reply >= c.context * policy.threshold && chat.messages.filter(m => m.role === 'user' && m.status === 'complete').length > 1) {
           await this.compact(chat, context, system, signal); messages = build(); count = await this.ask('measure', {messages, tools});
@@ -120,7 +122,8 @@ class ChatExecutor {
         await this.ask('checkpointReady', {});
         const guard = new OutputGuard(); let lastSave = Date.now(), result;
         try {
-          result = await core.complete(c, key, messages, {...nativeOptions, maxTokens: reply, generation, tools, signal,
+          // Point of use: vault references resolve to real values only in this request.
+          result = await core.complete(c, key, build(true), {...nativeOptions, maxTokens: reply, generation, tools, signal,
             onDelta: delta => {
               const loop = (delta.text && guard.observe('answer', delta.text)) || (delta.reasoning && guard.observe('reasoning', delta.reasoning));
               if (loop) {this.cancel(Error(loop.message)); throw Error(loop.message);}
@@ -130,6 +133,9 @@ class ChatExecutor {
               if (Date.now() - lastSave > 500) {this.store.save(); lastSave = Date.now();}
             }});
         } catch (error) {message.status = signal.aborted || error.code === 'INFERENCE_INCOMPLETE' ? 'interrupted' : 'failed'; message.error = error.message; this.store.save(); throw error;}
+        // Backstop: if the model echoes a credential back, it is vaulted before persisting.
+        message.content = core.sanitizeInput(message.content);
+        if (message.reasoning) message.reasoning = core.sanitizeInput(message.reasoning);
         Object.assign(message, {status: spoken.active && !result.tool_calls.length ? 'writing' : 'complete', usage: result.usage, timings: result.timings, clientDecodeTokensPerSecond: result.clientDecodeTokensPerSecond, inputMeasurement: count});
         if (result.tool_calls.length) message.tool_calls = result.tool_calls;
         this.store.save();

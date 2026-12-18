@@ -21,7 +21,7 @@ class InputController {
     return crypto
       .createHash("sha256")
       .update(
-        JSON.stringify([c.connectionId, c.model, server?.base, server?.secret]),
+        JSON.stringify([c.connectionId, c.model, server?.base, this.store.credentialStore?this.store.credentialStore.identity(server):(server?.secret||'')]),
       )
       .digest("hex");
   }

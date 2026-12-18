@@ -229,6 +229,9 @@ const running = new Map(),
   controllers = new Map(),
   keys = new Map(),
   restarting = new Set();
+// Vault-first credential plumbing (docs/secrets-policy.md): populated in main()
+// only when an OS keystore is available; everything else stays a pass-through.
+let credentialVault = null, credentialStore = null;
 const APP_URL = pathToFileURL(path.join(__dirname, 'renderer/index.html')).href;
 let chatAttachments;
 function protectedAssetKey() {
@@ -455,14 +458,23 @@ function generation(base, model) {
   };
 }
 function keyFor(c) {
+  if (credentialStore) return credentialStore.get(c, keys);
   if (c.secret) return secrets.decryptString(Buffer.from(c.secret, 'base64'));
   return keys.get(c.id) || '';
+}
+
+// Non-secret credential identity for route correlation (never the secret itself).
+function credentialIdentity(c) {
+  if (!c) return '';
+  if (credentialStore) return credentialStore.identity(c);
+  if (!c.secret) return '';
+  return 'blob:' + require('node:crypto').createHash('sha256').update(c.secret).digest('hex').slice(0, 32);
 }
 
 let inputController=null,skills=null,recall=null,workflowDesktop=null,automations=null,automationHost=null;
 function publicConnection(c) {
   const { secret, ...rest } = c;
-  try { return {...rest,authenticated:!!keyFor(c),credentialState:secret?'protected':'none'}; }
+  try { return {...rest,authenticated:!!keyFor(c),credentialState:(credentialStore?credentialStore.has(c):!!secret)?'protected':'none'}; }
   catch { return {...rest,authenticated:false,credentialState:'locked',credentialMessage:secrets.status().message}; }
 }
 // 4. Renderer projection: expose status and reports, never credential material.
@@ -1312,7 +1324,7 @@ async function codingVoiceAnswer(chatId) {
   emit();
   return answer;
 }
-function workflowRoute(){const selected=PrimaryModel.current(store),c=selected&&connection(selected.connectionId);return require('node:crypto').createHash('sha256').update(JSON.stringify([selected,c?.base,c?.secret])).digest('hex');}
+function workflowRoute(){const selected=PrimaryModel.current(store),c=selected&&connection(selected.connectionId);return require('node:crypto').createHash('sha256').update(JSON.stringify([selected,c?.base,credentialIdentity(c)])).digest('hex');}
 async function buildWorkflowWithPrimary(messages,signal){
  const selected=PrimaryModel.current(store);if(!selected)throw Error('Choose a primary model first');const c=connection(selected.connectionId),identity=workflowRoute(),target=runnerControl.targetModel(c.base,selected.model)||selected.model;runnerControl.assertCanSend(c.base,selected.model);
  await capabilityControls.client.call('modelResourcesNeed',{owner:'chat'});signal?.throwIfAborted();
@@ -1807,6 +1819,23 @@ async function stopRunner(id) {
 // 9. Composition root: recover storage first, then connect services and desktop UI.
 async function main() {
   store = new core.Store(app.getPath('userData'), { recoverWriting: false });
+  // Vault-first credential plumbing (docs/secrets-policy.md): the aliased
+  // SecretVault is the preferential store for every access secret — connection
+  // keys and chat-pasted credentials alike. Legacy ciphertext blobs in state are
+  // migrated into the vault and dropped. Without a keystore this stays skipped
+  // and behavior matches the prior build.
+  try {
+    if (secrets.isEncryptionAvailable()) {
+      const { SecretVault } = require('./storage/secret-vault.cjs');
+      const { CredentialStore } = require('./storage/credential-store.cjs');
+      credentialVault = new SecretVault({ storage: secrets, file: path.join(app.getPath('userData'), 'secret-vault.json') });
+      credentialStore = new CredentialStore({ vault: credentialVault, secrets });
+      store.credentialStore = credentialStore;
+      core.configureCredentialVault({ put: (alias, secret) => credentialVault.put(alias, secret), get: (alias) => credentialVault.get(alias) });
+      const migrated = credentialStore.migrate(store.state.connections, () => store.save());
+      if (migrated) store.audit('credentials.migrated-to-vault', { migrated });
+    }
+  } catch (e) { store.audit('credential-vault.unavailable', { reason: String(e.message).slice(0, 200) }); }
   require('./storage/desktop-profile.cjs').confirmed(profileLayout);
   recoveryService = new RecoveryService({
     store,
@@ -3208,7 +3237,7 @@ async function main() {
     const link=await capabilityControls.client.call('webHandoffLink',{id:p?.handoffId}),job=await capabilityControls.client.call('webDetails',{jobId:link.jobId});
     const chat=store.state.chats.find(c=>c.id===job.chatId),c=store.state.connections.find(c=>c.id===chat?.connectionId);
     if(!chat||!c)throw Error('Open the saved research evidence; its conversation is unavailable');
-    const route={connectionId:chat.connectionId,model:chat.model,base:c.base,credentialHash:require('node:crypto').createHash('sha256').update(c.secret||'').digest('hex'),mode:chat.lastExecutionMode||'chat'};
+    const route={connectionId:chat.connectionId,model:chat.model,base:c.base,credentialHash:require('node:crypto').createHash('sha256').update(credentialIdentity(c)).digest('hex'),mode:chat.lastExecutionMode||'chat'};
     const original={...job,automatic:{route}};let canResume=true;try{assertOriginalTurn(chat,original,store);}catch{canResume=false;}
     ctx.check();return ctx.full.assistance.prepare(ctx.session,{handoffId:p.handoffId,url:link.url,job:original,route,canResume,expires:job.pending.find(h=>h.id===p.handoffId)?.expires});
   });
@@ -4604,11 +4633,13 @@ async function main() {
   });
   handle('connect', async ({ base, key, protocol:apiProtocol='auto', modelHint, compatibilityMode='known' }) => {
     if (key && (typeof key !== 'string'||key.length>8192||/[\r\n\0]/.test(key))) throw new Error('Invalid API key');
+    if (key) secrets.require(); // keystore gate at the same failure point as the legacy encrypt call
     if(!['known','offline','online'].includes(compatibilityMode)||modelHint!==undefined&&(typeof modelHint!=='string'||!modelHint.trim()||modelHint.length>512||/[\r\n\0]/.test(modelHint)))throw Error('Invalid compatibility connection options');
-    const protectedKey = key ? secrets.encryptString(key).toString('base64') : null;
     const found = await core.inspect(base, key || '',{protocol:apiProtocol,modelHint});
     const c = addConnection({...found,protocolHint:apiProtocol});
-    if (protectedKey) c.secret = protectedKey;
+    // Vault-preferential: the key is stored only as an aliased vault entry; the
+    // legacy ciphertext blob is the fallback when no vault is configured.
+    if (key) { if (credentialStore) credentialStore.set(c, key); else c.secret = secrets.encryptString(key).toString('base64'); }
     store.save();
     audit('connection.added', { id: c.id, kind: c.kind, base: c.base });
     if(c.models.length)await runnerCompatibility.run({connectionId:c.id,model:c.models[0].id,mode:compatibilityMode});

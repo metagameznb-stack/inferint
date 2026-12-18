@@ -66,6 +66,14 @@ class SecretVault {
 
   has(alias) { return Object.prototype.hasOwnProperty.call(this.entries, alias); }
 
+  // Non-secret rotation marker derived from the stored ciphertext handle.
+  // Never returns a value; changes whenever the credential is re-stored.
+  fingerprint(alias) {
+    const entry = this.entries[alias];
+    if (!entry || typeof entry.encrypted !== 'string') return '';
+    return require('node:crypto').createHash('sha256').update(entry.encrypted).digest('hex').slice(0, 32);
+  }
+
   // Names only — never values.
   aliases() { return Object.keys(this.entries).sort(); }
 
