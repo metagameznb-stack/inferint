@@ -1,5 +1,6 @@
 'use strict';
 const {observation}=require('../execution/evidence.cjs');
+const core=require('../core.cjs');
 const crypto=require('node:crypto');
 const clone=x=>JSON.parse(JSON.stringify(x));
 const text=(x,name,max=4000)=>{if(typeof x!=='string'||!x.trim()||x.length>max)throw Error('Invalid '+name);return x.trim();};
@@ -49,7 +50,9 @@ class TaskService {
   if(!Array.isArray(constraints)||constraints.length>50)throw Error('Invalid constraints');
   if(!limits||typeof limits!=='object'||Array.isArray(limits)||Object.keys(limits).some(k=>!Object.hasOwn(DEFAULTS,k)))throw Error('Invalid task limits');
   const policy={...DEFAULTS,...limits};for(const [key,value]of Object.entries(policy))if(!Number.isSafeInteger(value)||value<1||value>10000)throw Error('Invalid '+key);
-  const at=this.now(),task={schema:'harbor.task/1',id:crypto.randomUUID(),objective:text(objective,'objective'),constraints:constraints.map(v=>text(v,'constraint')),criteria:list(criteria,'acceptance criteria').map(label=>({id:crypto.randomUUID(),label,verified:false,evidence:null})),plan:list(plan,'plan steps').map(label=>({id:crypto.randomUUID(),label})),status:'planned',reason:'Task recorded. Send a message to begin tracked work.',created:at,updated:at,limits:policy,usage:{rounds:0,actions:0,recoveries:0},progress:{generation:0,noProgress:0,repeat:0,failureRepeat:0,lastFailure:null,seen:[],trail:[],evidence:[]},pending:null,events:[]};
+  // Safe handoff: user-typed task fields are vaulted at ingest; the record keeps
+  // non-secret [[vault:...]] references that resolve only in the model request.
+  const at=this.now(),task={schema:'harbor.task/1',id:crypto.randomUUID(),objective:core.sanitizeInput(text(objective,'objective')),constraints:constraints.map(v=>core.sanitizeInput(text(v,'constraint'))),criteria:list(criteria,'acceptance criteria').map(label=>({id:crypto.randomUUID(),label:core.sanitizeInput(label),verified:false,evidence:null})),plan:list(plan,'plan steps').map(label=>({id:crypto.randomUUID(),label:core.sanitizeInput(label)})),status:'planned',reason:'Task recorded. Send a message to begin tracked work.',created:at,updated:at,limits:policy,usage:{rounds:0,actions:0,recoveries:0},progress:{generation:0,noProgress:0,repeat:0,failureRepeat:0,lastFailure:null,seen:[],trail:[],evidence:[]},pending:null,events:[]};
   this.event(task,'created','Objective, constraints, acceptance criteria and plan recorded');chat.taskRecord=task;try{this.store.save();}catch(e){delete chat.taskRecord;throw e;}this.onUpdate();return clone(task);
  }
  createNext(options){
@@ -124,7 +127,7 @@ class TaskService {
   this.idle(chatId);const t=clone(this.record(chatId));if(t.repositoryPending)throw Error('Reconcile the Git operation from Review Git task changes before resuming');
   if(t.cancelled||!['blocked','interrupted','recovering'].includes(t.status))throw Error('Task does not need recovery review');
   if(t.usage.rounds>=t.limits.maxRounds||t.usage.actions>=t.limits.maxActions)throw Error('Task budget is exhausted; create a new scoped task rather than silently resetting usage');
-  const next=text(approach,'new approach',10000);if(next===t.recoveryApproach)throw Error('Provide a different recovery approach');
+  const next=core.sanitizeInput(text(approach,'new approach',10000));if(next===t.recoveryApproach)throw Error('Provide a different recovery approach');
   if(t.pending){if(!['completed','not_executed'].includes(reconciliation))throw Error('Reconcile the pending tool as completed or not executed before resuming');this.event(t,'tool_reconciled',{...t.pending,outcome:reconciliation});t.pending=null;}
   delete t.blocker;delete t.resumeStartError;t.recoveryApproach=next;t.status='planned';t.reason='Recovery approach recorded; ready to continue';t.progress.noProgress=0;t.progress.repeat=0;t.progress.failureRepeat=0;this.event(t,'user_recovery',next);return t;
  }
@@ -138,7 +141,7 @@ class TaskService {
   this.idle(chatId);return this.change(chatId,t=>{
    if(t.pending||t.status==='complete')throw Error('Cannot change verification while an operation is unresolved or task is complete');
    const criterion=t.criteria.find(c=>c.id===criterionId);if(!criterion)throw Error('Acceptance criterion not found');
-   criterion.verified=true;criterion.evidence={note:text(note,'verification evidence'),at:this.now(),generation:t.progress.generation,source:'user'};
+   criterion.verified=true;criterion.evidence={note:core.sanitizeInput(text(note,'verification evidence')),at:this.now(),generation:t.progress.generation,source:'user'};
    this.event(t,'criterion_verified',{criterionId,note:criterion.evidence.note});
   });
  }

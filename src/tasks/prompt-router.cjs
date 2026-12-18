@@ -4,6 +4,7 @@ const {assertApproved}=require('../execution/policy.cjs');
 const {assertVerification}=require('../execution/verification-integrity.cjs');
 const {validateConfig}=require('./workspace.cjs');
 const {reference,validateInput}=require('../chat/attachments.cjs');
+const core=require('../core.cjs');
 
 const {codingIntent,analyzeIntent}=require('../renderer/prompt-intent.js');
 
@@ -46,7 +47,7 @@ class PromptRouter {
   if(this.busy(chatId))throw Error('This conversation is already running');
   const state=this.readiness(chatId);if(!state.ready)throw Error(state.reason);
   if(request.input){validateInput(request.input);if(!prepared||typeof prepared.text!=='string'||JSON.stringify(prepared.input)!==JSON.stringify(request.input))throw Error('Prepare the original coding attachments before continuing');const current={text:request.text,attachments:(chat.composeAttachments||[]).map(id=>reference(chat.attachments?.find(a=>a.id===id)||{}))};if(JSON.stringify(current)!==JSON.stringify(request.input))throw Error('Coding attachments changed; review and send again');}else if(prepared||(chat.composeAttachments||[]).length)throw Error('Coding attachments changed; review and send again');
-  const messages=chat.messages,previousDraft=chat.composeDraft;if(previousDraft?.text.trim()===request.text)chat.composeDraft={...previousDraft,text:'',revision:previousDraft.revision+1};chat.messages=[...messages,{id:request.id,role:'user',content:prepared?.text||request.text,...(prepared?{displayText:request.text,attachments:prepared.input.attachments}:{}),status:'complete'}];delete chat.pendingCodingRequest;
+  const messages=chat.messages,previousDraft=chat.composeDraft;if(previousDraft?.text.trim()===request.text)chat.composeDraft={...previousDraft,text:'',revision:previousDraft.revision+1};chat.messages=[...messages,{id:request.id,role:'user',content:core.sanitizeInput(prepared?.text||request.text),...(prepared?{displayText:core.sanitizeInput(request.text),attachments:prepared.input.attachments}:{}),status:'complete'}];delete chat.pendingCodingRequest;
   try{this.store.save();}catch(e){chat.messages=messages;if(previousDraft)chat.composeDraft=previousDraft;chat.pendingCodingRequest=request;throw e;}
   return request;
  }

@@ -110,7 +110,7 @@ class ChatExecutor {
         context = {...context, tools: spoken.attempts ? [] : grounding.tools(context.tools)};
         const {connection: c, key, tools, generation, compression: policy} = context;
         const reply = core.chatBudget([], this.config.text, c.context, system, generation.max_tokens).maxTokens;
-        const build = (resolveSecrets = false) => [{role: 'system', content: system + (invoke('guidance') || '') + '\n' + grounding.instructions() + '\n' + spoken.instructions()}, ...core.conversationHistory(chat, resolveSecrets ? {resolveSecrets: true} : undefined)];
+        const build = (resolveSecrets = false) => [{role: 'system', content: resolveSecrets ? core.resolveInput(system + (invoke('guidance') || '') + '\n' + grounding.instructions() + '\n' + spoken.instructions()) : system + (invoke('guidance') || '') + '\n' + grounding.instructions() + '\n' + spoken.instructions()}, ...core.conversationHistory(chat, resolveSecrets ? {resolveSecrets: true} : undefined)];
         let messages = build(), count = await this.ask('measure', {messages, tools});
         if (c.context && policy.enabled && count.tokens + reply >= c.context * policy.threshold && chat.messages.filter(m => m.role === 'user' && m.status === 'complete').length > 1) {
           await this.compact(chat, context, system, signal); messages = build(); count = await this.ask('measure', {messages, tools});

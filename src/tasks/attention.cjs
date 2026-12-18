@@ -1,5 +1,6 @@
 'use strict';
 const crypto=require('node:crypto'),path=require('node:path');
+const core=require('../core.cjs');
 function notificationProfileArg(root){return '--inferint-profile='+Buffer.from(path.resolve(root),'utf8').toString('base64url');}
 function notificationProfileFromArgs(args){args=require('../brand-compat.cjs').profileArgs(args);const flags=args.filter(a=>a.startsWith('--inferint-profile='));if(!flags.length)return null;if(flags.length!==1||flags[0].length>16000||!/^--inferint-profile=[A-Za-z0-9_-]+$/.test(flags[0]))throw Error('Invalid notification profile');const value=Buffer.from(flags[0].slice('--inferint-profile='.length),'base64url').toString('utf8');if(!path.isAbsolute(value)||value.includes('\0'))throw Error('Invalid notification profile');return value;}
 
@@ -15,7 +16,7 @@ class TaskAttention {
  list(){return this.store.state.chats.map(attention).filter(Boolean);}
  scan(){const items=this.list(),active=new Set(items.map(x=>x.id));for(const [id,close]of this.shown)if(!active.has(id)){try{close?.();}catch{}this.shown.delete(id);}for(const item of items)if(!this.shown.has(item.id)){this.shown.set(item.id,null);try{this.shown.set(item.id,this.notify(item));}catch{/* Persistent in-app notice remains available if desktop delivery fails. */this.shown.set(item.id,null);}}return items;}
  current({chatId,taskId,attentionId}){const item=attention(this.store.state.chats.find(c=>c.id===chatId)||{});if(!item||item.id!==attentionId||item.taskId!==taskId)throw Error('This input request changed or was already answered. Refresh the task.');return item;}
- draft(p){this.current(p);if(typeof p.text!=='string'||p.text.length>10000||!Number.isSafeInteger(p.revision)||p.revision<1)throw Error('Invalid task reply draft');const chat=this.store.state.chats.find(c=>c.id===p.chatId),before=chat.taskReplyDraft;if(before?.attentionId===p.attentionId&&before.revision>=p.revision)return {saved:false};chat.taskReplyDraft={attentionId:p.attentionId,text:p.text,revision:p.revision};try{this.store.save();}catch(e){chat.taskReplyDraft=before;throw e;}return {saved:true};}
+ draft(p){this.current(p);if(typeof p.text!=='string'||p.text.length>10000||!Number.isSafeInteger(p.revision)||p.revision<1)throw Error('Invalid task reply draft');const chat=this.store.state.chats.find(c=>c.id===p.chatId),before=chat.taskReplyDraft;if(before?.attentionId===p.attentionId&&before.revision>=p.revision)return {saved:false};chat.taskReplyDraft={attentionId:p.attentionId,text:core.sanitizeInput(p.text),revision:p.revision};try{this.store.save();}catch(e){chat.taskReplyDraft=before;throw e;}return {saved:true};}
 }
 class TaskReplies {
  constructor({store,tasks,journal,alerts,start}){Object.assign(this,{store,tasks,journal,alerts,start});}
