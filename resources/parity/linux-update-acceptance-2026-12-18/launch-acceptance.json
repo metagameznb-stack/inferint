@@ -1,0 +1,30 @@
+{
+  "schema": "inferint.linux-launch-acceptance/1",
+  "date": "2026-12-18T21:09:41Z",
+  "session": "live GNOME Wayland desktop (seat0 tty2 active, DISPLAY=:0, WAYLAND_DISPLAY=wayland-0)",
+  "launcher": "/opt/Inferint Core Preview/launch-inferint.sh (dependency-checked portable launcher, sandbox intact)",
+  "processTreeObserved": [
+    "main (inferint-core-preview, pid 2937729)",
+    "zygote x3 (sandbox enabled; renderer --enable-sandbox; no --no-sandbox injected)",
+    "gpu-process (ozone-platform=wayland, render-node-override=/dev/dri/renderD128)",
+    "renderer (app-path=/opt/Inferint Core Preview/resources/app.asar)",
+    "network.mojom.NetworkService",
+    "node.mojom.NodeService (main-process logic)",
+    "audio.mojom.AudioService"
+  ],
+  "userDataDir": "/home/zaibatsu/.local/share/inferint-core-preview",
+  "journalEvidence": {
+    "journal": "actions-2026-12-18.jsonl (4 events, 0600)",
+    "app.open": "2026-12-18T21:09:41.571Z recovered=false",
+    "environment.reconnected": "3x base=http://127.0.0.1:8084 (auto-discovery of local loom-serve lifeline)",
+    "interpretation": "app opened a window on the live desktop, auto-discovered the local inference environment, and wrote its activity journal"
+  },
+  "shutdown": {
+    "method": "process kill after verification",
+    "logs": "benign closing-mode IPC races during shutdown (speech-status/cowork-stop/speech-stop handlers) — documented, not crashes",
+    "crash": false,
+    "processesRemaining": 0
+  },
+  "lifelineImpact": "loom-serve :8084 remained LISTEN throughout; verified after kill",
+  "passed": true
+}

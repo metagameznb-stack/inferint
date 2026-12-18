@@ -1,0 +1,39 @@
+{
+  "schema": "inferint.linux-platform-gate/1",
+  "date": "2026-12-18",
+  "host": "Strix Halo native Ubuntu 24.04",
+  "toolchain": {
+    "node": "24.14.0 (CI-pinned, durable copy ~/.hermes/tools/node-v24.14.0-linux-x64/bin)",
+    "dotnetSdk": "10.0.404 via INFERINT_DOTNET=.cache/platform-tools/linux-x64/sdk/dotnet",
+    "tmpdir": "/tmp"
+  },
+  "buildNative": {
+    "command": "node scripts/build-native.cjs --test-fixtures",
+    "worker": "published linux-x64",
+    "supervisor": "published linux-x64",
+    "codecProbeFixture": "published .cache/worker-build/codec/linux-x64"
+  },
+  "gate": {
+    "command": "node scripts/ci-platform-gate.cjs",
+    "exitCode": 0,
+    "tests": 1655,
+    "pass": 1633,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 22,
+    "todo": 0,
+    "durationMs": 165193,
+    "skipInventoryAudit": "22 skips match the audited platform inventory (native worker 13, isolated executor 3, native settings process 2, settings runtime ownership 2, project batch reader 1, alpha launcher 1); count identical to every prior gate, no drift",
+    "baselineComparison": "2026-12-16: 1582 tests / 1560 pass / 0 fail / 22 skip. Delta: +73 tests / +51 net-new pass from the 22 commits since the Dec-16 build (secrets vault, memory budget, Linux adapter parity M1-M6c, themes, workspace features, cap_ui_help, web-research skill); identical 22 platform skips; 0 failures"
+  },
+  "parityChecker": {
+    "command": "node scripts/check-platform-parity.cjs",
+    "valid": true,
+    "requirements": 24,
+    "workflows": 14,
+    "auditedWindowsChecks": 22,
+    "parityComplete": false,
+    "reason": "Native desktop evidence and later milestone implementations are still required"
+  },
+  "passed": true
+}

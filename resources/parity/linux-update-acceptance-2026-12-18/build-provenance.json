@@ -1,0 +1,56 @@
+{
+  "schema": "inferint.linux-build-provenance/1",
+  "date": "2026-12-18",
+  "source": {
+    "repo": "github.com/metagameznb-stack/inferint",
+    "branch": "main",
+    "commit": "aaa3e90419879c9b0a87a5af23fec4786dd6380d",
+    "commitSubject": "Add built-in web-research skill, injected only when web tools are offered",
+    "state": "clean, in sync with origin/main"
+  },
+  "shippedSinceDec16Build": [
+    "e954706 workspace features (conversation sorting, projects view, artifact registry)",
+    "4dcff13 theme system (light / dark / match-system / chameleon)",
+    "6ec9433 cap_ui_help (model-facing UI-help lookup)",
+    "a5fd349 credential-state UI pass",
+    "aaa3e90 web-research skill (conditional injection)"
+  ],
+  "build": {
+    "command": "node scripts/build-platform-release.cjs --output .cache/platform-releases/linux-x64-0.54.4-build-20261218 --formats deb,tar.gz",
+    "profile": "core-preview",
+    "exitCode": 0,
+    "artifacts": {
+      "deb": {
+        "file": "Inferint-0.54.4-linux-amd64-core-preview.deb",
+        "bytes": 314007568,
+        "sha256": "18069ebe908be696c97f6b48f6b682be5ebbae7d8cfd6e52c734f623c6140745"
+      },
+      "tar.gz": {
+        "file": "Inferint-0.54.4-linux-x64-core-preview.tar.gz",
+        "bytes": 374345590,
+        "sha256": "42ab0d9febc831e01b8af19be0e2de148b29aaff017c7d92b84c45c6146e6443"
+      }
+    },
+    "nativeProvenance": {
+      "worker": {
+        "sha256": "66048b3841207058416f727d5dd20e175e935200c86102f01fdbf2746f8e05c4",
+        "bytes": 73677918
+      },
+      "supervisor": {
+        "sha256": "fd4a2e85f8c37676fc0698f886b00c6118a7b4c09799df1434e522300797875c",
+        "bytes": 73674870
+      }
+    },
+    "electronBinary": {
+      "sha256Prefix": "b36c3ce9b423098a",
+      "bytes": 234483016,
+      "note": "identical to Dec-16 build (same pinned Electron 45 dist); app-code changes ride in app.asar"
+    },
+    "asarContentMarkers": {
+      "chameleon": 37,
+      "cap_ui_help": 3,
+      "wallpaper": 19,
+      "note": "grep counts inside linux-unpacked/resources/app.asar prove the new features are in the packaged app"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "inferint.linux-install-update/1",
+  "date": "2026-12-18",
+  "host": "Strix Halo native Ubuntu 24.04 (NOT WSL), seat0 tty2 active, Wayland",
+  "previousInstall": {
+    "package": "inferint-core-preview 0.54.4",
+    "builtFrom": "2026-12-16 build (source 585af4d) — predates workspace features, theme system, cap_ui_help, credential-state pass, web-research skill"
+  },
+  "update": {
+    "method": "apt-get install ./Inferint-0.54.4-linux-amd64-core-preview.deb (in-place upgrade over existing 0.54.4)",
+    "dpkgResult": "Unpacking inferint-core-preview (0.54.4) over (0.54.4) -> Setting up; exit 0",
+    "updateAlternatives": "/opt/Inferint Core Preview/inferint-core-preview -> /usr/bin/inferint-core-preview (auto mode)",
+    "triggers": "desktop-file-utils, hicolor-icon-theme, gnome-menus, bamfdaemon all processed; bamf index rebuilt",
+    "installedBinary": {
+      "path": "/opt/Inferint Core Preview/inferint-core-preview",
+      "sha256Prefix": "b36c3ce9b423098a",
+      "bytes": 234483016,
+      "mtime": "2026-12-18T17:04:18-04:00",
+      "matchesBuild": true
+    },
+    "launchScript": "/opt/Inferint Core Preview/launch-inferint.sh (mtime 2026-12-18 17:04)"
+  },
+  "profilePreservation": {
+    "path": "~/.local/share/inferint-core-preview",
+    "intactAfterUpdate": true,
+    "sizeAfterUpdate": "7.8M",
+    "entriesAfterUpdate": 36,
+    "note": "Dec 6-16 owner data preserved; +1 entry = today's actions journal"
+  },
+  "passed": true
+}
