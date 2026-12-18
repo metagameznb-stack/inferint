@@ -138,7 +138,8 @@ const controls={
  'cowork-read-transcript':'Read the current transcript aloud.',
  'cowork-live-banner-stop':'Stop the active visual checks.',
  'cowork-video-banner-stop':'Stop processing and close the active video.',
- 'cowork-audio-banner-stop':'Stop current audio playback.'
+ 'cowork-audio-banner-stop':'Stop current audio playback.',
+ 'theme-mode':'Choose the interface theme. System follows your desktop appearance, light and dark switch the palette, and chameleon tints accents from your wallpaper.'
 };
 const panels={
  'onboarding':['Set up Inferint','Find a running AI server or choose its program, then review the connection. Automatic startup and remote access are optional.'],
@@ -263,5 +264,5 @@ function explain({id='',label='',kind='',type='',setting=null,title='',min=null,
  for(const [pattern,text]of actions)if(pattern.test(label))return {label,text,source:'action'};
  return {label,text:kind==='panel'?'Review this section\'s settings, current results and available actions. The help list below explains each control.':'Use '+label.toLowerCase()+' for the workflow described in this section. Check its current status and any permission request before continuing.',source:'context'};
 }
-return {controls,panels,plain,explain};
+return {controls,panels,fields,plain,explain};
 });

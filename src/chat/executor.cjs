@@ -45,7 +45,7 @@ class ChatExecutor {
       let response;
       if (!args) response = {content: JSON.stringify({error: 'Malformed tool arguments'})};
       else if (grounding.has(call.function.name)) {
-        try {response = {content: JSON.stringify(call.function.name === 'cap_answer_check' ? grounding.check(args) : grounding.historySearch(args))};}
+        try {response = {content: JSON.stringify(call.function.name === 'cap_answer_check' ? grounding.check(args) : call.function.name === 'cap_ui_help' ? grounding.uiHelp(args) : grounding.historySearch(args))};}
         catch (error) {response = {content: JSON.stringify({error: error.message})};}
       } else {
         try {response = await this.ask('chatTool', {name: call.function.name, args, callId: call.id});}

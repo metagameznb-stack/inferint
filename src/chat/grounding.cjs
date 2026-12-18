@@ -1,6 +1,7 @@
 'use strict';
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
+const uiGuide = require('./ui-guide.cjs');
 const digest = value => crypto.createHash('sha256').update(value).digest('hex');
 const tool = (name, description, properties, required) => ({type: 'function', function: {name, description,
   parameters: {type: 'object', properties, required, additionalProperties: false}}});
@@ -14,7 +15,8 @@ const TOOLS = [
       issues: {type: 'array', maxItems: 8, items: {type: 'string', maxLength: 250}},
       supportQuery: query, challengeQuery: query,
       publicSearchSafe: {type: 'boolean', description: 'True only for public queries that do not disclose private saved text, personal conversation details or credentials. Use general public concepts.'}},
-    ['claim', 'support', 'sourceUrls', 'issues', 'supportQuery', 'challengeQuery', 'publicSearchSafe'])
+    ['claim', 'support', 'sourceUrls', 'issues', 'supportQuery', 'challengeQuery', 'publicSearchSafe']),
+  uiGuide.TOOL,
 ];
 const INSTRUCTIONS = `For factual questions, use selected memory first when available. Before finalizing, call cap_answer_check with the claim, actual source URLs and an honest assessment of support. Having excerpts is not proof that the answer is in them.
 If memory is absent, insufficient, conflicting, stale or poorly sourced, fall back in order to the enabled web provider, earlier conversation messages, then clearly labeled model inference. Never enable a provider or invent a completed search. Do not send private memory text, personal details or credentials to web search; formulate safe public queries or report that web verification is unavailable.
@@ -109,6 +111,11 @@ class AnswerGrounding {
     return {schema: 'inferint.conversation-evidence/1', untrusted: true, scope: 'current conversation, messages before this turn only',
       purpose: args.purpose, evidence, insufficient: evidence.length === 0,
       coverage: 'Bounded lexical excerpts, not exhaustive history. Summaries and tool payloads are not original-message evidence. Assistant statements are unverified; attributed user statements establish what was said, not universal factual truth.'};
+  }
+  uiHelp(args) {
+    assert.ok(args && typeof args === 'object' && Object.keys(args).every((k) => k === 'query'));
+    assert.ok(typeof args.query === 'string' && args.query.trim() && args.query.length <= 500);
+    return uiGuide.search(args.query);
   }
   observe(name, args, content, purpose = 'context') {
     let value; try {value = JSON.parse(content);} catch {value = null;}
