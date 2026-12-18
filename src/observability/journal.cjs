@@ -96,4 +96,11 @@ function journal(root) {const key=path.resolve(root);if(!journals.has(key))journ
 function within(root, context, work, options = {}) {const prior=activity.getStore();return activity.run({journal:journal(root),correlationId:options.correlationId || crypto.randomUUID(),parentId:options.parentId ?? prior?.spanId ?? prior?.correlationId ?? null,spanId:options.spanId || null,sampled:options.sampled ?? prior?.sampled ?? false,context:{...prior?.context,...context}},work);}
 function current() {return activity.getStore();}
 function observe(root,kind,detail,options) {return journal(root).append(kind,detail,options);}
-module.exports={Journal,journal,within,current,observe,clean,hash,safeId};
+// Defense-in-depth for the durable audit ledger: redact secret-shaped query
+// parameters (e.g. the speech realtime URL's ?api_key=) so a bare secret can
+// never survive even if a connection URL is ever recorded. Non-secret params
+// and bare hashes outside query strings are left untouched.
+function redactQuerySecrets(text) {
+  return String(text).replace(/([?&](?:api[_-]?key|key|token|secret|password)=)[^&\s"'\\]+/gi, '$1[REDACTED]');
+}
+module.exports={Journal,journal,within,current,observe,clean,redactQuerySecrets,hash,safeId};

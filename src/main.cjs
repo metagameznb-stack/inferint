@@ -437,6 +437,7 @@ function audit(action, details) {
     .replace(/\b[A-Za-z]:[\\/][^\s"'<>)\]]*/g, '[REDACTED]')
     .replace(/\b(?:sk|ghp|gho|ghu|ghs|ghr|github_pat|xox[baprs]|AKIA|AIza|ya29)[A-Za-z0-9_-]{6,}\b/g, '[REDACTED]')
     .replace(/\bey[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, '[REDACTED]');
+  clean = diagnostics.redactQuerySecrets(clean);
   store.audit(action, JSON.parse(clean));
   push('logs', store.logs());
 }
