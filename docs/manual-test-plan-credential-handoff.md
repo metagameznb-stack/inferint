@@ -1,6 +1,6 @@
-# Inferint Manual Test Plan — Credential Safe-Handoff + UI Pass
+# Inferint Manual Test Plan — Credential Handoff, UI Pass, Workspace Features
 
-Build under test: `main` @ post-`00106e9` (UI-pass + task-path wiring).
+Build under test: `main` @ post-`a5fd349` (workspace features: conversation sorting, projects view, artifact registry).
 Run on: **Windows** (The Computer, RTX 5070 Ti) and **Linux** (tessera, gfx1151).
 
 Legend: [W] Windows-only emphasis · [L] Linux-only emphasis · [B] Both.
@@ -65,6 +65,35 @@ Use a THROWAWAY secret for every test (e.g. a real-but-burner API key). Never a 
 - [ ] [B] F3. Chat message rendering: `[[vault:...]]` references render as visible text (not broken HTML); long messages wrap; no layout regressions vs. previous build.
 - [ ] [B] F4. Composer: typing a secret and sending shows the sanitized reference in the message list immediately.
 - [ ] [B] F5. Task attention/reply UI: reply draft saves and reloads sanitized.
+
+## H. Conversation sorting & search (new)
+
+- [ ] [B] H1. Sidebar shows a search box and a sort dropdown above the conversation list.
+- [ ] [B] H2. Sort options: Recent activity (default), Newest first, Title A–Z, By project. Each reorders the list correctly.
+- [ ] [B] H3. Sort choice persists across app restarts.
+- [ ] [B] H4. Search filters conversations by title (and project name); clearing it restores the list.
+- [ ] [B] H5. Conversations attached to a project show a small project badge.
+- [ ] [B] H6. Sending a message moves that conversation to the top under "Recent activity".
+
+## I. Projects workspace view (new)
+
+- [ ] [B] I1. Sidebar nav has "Projects" and "Artifacts" entries; both views open.
+- [ ] [B] I2. Projects view lists every project with status, its attached conversations (clickable → opens that conversation), bound coding tasks with workspace roots, and indexed artifacts.
+- [ ] [B] I3. "Reveal folder" on a task workspace opens the file manager at that folder.
+- [ ] [B] I4. Empty state shows guidance when no projects exist.
+- [ ] [B] I5. Refresh button reloads the view.
+
+## J. Artifact registry & browser (new)
+
+- [ ] [B] J1. Ask the model to create a file (file tool enabled). The Artifacts view lists it with kind=output, size, date, source conversation.
+- [ ] [B] J2. Attach a file to a conversation. The Artifacts view lists it with kind=input.
+- [ ] [B] J3. "Open artifacts folder" opens the outputs directory; the created file is inside it.
+- [ ] [B] J4. "Reveal" on an artifact opens the file manager with the file selected.
+- [ ] [B] J5. Associate an artifact with a project via the dropdown; it then appears under that project in the Projects view and in the Artifacts filter.
+- [ ] [B] J6. Filtering by conversation and by project works; combinations work.
+- [ ] [B] J7. Files created inside a project-bound conversation are auto-associated with that project.
+- [ ] [B] J8. Deleted files show a "file missing" marker and disable Reveal.
+- [ ] [B] J9. Registry file `<data>/artifact-registry.json` contains metadata only — no file contents, no secrets.
 
 ## G. Regression smoke (both platforms)
 

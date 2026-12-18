@@ -69,7 +69,7 @@ const {
 } = require('./web/continuation.cjs');
 let webContinuation;
 const { RecoveryService } = require('./execution/recovery-service.cjs');
-let recoveryService, lifecycleDesktop, availabilityDesktop, spriteDesktop, projectSpecs, projectDesktop, projectCoordinator, projectCode, projectMemory, projectChecks;
+let recoveryService, lifecycleDesktop, availabilityDesktop, spriteDesktop, projectSpecs, projectDesktop, projectCoordinator, projectCode, projectMemory, projectChecks, artifactRegistry;
 // 2. Refresh authoritative tool outcomes before accepting a new conversation action.
 async function ensureRecovery(chatId) {
   if (capabilityControls?.snapshot.available)
@@ -536,6 +536,7 @@ function snapshot() {
     platform: core.platform(),
     logs: store.logs(),
     dataDir: store.root,
+    uiPrefs: store.state.uiPrefs || {},
     busyChatIds: [...controllers.keys()],
     outputs: path.join(store.root, 'outputs'),
   };
@@ -846,6 +847,25 @@ async function callTool(name, args, signal, deliveryContext = {}) {
       fs.mkdirSync(path.dirname(target), { recursive: true });
       target = core.outputPath(root, args.path);
       fs.writeFileSync(target, args.content, { flag: 'wx', mode: 0o600 });
+      // Index the produced file in the central artifact registry so it is
+      // discoverable across conversations and can be associated with a project.
+      if (artifactRegistry) {
+        const chat = deliveryContext.chatId
+          ? store.state.chats.find((c) => c.id === deliveryContext.chatId)
+          : null;
+        try {
+          artifactRegistry.record({
+            chatId: chat?.id || null,
+            projectId: chat?.projectId || null,
+            kind: 'output',
+            name: path.basename(target),
+            relative: path.relative(store.root, target),
+            bytes: Buffer.byteLength(args.content),
+          });
+        } catch {
+          /* indexing is best-effort; never fail the tool over the index */
+        }
+      }
       result = JSON.stringify({ created: true, path: target });
     } else if (name.startsWith('web_') && web) {
       if (
@@ -1029,6 +1049,7 @@ async function runtimeChat(
   if (controllers.has(id) || executionBridge.owns(id))
     throw Error('Conversation became busy during recovery review');
   chatConnection(chat, { connectionId: chat.connectionId, model: chat.model });
+  chat.lastActive = new Date().toISOString();
   const controller = new AbortController();
   controllers.set(id, controller);
   if (action === 'send' && chat.title === 'New conversation')
@@ -1819,6 +1840,10 @@ async function stopRunner(id) {
 // 9. Composition root: recover storage first, then connect services and desktop UI.
 async function main() {
   store = new core.Store(app.getPath('userData'), { recoverWriting: false });
+  // Central artifact index: one metadata registry for files produced or received
+  // across all conversations, with explicit project association. Bytes stay where
+  // their subsystem put them; the registry only indexes relative paths.
+  artifactRegistry = new (require('./storage/artifact-registry.cjs').ArtifactRegistry)({ root: store.root });
   // Vault-first credential plumbing (docs/secrets-policy.md): the aliased
   // SecretVault is the preferential store for every access secret — connection
   // keys and chat-pasted credentials alike. Legacy ciphertext blobs in state are
@@ -4213,6 +4238,21 @@ async function main() {
     busy: (id) => controllers.has(id) || !!executionBridge?.owns(id),
     onUpdate: emit,
     extractPDF: (bytes, options) => pdfSandbox.extract(bytes, options),
+    onArtifact: (chat, a) => {
+      if (!artifactRegistry || !a?.path) return;
+      try {
+        artifactRegistry.record({
+          chatId: chat.id,
+          projectId: chat.projectId || null,
+          kind: 'input',
+          name: a.name,
+          relative: path.relative(store.root, a.path),
+          bytes: a.bytes || 0,
+        });
+      } catch {
+        /* best-effort indexing */
+      }
+    },
   });
   projectDesktop = require('./projects/desktop.cjs').register({
     service: projectSpecs,
@@ -4799,6 +4839,85 @@ async function main() {
     return {started:true};
   });
   handle('open-data', () => shell.openPath(store.root));
+  // Renderer UI preferences (conversation sort order, view filters). Bounded
+  // keys only; never credential material.
+  handle('ui-prefs', () => store.state.uiPrefs || {});
+  handle('ui-prefs-set', (p) => {
+    require('./projects/spec.cjs').exact(p, ['conversationSort']);
+    if (!['active', 'created', 'title', 'project'].includes(p.conversationSort))
+      throw Error('Unknown conversation sort order');
+    store.state.uiPrefs = { ...(store.state.uiPrefs || {}), conversationSort: p.conversationSort };
+    store.save();
+    return store.state.uiPrefs;
+  });
+  // Central artifact browser: one index across every conversation, with
+  // explicit project association and reveal-in-folder. Metadata only.
+  handle('artifacts-list', (p = {}) => {
+    const entries = artifactRegistry.list({
+      chatId: p.chatId || null,
+      projectId: p.projectId || null,
+      limit: p.limit || 200,
+    });
+    return entries.map((e) => {
+      const chat = store.state.chats.find((c) => c.id === e.chatId);
+      const project = e.projectId
+        ? projectSpecs?.summary().find((x) => x.id === e.projectId) || null
+        : null;
+      return {
+        ...e,
+        chatTitle: chat?.title || null,
+        projectName: project?.name || null,
+        exists: fs.existsSync(artifactRegistry.resolve(e.id)),
+      };
+    });
+  });
+  handle('artifact-associate', (p) => {
+    require('./projects/spec.cjs').exact(p, ['id', 'projectId']);
+    if (p.projectId !== null && !projectSpecs?.get(p.projectId))
+      throw Error('Project not found');
+    const entry = artifactRegistry.associate(p);
+    audit('artifact.associated', { id: entry.id, projectId: entry.projectId });
+    return entry;
+  });
+  handle('artifact-reveal', (p) => {
+    require('./projects/spec.cjs').exact(p, ['id']);
+    shell.showItemInFolder(artifactRegistry.resolve(p.id));
+    return { revealed: true };
+  });
+  handle('artifacts-folder', () => {
+    const root = path.join(store.root, 'outputs');
+    fs.mkdirSync(root, { recursive: true });
+    return shell.openPath(root);
+  });
+  handle('workspace-reveal', (p) => {
+    require('./projects/spec.cjs').exact(p, ['taskId']);
+    const config = store.state.taskWorkspaces?.[p.taskId];
+    if (!config?.root) throw Error('No workspace recorded for this task');
+    shell.showItemInFolder(config.root);
+    return { revealed: true };
+  });
+  // Project workspaces: conversations, bound coding tasks and indexed artifacts
+  // grouped per project, for the Projects view.
+  handle('project-workspaces', () =>
+    (projectSpecs?.summary() || []).map((p) => {
+      let record = null;
+      try {
+        record = projectSpecs.get(p.id);
+      } catch {}
+      const conversations = store.state.chats
+        .filter((c) => c.projectId === p.id)
+        .map((c) => ({ id: c.id, title: c.title }));
+      const tasks = (record?.bindings || []).map((b) => ({
+        taskId: b.taskId,
+        chatId: b.chatId,
+        root: store.state.taskWorkspaces?.[b.taskId]?.root || null,
+      }));
+      const artifacts = artifactRegistry
+        ? artifactRegistry.list({ projectId: p.id, limit: 100 })
+        : [];
+      return { ...p, conversations, tasks, artifacts };
+    }),
+  );
   handle('save-transcript', async (id) => {
     const chat = store.state.chats.find((c) => c.id === id);
     if (!chat) throw new Error('Chat not found');

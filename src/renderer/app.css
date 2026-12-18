@@ -103,3 +103,16 @@ body[data-onboarding=true]>.sidebar,body[data-onboarding=true]>main{display:none
 .workflow-dialog label{display:block;margin:12px 0}.workflow-dialog textarea,.workflow-dialog select{display:block;width:100%;box-sizing:border-box}.workflow-dialog input[type=checkbox]{width:auto;display:inline-block;margin-left:8px}.workflow-dialog button{margin:6px 8px 6px 0}.workflow-dialog pre{white-space:pre-wrap;overflow-wrap:anywhere}#queued-inputs{max-height:200px;overflow:auto;padding:12px}#queued-inputs p{white-space:pre-wrap;overflow-wrap:anywhere}#workflows-open{align-self:flex-start;margin:8px 24px}
 
 .automations-dialog{max-width:min(1100px,94vw);width:100%;box-sizing:border-box}.automation-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}.automations-dialog label{display:block;margin:12px 0}.automations-dialog input,.automations-dialog textarea,.automations-dialog select{display:block;width:100%;box-sizing:border-box}.automations-dialog pre{white-space:pre-wrap;overflow-wrap:anywhere}.automations-dialog button{margin:6px 8px 6px 0;white-space:normal}.automations-dialog article{padding:12px;margin:12px 0}.automations-dialog [role=status]{color:#ffd59e}@media(max-width:700px){.automation-layout{grid-template-columns:minmax(0,1fr)}}
+
+.history-tools{display:grid;gap:6px;margin:0 0 10px;padding:0 4px}
+.history-tools input,.history-tools select{width:100%;font-size:11px;padding:7px 9px}
+#history button{display:flex;align-items:baseline;gap:6px}
+.history-project{flex-shrink:0;font-size:9px;color:var(--accent);border:1px solid #415343;border-radius:4px;padding:1px 5px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.artifact-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #2a3745;padding:11px 0}
+.artifact-row:last-child{border-bottom:0}
+.artifact-main{min-width:0}
+.artifact-main strong{display:block;overflow-wrap:anywhere}
+.artifact-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:5px;font-size:11px;color:var(--muted)}
+.artifact-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.artifact-actions select{max-width:170px;font-size:11px;padding:6px 8px}
+button.link{background:none;border:0;color:var(--accent);text-align:left;padding:4px 0;font-size:12px;text-decoration:underline}

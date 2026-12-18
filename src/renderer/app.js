@@ -18,7 +18,7 @@ let lastSpeechIdentity='';
 let lastVisionIdentity='';
 let state={connections:[],chats:[],profiles:[],extensions:{},logs:[]},view='chat',chatId=null,connectionId=null,working=false;
 
-const names={cowork:'Visual help',vision:'Images & reading',speech:'Voice & audio',memory:'Memory Spaces',web:'Web research',coding:'Coding settings',chat:'Chat',servers:'Connections',health:'Dashboard',runners:'Model servers',extensions:'Tools & features',logs:'Activity log'};
+const names={cowork:'Visual help',vision:'Images & reading',speech:'Voice & audio',memory:'Memory Spaces',web:'Web research',coding:'Coding settings',chat:'Chat',servers:'Connections',health:'Dashboard',runners:'Model servers',extensions:'Tools & features',logs:'Activity log',projects:'Projects',artifacts:'Artifacts'};
 
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 
@@ -32,7 +32,7 @@ function connection(){const list=availableConnections();return list.find(c=>c.id
 
 function chat(){return state.chats.find(c=>c.id===chatId);}
 
-function setView(name){view=name;window.InferintConversationVoice?.selection({view,chatId,model:chat()?.model,connectionId:chat()?.connectionId});if(name==='cowork')window.InferintCowork?.refresh();if(name==='vision')window.InferintVision?.refresh();if(name==='speech')window.InferintSpeech?.refresh();for(const n of document.querySelectorAll('.view'))n.hidden=n.id!=='view-'+name;for(const n of document.querySelectorAll('nav button'))n.classList.toggle('active',n.dataset.view===name);$('view-title').textContent=names[name];$('section-label').textContent='WORKSPACE / '+name.toUpperCase();if(name==='health')renderHealth();}
+function setView(name){view=name;window.InferintConversationVoice?.selection({view,chatId,model:chat()?.model,connectionId:chat()?.connectionId});if(name==='cowork')window.InferintCowork?.refresh();if(name==='vision')window.InferintVision?.refresh();if(name==='speech')window.InferintSpeech?.refresh();if(name==='projects'||name==='artifacts')window.InferintWorkspacePanels?.show(name,{state,call:action,refresh:async()=>{state=await action('bootstrap');render();},openChat:async id=>{state=await action('bootstrap',{chatId:id});chatId=id;render();setView('chat');}}).catch(e=>notice(e.message));for(const n of document.querySelectorAll('.view'))n.hidden=n.id!=='view-'+name;for(const n of document.querySelectorAll('nav button'))n.classList.toggle('active',n.dataset.view===name);$('view-title').textContent=names[name];$('section-label').textContent='WORKSPACE / '+name.toUpperCase();if(name==='health')renderHealth();}
 
 for(const button of document.querySelectorAll('nav button'))button.onclick=()=>setView(button.dataset.view);
 
@@ -40,7 +40,20 @@ function renderSelectors(){const c=connection();if(c)connectionId=c.id;$('connec
 
 function renderTaskAttention(){if(window.InferintWeb)InferintWeb.attention($('web-chat-status'),{jobs:state.capabilityRuntime?.web?.jobs||[],chatId,open:()=>setView('web')});const panel=$('task-attention');panel.replaceChildren();const items=state.taskAttention||[],remote=(state.capabilities||[]).filter(c=>c.pendingCall?.status==='needs_review');const capabilityAttention=[...(state.capabilityRuntime?.attention||[]),...(state.capabilityRuntime?.queues?.attention||[]).map(item=>({...item,reason:'Saved reply delivery needs review; no automatic resend.'}))];const ownership=(state.executionOwnership||[]).filter(item=>!item.running);panel.hidden=!items.length&&!remote.length&&!capabilityAttention.length&&!ownership.length;for(const item of ownership){const row=el('div','task-attention-item');row.append(el('strong',null,'Runtime checkpoint needs review'),el('p',null,item.reason||'Execution ownership could not be handed back safely. Recover the checkpoint before continuing.'));const button=el('button',null,'Review runtime checkpoint');button.onclick=async()=>{try{await action('execution-recover',{chatId:item.chatId});state=await action('bootstrap');render();}catch(e){notice(e.message);}};row.append(button);panel.append(row);}for(const item of capabilityAttention){const row=el('div','task-attention-item');row.append(el('strong',null,'Capability needs review: '+item.feature),el('p',null,item.state+' · '+item.reason));const button=el('button',null,'Review capability operation');button.onclick=()=>setView('extensions');row.append(button);panel.append(row);}for(const item of remote){const row=el('div','task-attention-item');row.append(el('strong',null,'Remote MCP outcome needs review: '+item.name),el('p',null,'Inspect remote state and reconcile the call in Capabilities before retrying.'));const button=el('button',null,'Review remote MCP call');button.onclick=()=>setView('extensions');row.append(button);panel.append(row);}if(items.length&&state.notificationStatus?.available===false&&state.notificationStatus.reason)panel.append(el('p',null,'Desktop alerts unavailable: '+state.notificationStatus.reason+'. Your task stays listed here.'));for(const item of items){const row=el('div','task-attention-item');row.append(el('strong',null,'Needs your input: '+item.objective),el('p',null,item.question||item.reason));const button=el('button',null,item.repositoryReview?'Review Git operation':item.retry?'Resume task':'Review and reply');button.disabled=!!state.busyChatIds?.includes(item.chatId);button.onclick=()=>openTaskAttention(item);row.append(button);panel.append(row);}}
 async function openTaskAttention(item){state=await action('bootstrap');const current=state.taskAttention?.find(x=>x.id===item.id);if(!current)return;chatId=current.chatId;connectionId=chat()?.connectionId||connectionId;render();setView('chat');if(current.repositoryReview){return InferintRepositories.review({chat:chat(),repository:state.taskRepositories?.[current.taskId],call:action,refresh:async()=>{state=await action('bootstrap');render();}});}if(current.retry){try{await action('task-run',chatId);state=await action('bootstrap');render();}catch(e){notice(e.message);}return;}InferintTasks.reply({chat:chat(),item:current,call:action,refresh:async()=>{state=await action('bootstrap');render();}});}
-function renderHistory(){$('history').replaceChildren(...state.chats.filter(c=>state.advancedMode||c.connectionId===connection()?.id).map(c=>{const n=el('button',c.id===chatId?'selected':'',c.title);n.onclick=()=>openConversation(c.id);return n;}));}
+function renderHistory(){
+ const query=($('history-search')?.value||'').trim().toLowerCase();
+ const sort=state.uiPrefs?.conversationSort||'active';
+ if($('history-sort')&&$('history-sort').value!==sort)$('history-sort').value=sort;
+ const projectName=new Map((state.projectPlans||[]).map(p=>[p.id,p.name]));
+ let list=state.chats.filter(c=>state.advancedMode||c.connectionId===connection()?.id);
+ if(query)list=list.filter(c=>(c.title||'').toLowerCase().includes(query)||(projectName.get(c.projectId)||'').toLowerCase().includes(query));
+ const byActivity=(a,b)=>((b.lastActive||b.created||'').localeCompare(a.lastActive||a.created||''));
+ if(sort==='created')list=list.slice().sort((a,b)=>(b.created||'').localeCompare(a.created||''));
+ else if(sort==='title')list=list.slice().sort((a,b)=>(a.title||'').localeCompare(b.title||''));
+ else if(sort==='project')list=list.slice().sort((a,b)=>((projectName.get(a.projectId)||'zzz').localeCompare(projectName.get(b.projectId)||'zzz'))||byActivity(a,b));
+ else list=list.slice().sort(byActivity);
+ $('history').replaceChildren(...list.map(c=>{const n=el('button',c.id===chatId?'selected':'',c.title);const pid=c.projectId&&projectName.get(c.projectId);if(pid)n.append(el('small','history-project',pid));n.onclick=()=>openConversation(c.id);return n;}));
+}
 
 const welcome=$('welcome').cloneNode(true);
 
@@ -186,6 +199,15 @@ $('import-session').onclick=async()=>{const c=connection();if(!c){notice('Select
 $('export').onclick=()=>chatId&&action('save-transcript',chatId).catch(()=>{});
 
 $('open-data').onclick=()=>action('open-data').catch(()=>{});
+
+// Conversation sorting + search. The chosen order persists via ui-prefs-set.
+$('history-sort').onchange=async event=>{
+ const value=event.target.value;
+ state.uiPrefs={...(state.uiPrefs||{}),conversationSort:value};
+ renderHistory();
+ try{await action('ui-prefs-set',{conversationSort:value});}catch(e){notice(e.message);}
+};
+$('history-search').oninput=()=>renderHistory();
 
 for(const name of ['files','web'])$('toggle-'+name).onclick=async()=>{const b=$('toggle-'+name);b.disabled=true;try{await action('extension',{name,enabled:!state.extensions[name]});}catch{}finally{b.disabled=false;}};
 
