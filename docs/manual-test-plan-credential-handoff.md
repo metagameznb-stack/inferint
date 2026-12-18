@@ -95,6 +95,19 @@ Use a THROWAWAY secret for every test (e.g. a real-but-burner API key). Never a 
 - [ ] [B] J8. Deleted files show a "file missing" marker and disable Reveal.
 - [ ] [B] J9. Registry file `<data>/artifact-registry.json` contains metadata only — no file contents, no secrets.
 
+## K. Theme modes (new)
+
+- [ ] [B] K1. Sidebar footer has a Theme selector: system / light / dark / chameleon (wallpaper).
+- [ ] [B] K2. Light: whole UI switches to a light palette — backgrounds, panels, text, borders; no dark-on-light unreadable spots; scrollbars follow.
+- [ ] [B] K3. Dark: returns to the original dark design (pixel-comparable to pre-theme build).
+- [ ] [B] K4. System: follows the OS appearance; switching OS light/dark while the app runs updates immediately (no restart).
+- [ ] [B] K5. Chameleon: with a colorful wallpaper, accents and surfaces pick up the wallpaper's dominant hue; text stays readable; warn/error colors stay amber/red.
+- [ ] [B] K6. Chameleon with a gray/black wallpaper: falls back to the base theme without errors.
+- [ ] [B] K7. Theme choice survives app restart (persisted in ui prefs).
+- [ ] [B] K8. Window background (the area behind content during resize/load) matches the active theme — no dark flash in light mode.
+- [ ] [B] K9. Dialogs, tooltips, project plan cards, and the artifact browser all respect the active theme.
+- [ ] [W] K10. On Windows: chameleon reads the desktop wallpaper (registry/transcoded cache) and behaves like K5–K6.
+
 ## G. Regression smoke (both platforms)
 
 - [ ] [B] G1. Normal chat round-trip (no secrets) works; streaming deltas render.

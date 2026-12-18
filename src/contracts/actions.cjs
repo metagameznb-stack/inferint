@@ -84,6 +84,7 @@ const rows = [
   ["project-workspaces", "desktop", "read", "coding"],
   ["ui-prefs", "desktop", "read", "host"],
   ["ui-prefs-set", "desktop", "effect", "host"],
+  ["theme-chameleon", "desktop", "read", "host"],
   ["artifacts-list", "desktop", "read", "host"],
   ["artifact-associate", "desktop", "effect", "host"],
   ["artifact-reveal", "desktop", "effect", "host"],

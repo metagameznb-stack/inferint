@@ -18,6 +18,7 @@ const {
   Notification,
   protocol,
   session,
+  nativeTheme,
 } = require('electron');
 const HEADLESS=process.argv.includes('--inferint-headless-core');
 if(HEADLESS){if(!app.isReady())app.disableHardwareAcceleration();if(process.platform==='linux'){app.commandLine.appendSwitch('ozone-platform','headless');app.commandLine.appendSwitch('password-store','gnome-libsecret');}}
@@ -540,6 +541,13 @@ function snapshot() {
     busyChatIds: [...controllers.keys()],
     outputs: path.join(store.root, 'outputs'),
   };
+}
+function applyWindowTheme() {
+  if (!win || win.isDestroyed()) return;
+  const mode = (store?.state?.uiPrefs || {}).theme || 'system';
+  const dark = mode === 'dark' || (mode !== 'light' && nativeTheme.shouldUseDarkColors);
+  nativeTheme.themeSource = mode === 'system' || mode === 'chameleon' ? 'system' : mode;
+  win.setBackgroundColor(dark ? '#101721' : '#f4f6f8');
 }
 function emit() {
   projectMemory?.recordsChanged();
@@ -2592,6 +2600,8 @@ async function main() {
     },
   });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  applyWindowTheme();
+  nativeTheme.on('updated', () => applyWindowTheme());
   win.on('query-session-end', () => {
     try {
       lifecycleDesktop?.sessionEnding();
@@ -4839,16 +4849,72 @@ async function main() {
     return {started:true};
   });
   handle('open-data', () => shell.openPath(store.root));
-  // Renderer UI preferences (conversation sort order, view filters). Bounded
-  // keys only; never credential material.
+  // Renderer UI preferences (conversation sort order, theme, view filters).
+  // Bounded keys only; never credential material.
   handle('ui-prefs', () => store.state.uiPrefs || {});
   handle('ui-prefs-set', (p) => {
-    require('./projects/spec.cjs').exact(p, ['conversationSort']);
-    if (!['active', 'created', 'title', 'project'].includes(p.conversationSort))
-      throw Error('Unknown conversation sort order');
-    store.state.uiPrefs = { ...(store.state.uiPrefs || {}), conversationSort: p.conversationSort };
+    require('./projects/spec.cjs').exact(p, ['conversationSort', 'theme']);
+    const next = { ...(store.state.uiPrefs || {}) };
+    if (p.conversationSort !== undefined) {
+      if (!['active', 'created', 'title', 'project'].includes(p.conversationSort))
+        throw Error('Unknown conversation sort order');
+      next.conversationSort = p.conversationSort;
+    }
+    if (p.theme !== undefined) {
+      if (!['system', 'light', 'dark', 'chameleon'].includes(p.theme))
+        throw Error('Unknown theme mode');
+      next.theme = p.theme;
+    }
+    store.state.uiPrefs = next;
     store.save();
+    applyWindowTheme();
     return store.state.uiPrefs;
+  });
+  // Chameleon theming: dominant hue of the current desktop wallpaper, mapped
+  // onto accent tokens. Wallpaper is read-only; failures degrade to base theme.
+  let chameleonCache = null;
+  handle('theme-chameleon', async (p = {}) => {
+    const palette = require('./theme/palette.cjs');
+    const manifest = require('./theme/manifest.cjs');
+    const { wallpaperPath } = require('./theme/wallpaper.cjs');
+    const base = p.base === 'light' ? 'light' : 'dark';
+    const file = await wallpaperPath();
+    if (!file) return { available: false, reason: 'no-wallpaper', base };
+    let stamp = null;
+    try {
+      const { mtimeMs, size } = require('fs').statSync(file);
+      stamp = file + ':' + mtimeMs + ':' + size;
+    } catch {
+      return { available: false, reason: 'unreadable', base };
+    }
+    if (chameleonCache && chameleonCache.stamp === stamp && chameleonCache.base === base)
+      return chameleonCache.result;
+    let result;
+    try {
+      const image = require('electron').nativeImage.createFromPath(file);
+      if (!image || image.isEmpty()) result = { available: false, reason: 'unreadable', base };
+      else {
+        const small = image.resize({ width: 160, quality: 'best' });
+        const { width, height } = small.getSize();
+        // Electron 45 returns the raw BGRA buffer directly from getBitmap().
+        const pixels = small.getBitmap();
+        const dominant = palette.dominantHue(pixels, width, height);
+        if (!dominant) result = { available: false, reason: 'no-dominant-color', base };
+        else
+          result = {
+            available: true,
+            base,
+            hue: Math.round(dominant.hue),
+            saturation: dominant.saturation,
+            lightness: dominant.lightness,
+            overrides: palette.chameleonOverrides(manifest, base, dominant.hue),
+          };
+      }
+    } catch (error) {
+      result = { available: false, reason: error.message, base };
+    }
+    chameleonCache = { stamp, base, result };
+    return result;
   });
   // Central artifact browser: one index across every conversation, with
   // explicit project association and reveal-in-folder. Metadata only.

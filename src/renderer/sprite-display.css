@@ -46,7 +46,7 @@
   width: min(var(--sprite-size, 192px), 25%);
   height: var(--sprite-size, 192px);
   max-height: 240px;
-  border: 1px solid var(--edge, #293441);
+  border: 1px solid var(--edge, var(--t2));
   border-radius: 12px;
   overflow: hidden;
   pointer-events: none;

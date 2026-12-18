@@ -83,6 +83,7 @@ const allowed = new Set([
   'project-workspaces',
   'ui-prefs',
   'ui-prefs-set',
+  'theme-chameleon',
   'artifacts-list',
   'artifact-associate',
   'artifact-reveal',

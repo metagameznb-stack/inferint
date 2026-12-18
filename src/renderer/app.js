@@ -262,7 +262,9 @@ function initialSelection(s){
  const selected=api.remote?s.chats[0]:primary?s.chats.find(c=>c.connectionId===primary.connectionId&&c.model===primary.model):s.chats[0];
  return {chatId:selected?.id||null,connectionId:primary?.connectionId||selected?.connectionId||s.connections[0]?.id||null};
 }
-action('bootstrap').then(s=>{state=s;({chatId,connectionId}=initialSelection(s));render();if(!api.remote&&!s.environment?.approved)discoverEnvironment();}).catch(()=>{});
+action('bootstrap').then(s=>{state=s;({chatId,connectionId}=initialSelection(s));window.InferintTheme?.init(action,s.uiPrefs||{});syncThemeSelect();render();if(!api.remote&&!s.environment?.approved)discoverEnvironment();}).catch(()=>{});
+function syncThemeSelect(){const select=$('theme-mode');if(select&&window.InferintTheme)select.value=window.InferintTheme.mode;}
+$('theme-mode')?.addEventListener('change',event=>{window.InferintTheme?.set(event.target.value).catch(()=>{});});
 
 
 

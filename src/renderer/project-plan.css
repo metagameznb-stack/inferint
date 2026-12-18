@@ -25,7 +25,7 @@
 }
 .project-gaps,
 .project-requirement {
-  border: 1px solid var(--edge, #35445a);
+  border: 1px solid var(--edge, var(--t141));
   padding: 14px;
   margin: 12px 0;
   border-radius: 8px;
