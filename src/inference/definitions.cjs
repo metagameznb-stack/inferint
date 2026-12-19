@@ -213,6 +213,7 @@ function fingerprint(c, model) {
   return hash({
     base: c.base,
     kind: c.kind,
+    protocol: c.protocol,
     version: c.version ?? null,
     model: {
       id: m.id,
@@ -220,13 +221,28 @@ function fingerprint(c, model) {
       context: m.context ?? null,
       ...(m.advertised ? { advertised: m.advertised } : {}),
     },
-    context: c.context ?? null,
+    // Runtime requests use the selected model's window. Compare the server
+    // observation used at fitting, independently of that request budget.
+    context: (Object.hasOwn(c, "serverContext") ? c.serverContext : c.context) ?? null,
     configuration:
       c.native?.sgServer?.server_args ??
       c.native?.vllmConfig?.config ??
       c.props?.default_generation_settings?.n_ctx ??
       null,
   });
+}
+// A shipped protocol may fall back to a single JSON reply without changing its mapping.
+function shipped(definition) {
+  return require("node:util").isDeepStrictEqual(definition, {
+    ...standard(definition.protocol),
+    streaming: definition.streaming,
+  });
+}
+function acceptsProtocol(c, definition) {
+  return (
+    !["openai", "anthropic"].includes(c.protocolHint) ||
+    definition.protocol === c.protocolHint
+  );
 }
 function profile(c) {
   if (c.compatibilityStale?.includes(c.model))
@@ -237,12 +253,18 @@ function profile(c) {
     c.compatibilityProfiles && Object.hasOwn(c.compatibilityProfiles, c.model)
       ? c.compatibilityProfiles[c.model]
       : null;
-  if (!p) return null;
+  if (!p || !acceptsProtocol(c, p.definition)) return null;
   if (p.expiresAt <= Date.now() || p.fingerprint !== fingerprint(c, c.model))
     throw Error(
       "Compatibility evidence changed or expired; check this model again",
     );
-  return validate(p.definition);
+  const d = validate(p.definition);
+  if (
+    (!shipped(d) || p.source === "researched-and-tested") &&
+    p.reviewedHash !== hash(d)
+  )
+    throw Error("Review the proposed adapter before using it.");
+  return d;
 }
 module.exports = {
   CAPABILITIES,
@@ -253,6 +275,8 @@ module.exports = {
   set,
   validate,
   standard,
+  shipped,
+  acceptsProtocol,
   hash,
   fingerprint,
   profile,

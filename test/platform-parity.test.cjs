@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),C=require('../scripts/parity/contract.cjs');
 const ledger=require('../resources/parity/requirements.json'),copy=()=>JSON.parse(JSON.stringify(ledger)),guards=C.windowsOnlyChecks();
 test('parity ledger covers every component, workflow and actual Windows-only test guard',()=>{
- const result=C.validate(ledger,{guards});assert.equal(result.requirements,24);assert.equal(result.workflows,14);assert.equal(result.auditedWindowsChecks,guards.length);assert.equal(result.auditedWindowsChecks,22);assert.equal(result.parityComplete,false);
+ const result=C.validate(ledger,{guards});assert.equal(result.requirements,24);assert.equal(result.workflows,14);assert.equal(result.auditedWindowsChecks,guards.length);assert.equal(result.auditedWindowsChecks,18);assert.equal(result.parityComplete,false);
 });
 test('a new or forgotten Windows-only check fails the parity audit instead of silently increasing Linux skips',()=>{
  const input=copy();input.windowsOnlyChecks.pop();assert.throws(()=>C.validate(input,{guards}),/Unaudited/);

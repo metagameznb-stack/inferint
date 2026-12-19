@@ -12,6 +12,7 @@ function createDesktop({
   handle,
   busy,
   onUpdate,
+  reviewAdapter,
   getLaunch = () => null,
 }) {
   let service;
@@ -68,6 +69,7 @@ function createDesktop({
   service = new CompatibilityService({
     store,
     inspect: core.inspect,
+    reviewAdapter,
     getConnection: (id) => {
       const c = store.state.connections.find((c) => c.id === id);
       if (!c) throw Error("Connection not found");

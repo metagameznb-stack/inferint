@@ -69,9 +69,13 @@ function cpp(c) {
   };
 }
 function ollama(c, { model, binding }) {
+  const info=c.native?.shows?.[model]?.model_info;
   return {
+    ...(info?.["tokenizer.ggml.pre"]==="qwen2" && info?.["tokenizer.ggml.model"]==="gpt2"
+      ? {tokenizer:{routes:["/api/show"],localBpe:true}} : {}),
     modelAliases: [binding?.authority?.nativeSettingsModel?.instanceId].filter(Boolean),
     targetModel: binding?.authority?.nativeSettingsModel?.instanceId || binding?.authority?.optimization?.instanceId || model,
+    modelLimit: require("./inference/ollama-state.cjs").inventory(c.native, model).modelLimit ?? c.models?.find(m=>m.id===model)?.ollama?.modelLimit ?? null,
     modelFields: c.native?.shows?.[model]?.model_info ?? null,
     modelFieldsSource: "Ollama /api/show model_info",
     toolOverheadUnmeasured: true,

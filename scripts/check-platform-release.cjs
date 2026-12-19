@@ -32,4 +32,4 @@ async function check(directory,{smoke=false}={}){
  return report;
 }
 if(require.main===module){const i=process.argv.indexOf('--app');if(i<0)throw Error('Specify --app with an extracted preview directory');check(process.argv[i+1],{smoke:process.argv.includes('--smoke')}).then(report=>console.log(JSON.stringify(report,null,2)),error=>{console.error(error);process.exitCode=1;});}
-module.exports={check};
+module.exports={check,evaluate};

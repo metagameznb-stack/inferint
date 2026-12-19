@@ -349,8 +349,24 @@ test("offline OpenAPI fitting handles a novel route, renamed message field and n
       },
     },
   };
-  const f = await fixture(t, { variant: "schema", schema }),
-    r = await f.service.run({ connectionId: "target" });
+  const f = await fixture(t, { variant: "schema", schema });
+  const denied = await f.service.run({ connectionId: "target" });
+  assert.equal(denied.active, null);
+  assert.match(denied.notes.join(" "), /not approved/);
+  assert(!f.calls.some((c) => c.route === "/novel/chat"));
+  f.service.reviewAdapter = async (review) => {
+    assert.equal(review.definition.chatRoute, "/novel/chat");
+    assert.equal(review.base, f.base);
+    assert.equal(review.model, "fixture");
+    assert(!JSON.stringify(review).includes("fixture-secret"));
+    return true;
+  };
+  const r = await f.service.run({ connectionId: "target" });
+  assert.equal(r.active.reviewedHash, D.hash(r.active.definition));
+  const changed = structuredClone(f.service.attach(f.connection));
+  changed.compatibilityProfiles.fixture.definition.chatRoute =
+    "/different/chat";
+  assert.throws(() => D.profile({ ...changed, model: "fixture" }), /Review/);
   assert.equal(r.active.definition.chatRoute, "/novel/chat");
   assert.equal(r.active.definition.requestFields.messages, "conversation");
   assert.equal(r.active.definition.responseText, "result.text");
@@ -455,6 +471,7 @@ test("explicit model hints work without model listing and never bypass authentic
 test("online fitting researches only gaps, tests a grounded new route, and preserves proven features", async (t) => {
   const f = await fixture(t, { variant: "research" });
   let reviews = 0;
+  f.service.reviewAdapter = async () => true;
   f.service.resolveReviewer = async () => ({ local: true });
   f.service.research = async () => ({
     status: "ok",
@@ -563,6 +580,7 @@ test("fabricated sources or executable model output never replace the working ad
 });
 test("a researched proposal that loses an existing feature is not promoted", async (t) => {
   const f = await fixture(t);
+  f.service.reviewAdapter = async () => true;
   f.service.resolveReviewer = async () => ({});
   f.service.research = async () => ({
     sources: [
@@ -794,10 +812,13 @@ test("native server identity is preferred even when its model list uses Anthropi
   const c = await core.inspect("http://127.0.0.1:12345");
   assert.equal(c.kind, "vllm");
   assert.equal(c.protocol, "anthropic");
+  const manual = await core.inspect(c.base, "", { protocol: "openai" });
+  assert.equal(manual.protocol, "openai");
 });
 test("online retry reuses its browser research job and tested offline profile", async (t) => {
   const f = await fixture(t);
   let searches = 0;
+  f.service.reviewAdapter = async () => true;
   f.service.resolveReviewer = async () => ({});
   f.service.research = async (args) => {
     searches++;
@@ -839,6 +860,7 @@ test("online retry reuses its browser research job and tested offline profile", 
 
 test("online fitting can add a source-backed control without inventing a behavioral pass", async (t) => {
   const f = await fixture(t, { protocol: "anthropic" });
+  f.service.reviewAdapter = async () => true;
   f.service.resolveReviewer = async () => ({});
   f.service.research = async () => ({
     status: "ok",
@@ -944,4 +966,99 @@ test("live control schemas expire and remain scoped to credentials, model and ac
     f.service.attach(f.connection).discoveredSettings.fixture,
     undefined,
   );
+});
+
+test("declining a researched mapping preserves the shipped route and sends no proposed probes", async (t) => {
+  const f = await fixture(t, { variant: "research" });
+  f.service.resolveReviewer = async () => ({});
+  f.service.research = async () => ({
+    status: "ok",
+    sources: [
+      {
+        sourceId: "page",
+        status: "ok",
+        sourceType: "page",
+        url: "https://example.org/docs",
+        text: "POST /research/chat uses messages input.",
+      },
+    ],
+  });
+  f.service.completeReviewer = async () => ({
+    content: JSON.stringify({
+      definition: { ...D.standard("openai"), chatRoute: "/research/chat" },
+      sourceIds: ["page"],
+    }),
+  });
+  let reviews = 0;
+  f.service.reviewAdapter = async ({ definition }) => {
+    reviews++;
+    assert.equal(definition.chatRoute, "/research/chat");
+    return false;
+  };
+  const record = await f.service.run({
+    connectionId: "target",
+    mode: "online",
+  });
+  assert.equal(reviews, 1);
+  assert.equal(record.active.definition.chatRoute, "/v1/chat/completions");
+  assert(!f.calls.some((c) => c.route === "/research/chat"));
+  assert.match(record.notes.join(" "), /not approved/);
+});
+test("manual selection reaches chat when listing is unavailable", async (t) => {
+  for (const protocol of ["openai", "anthropic"]) {
+    const f = await fixture(t, { variant: "no-list", protocol });
+    const c = await core.inspect(f.base, "fixture-secret", {
+      protocol,
+      modelHint: "fixture",
+    });
+    const result = await core.complete(
+      { ...c, model: c.models[0].id },
+      "fixture-secret",
+      [{ role: "user", content: "ordinary" }],
+    );
+    assert.equal(result.content, "ordinary");
+    assert.equal(
+      f.calls.at(-1).route,
+      protocol === "openai" ? "/v1/chat/completions" : "/v1/messages",
+    );
+  }
+});
+test("unrecognizable chat responses explain how to recover", async (t) => {
+  const c = {
+    base: "https://example.invalid",
+    kind: "openai-compatible",
+    model: "fixture",
+    protocol: "openai",
+  };
+  for (const body of ["{}", "<html>not an API</html>"]) {
+    const mocked = t.mock.method(
+      globalThis,
+      "fetch",
+      async () => new Response(body),
+    );
+    await assert.rejects(
+      core.complete(c, "", [{ role: "user", content: "Hi" }]),
+      /protocol.*Servers/,
+    );
+    mocked.mock.restore();
+  }
+});
+
+test("manual protocol replaces a cached automatic fallback and prevents new cross-protocol probes", async (t) => {
+  const f = await fixture(t, {
+    protocol: "anthropic",
+    variant: "anthropic-auth",
+  });
+  f.connection.protocol = "openai";
+  const automatic = await f.service.run({ connectionId: "target" });
+  assert.equal(automatic.active.definition.protocol, "anthropic");
+  f.connection.protocolHint = "openai";
+  assert.equal(
+    f.service.attach(f.connection).compatibilityProfiles.fixture,
+    undefined,
+  );
+  const start = f.calls.length;
+  const manual = await f.service.run({ connectionId: "target" });
+  assert.equal(manual.active, null);
+  assert(!f.calls.slice(start).some((call) => call.route === "/v1/messages"));
 });

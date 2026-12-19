@@ -116,3 +116,34 @@ body[data-onboarding=true]>.sidebar,body[data-onboarding=true]>main{display:none
 .artifact-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
 .artifact-actions select{max-width:170px;font-size:11px;padding:6px 8px}
 button.link{background:none;border:0;color:var(--accent);text-align:left;padding:4px 0;font-size:12px;text-decoration:underline}
+
+/* First-run routes share the existing app theme. */
+#setup-choices,#setup-local-page,#setup-remote-page{max-width:490px;margin:18px auto}
+#setup-choices>button{display:block;width:100%;text-align:left;margin:10px 0;padding:16px 20px;border-radius:12px}
+#setup-choices strong,#setup-choices span{display:block}
+#setup-choices strong{font-size:15px}
+#setup-choices span{margin-top:5px;color:var(--muted);line-height:1.5}
+#setup-local-page ol,#setup-remote-page{text-align:left;line-height:1.65}
+#setup-local-page li{padding:5px}
+#setup-remote-page label,#setup-remote-page input{display:block;width:100%;margin:8px 0}
+#setup-options{margin:24px auto;color:var(--muted)}
+#setup-options summary{cursor:pointer;margin-bottom:12px}
+#setup-fit{text-align:left;line-height:1.45;margin:12px 0;padding:16px}
+#setup-fit p{margin:6px 0}
+#setup-fit summary{cursor:pointer;color:var(--accent);margin-top:10px}
+#setup-title:focus{outline:none}
+#setup-nav{margin:20px auto}
+#onboarding [hidden]{display:none!important}
+
+#chat-inspector:not([hidden]){display:flex;align-items:flex-start;gap:6px 20px;flex-wrap:wrap;margin:4px max(24px,calc((100% - 880px)/2));font-size:12px;color:var(--muted,var(--t4));flex-shrink:0}
+#chat-inspector details{min-width:0;max-width:100%}
+#chat-inspector summary{cursor:pointer;overflow-wrap:anywhere;padding:4px 0}
+#chat-inspector summary:hover,#chat-inspector details[open] summary{color:var(--text)}
+#chat-inspector details[open]{flex-basis:100%}
+#chat-activity ol{max-height:22vh;overflow:auto;list-style:none;padding:0;margin:4px 0}
+#chat-activity li{display:grid;grid-template-columns:minmax(100px,1fr) 3fr;gap:12px;padding:6px 0;border-top:1px solid var(--t2);overflow-wrap:anywhere}
+#chat-activity strong{color:var(--text);font-weight:500}
+#chat-budget[data-warning=true] summary{color:var(--text);font-weight:600}
+#budget-info{line-height:1.55;white-space:pre-line}
+.budget-actions{display:flex;gap:8px;margin:6px 0}
+.budget-actions button{font-size:12px;padding:5px 10px}

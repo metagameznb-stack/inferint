@@ -1,7 +1,7 @@
 "use strict";
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),net=require('node:net'),{spawn}=require('node:child_process');
 const core=require('../src/core.cjs'),{createRuntime}=require('../src/settings-runtime.cjs');
-test('native Strata apply changes a private config through a real owned child restart and rolls back failed startup',{skip:process.platform!=='win32'},async t=>{
+test('native Strata apply changes a private config through a real owned child restart and rolls back failed startup',{skip:!['linux','win32'].includes(process.platform)},async t=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'inferint-native-process-')),probe=net.createServer();await new Promise(r=>probe.listen(0,'127.0.0.1',r));const port=probe.address().port;await new Promise(r=>probe.close(r));
  const store=new core.Store(root),config=path.join(root,'runner-configs','fixture.json');fs.mkdirSync(path.dirname(config));fs.writeFileSync(config,JSON.stringify({args:['--native','fixture.model','--max-context','8192','--kv','int8'],parallel:1,custom:'keep'}));
  const p={id:'owned',name:'Native fixture',runnerKind:'strata',command:process.execPath,cwd:process.cwd(),args:[path.join(__dirname,'fixtures/native-settings-runner.cjs'),'--port',String(port),'--config',config],base:'http://127.0.0.1:'+port,readyTimeoutMs:2000},running=new Map(),restarting=new Set();store.state.profiles=[p];
@@ -22,7 +22,7 @@ test('native Strata apply changes a private config through a real owned child re
  assert.equal(budget.requested,'[private native value]');
  assert.equal(budget.observed,null);
 });
-test('a declared launch adapter restarts an owned generic server using an exact staged argument array',{skip:process.platform!=='win32'},async t=>{
+test('a declared launch adapter restarts an owned generic server using an exact staged argument array',{skip:!['linux','win32'].includes(process.platform)},async t=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'inferint-generic-process-')),probe=net.createServer();await new Promise(r=>probe.listen(0,'127.0.0.1',r));const port=probe.address().port;await new Promise(r=>probe.close(r));
  const store=new core.Store(root),p={id:'owned-generic',name:'Generic fixture',runnerKind:'mlx-lm',command:process.execPath,cwd:process.cwd(),args:[path.join(__dirname,'fixtures/native-settings-runner.cjs'),'--port',String(port),'--fixture-kind','generic','--custom','before'],base:'http://127.0.0.1:'+port,readyTimeoutMs:2000},running=new Map(),restarting=new Set();store.state.profiles=[p];
  const start=profile=>{const child=spawn(profile.command,profile.args,{windowsHide:true,stdio:'ignore'});running.set(profile.id,{child,profile});child.once('exit',()=>{if(running.get(profile.id)?.child===child)running.delete(profile.id);});},stop=async id=>{const e=running.get(id);if(!e)return;await new Promise(r=>{e.child.once('exit',r);e.child.kill();});};t.after(async()=>{await stop(p.id);fs.rmSync(root,{recursive:true,force:true});});

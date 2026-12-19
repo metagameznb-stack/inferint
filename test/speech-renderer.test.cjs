@@ -31,3 +31,8 @@ test('closing the voice picker while loading ignores its eventual catalog',async
 
 test('Speech-page voice selection snapshots the intended voice before asynchronous refresh',async()=>{const f=fixture();const selector=f.document.getElementById('speech-voice');selector.value='1';const changing=selector.onchange();selector.value='0';await changing;assert.equal(f.requests.find(r=>r.method==='speech-voice').p.index,1);});
 test('Done stops the sample before closing and does not issue a later duplicate stop',async()=>{const f=fixture();await f.speech.chooseVoice();const before=f.requests.filter(r=>r.method==='speech-stop-playback').length;await f.elements.get('voice-picker-close').onclick();await turn();assert.equal(f.elements.get('voice-picker').open,false);assert.equal(f.requests.filter(r=>r.method==='speech-stop-playback').length,before+1);});
+
+test('hiding an idle text chat sends no speech stop requests',async()=>{
+ const f=fixture();await turn();f.hide();await turn();
+ assert(!f.requests.some(r=>r.method.startsWith('speech-stop')));
+});

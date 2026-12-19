@@ -1,0 +1,19 @@
+{
+  "schema": "inferint.alpha-receipt/1",
+  "platform": "linux",
+  "packageSha256": "012aaba813eef8edd814dca52d9b679f0dff4fb6fe9282c2ef5740f4c20df4b7",
+  "artifact": "Inferint-0.54.4-linux-amd64-alpha.deb",
+  "version": "0.54.4",
+  "baseline": "27d74c6 plus local G1-G3 and P1 edits",
+  "results": {
+    "P1": "pass"
+  },
+  "scope": "Linux packaging and disposable profile tests only. No installed desktop launch.",
+  "checks": [
+    "Package identity and version in app.asar matched release metadata",
+    "Inspected launcher, executable and START-HERE.txt in archive",
+    "Independent sha256sum matched manifest",
+    "Packaged worker probe and native integrity checks passed",
+    "Temporary profile tests rejected production override, redirected locator and missing initialized state"
+  ]
+}

@@ -3,6 +3,7 @@ const crypto = require('node:crypto');
 const core = require('../core.cjs');
 const {TaskService} = require('../tasks/service.cjs');
 const {OutputGuard} = require('../tasks/output-guard.cjs');
+const {planTurn,summary:fitSummary}=require('./turn-plan.cjs');
 const {compress} = require('../context/compression.cjs');
 const {RunJournal} = require('../execution/run-journal.cjs');
 const {AnswerGrounding} = require('./grounding.cjs');
@@ -40,7 +41,7 @@ class ChatExecutor {
         this.store.save();
         await this.ask('checkpointReady', {});
       }
-      const operationId = crypto.randomUUID();
+      const operationId = crypto.randomUUID(), toolStarted=Date.now();
       if (runId) journal.pending(runId, {id: operationId, callId: call.id, name: call.function.name, started: new Date().toISOString()});
       let response;
       if (!args) response = {content: JSON.stringify({error: 'Malformed tool arguments'})};
@@ -56,11 +57,11 @@ class ChatExecutor {
       }
       grounding.observe(call.function.name, args, response.content, purpose);
       if (grounding.active && user && !user.groundingQuestion) user.groundingQuestion = grounding.question.slice(0, 500);
+      let parsed; try {parsed = JSON.parse(response.content);} catch {}
       const runtimeDelivery = response.delivery ? this.deliveryMarker(response.delivery, response.content) : null;
-      chat.messages.push({id: crypto.randomUUID(), role: 'tool', content: response.content, tool_call_id: call.id, status: 'complete', ...(runtimeDelivery ? {runtimeDelivery} : {})});
+      chat.messages.push({id: crypto.randomUUID(), role: 'tool', content: response.content, tool_call_id: call.id, status: 'complete', toolTrace:{elapsedMs:Date.now()-toolStarted,automatic,failed:!!parsed?.error||!!parsed?.permissionDenied}, ...(runtimeDelivery ? {runtimeDelivery} : {})});
       this.store.save();
       if (response.delivery) await this.ask('capabilityAck', response.delivery);
-      let parsed; try {parsed = JSON.parse(response.content);} catch {}
       if (runId) journal.settled(runId, operationId, {error: !!parsed?.error});
       invoke('afterTool', {callId: call.id, result: response.content, error: parsed?.error || null});
       if (call.function.name.startsWith('cap_web_') && parsed?.status === 'needs_input') {
@@ -91,7 +92,6 @@ class ChatExecutor {
       let context = await this.ask('resolve', {});
       const system = context.system + (invoke('instructions') || '');
       if (this.config.action === 'compact') return {compression: await this.compact(chat, context, system, signal)};
-      const nativeOptions = await this.ask('sessionOptions', {system: system + '\n' + grounding.instructions() + '\n' + spoken.instructions()});
       // Safe handoff (docs/secrets-policy.md): user-pasted credentials are vaulted at
       // ingest; persisted history keeps non-secret [[vault:...]] references.
       user = {id: this.config.requestToken||crypto.randomUUID(), role: 'user', content: core.sanitizeInput(this.config.text), status: 'complete', ...(this.config.hostContinuation?{hostContinuation:true}:{}), ...(this.config.input?{displayText:core.sanitizeInput(this.config.input.text),attachments:this.config.input.attachments}:{}), ...(grounding.active ? {groundingQuestion: grounding.question.slice(0, 500)} : {})};
@@ -107,23 +107,42 @@ class ChatExecutor {
         await this.boundary?.();
         // Revalidate changes to provider, tools and runner controls each round.
         context = await this.ask('resolve', {});
-        context = {...context, tools: spoken.attempts ? [] : grounding.tools(context.tools)};
-        const {connection: c, key, tools, generation, compression: policy} = context;
-        const reply = core.chatBudget([], this.config.text, c.context, system, generation.max_tokens).maxTokens;
-        const build = (resolveSecrets = false) => [{role: 'system', content: resolveSecrets ? core.resolveInput(system + (invoke('guidance') || '') + '\n' + grounding.instructions() + '\n' + spoken.instructions()) : system + (invoke('guidance') || '') + '\n' + grounding.instructions() + '\n' + spoken.instructions()}, ...core.conversationHistory(chat, resolveSecrets ? {resolveSecrets: true} : undefined)];
-        let messages = build(), count = await this.ask('measure', {messages, tools});
-        if (c.context && policy.enabled && count.tokens + reply >= c.context * policy.threshold && chat.messages.filter(m => m.role === 'user' && m.status === 'complete').length > 1) {
-          await this.compact(chat, context, system, signal); messages = build(); count = await this.ask('measure', {messages, tools});
+        context = {...context, tools: spoken.attempts || context.connection.modelTools===false ? [] : grounding.tools(context.tools)};
+        const {connection: c, key, generation} = context;
+        const fullPrompt=system+(invoke('guidance')||'')+'\n'+grounding.instructions()+'\n'+spoken.instructions();
+        const plan=async(afterCompression=false)=>{
+          const history=core.conversationHistory(chat);
+          return planTurn({context,history,system:fullPrompt,text:this.config.text,
+            flexible:round===0&&!trackTask&&!spoken.active&&!this.config.input&&!this.config.automation&&!this.config.observationOnly&&
+              !chat.workflowSelection&&!chat.toolDiscovery&&!chat.taskRecord&&!require('./turn-plan.cjs').pendingTools(history),
+            active:grounding.active, turns:afterCompression?1:history.filter(m=>m.role==='user').length,
+            measure:(messages,tools)=>this.ask('measure',{messages,tools})});
+        };
+        let choice=await plan(),compressed=false;
+        if(choice.report.compress){
+          try {
+            await this.compact(chat,{...context,tools:choice.tools},choice.prompt,signal);
+            compressed=true;
+          } catch (error) {
+            signal.throwIfAborted();
+            if (!choice.report.fits || !error.message.startsWith('Compressed history still does not fit or did not reduce context.')) throw error;
+          }
+          choice=await plan(true);
         }
-        if (c.context && count.tokens + reply > c.context - 8) throw Error('Context budget is full. ' + (policy.enabled ? 'The active turn cannot fit after compression.' : 'Automatic compression is off; enable it or compress earlier turns manually.') + ' No messages were silently truncated.');
-        const message = {id: crypto.randomUUID(), role: 'assistant', content: '', reasoning: '', status: 'writing'};
+        if(!choice.report.fits)throw Error(fitSummary(choice.report));
+        const {tools,reply,prompt,report}=choice;
+        const nativeOptions=await this.ask('sessionOptions',{system:prompt});
+        context={...context,tools};
+        const build=()=>[{role:'system',content:core.resolveInput(prompt)},...core.conversationHistory(chat,{resolveSecrets:true})];
+        const message = {id: crypto.randomUUID(), role: 'assistant', content: '', reasoning: '', status: 'writing',
+          turnTrace:{...report,compressed,model:c.model,started:Date.now()}};
         chat.messages.push(message); beganReply = true; this.store.save();
         // Publish the empty message before deltas, so the first tokens have a UI target.
         await this.ask('checkpointReady', {});
         const guard = new OutputGuard(); let lastSave = Date.now(), result;
         try {
           // Point of use: vault references resolve to real values only in this request.
-          result = await core.complete(c, key, build(true), {...nativeOptions, maxTokens: reply, generation, tools, signal,
+          result = await core.complete(c, key, build(), {...nativeOptions, maxTokens: reply, generation, tools, signal,
             onDelta: delta => {
               const loop = (delta.text && guard.observe('answer', delta.text)) || (delta.reasoning && guard.observe('reasoning', delta.reasoning));
               if (loop) {this.cancel(Error(loop.message)); throw Error(loop.message);}
@@ -136,7 +155,10 @@ class ChatExecutor {
         // Backstop: if the model echoes a credential back, it is vaulted before persisting.
         message.content = core.sanitizeInput(message.content);
         if (message.reasoning) message.reasoning = core.sanitizeInput(message.reasoning);
-        Object.assign(message, {status: spoken.active && !result.tool_calls.length ? 'writing' : 'complete', usage: result.usage, timings: result.timings, clientDecodeTokensPerSecond: result.clientDecodeTokensPerSecond, inputMeasurement: count});
+        if(result.omittedSettings?.length)message.omittedSettings=result.omittedSettings;
+        message.turnTrace.elapsedMs=Date.now()-message.turnTrace.started;
+        if(report.mode!=='full')(message.omittedSettings??=[]).push({id:'Optional tools',reason:fitSummary(report)});
+        Object.assign(message, {status: spoken.active && !result.tool_calls.length ? 'writing' : 'complete', usage: result.usage, timings: result.timings, clientDecodeTokensPerSecond: result.clientDecodeTokensPerSecond, inputMeasurement: choice.count});
         if (result.tool_calls.length) message.tool_calls = result.tool_calls;
         this.store.save();
         if (!result.tool_calls.length) {

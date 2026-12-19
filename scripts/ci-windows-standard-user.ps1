@@ -30,6 +30,10 @@ New-Item -ItemType Directory -Force -Path $env:TEMP | Out-Null
 Get-ChildItem Env: | Where-Object {$_.Name -match '^(GITHUB_|ACTIONS_|RUNNER_)|TOKEN|SECRET'} | ForEach-Object {Remove-Item -LiteralPath ('Env:'+ $_.Name)}
 & $Node scripts/ci-platform-gate.cjs
 if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+& $Node test/setup-runtime-live.cjs --download
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+& $Node scripts/build-platform-release.cjs --profile alpha --formats nsis,zip --existing-sdk
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
 & $Node scripts/build-platform-release.cjs --profile core-preview --formats dir --existing-sdk
 exit $LASTEXITCODE
 '@ | Set-Content -LiteralPath $child -Encoding UTF8

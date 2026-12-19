@@ -7,7 +7,7 @@ function reading(def,value,source,scope={}){if(def.unit==='tokens'&&value===0)va
 function at(o,p){return p.split('.').reduce((v,k)=>v?.[k],o);}
 function standardAttachment(list,found,{filter=()=>true,modelContext=()=>null,loaded=null,context=()=>null}={}){
  if(!Array.isArray(list))throw Error('Endpoint does not expose a compatible model list.');
- const models=list.filter(filter).map(m=>{const exact=found.adapter.models.filter(n=>n.id===m.id),byKey=found.adapter.models.filter(n=>n.key===m.id),observed=exact.length===1?exact[0]:byKey.length===1?byKey[0]:null;const advertised=require('./inference/model-metadata.cjs').metadata(m);return {id:m.id,metadata:m.meta??null,...(Object.keys(advertised).length?{advertised}:{}),context:observed?.context??modelContext(m)??null,loaded:observed?.loaded??loaded};});
+ const models=list.filter(filter).map(m=>{const exact=found.adapter.models.filter(n=>n.id===m.id),byKey=found.adapter.models.filter(n=>n.key===m.id),observed=exact.length===1?exact[0]:byKey.length===1?byKey[0]:null;const advertised=require('./inference/model-metadata.cjs').metadata(m);return {id:m.id,...(typeof observed?.supports_tools==="boolean"?{supports_tools:observed.supports_tools}:{}),metadata:m.meta??null,...(Object.keys(advertised).length?{advertised}:{}),context:observed?.context??modelContext(m)??null,loaded:observed?.loaded??loaded};});
  return {models,context:models.find(m=>m.loaded===true&&m.context!=null)?.context??context()??null};
 }
 const helpers={valid,reading,at,standardAttachment};

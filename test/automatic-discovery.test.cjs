@@ -206,3 +206,96 @@ test("a known running server without models is reported separately and cannot be
   );
   assert.equal(store.state.environment, undefined);
 });
+test("a rescan invalidates in-flight approval and only the newly reviewed server activates", async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "inferint-review-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const store = new Store(root),
+    active = [];
+  const adapter = {
+    platform: process.platform,
+    inventory: async () => ({ arch: "x64", gpus: [] }),
+    sample: async () => ({}),
+    processAt: async () => ({
+      pid: evidence(42, "fixture"),
+      executable: evidence(null, "fixture"),
+      arguments: evidence(null, "fixture"),
+    }),
+  };
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  let calls = 0;
+  const service = new EnvironmentService({
+    store,
+    adapter,
+    onConnection: (c) => active.push(c.base),
+    inspect: async (base) => {
+      if (++calls === 2) await gate;
+      return {
+        base,
+        kind: "openai-compatible",
+        models: [{ id: "model" }],
+        context: 2048,
+      };
+    },
+  });
+  const first = await service.discover({ port: 29111 });
+  const approving = service.approve(first.candidates[0].id);
+  const second = await service.discover({ port: 29112 });
+  release();
+  await assert.rejects(approving, /expired/);
+  assert.deepEqual(active, []);
+  assert.equal(store.state.environment, undefined);
+  assert(!fs.existsSync(path.join(root, "environment", "approved.json")));
+  const state = await service.approve(second.candidates[0].id);
+  assert.deepEqual(active, ["http://127.0.0.1:29112"]);
+  assert.equal(state.approved.management.launchPermission, false);
+  assert.equal(state.approved.endpoint.base, active[0]);
+});
+test("saved, managed and repeated listener records resolve to one target; invalid ports never scan", async () => {
+  const base = "http://127.0.0.1:29332";
+  const store = {
+    state: { connections: [{ base: base + "/v1" }], profiles: [{ base }] },
+  };
+  const listener = { host: "127.0.0.1", port: 29332 };
+  const adapter = { listeningEndpoints: async () => [listener, listener] };
+  assert.equal(
+    (await discoveryTargets(store, adapter)).bases.filter((b) => b === base)
+      .length,
+    1,
+  );
+  for (const port of [0, 65536, 1.2, NaN])
+    await assert.rejects(discoveryTargets(store, adapter, port), /65535/);
+});
+test("remote approval and reconnect never inspect a local process on the remote port", async (t) => {
+  const root = fs.mkdtempSync(
+    path.join(os.tmpdir(), "inferint-remote-approval-"),
+  );
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const store = new Store(root);
+  const c = {
+    base: "https://example.invalid",
+    kind: "openai-compatible",
+    models: [{ id: "test" }],
+  };
+  const service = new EnvironmentService({
+    store,
+    adapter: { processAt: () => assert.fail("local process lookup") },
+    inspect: async () => c,
+  });
+  assert.throws(
+    () => service.approveRemote({ ...c, base: "http://127.0.0.1:8080" }),
+    /HTTPS/,
+  );
+  assert.throws(
+    () => service.approveRemote({ ...c, models: [] }),
+    /available model/,
+  );
+  service.approveRemote({ ...c, secret: "fixture-secret" });
+  const state = await service.reconnect();
+  assert.equal(state.connectionState, "connected");
+  assert.equal(state.approved.endpoint.scope, "remote");
+  assert.equal(state.approved.management.launchPermission, false);
+  assert(!JSON.stringify(state).includes("fixture-secret"));
+});

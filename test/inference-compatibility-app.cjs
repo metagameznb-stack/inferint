@@ -16,7 +16,17 @@ app.disableHardwareAcceleration();
 const P = require("../src/native/protocols.cjs");
 P.registerAppSchemes(require("electron").protocol);
 P.registerAppSchemes = () => {};
-dialog.showMessageBox = async () => ({ response: 1 });
+let proposalReviews = 0;
+dialog.showMessageBox = async (_, options) => {
+  if (options.title === "Review proposed adapter") {
+    assert.equal(options.defaultId, 0);
+    assert.equal(options.cancelId, 0);
+    assert.match(options.detail, /\/research\/chat/);
+    assert(!calls.some((c) => c.route === "/research/chat"));
+    proposalReviews++;
+  }
+  return { response: 1 };
+};
 const D = require("../src/inference/definitions.cjs"),
   calls = [];
 let webCalls = 0,
@@ -51,7 +61,10 @@ const make = (kind) =>
       calls.push({ kind, route, method: req.method, body: b });
       res.setHeader("Content-Type", "application/json");
       if (route === "/v1/models")
-        return res.end(JSON.stringify({ data: [{ id: kind }] }));
+        return res.end(JSON.stringify({ data: kind === "target" ? [
+          { id: kind, context_length: 1048576, capabilities: { tools: true } },
+          { id: "short", context_length: 2048, capabilities: { tools: false } },
+        ] : [{ id: kind }] }));
       if (kind === "target" && route === "/v1/models/target")
         return res.end(
           JSON.stringify({
@@ -199,6 +212,7 @@ const make = (kind) =>
 const target = make("target"),
   reviewer = make("reviewer");
 const fail = (e) => {
+  console.error(e.stack || e);
   fs.writeFileSync(path.join(root, "error.txt"), e.stack || String(e));
   app.exit(1);
 };
@@ -206,7 +220,10 @@ process.on("uncaughtException", fail);
 process.on("unhandledRejection", fail);
 const wait = async (fn, label) => {
   for (let i = 0; i < 400; i++) {
-    if (await fn()) return;
+    if (await fn()) {
+      console.log("Verified", label);
+      return;
+    }
     await new Promise((r) => setTimeout(r, 50));
   }
   throw Error("Timed out: " + label);
@@ -351,6 +368,7 @@ app
             online.record.tests.filter((t) => t.status === "supported").length,
             6,
           );
+          assert.equal(proposalReviews, 1);
           assert.equal(webCalls, 1);
           assert.equal(reviewerCalls, 1);
           // Read model facts through the actual UI and IPC without generating,
@@ -441,6 +459,16 @@ app
             connectionId: id,
             model: "target",
           });
+          await js("(async()=>{state=await action('bootstrap');chatId="+JSON.stringify(chatId)+";connectionId="+JSON.stringify(id)+";render();setView('health')})()");
+          for (const [model, label] of [["short","2K context · No tools"],["target","1024K context · Tools supported"]]) {
+            await js("$('model').value="+JSON.stringify(model)+";$('model').onchange()");
+            await wait(() => js("!modelSwitching && chat()?.model==="+JSON.stringify(model)), "switch to "+model);
+            assert.equal(await js("$('context-label').textContent"), label);
+            assert.equal(await js("chatId"), chatId);
+            await wait(() => js("$('context-panel').querySelector('p').textContent.startsWith("+JSON.stringify(model+" · ")+")"), "context inspector for "+model);
+            const info = await call("context-status",{connectionId:id,chatId,model});
+            assert.equal(info.capacity,model==="short"?2048:1048576);
+          }
           await call("send", { id: chatId, text: "ordinary" });
           await wait(
             () =>
@@ -488,10 +516,16 @@ app
               ),
             "visible settings panel",
           );
-          fs.writeFileSync(
-            path.join(root, "compatibility.png"),
-            (await win.webContents.capturePage()).toPNG(),
-          );
+          // Hidden Wayland windows may never receive a frame for capturePage.
+          if (process.platform === "linux" && process.env.WAYLAND_DISPLAY) {
+            win.showInactive();
+            await js(
+              "new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))",
+            );
+          }
+          const image = await win.webContents.capturePage();
+          assert(!image.isEmpty());
+          fs.writeFileSync(path.join(root, "compatibility.png"), image.toPNG());
           const persisted = JSON.parse(
             fs.readFileSync(
               path.join(
@@ -527,6 +561,7 @@ app
               2,
             ),
           );
+          console.log("Verified saved adapter and chat");
           win.destroy();
           for (const s of [target, reviewer]) {
             s.closeAllConnections();

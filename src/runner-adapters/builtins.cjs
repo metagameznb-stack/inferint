@@ -19,7 +19,15 @@ module.exports=({valid,reading,at,standardAttachment})=>{
   {id:'ollama',catalogs:[require('../../schemas/generated/ollama.json'),require('../../schemas/generated/ollama-model.json'),require('../../schemas/generated/ollama-environment.json')],runtime:native.ollama,priority:80,schema:schema('ollama'),probes:[{key:'native.version',route:'/api/version'},{key:'native.tags',route:'/api/tags'},{key:'native.running',route:'/api/ps'}],
    detect:d=>typeof d.native.version?.version==='string'&&Array.isArray(d.native.tags?.models),fingerprint:'/api/version version + /api/tags models',
    version:d=>d.native.version?.version,versionSource:'/api/version',
-   hydrate:async(d,optional)=>{d.native.shows={};await Promise.all((d.native.tags.models||[]).slice(0,8).map(async m=>{const id=m.name||m.model;d.native.shows[id]=await optional('/api/show',{model:id});}));},
+   hydrate:async(d,optional)=>{d.native.shows=Object.create(null);await Promise.all((d.native.tags.models||[]).slice(0,8).map(async m=>{const id=m.name||m.model;d.native.shows[id]=await optional('/api/show',{model:id});}));},
+   attach:(list,d)=>{
+    const result=standardAttachment(list,d);
+    for(const entry of result.models){
+     entry.ollama=require('../inference/ollama-state.cjs').inventory(d.native,entry.id);
+     if(entry.ollama.capabilities?.length)entry.supports_tools=entry.ollama.capabilities.includes('tools');
+    }
+    return result;
+   },
    project:native=>{
     const rows=[],models=[],add=(id,value,source,scope)=>rows.push(reading(schema('ollama').settings.find(d=>d.id===id),value,source,scope));
     add('runner.version',native.version?.version,'GET /api/version.version');
@@ -38,7 +46,7 @@ module.exports=({valid,reading,at,standardAttachment})=>{
      add('model.loaded',instances?!!inst:null,'GET /api/v1/models.loaded_instances',scope);
      for(const [id,key]of [['context.active','context_length'],['runner.parallel','parallel'],['compute.batch','eval_batch_size'],['compute.flash_attention','flash_attention'],['cache.gpu_offload','offload_kv_cache_to_gpu']])add(id,cfg[key],'GET /api/v1/models.loaded_instances[].config.'+key,scope);
      add('model.quantization',m.quantization?.name,'GET /api/v1/models.quantization.name',scope);add('context.model_limit',m.max_context_length,'GET /api/v1/models.max_context_length (metadata)',scope);add('capability.vision',m.capabilities?.vision,'GET /api/v1/models.capabilities.vision',scope);add('capability.tools',m.capabilities?.trained_for_tool_use,'GET /api/v1/models.capabilities.trained_for_tool_use',scope);
-     models.push({id:inst?.id||m.key,key:m.key,loaded:instances?!!inst:null,context:valid(cfg.context_length,'integer')?cfg.context_length:null});
+     models.push({id:inst?.id||m.key,key:m.key,...(typeof m.capabilities?.trained_for_tool_use==="boolean"?{supports_tools:m.capabilities.trained_for_tool_use}:{}),loaded:instances?!!inst:null,context:valid(cfg.context_length,'integer')?cfg.context_length:null});
     }}
     return {rows,models};
    },

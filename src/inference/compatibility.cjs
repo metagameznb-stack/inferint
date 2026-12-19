@@ -52,6 +52,7 @@ class CompatibilityService {
     research,
     resolveReviewer,
     completeReviewer,
+    reviewAdapter = async () => false,
     onUpdate = () => {},
     fetcher = fetch,
     now = Date.now,
@@ -66,6 +67,7 @@ class CompatibilityService {
       research,
       resolveReviewer,
       completeReviewer,
+      reviewAdapter,
       onUpdate,
       fetcher,
       now,
@@ -89,7 +91,19 @@ class CompatibilityService {
         r.model !== model
       )
         throw Error("Invalid compatibility record");
-      if (r.active) D.validate(r.active.definition);
+      if (r.active) {
+        const d = D.validate(r.active.definition);
+        if (
+          (!D.shipped(d) || r.active.source === "researched-and-tested") &&
+          r.active.reviewedHash !== D.hash(d)
+        ) {
+          r.active = null;
+          r.status = "review-required";
+          r.notes = [
+            "This saved mapping needs review. Run compatibility testing again to review it.",
+          ];
+        }
+      }
       return r;
     } catch (e) {
       if (e.code === "ENOENT") return null;
@@ -119,7 +133,10 @@ class CompatibilityService {
       stale = [];
     for (const model of c.models || []) {
       const r = this.read(c.base, model.id),
-        p = r?.active;
+        p =
+          r?.active && D.acceptsProtocol(c, r.active.definition)
+            ? r.active
+            : null;
       const valid =
         p &&
         p.expiresAt > this.now() &&
@@ -366,6 +383,26 @@ class CompatibilityService {
       deniedProtocols = new Set();
     for (const definition of candidates.slice(0, 5)) {
       if (deniedProtocols.has(definition.protocol)) continue;
+      if (!D.acceptsProtocol(c, definition)) continue;
+      if (!D.shipped(definition) || r.stage === 3) {
+        signal.throwIfAborted();
+        const approved = await this.reviewAdapter({
+          base: c.base,
+          model: c.model,
+          definition: D.validate(definition),
+          source:
+            r.stage === 3 ? "Local reviewer proposal" : "Server API schema",
+        });
+        signal.throwIfAborted();
+        if (approved !== true) {
+          r.notes.push(
+            "Proposed adapter was not approved. No requests were sent using that mapping.",
+          );
+          continue;
+        }
+        await this.assertTarget(c);
+        signal.throwIfAborted();
+      }
       const text = await this.checkedProbe(
         "chat.text",
         c,
@@ -486,7 +523,8 @@ class CompatibilityService {
       c.compatibilityAuthorityHash = r.authorityHash;
       if (
         r.active &&
-        (r.active.expiresAt <= this.now() ||
+        (!D.acceptsProtocol(c, r.active.definition) ||
+          r.active.expiresAt <= this.now() ||
           r.active.fingerprint !== r.fingerprint ||
           r.active.authorityHash !== r.authorityHash)
       )
@@ -504,7 +542,7 @@ class CompatibilityService {
         r.status = "needs-fitting";
         return this.save(r);
       }
-      const old = previous?.active;
+      const old = r.active;
       if (
         !force &&
         mode === "offline" &&
@@ -540,10 +578,15 @@ class CompatibilityService {
         ? { definition: old.definition, results: old.tests }
         : await this.fit(c, key, unique, r, signal);
       const activate = async (value) => {
+        signal.throwIfAborted();
         await this.assertTarget(c);
+        signal.throwIfAborted();
         r.tests = value.results;
         r.active = {
           definition: value.definition,
+          ...(!D.shipped(value.definition) || r.stage === 3
+            ? { reviewedHash: D.hash(value.definition) }
+            : {}),
           fingerprint: r.fingerprint,
           authorityHash: r.authorityHash,
           model,

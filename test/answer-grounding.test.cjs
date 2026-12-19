@@ -113,3 +113,8 @@ test('conversation citation viewer uses scoped recorded excerpts and preserves m
   content.querySelectorAll('button')[1].onclick(); assert.match(document.querySelector('dialog').textContent, /15 minutes/);
   assert.match(document.querySelector('dialog').textContent, /not independent verification/);
 });
+
+test('standalone arithmetic needs no lookup while factual qualifiers retain source checks',()=>{
+  for(const prompt of ['What is 21 / 3?', 'How much is ten minus six?', "What's 0.5 × 12? Show your work."]) assert.equal(needsEvidence(prompt),false);
+  for(const prompt of ['What is 21 / 3 in current exchange rates?', 'What is ten minus six? Cite sources.', 'What is the price of two plus one tickets?'])assert.equal(needsEvidence(prompt),true);
+});

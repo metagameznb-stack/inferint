@@ -24,8 +24,8 @@ async function fixture(t, options = {}) {
   if (options.tools) await controls.configure({feature: 'web', provider: 'legacy.strata', enabled: true, expectedRevision: controls.feature('web').revision});
   const host = async ({method, args, config, signal}) => {
     assert.equal(config.mode, 'chat');
-    if (method === 'resolve') return {connection: {base: 'http://127.0.0.1:' + server.address().port, model: 'fixture', kind: 'llama.cpp', context: options.compression ? 2048 : 100000}, key: '', system: 'Fixture system', generation: {}, compression: {enabled: !!options.auto, threshold: .75}, tools: options.tools ? [tool] : [], effects: {web_fixture: 'read'}};
-    if (method === 'measure') return {tokens: options.compression ? Math.ceil(JSON.stringify(args.messages).length / 3) : 100};
+    if (method === 'resolve') return {connection: {base: 'http://127.0.0.1:' + server.address().port, model: 'fixture', kind: 'llama.cpp', context: options.smallWindow ? 4096 : options.compression ? 2048 : 100000}, key: '', system: 'Fixture system', plainChatSystem: 'Standing instructions', generation: {}, compression: {enabled: !!options.auto, threshold: .75}, tools: options.tools ? [tool] : [], effects: {web_fixture: 'read'}};
+    if (method === 'measure') return {tokens: options.smallWindow ? (args.tools.length ? 5200 : 1100) : options.compression ? Math.ceil(JSON.stringify(args.messages).length / 3) : 100};
     if (method === 'sessionOptions') return {slotId: 7};
     if (method === 'chatTool') {
       if (denied) throw Error('Runtime chat tool is no longer enabled');
@@ -180,4 +180,15 @@ test('spoken flag is strictly typed at the runtime boundary',async t=>{const f=a
 
 test('scheduled runtime reports enforce their reviewed model round limit without expanding task scope',async t=>{
  const f=await fixture(t,{tools:true}),uuid=require('node:crypto').randomUUID,automation={runId:uuid(),jobId:uuid(),revision:1,hash:'a'.repeat(64),minutes:1,maxOutputTokens:128,tokenBudget:4096,maxRounds:1};await assert.rejects(f.send({trackTask:false,automation}),/round limit/);assert.equal(f.bodies.length,1);assert.equal(f.providerCalls,1);await assert.rejects(f.send({trackTask:false,automation:{...automation,maxRounds:99}}),/budget/);
+});
+
+test('small chat windows send the measured text plan and retain conversation history', async t => {
+  const f = await fixture(t, {smallWindow:true});
+  await f.send({trackTask:false,text:'Write a short poem'});
+  await f.send({trackTask:false,text:'Another stanza please'});
+  assert.equal(f.bodies.length,2);
+  assert.equal(f.bodies[1].tools,undefined);
+  assert.ok(f.bodies[1].messages.some(m=>m.content==='Write a short poem'));
+  assert.equal(f.chat.messages.at(-1).turnTrace.mode,'text');
+  assert.equal(f.chat.messages.at(-1).turnTrace.input,1100);
 });

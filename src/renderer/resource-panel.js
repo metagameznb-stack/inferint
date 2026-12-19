@@ -141,7 +141,19 @@
     previewApply.onclick=async()=>{if(!currentDraft||dirty)return;const seq=++sequence;apply.disabled=true;previewApply.disabled=true;try{const plan=await call('config-native-preview',{base,model,draftId:currentDraft.id});if(stopped||seq!==sequence||dirty)return;applyPlan=plan;report.textContent=JSON.stringify(plan,null,2);status.textContent='Apply reviewed. '+plan.warnings.join(' ');apply.disabled=false;}catch(error){if(!stopped&&seq===sequence)status.textContent=error.message;}finally{if(!stopped&&!dirty)previewApply.disabled=false;}};
     apply.onclick=async()=>{if(!applyPlan||dirty)return;const seq=sequence,token=applyPlan.token;applyPlan=null;apply.disabled=true;previewApply.disabled=true;try{const result=await call('config-native-apply',token);if(stopped)return;if(result.cancelled){status.textContent='Apply cancelled. Review again to continue.';return;}const latest=await call('config-status',{base,model});if(stopped)return;showSaved(latest.nativeDraft);status.textContent=result.acceptance||'Native settings applied.';}catch(error){if(!stopped)status.textContent=error.message;}finally{if(!stopped&&seq===sequence)previewApply.disabled=dirty||currentDraft?.phase!=='staged';}};
     call('config-status',{base,model}).then(result=>{if(stopped)return;showSaved(result.nativeDraft);if(result.nativeDraft&&!dirty)editor.value=JSON.stringify(result.nativeDraft.native,null,2);}).catch(error=>{if(!stopped)status.textContent=error.message;});
-    return {target:base+'|'+model,get dirty(){return dirty;},stop(){stopped=true;sequence++;}};
+    return {target:base+'|'+model,get dirty(){return dirty;},
+      suggestContext(size){
+        if(stopped||!Number.isSafeInteger(size)||size<512)return;
+        editor.scrollIntoView({block:'nearest'});
+        if(dirty||currentDraft){status.textContent='Existing draft retained. Review request.num_ctx for a window of '+size+' tokens.';return;}
+        const value=JSON.parse(editor.value);
+        value.request={...value.request,num_ctx:size};
+        editor.value=JSON.stringify(value,null,2);
+        editor.dispatchEvent(new Event('input'));
+        status.textContent='Suggested request context added to the draft. Review memory requirements before applying.';
+        editor.focus();
+      },
+      stop(){stopped=true;sequence++;}};
   }
   window.InferintResources = {mount,mountNative};
 })();

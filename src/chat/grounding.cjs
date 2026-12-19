@@ -24,8 +24,13 @@ Respect the user's requested source, date and version scope. Current web pages m
 For a low-confidence candidate, search both supporting evidence and disconfirming evidence: exceptions, corrections, alternative explanations and evidence that would falsify the claim. Use distinct, meaningful queries, not a search that merely assumes your answer is true. Examine counterfactual explanations rather than treating an imagined scenario as evidence. Search the current conversation for support and contradictions as well. Open/read original web pages; snippets and repeated assistant answers are weak evidence. A failed search is not proof of truth or falsehood.
 After checks, reassess with cap_answer_check. Resolve source quality problems where possible; unresolved gaps, missing citations, unavailable checks or contradictions keep confidence low. Cite exact supplied URLs/message links near factual claims and identify the basis as Memory, Web, Conversation history, or Model inference. If mixing sources, identify which claims each supports. Conversation speakers' assertions are attributed statements, not independent facts. Never claim certainty from similarity or from your own confidence estimate. If the remaining inference is uncertain, state uncertainty and the missing information; do not present a guess as a verified fact. Greetings, creative writing and casual opinions do not need a research workflow.`;
 
+// A closed arithmetic expression needs no external factual sources. Match
+// the whole request so units, current quantities and source requests stay grounded.
+const operand = String.raw`(?:-?\d+(?:\.\d+)?|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)`;
+const arithmetic = new RegExp(String.raw`^(?:what is|what's|how much is)\s+${operand}(?:\s*[-+*/×÷]\s*|\s+(?:plus|minus|times|divided by|multiplied by)\s+)${operand}[?.!]?(?:\s+(?:please )?(?:answer briefly|just the answer|show your work)[.!]?)?$`, 'i');
 function needsEvidence(text) {
   const value = text.trim();
+  if (arithmetic.test(value)) return false;
   if (/^(?:hi|hello|hey|thanks|thank you|ok|okay|yes|no|continue|how are you|how do you feel|what(?:'s| is) up)\b/i.test(value)) return false;
   return /^(?:what|who|where|when|why|how|which|is|are|was|were|does|do|did|can|could|should|explain|compare|research|look up|find out|tell me about)\b/i.test(value);
 }

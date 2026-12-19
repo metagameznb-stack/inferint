@@ -6,9 +6,21 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{ato
 function base(env,key,fallback){return env[key]&&path.isAbsolute(env[key])?env[key]:fallback;}
 function directory(folder,platform){fs.mkdirSync(folder,{recursive:true,mode:0o700});const st=fs.lstatSync(folder);if(!st.isDirectory()||st.isSymbolicLink())throw Error('Choose a real profile directory, not a linked folder');if(platform==='linux'){if(st.uid!==process.getuid())throw Error('Profile directory belongs to another user');fs.chmodSync(folder,0o700);if(fs.statSync(folder).mode&0o077)throw Error('This filesystem cannot protect profile permissions. Choose a private Linux filesystem');}return fs.realpathSync.native(folder);}
 function configure({app,env=process.env,platform=process.platform,home=os.homedir(),executable=app.getPath('exe'),explicit,profile='inferint'}={}){
- if(!['inferint','inferint-core-preview'].includes(profile))throw Error('Unknown application profile');
+ if(!['inferint','inferint-core-preview','inferint-alpha'].includes(profile))throw Error('Unknown application profile');
  const installedWindows=platform==='win32'&&app.isPackaged,located=platform==='linux'||installedWindows;
  const config=path.join(installedWindows?app.getPath('appData'):base(env,'XDG_CONFIG_HOME',path.join(home,'.config')),profile),pointer=path.join(config,'profile-location.json');let selected=explicit,adopted=false;
+ // Alpha packages never adopt a production override, portable folder or legacy locator.
+ if(profile==='inferint-alpha'){
+  const isolated=platform==='linux'?path.join(base(env,'XDG_DATA_HOME',path.join(home,'.local/share')),profile):config;
+  if(explicit&&(!path.isAbsolute(explicit)||path.relative(isolated,explicit)))throw Error('Inferint Alpha requires its own profile. Remove the profile override and reopen Inferint Alpha.');
+  if(fs.existsSync(pointer)){
+   const st=fs.lstatSync(pointer);
+   if(!st.isFile()||st.isSymbolicLink()||st.nlink!==1||st.size>8192)throw Error('Unsafe alpha profile locator');
+   const saved=JSON.parse(fs.readFileSync(pointer,'utf8'));
+   if(saved.root!==isolated||saved.profile!==profile||saved.schema!=='inferint.profile-location/1'||!fs.existsSync(isolated)||saved.initialized&&!fs.existsSync(path.join(isolated,'state.json')))throw Error('The saved alpha profile is missing or invalid. Restore the alpha folder before reopening.');
+  }
+  selected=isolated;
+ }
  if(located&&!selected&&fs.existsSync(pointer)){
   const st=fs.lstatSync(pointer);if(!st.isFile()||st.isSymbolicLink()||st.nlink!==1||platform==='linux'&&(st.uid!==process.getuid()||st.mode&0o077)||st.size>8192)throw Error('Saved profile location needs inspection');
   const record=JSON.parse(fs.readFileSync(pointer,'utf8'));if(record.schema!=='inferint.profile-location/1'||record.profile!==profile||!path.isAbsolute(record.root||'')||!fs.existsSync(record.root)||record.initialized&&!fs.existsSync(path.join(record.root,'state.json')))throw Error('The saved profile is missing. Restore its folder or explicitly select the correct profile; no empty replacement was created');selected=record.root;adopted=true;

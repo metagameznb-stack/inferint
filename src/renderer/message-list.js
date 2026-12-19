@@ -38,6 +38,7 @@
         m.status,
         m.groundingDraft,
         JSON.stringify(m.usage || null),
+        JSON.stringify(m.omittedSettings || null),
         JSON.stringify(m.grounding || null),
       ];
     }
@@ -68,7 +69,11 @@
         i >= 0 && visible.length <= shown;
         i--
       )
-        if (!chat.messages[i].groundingDraft) visible.push(chat.messages[i]);
+        {
+          const m=chat.messages[i];
+          if(m.groundingDraft||m.role==="tool"||(m.role==="assistant"&&m.tool_calls?.length&&!m.error))continue;
+          visible.push(m);
+        }
       visible.reverse();
       const start = Math.max(0, visible.length - shown);
       if (start > 0 || chat.messageWindow?.before) {

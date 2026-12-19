@@ -861,24 +861,6 @@
       "linuxAcceptance": "A real Linux isolated/file provider must enforce this guarantee with native denial, cancellation and recovery evidence."
     },
     {
-      "id": "LNX-SKIP-005",
-      "file": "test/native-settings-process.test.cjs",
-      "name": "a declared launch adapter restarts an owned generic server using an exact staged argument array",
-      "requirement": "PAR-019",
-      "milestone": "P7",
-      "disposition": "native-equivalent-required",
-      "linuxAcceptance": "Owned Linux process trials must verify exact settings/readback, rollback and rejection of unrelated listeners."
-    },
-    {
-      "id": "LNX-SKIP-006",
-      "file": "test/native-settings-process.test.cjs",
-      "name": "native Strata apply changes a private config through a real owned child restart and rolls back failed startup",
-      "requirement": "PAR-019",
-      "milestone": "P7",
-      "disposition": "native-equivalent-required",
-      "linuxAcceptance": "Owned Linux process trials must verify exact settings/readback, rollback and rejection of unrelated listeners."
-    },
-    {
       "id": "LNX-SKIP-007",
       "file": "test/native-worker.test.cjs",
       "name": "AppContainer cannot connect to a host controller pipe that the normal user can reach",
@@ -1019,24 +1001,6 @@
       "milestone": "P4",
       "disposition": "native-equivalent-required",
       "linuxAcceptance": "A real Linux isolated/file provider must enforce this guarantee with native denial, cancellation and recovery evidence."
-    },
-    {
-      "id": "LNX-SKIP-021",
-      "file": "test/settings-runtime.test.cjs",
-      "name": "an endpoint owned by a different process is rejected without stopping either process",
-      "requirement": "PAR-019",
-      "milestone": "P7",
-      "disposition": "native-equivalent-required",
-      "linuxAcceptance": "Owned Linux process trials must verify exact settings/readback, rollback and rejection of unrelated listeners."
-    },
-    {
-      "id": "LNX-SKIP-022",
-      "file": "test/settings-runtime.test.cjs",
-      "name": "owned process commits new settings and recovers from process exit and model mismatch",
-      "requirement": "PAR-019",
-      "milestone": "P7",
-      "disposition": "native-equivalent-required",
-      "linuxAcceptance": "Owned Linux process trials must verify exact settings/readback, rollback and rejection of unrelated listeners."
     }
   ],
   "workloads": [

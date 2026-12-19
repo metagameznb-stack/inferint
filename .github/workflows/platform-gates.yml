@@ -29,7 +29,9 @@ jobs:
           echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus" >> "$GITHUB_ENV"
       - run: node scripts/build-native.cjs --test-fixtures
       - run: node scripts/ci-platform-gate.cjs
+      - run: node test/setup-runtime-live.cjs --download
       - run: node scripts/build-platform-release.cjs --existing-sdk --formats deb,tar.gz
+      - run: node scripts/build-platform-release.cjs --profile alpha --existing-sdk --formats deb,tar.gz
   windows:
     runs-on: windows-2022
     timeout-minutes: 40

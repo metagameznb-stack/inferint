@@ -60,13 +60,55 @@ function createDrivers({store,inspect,request,platform=new PlatformAdapter(),aud
 
  const oll={defs:[],actions:['reload','unload','load'],scope:'Ollama selected-model unload/load; daemon stays running',authorize:async(c,model)=>{if(!c.native?.tags?.models.some(m=>(m.name||m.model)===model))throw new Error('Ollama model missing');return {mode:'native-selected-model-control'};},
 
- read:async(c,b)=>{const models=c.native?.running?.models;if(!Array.isArray(models))throw new Error('Ollama runtime state unavailable');const target=b.authority.nativeSettingsModel?.instanceId||b.authority.optimization?.instanceId||b.model,m=models.find(m=>(m.name||m.model)===target);return {loaded:!!m,context:m?.context_length??null,values:{context_tokens:m?.context_length??null},identity:c.native?.tags?.models.find(m=>(m.name||m.model)===b.model)?.digest??null,model:b.model,version:c.version,public:{loaded:!!m,context:m?.context_length??null}};},
-
- execute:async(b,before,changes,action)=>{const target=b.authority.nativeSettingsModel?.instanceId||b.authority.optimization?.instanceId||b.model;if(before.loaded)await request(b.base,'/api/generate',{model:target,keep_alive:0,stream:false});if(action!=='unload')await request(b.base,'/api/generate',{model:target,keep_alive:'10m',stream:false,...(before.context?{options:{num_ctx:before.context}}:{})});},
-
- verify:async(c,b,before,changes,action)=>{const actual=await oll.read(c,b);if(actual.loaded!==(action!=='unload'))throw new Error('Ollama load state mismatch');if(before.identity&&actual.identity!==before.identity)throw new Error('Ollama model digest changed');if(action!=='unload'&&before.context&&actual.context!==before.context)throw new Error('Reload changed active context; native configuration reconciliation required');return {loaded:actual.loaded,context:actual.context,method:'/api/ps runtime observation',kv:'rebuild'};},
-
- restore:async(b,before)=>oll.execute(b,await oll.read(await inspect(b.base),b),{},before.loaded?'load':'unload')};
+ read:async(c,b)=>{
+  const target=ollamaTarget(b);
+  const state=require('../inference/ollama-state.cjs').inventory(c.native,target);
+  if(state.loaded===null)throw Error('Ollama runtime state unavailable');
+  const tag=c.native?.tags?.models?.find(m=>(m.name||m.model)===b.model);
+  if(!tag)throw Error('Ollama model no longer installed');
+  const identity=tag.digest??null;
+  const prior=b.lastKnown;
+  const resumeContext=state.context??(identity&&prior?.identity===identity&&prior.target===target?prior.context:null);
+  return {loaded:state.loaded,loadedBytes:state.loadedBytes,vramBytes:state.vramBytes,context:state.context,resumeContext,modelLimit:state.modelLimit,
+   values:{context_tokens:state.context},identity,target,model:b.model,version:c.version,
+   public:{loaded:state.loaded,context:state.context,resumeContext}};
+ },
+ targetContext:before=>before.resumeContext,
+ execute:async(b,before,changes,action)=>{
+  const model=ollamaTarget(b);
+  if(before.loaded){
+   await request(b.base,'/api/generate',{model,keep_alive:0,stream:false});
+   await waitForOllama(b,false,before);
+  }
+  if(action!=='unload'){
+   const context=before.resumeContext??before.context;
+   await request(b.base,'/api/generate',{model,keep_alive:'10m',stream:false,...(context?{options:{num_ctx:context}}:{})});
+   await waitForOllama(b,true,before);
+  }
+ },
+ verify:async(c,b,before,changes,action)=>{
+  const actual=await oll.read(c,b);
+  if(actual.loaded!==(action!=='unload'))throw Error('Ollama load state mismatch');
+  if(before.identity&&actual.identity!==before.identity)throw Error('Ollama model digest changed');
+  const expected=before.resumeContext??before.context;
+  if(action!=='unload'&&expected&&actual.context!==expected)throw Error('Reload changed active context; native configuration reconciliation required');
+  return {loaded:actual.loaded,context:actual.context,method:'/api/ps runtime observation',kv:'rebuild'};
+ },
+ restore:async(b,before)=>{
+  const current=await oll.read(await inspect(b.base),b);
+  if(before.identity&&current.identity!==before.identity)throw Error('Ollama model digest changed during recovery');
+  await oll.execute(b,{...current,resumeContext:before.context},{},before.loaded?'load':'unload');
+ }};
+ function ollamaTarget(b){return b.authority.nativeSettingsModel?.instanceId||b.authority.optimization?.instanceId||b.model;}
+ async function waitForOllama(b,loaded,before){
+  for(let i=0;i<20;i++){
+   const state=await oll.read(await inspect(b.base),b);
+   if(before.identity&&state.identity!==before.identity)throw Error('Ollama model digest changed');
+   if(state.loaded===loaded)return;
+   await wait(150);
+  }
+  throw Error('Ollama did not confirm '+(loaded?'load':'unload')+' in /api/ps');
+ }
 
  const strata={defs:[],actions:['reload','unload','load'],scope:'Strata engine unload/load; API server stays running',authorize:async(c,model)=>{if(c.status?.service!=='strata'||c.status.model!==model)throw new Error('Strata native model identity unavailable');return {mode:'native-selected-model-control'};},
 

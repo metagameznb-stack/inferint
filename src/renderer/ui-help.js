@@ -2,7 +2,18 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.InferintUIHelpText=api;})(globalThis,function(){
 'use strict';
 const controls={
+ 'setup-local':'Review your installed server and model before starting them.',
+ 'setup-existing':'Check running local servers and review a connection.',
+ 'setup-remote':'Connect to an HTTPS inference endpoint.',
+ 'setup-address':'Enter the server address without credentials or query parameters.',
+ 'setup-protocol':'Select the API format if automatic detection chooses the wrong chat endpoint.',
+ 'setup-model-hint':'If the server has no model list, enter the exact model ID it accepts. Authentication is still required.',
+ 'setup-key':'Use a key for this server only. Back and Cancel clear this field.',
+ 'setup-back':'Return to the connection choices and clear unsaved remote details.',
+ 'setup-cancel':'Discard unsaved connection details and return to the beginning.',
+ 'setup-existing-local':'Choose an installed server program for local setup.',
  'discover-environment':'Look for an AI server already running on this computer. Review the result before connecting.',
+ 'setup-install':'Review the llama.cpp source, size and installation folder. An existing verified copy will be reused.',
  'setup-runner':'Choose the program that runs your model. Setup lets you review its startup options before it is started.',
  'runner-port':'If discovery missed a running server, enter the port number shown by that server, such as 8080.',
  'onboarding-lifecycle':'Set up automatic startup and crash recovery. You can review the settings before enabling them.',

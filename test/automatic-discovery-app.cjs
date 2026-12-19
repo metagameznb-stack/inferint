@@ -105,6 +105,7 @@ app
                   JSON.stringify(p) +
                   ")",
               );
+          await js("document.getElementById('setup-existing').click()");
           await wait(
             () =>
               js(
