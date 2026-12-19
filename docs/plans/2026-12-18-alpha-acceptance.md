@@ -260,6 +260,14 @@ The three named explanations stay distinct: a vision-advertising model whose run
 
 Run `node --test test/modalities.test.cjs test/identity-context.test.cjs test/evidence.test.cjs test/settings-discovery.test.cjs test/inference-compatibility.test.cjs` from the repository root. Linux x64, Node 24.14.0, baseline 2e91def plus the local C3 change. All 68 tests passed. Live helper wiring from installed services ships with the C8 shared snapshot; installed-desktop receipts remain open with P2.
 
+## C4 generation controls — Linux source verification, 2026-12-19
+
+The generation-control map is complete as C1 facts. Sampling (temperature, top-p/k/a, min-p, tfs-z, seed, penalties, repeat window, mirostat, DRY, stop, logit bias), reasoning (enabled, effort, budget, format, include), context, cache and compute rows are already server/harness-sourced in the discovery LIBRARY, with ranges and defaults from native constraints and reported defaults. Tools come from the model profile; token counting from the tokenizer/adapter routes and the context service. Reset-to-default-request is pinned by the B3 wire test: applying `null` deletes the override and the next request reproduces the server default request (`{max_tokens: 1024}`).
+
+Two previously unmapped capabilities now have skeletons and facts: `generation.parallel_tools` (from `/props chat_template_caps.supports_parallel_tool_calls`, model-metadata) and `generation.structured` (advertised when the server settings schema declares response_format/json_schema/grammar/structured controls). Unreported capabilities stay unknown — absence is never a false negative.
+
+Run `node --test test/generation-controls.test.cjs test/modalities.test.cjs test/identity-context.test.cjs test/evidence.test.cjs test/settings-discovery.test.cjs test/inference-compatibility.test.cjs` from the repository root. Linux x64, Node 24.14.0, baseline 340f3c4 plus the local C4 change. All 71 tests passed. Installed-desktop receipts remain open with P2.
+
 ## R01 llama.cpp — live Linux source verification, 2026-12-19
 
 [Live receipt and reproduction steps](../evidence/r01-llama-linux-2026-12-19.md). The source desktop and llama.cpp b11960 with Qwen3-0.6B passed request tuning, streamed chat, stop, retry and reopen. The owned restart doubled active context per slot without changing the model training window. The API run also checked authentication, timeout, reconnect and an unsupported sampler. The combined regression suite passed 359 tests with zero skips. Installed Linux and Windows receipts are outstanding.
@@ -336,7 +344,7 @@ For each deployment provider currently listed in scripts/alpha-support.cjs, clos
 | [x] C1 Evidence model | G3 | Each fact carries server, model or harness origin, source, timestamp and status. Tests distinguish verified, reported, inferred, unknown, unsupported and restricted. A timeout stays unknown. |
 | [x] C2 Identity and context | C1 | Show server build, protocol, model ID, architecture, quantization and tokenizer where available. A 128K model served at 8K shows both limits and computes remaining space from the active limit. |
 | [x] C3 Modalities | C1 | Separate input and output types, native support and helper routes. A missing projector, disabled microphone and extracted PDF each show a different accurate explanation. |
-| [ ] C4 Generation controls | C1, B3 | Map sampling, reasoning budgets, structured output, tools, parallel calls and token counting to supported controls. Show ranges and defaults when known. Reset reproduces the default request. |
+| [x] C4 Generation controls | C1, B3 | Map sampling, reasoning budgets, structured output, tools, parallel calls and token counting to supported controls. Show ranges and defaults when known. Reset reproduces the default request. |
 | [ ] C5 Runtime observations | C1 | Show time to first token, throughput, queue time, memory and device placement when available. Label local measurements and server reports. Missing telemetry never appears as zero. |
 | [ ] C6 Runtime configuration | C1, B3 | Show cache, batching, offload, speculative decoding, concurrency, request limits and lifecycle permissions where reported. Configured values remain separate from observed effects. |
 | [ ] C7 Safe verification | C2, C3, C4 | Passive refresh sends no inference. Explicit probes record per-model results, cost warning where relevant and time. Changing model or server version invalidates stale verification. |

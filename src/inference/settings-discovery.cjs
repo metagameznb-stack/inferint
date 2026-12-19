@@ -595,6 +595,45 @@ function discover(
     byId = new Map(features.map((f) => [f.id, f])),
     captured = control?.observation?.captured || control?.captured || {},
     definitions = control?.settings || [];
+  // C4: parallel tool calls and structured output are server-declared
+  // capabilities; both start unknown like every LIBRARY row and stay silent
+  // until the server reports them — absence is never a false negative.
+  for (const d of [
+    {
+      id: "generation.parallel_tools",
+      name: "Parallel tool calls",
+      category: "Generation",
+      type: "boolean",
+      key: null,
+      aliases: ["parallel_tool_calls"],
+    },
+    {
+      id: "generation.structured",
+      name: "Structured output",
+      category: "Generation",
+      type: "boolean",
+      key: null,
+      aliases: ["response_format", "json_schema", "grammar"],
+    },
+  ]) {
+    const f = {
+      ...d,
+      names: undefined,
+      controlIds: undefined,
+      status: "unknown",
+      value: null,
+      evidence: [],
+      settings: [],
+      current: [],
+      control: {
+        available: false,
+        method: null,
+        reason: "No mapped and authorized control established",
+      },
+    };
+    features.push(f);
+    byId.set(f.id, f);
+  }
   // C1: every fact carries origin, source, timestamp and status. Meaning-derived
   // defaults stay overridable so server-health reports are not model metadata.
   const annotate = (entry) => {
@@ -1141,6 +1180,28 @@ function discover(
     }
     idFact("tokenizer", tokenizer, "server", tokenizerSource, "reported");
   }
+  // C4: generation controls map to server-declared facts. Parallel tool calls
+  // come from the chat-template capabilities; structured output is declared by
+  // the server settings schema. Neither is guessed from the model name.
+  const templateCaps =
+    c.props?.chat_template_caps &&
+    typeof c.props.chat_template_caps === "object"
+      ? c.props.chat_template_caps
+      : {};
+  if (typeof templateCaps.supports_parallel_tool_calls === "boolean")
+    add(
+      "generation.parallel_tools",
+      templateCaps.supports_parallel_tool_calls,
+      "/props chat_template_caps.supports_parallel_tool_calls",
+      "model-metadata",
+    );
+  const structuredDeclared = [...settings, ...definitions].some((s) =>
+    /^(response_format|json_schema|grammar|structured)/.test(
+      typeof s === "string" ? s : String(s?.id || s?.name || ""),
+    ),
+  );
+  if (structuredDeclared)
+    add("generation.structured", true, "Server settings schema", "advertised");
   return {
     schema: "inferint.control-discovery/1",
     model,
