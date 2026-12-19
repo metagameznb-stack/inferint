@@ -153,7 +153,24 @@
         const initialized = !!inventoryRevision;
         inventoryRevision = nextInventoryRevision;
         controlRows.replaceChildren();
+        const identityLabels = {
+          build: "Build",
+          protocol: "Protocol",
+          model: "Model",
+          architecture: "Architecture",
+          quantization: "Quantization",
+          tokenizer: "Tokenizer",
+        };
+        const identityText = Object.entries(inventory.identity || {})
+          .map(([key, fact]) => {
+            const value = Array.isArray(fact.value)
+              ? fact.value.join(", ")
+              : String(fact.value);
+            return (identityLabels[key] || key) + ": " + value;
+          })
+          .join(" · ");
         controlStatus.textContent =
+          (identityText ? identityText + " · " : "") +
           inventory.nativeSettingCount +
           " native setting definitions · " +
           (inventory.checkedAt

@@ -246,6 +246,12 @@ Run `node --test test/evidence.test.cjs test/settings-discovery.test.cjs test/in
 
 C2–C8 build on this model. Shared snapshot agreement across UI, assistant, request builder and diagnostics (C8) remains open.
 
+## C2 identity and context — Linux source verification, 2026-12-19
+
+The discovery snapshot now carries an `identity` block built from C1 facts: server build and protocol, selected model ID (harness origin), architecture and quantization reported from model metadata or Ollama `/api/show` (model origin), and tokenizer routes when the adapter contract declares them (server origin). Unavailable fields are omitted, never guessed. The compatibility view renders these facts beside the setting count. A 128K model served at 8K reports both the training maximum (`context.native_max`) and the active served context (`context.active`); remaining space continues to compute from the active limit.
+
+Run `node --test test/identity-context.test.cjs test/evidence.test.cjs test/settings-discovery.test.cjs test/inference-compatibility.test.cjs` from the repository root. Linux x64, Node 24.14.0, baseline 8a31083 plus the local C2 change. All 63 tests passed. The renderer change passes `node --check`; installed-desktop identity rendering remains open with P2.
+
 ## R01 llama.cpp — live Linux source verification, 2026-12-19
 
 [Live receipt and reproduction steps](../evidence/r01-llama-linux-2026-12-19.md). The source desktop and llama.cpp b11960 with Qwen3-0.6B passed request tuning, streamed chat, stop, retry and reopen. The owned restart doubled active context per slot without changing the model training window. The API run also checked authentication, timeout, reconnect and an unsupported sampler. The combined regression suite passed 359 tests with zero skips. Installed Linux and Windows receipts are outstanding.
@@ -320,7 +326,7 @@ For each deployment provider currently listed in scripts/alpha-support.cjs, clos
 | Ticket | After | Pass when |
 |---|---|---|
 | [x] C1 Evidence model | G3 | Each fact carries server, model or harness origin, source, timestamp and status. Tests distinguish verified, reported, inferred, unknown, unsupported and restricted. A timeout stays unknown. |
-| [ ] C2 Identity and context | C1 | Show server build, protocol, model ID, architecture, quantization and tokenizer where available. A 128K model served at 8K shows both limits and computes remaining space from the active limit. |
+| [x] C2 Identity and context | C1 | Show server build, protocol, model ID, architecture, quantization and tokenizer where available. A 128K model served at 8K shows both limits and computes remaining space from the active limit. |
 | [ ] C3 Modalities | C1 | Separate input and output types, native support and helper routes. A missing projector, disabled microphone and extracted PDF each show a different accurate explanation. |
 | [ ] C4 Generation controls | C1, B3 | Map sampling, reasoning budgets, structured output, tools, parallel calls and token counting to supported controls. Show ranges and defaults when known. Reset reproduces the default request. |
 | [ ] C5 Runtime observations | C1 | Show time to first token, throughput, queue time, memory and device placement when available. Label local measurements and server reports. Missing telemetry never appears as zero. |

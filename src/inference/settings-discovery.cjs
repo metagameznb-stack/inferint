@@ -1077,10 +1077,73 @@ function discover(
     delete f.names;
     delete f.controlIds;
   }
+  // C2 identity: server build, protocol, model ID, architecture and
+  // quantization when available. Each field is a C1 fact (origin, source,
+  // timestamp, status); unavailable fields are omitted, never guessed.
+  const identity = {};
+  const idFact = (key, value, origin, source, status) => {
+    if (value === null || value === undefined || value === "") return;
+    identity[key] = EVIDENCE.fact({ origin, source, status, value, at: observedAt });
+  };
+  idFact("build", c.version, "server", "Connection record", "reported");
+  idFact("protocol", c.protocol, "harness", "Connection record", "verified");
+  idFact("model", model, "harness", "Selected model", "verified");
+  {
+    const md = { ...(selected.metadata || {}), ...(selected.advertised || {}) };
+    let architecture = null,
+      archSource = "",
+      quantization = null,
+      quantSource = "";
+    if (c.kind === "ollama") {
+      const state = require("./ollama-state.cjs").inventory(c.native || {}, model);
+      architecture = state.architecture;
+      quantization = state.quantization;
+      archSource = quantSource = "Ollama /api/show";
+    }
+    if (!architecture) {
+      const archs = md.architectures;
+      if (Array.isArray(archs) && typeof archs[0] === "string") {
+        architecture = archs[0];
+        archSource = "Model metadata architectures";
+      } else if (typeof md.model_type === "string") {
+        architecture = md.model_type;
+        archSource = "Model metadata model_type";
+      }
+    }
+    if (!quantization) {
+      const qc = md.quantization_config;
+      if (qc && typeof qc.quant_method === "string") {
+        quantization = qc.quant_method;
+        quantSource = "Model metadata quantization_config";
+      } else if (typeof md.quant_method === "string") {
+        quantization = md.quant_method;
+        quantSource = "Model metadata quant_method";
+      }
+    }
+    idFact("architecture", architecture, "model", archSource, "reported");
+    idFact("quantization", quantization, "model", quantSource, "reported");
+    let tokenizer = null,
+      tokenizerSource = "";
+    try {
+      const t = registry.runtime({ ...c, model })?.tokenizer;
+      if (t) {
+        tokenizer = Array.isArray(t.routes) && t.routes.length ? t.routes : true;
+        tokenizerSource =
+          t.encodeSource ||
+          t.measureSource ||
+          t.decodeSource ||
+          "Adapter tokenizer routes";
+      }
+    } catch {
+      // Unknown or invalid adapter contract: no tokenizer fact is claimed.
+    }
+    idFact("tokenizer", tokenizer, "server", tokenizerSource, "reported");
+  }
   return {
     schema: "inferint.control-discovery/1",
     model,
     kind: c.kind,
+    identity,
     checkedAt,
     passive: true,
     features,
