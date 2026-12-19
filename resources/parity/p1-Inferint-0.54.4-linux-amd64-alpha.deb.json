@@ -1,10 +1,10 @@
 {
   "schema": "inferint.alpha-receipt/1",
   "platform": "linux",
-  "packageSha256": "bed3814b00687617561a9470f0b6209a65be3adeae83f865b8e14f4b133ffd4d",
+  "packageSha256": "4ce177de1b894a2c72c1ccc5583a38f45b1687c31a967b37662fa2aabaa05921",
   "artifact": "Inferint-0.54.4-linux-amd64-alpha.deb",
   "version": "0.54.4",
-  "baseline": "c186865 (committed main, 2026-12-19 rebuild)",
+  "baseline": "8f9c441 (committed main, 2026-12-19 rebuild including C1-C8)",
   "results": {
     "P1": "pass"
   },
@@ -14,6 +14,7 @@
     "Staged tree identity: version 0.54.4, alpha profile, inferint-alpha executable, launch script and START-HERE.txt present",
     "Packaged worker and supervisor sha256 matched the native provenance manifest",
     "Toolchain pinned in platform-release.json: node v24.14.0, electron 45.0.0, dotnet 10.0.404",
+    "Packaged application contains the C1-C8 source: evidence.cjs, modalities.cjs, generation.parallel_tools, memory.breakdown and the runner-version invalidation",
     "Staged GNOME Wayland desktop check passed: first-run setup, duplicate-launch exit, reopen and clean close"
   ]
 }
