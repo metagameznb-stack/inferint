@@ -461,3 +461,10 @@ After O2 and C3, run each row in the installed app with a known sample and a mod
 2. Follow P1 → P2 → O1 → O2 with the fixture and real llama.cpp. Save both desktop receipts.
 3. From P2 start O3 → O4 → O5 → O6 → O7. Run O8 separately. Close O9 only after all three paths work.
 4. From G3 start B1 and C1. Use R01 as the first live adapter case, then run the other cases independently. Start P10 early because the existing Linux isolation limit may require substantial design work.
+
+## CI flake investigation — 2026-12-19
+
+- `test/project-code-runtime.test.cjs` failed twice on CI Linux (run 50511706183 and its rerun): `TypeError: Cannot read properties of undefined (reading 'some')` at line 233 — the `find_code_references` tool result at request 2 lacked `matches`.
+- Local repro under CI-calibrated load (6 busy loops pinned to 2 cores, `--test-concurrency=4`): 0 failures in 40 runs. Under 6x oversubscription (12 loops) a different failure appeared: `requests` was 10 instead of 8 — the run completed, but two extra model rounds occurred after the blocker resume, consistent with `finish_task` legitimately seeing a stale related-change review while the mapping refresh races (executor.cjs `relatedReviewRequired` -> continue).
+- Mitigation shipped (f72566a): assertions now surface the raw tool-result JSON before `.some()`/`.find()` access, so the next CI occurrence names the exact error instead of an opaque TypeError.
+- Status: open. If CI recurs, the diagnostic output identifies the root cause; the extreme-load `requests` fragility is documented, not speculatively "fixed".
