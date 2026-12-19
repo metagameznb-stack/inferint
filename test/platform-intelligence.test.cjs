@@ -5,6 +5,10 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const PI = require('../src/platform-intelligence.cjs');
+// Host exec must never run in fixture-driven adapter tests: on machines with real
+// GPUs (e.g. an NVIDIA card with nvidia-smi on PATH) the live probe would return
+// real hardware and leak past the injected sysfs files, breaking hermeticity.
+const noHostExec = async () => { throw Error('fixture: host exec disabled'); };
 
 test('all five platform findings stay enumerated with stable ids and severities', () => {
   assert.equal(PI.ENTRIES.length, 5);
@@ -48,7 +52,7 @@ test('the platform adapter marks AMD APU unified memory from the GTT-over-VRAM s
     readdir: async (dir) => (dir === '/sys/class/drm' ? ['card0', 'renderD128', 'version'] : []),
     readlink: async () => '/sys/bus/pci/drivers/amdgpu',
   };
-  const [gpu] = await new PlatformAdapter({platform: 'linux', files}).gpuReadings();
+  const [gpu] = await new PlatformAdapter({platform: 'linux', files, exec: noHostExec}).gpuReadings();
   assert.equal(gpu.vendor, 'AMD');
   assert.equal(gpu.unifiedMemory.value, true);
   assert.match(gpu.unifiedMemory.source, /unified-memory/i);
@@ -69,7 +73,7 @@ test('a discrete NVIDIA card is never classified unified', async () => {
     readdir: async () => ['card0'],
     readlink: async () => '/sys/bus/pci/drivers/nvidia',
   };
-  const [gpu] = await new PlatformAdapter({platform: 'linux', files}).gpuReadings();
+  const [gpu] = await new PlatformAdapter({platform: 'linux', files, exec: noHostExec}).gpuReadings();
   assert.equal(gpu.unifiedMemory.value, null);
 });
 
@@ -86,7 +90,7 @@ test('the optimization service classifies unified APUs without creating a VRAM p
     readdir: async () => ['card0'],
     readlink: async () => '/sys/bus/pci/drivers/amdgpu',
   };
-  const platform = new PlatformAdapter({platform: 'linux', files});
+  const platform = new PlatformAdapter({platform: 'linux', files, exec: noHostExec});
   const gpus = await platform.gpuReadings();
   assert.ok(gpus.every(g => g.unifiedMemory?.value === true));
   // Mirror the service topology rule: unified GPUs produce no vram pool and are never
