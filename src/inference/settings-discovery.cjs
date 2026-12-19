@@ -2,6 +2,7 @@
 // One passive vocabulary for model facts and configurable server/request controls.
 // A documented key is not an observed value, a model capability or apply authority.
 const { metadata } = require("./model-metadata.cjs");
+const EVIDENCE = require("./evidence.cjs");
 const normalize = (s) =>
   String(s)
     .replace(/^--?/, "")
@@ -570,6 +571,7 @@ function discover(
 ) {
   const selected = c.models?.find((m) => m.id === model);
   if (!selected) throw Error("Choose a listed model");
+  const observedAt = checkedAt || new Date().toISOString();
   const registry = require("../runner-adapters.cjs");
   catalog ??= registry.settings(c.kind, { ...c, model });
   const settings = catalog?.settings || [],
@@ -591,12 +593,23 @@ function discover(
     byId = new Map(features.map((f) => [f.id, f])),
     captured = control?.observation?.captured || control?.captured || {},
     definitions = control?.settings || [];
+  // C1: every fact carries origin, source, timestamp and status. Meaning-derived
+  // defaults stay overridable so server-health reports are not model metadata.
+  const annotate = (entry) => {
+    const m = EVIDENCE.forMeaning(entry.meaning);
+    return {
+      ...entry,
+      origin: entry.origin || m.origin,
+      status: entry.status || m.status,
+      at: entry.at || observedAt,
+    };
+  };
   function add(id, value, source, meaning = "reported", extra = {}) {
     const f = byId.get(id);
     if (!f || !valueOK(value, f.type)) return;
     if (typeof value === "string") value = value.slice(0, 4096);
     if (value && typeof value === "object") value = metadata(value);
-    const entry = { value, source, meaning, ...extra };
+    const entry = annotate({ value, source, meaning, ...extra });
     f.evidence.push(entry);
     const priority =
       extra.priority ??
@@ -778,12 +791,14 @@ function discover(
             : null;
       if (id) {
         const f = byId.get(id);
-        f.evidence.push({
-          value: row.value,
-          source: row.source,
-          meaning: "advertised",
-          scope: "model",
-        });
+        f.evidence.push(
+          annotate({
+            value: row.value,
+            source: row.source,
+            meaning: "advertised",
+            scope: "model",
+          }),
+        );
         const option =
           /\.(low|medium|high|xhigh|max|adaptive|enabled|disabled|between_tools)\.supported$/.exec(
             row.path,
@@ -823,11 +838,13 @@ function discover(
         for (const d of LIBRARY)
           if (d.names.map(normalize).includes(normalize(name))) {
             const f = byId.get(d.id);
-            f.evidence.push({
-              source: row.source,
-              meaning: "advertised",
-              value: name,
-            });
+            f.evidence.push(
+              annotate({
+                source: row.source,
+                meaning: "advertised",
+                value: name,
+              }),
+            );
             if (f.status === "unknown") f.status = "advertised";
           }
     if (
@@ -837,11 +854,13 @@ function discover(
     ) {
       const f = byId.get("reasoning.effort");
       f.options = row.value.filter((v) => typeof v === "string").slice(0, 32);
-      f.evidence.push({
-        source: row.source,
-        meaning: "advertised",
-        value: f.options,
-      });
+      f.evidence.push(
+        annotate({
+          source: row.source,
+          meaning: "advertised",
+          value: f.options,
+        }),
+      );
       if (f.status === "unknown") f.status = "advertised";
     }
   }
@@ -954,14 +973,17 @@ function discover(
       h.drafters_available.includes("mtp")
     ) {
       const f = byId.get("speculation.mtp");
-      f.evidence.push({
-        source: "Halogen /health.drafters_available",
-        meaning: "advertised",
-        scope: "server",
-        value: "mtp",
-        qualification:
-          "Server advertises MTP; selected-model compatibility and activation are unknown",
-      });
+      f.evidence.push(
+        annotate({
+          source: "Halogen /health.drafters_available",
+          meaning: "advertised",
+          origin: "server",
+          scope: "server",
+          value: "mtp",
+          qualification:
+            "Server advertises MTP; selected-model compatibility and activation are unknown",
+        }),
+      );
       if (f.status === "unknown" || f.status === "documented")
         f.status = "advertised";
     }
@@ -993,7 +1015,9 @@ function discover(
               : d.type === "boolean"
                 ? raw === true || raw === "true" || raw === "1"
                 : raw;
-        add(d.id, value, "Saved launch profile " + name, "configured");
+        add(d.id, value, "Saved launch profile " + name, "configured", {
+          origin: "harness",
+        });
       }
     for (const d of LIBRARY)
       for (const name of d.names)
@@ -1004,6 +1028,7 @@ function discover(
             ["integer", "number"].includes(d.type) ? Number(raw) : raw,
             "Saved launch environment " + name,
             "configured",
+            { origin: "harness" },
           );
         }
   }

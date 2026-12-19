@@ -1,19 +1,19 @@
 {
   "schema": "inferint.alpha-receipt/1",
   "platform": "linux",
-  "packageSha256": "012aaba813eef8edd814dca52d9b679f0dff4fb6fe9282c2ef5740f4c20df4b7",
+  "packageSha256": "bed3814b00687617561a9470f0b6209a65be3adeae83f865b8e14f4b133ffd4d",
   "artifact": "Inferint-0.54.4-linux-amd64-alpha.deb",
   "version": "0.54.4",
-  "baseline": "27d74c6 plus local G1-G3 and P1 edits",
+  "baseline": "c186865 (committed main, 2026-12-19 rebuild)",
   "results": {
     "P1": "pass"
   },
   "scope": "Linux packaging and disposable profile tests only. No installed desktop launch.",
   "checks": [
-    "Package identity and version in app.asar matched release metadata",
-    "Inspected launcher, executable and START-HERE.txt in archive",
-    "Independent sha256sum matched manifest",
-    "Packaged worker probe and native integrity checks passed",
-    "Temporary profile tests rejected production override, redirected locator and missing initialized state"
+    "Independent sha256sum matched the build manifest (build-metadata/artifacts.json)",
+    "Staged tree identity: version 0.54.4, alpha profile, inferint-alpha executable, launch script and START-HERE.txt present",
+    "Packaged worker and supervisor sha256 matched the native provenance manifest",
+    "Toolchain pinned in platform-release.json: node v24.14.0, electron 45.0.0, dotnet 10.0.404",
+    "Staged GNOME Wayland desktop check passed: first-run setup, duplicate-launch exit, reopen and clean close"
   ]
 }

@@ -62,11 +62,13 @@ Verified on Linux x64, Node 24.14.0, baseline 27d74c6 plus G1–G3. Run `node --
 
 Build on each target OS with Node 24.14.0 and the pinned .NET SDK. Use `node scripts/build-platform-release.cjs --profile alpha --existing-sdk --formats deb,tar.gz` on Linux and replace the formats with `nsis,zip` on Windows. Both use the package.json version, dedicated inferint-alpha storage and START-HERE.txt. These packages exclude bundled models. The older Windows-only packaging script is a separate distribution path.
 
-Linux x64 version 0.54.4 built on 2026-12-18. See P1 in the inventory for both archive receipts. The packaged worker and supervisor passed integrity checks. Run `node --test test/alpha-*.test.cjs test/desktop-profile.test.cjs test/platform-release.test.cjs test/platform-parity.test.cjs`. Linux results were 43 passes, one Windows-only skip and zero failures. The Windows layout simulation passed. Native Windows package verification remains open. Clean installation and live desktop launch belong to P2.
+Linux x64 version 0.54.4 built on 2026-12-18 and rebuilt from committed main `c186865` on 2026-12-19. See P1 in the inventory for both archive receipts: deb SHA-256 `bed3814b00687617561a9470f0b6209a65be3adeae83f865b8e14f4b133ffd4d`, tar.gz SHA-256 `1b10787355942d382c9fc18f8093a81d0de2212ce9d0819e37711c24717e2f44`. The packaged worker and supervisor passed integrity checks against the provenance manifest. Run `node --test test/alpha-*.test.cjs test/desktop-profile.test.cjs test/platform-release.test.cjs test/platform-parity.test.cjs`. Linux results were 43 passes, one Windows-only skip and zero failures. The Windows layout simulation passed. Native Windows package verification remains open. Clean installation and live desktop launch belong to P2.
 
 ## P2 desktop acceptance — open
 
 Linux x64 GNOME Wayland, 0.54.4, baseline 27d74c6 plus local alpha changes. The staged Debian package SHA-256 was `012aaba813eef8edd814dca52d9b679f0dff4fb6fe9282c2ef5740f4c20df4b7`. Three consecutive fresh-profile runs passed after replacing an unreliable environment-based process check with direct child exit reporting. The related packaging suite had 43 passes and one Windows-only skip.
+
+On 2026-12-19 the staged check was repeated against the package rebuilt from committed main `c186865` (deb SHA-256 `bed3814b00687617561a9470f0b6209a65be3adeae83f865b8e14f4b133ffd4d`): first-run setup, duplicate-launch exit, reopen and clean close all passed on GNOME Wayland.
 
 To reproduce the staged check, extract the alpha Debian package with `dpkg-deb -x PACKAGE.deb STAGE` into a new folder. From a standard GNOME Wayland account run `node scripts/check-alpha-desktop.cjs STAGE`. The driver validates the packaged desktop entry, redirects its executable to the staged tree and launches through GIO with private HOME and XDG directories. A wrapper selects Wayland, observes exits and enables a loopback renderer probe. Chromium sandboxing stays enabled. Each run confirmed visible setup, an enabled server picker, an isolated state file, a successful duplicate exit with one original setup window, a clean close and a successful reopen and close. This does not test installer scripts, OS menu registration or default display selection.
 
@@ -236,6 +238,14 @@ The isolated Linux Electron run of `test/inference-compatibility-app.cjs` switch
 
 These are source and fixture checks. Installed Linux and Windows evidence and versioned live backend trials remain outstanding.
 
+## C1 evidence model — Linux source verification, 2026-12-19
+
+`src/inference/evidence.cjs` defines the C1 vocabulary: server, model and harness origins; verified, reported, inferred, unknown, unsupported and restricted statuses. Every discovery evidence entry now carries origin, source, observation timestamp and status. Harness request presets and saved launch profiles are first-hand; server endpoint reports stay reported; model metadata stays model-origin reported. Probe outcomes never upgrade past unknown: timeouts, cancellations, deadlines and transport failures stay unknown.
+
+Run `node --test test/evidence.test.cjs test/settings-discovery.test.cjs test/inference-compatibility.test.cjs` from the repository root. Linux x64, Node 24.14.0, baseline c186865 plus the local C1 change. All 57 tests passed.
+
+C2–C8 build on this model. Shared snapshot agreement across UI, assistant, request builder and diagnostics (C8) remains open.
+
 ## R01 llama.cpp — live Linux source verification, 2026-12-19
 
 [Live receipt and reproduction steps](../evidence/r01-llama-linux-2026-12-19.md). The source desktop and llama.cpp b11960 with Qwen3-0.6B passed request tuning, streamed chat, stop, retry and reopen. The owned restart doubled active context per slot without changing the model training window. The API run also checked authentication, timeout, reconnect and an unsupported sampler. The combined regression suite passed 359 tests with zero skips. Installed Linux and Windows receipts are outstanding.
@@ -309,7 +319,7 @@ For each deployment provider currently listed in scripts/alpha-support.cjs, clos
 
 | Ticket | After | Pass when |
 |---|---|---|
-| [ ] C1 Evidence model | G3 | Each fact carries server, model or harness origin, source, timestamp and status. Tests distinguish verified, reported, inferred, unknown, unsupported and restricted. A timeout stays unknown. |
+| [x] C1 Evidence model | G3 | Each fact carries server, model or harness origin, source, timestamp and status. Tests distinguish verified, reported, inferred, unknown, unsupported and restricted. A timeout stays unknown. |
 | [ ] C2 Identity and context | C1 | Show server build, protocol, model ID, architecture, quantization and tokenizer where available. A 128K model served at 8K shows both limits and computes remaining space from the active limit. |
 | [ ] C3 Modalities | C1 | Separate input and output types, native support and helper routes. A missing projector, disabled microphone and extracted PDF each show a different accurate explanation. |
 | [ ] C4 Generation controls | C1, B3 | Map sampling, reasoning budgets, structured output, tools, parallel calls and token counting to supported controls. Show ranges and defaults when known. Reset reproduces the default request. |

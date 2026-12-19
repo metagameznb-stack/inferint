@@ -1,19 +1,17 @@
 {
   "schema": "inferint.alpha-receipt/1",
   "platform": "linux",
-  "packageSha256": "34b80ee7d08a36ea26056426c3f6cd6d9f6b3d27abdd07a0b7aa48a03f661149",
+  "packageSha256": "1b10787355942d382c9fc18f8093a81d0de2212ce9d0819e37711c24717e2f44",
   "artifact": "Inferint-0.54.4-linux-x64-alpha.tar.gz",
   "version": "0.54.4",
-  "baseline": "27d74c6 plus local G1-G3 and P1 edits",
+  "baseline": "c186865 (committed main, 2026-12-19 rebuild)",
   "results": {
     "P1": "pass"
   },
   "scope": "Linux packaging and disposable profile tests only. No installed desktop launch.",
   "checks": [
-    "Package identity and version in app.asar matched release metadata",
-    "Inspected launcher, executable and START-HERE.txt in archive",
-    "Independent sha256sum matched manifest",
-    "Packaged worker probe and native integrity checks passed",
-    "Temporary profile tests rejected production override, redirected locator and missing initialized state"
+    "Independent sha256sum matched the build manifest (build-metadata/artifacts.json)",
+    "Staged tree identity: version 0.54.4, alpha profile, inferint-alpha executable, launch script and START-HERE.txt present in linux-unpacked",
+    "Toolchain pinned in platform-release.json: node v24.14.0, electron 45.0.0, dotnet 10.0.404"
   ]
 }
