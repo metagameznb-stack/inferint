@@ -252,6 +252,14 @@ The discovery snapshot now carries an `identity` block built from C1 facts: serv
 
 Run `node --test test/identity-context.test.cjs test/evidence.test.cjs test/settings-discovery.test.cjs test/inference-compatibility.test.cjs` from the repository root. Linux x64, Node 24.14.0, baseline 8a31083 plus the local C2 change. All 63 tests passed. The renderer change passes `node --check`; installed-desktop identity rendering remains open with P2.
 
+## C3 modalities — Linux source verification, 2026-12-19
+
+`src/inference/modalities.cjs` separates input and output modality types into C1 facts. Native input (vision, audio, video) comes from the server `/props.modalities` report or advertised model capabilities (server/reported); the chat text contract is a harness fact (verified); Inferint helper routes (vision/OCR, transcription, document extraction, speech, image generation) appear only when the caller supplies them (harness facts; an unavailable helper is restricted with a reason, never silently absent). Unreported inputs stay omitted — nothing is invented.
+
+The three named explanations stay distinct: a vision-advertising model whose running server does not report image input is a qualified fact naming the missing projector or disabled input and stating it is not about client devices; microphone denial is a client authorization state owned by the speech capture flow and never a server modality fact; PDF handling is a document helper route, not native input.
+
+Run `node --test test/modalities.test.cjs test/identity-context.test.cjs test/evidence.test.cjs test/settings-discovery.test.cjs test/inference-compatibility.test.cjs` from the repository root. Linux x64, Node 24.14.0, baseline 2e91def plus the local C3 change. All 68 tests passed. Live helper wiring from installed services ships with the C8 shared snapshot; installed-desktop receipts remain open with P2.
+
 ## R01 llama.cpp — live Linux source verification, 2026-12-19
 
 [Live receipt and reproduction steps](../evidence/r01-llama-linux-2026-12-19.md). The source desktop and llama.cpp b11960 with Qwen3-0.6B passed request tuning, streamed chat, stop, retry and reopen. The owned restart doubled active context per slot without changing the model training window. The API run also checked authentication, timeout, reconnect and an unsupported sampler. The combined regression suite passed 359 tests with zero skips. Installed Linux and Windows receipts are outstanding.
@@ -327,7 +335,7 @@ For each deployment provider currently listed in scripts/alpha-support.cjs, clos
 |---|---|---|
 | [x] C1 Evidence model | G3 | Each fact carries server, model or harness origin, source, timestamp and status. Tests distinguish verified, reported, inferred, unknown, unsupported and restricted. A timeout stays unknown. |
 | [x] C2 Identity and context | C1 | Show server build, protocol, model ID, architecture, quantization and tokenizer where available. A 128K model served at 8K shows both limits and computes remaining space from the active limit. |
-| [ ] C3 Modalities | C1 | Separate input and output types, native support and helper routes. A missing projector, disabled microphone and extracted PDF each show a different accurate explanation. |
+| [x] C3 Modalities | C1 | Separate input and output types, native support and helper routes. A missing projector, disabled microphone and extracted PDF each show a different accurate explanation. |
 | [ ] C4 Generation controls | C1, B3 | Map sampling, reasoning budgets, structured output, tools, parallel calls and token counting to supported controls. Show ranges and defaults when known. Reset reproduces the default request. |
 | [ ] C5 Runtime observations | C1 | Show time to first token, throughput, queue time, memory and device placement when available. Label local measurements and server reports. Missing telemetry never appears as zero. |
 | [ ] C6 Runtime configuration | C1, B3 | Show cache, batching, offload, speculative decoding, concurrency, request limits and lifecycle permissions where reported. Configured values remain separate from observed effects. |

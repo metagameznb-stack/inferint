@@ -3,6 +3,7 @@
 // A documented key is not an observed value, a model capability or apply authority.
 const { metadata } = require("./model-metadata.cjs");
 const EVIDENCE = require("./evidence.cjs");
+const MODALITIES = require("./modalities.cjs");
 const normalize = (s) =>
   String(s)
     .replace(/^--?/, "")
@@ -566,6 +567,7 @@ function discover(
     control = null,
     generation = {},
     launch = null,
+    helpers = {},
     checkedAt = c.checked || null,
   } = {},
 ) {
@@ -1144,6 +1146,7 @@ function discover(
     model,
     kind: c.kind,
     identity,
+    modalities: MODALITIES.build(c, selected, observedAt, helpers),
     checkedAt,
     passive: true,
     features,
