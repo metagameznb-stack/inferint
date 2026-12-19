@@ -292,6 +292,14 @@ Stale-verification invalidation is now complete on both axes. A loaded-model cha
 
 Run `node --test test/environment.test.cjs` from the repository root. Linux x64, Node 24.14.0, baseline 25b9040 plus the local C7 change. All 15 tests passed.
 
+## C8 shared snapshot — Linux source verification, 2026-12-19
+
+One fixture, switched across both models and back (`fixture-small` → `fixture-large` → `fixture-small`): every surface must name the same model. The new `test/shared-snapshot.test.cjs` asserts agreement across the UI-facing connection view, the discovery snapshot (`snap.model`), the assistant reply, the wire request (`requests.at(-1).model` on the captured fixture route) and the redacted diagnostics (`sanitize({connection, observation, wire})` carries the selected model and no credentials). The switch leaves no stale state: the final wire request and snapshot both name the returned-to model.
+
+Restricted tools cannot be dispatched, enforced and pinned: the runtime store's `reason()` gate returns `disabled_by_environment`, `capture_denied_by_environment`, `provider_denied_by_environment` and `network_denied_by_environment` for managed policy violations, and `test/capability-runtime.test.cjs` proves a `localOnly` policy makes enabling a network feature throw `network_denied` while user preferences stay untouched. The main process additionally refuses capability setup work while `managed.localOnly` is set ("Network capability setup is disabled by environment policy").
+
+Run `node --test test/shared-snapshot.test.cjs test/capability-runtime.test.cjs` from the repository root. Linux x64, Node 24.14.0, baseline 626dac4 plus the local C8 change. All 9 tests passed.
+
 ## R01 llama.cpp — live Linux source verification, 2026-12-19
 
 [Live receipt and reproduction steps](../evidence/r01-llama-linux-2026-12-19.md). The source desktop and llama.cpp b11960 with Qwen3-0.6B passed request tuning, streamed chat, stop, retry and reopen. The owned restart doubled active context per slot without changing the model training window. The API run also checked authentication, timeout, reconnect and an unsupported sampler. The combined regression suite passed 359 tests with zero skips. Installed Linux and Windows receipts are outstanding.
@@ -372,7 +380,7 @@ For each deployment provider currently listed in scripts/alpha-support.cjs, clos
 | [x] C5 Runtime observations | C1 | Show time to first token, throughput, queue time, memory and device placement when available. Label local measurements and server reports. Missing telemetry never appears as zero. |
 | [x] C6 Runtime configuration | C1, B3 | Show cache, batching, offload, speculative decoding, concurrency, request limits and lifecycle permissions where reported. Configured values remain separate from observed effects. |
 | [x] C7 Safe verification | C2, C3, C4 | Passive refresh sends no inference. Explicit probes record per-model results, cost warning where relevant and time. Changing model or server version invalidates stale verification. |
-| [ ] C8 Shared snapshot | C5, C6, C7, B4 | UI, assistant, request builder and redacted diagnostics agree on the same fixture before and after a model switch. Restricted tools cannot be dispatched. |
+| [x] C8 Shared snapshot | C5, C6, C7, B4 | UI, assistant, request builder and redacted diagnostics agree on the same fixture before and after a model switch. Restricted tools cannot be dispatched. |
 
 ## 5 · Interface and discoverability
 
