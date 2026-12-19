@@ -276,6 +276,14 @@ New guarded dashboard rows complete the server-report side: `queue.waiting` / `q
 
 Run `node --test test/runner-dashboard.test.cjs test/runner-consumer-contracts.test.cjs test/optimization-baseline.test.cjs` from the repository root. Linux x64, Node 24.14.0, baseline 4356a08 plus the local C5 change. All 17 tests passed.
 
+## C6 runtime configuration — Linux source verification, 2026-12-19
+
+The runtime-configuration surface was audited across the stack. Cache: discovery `cache.*` rows plus dashboard KV cache section (key/value formats, unified KV) and the session-cache observation with its checkpoint notice. Batching: `--batch-size`/`--ubatch-size` dashboard flags, discovery compute rows and the performance validator (micro-batch must not exceed logical batch). Offload: GPU-layer flags, discovery compute rows and the kv-offload observation labelled "actual placement unverified". Concurrency: `--parallel`, request-slot runtime rows and discovery compute rows. Request limits: the per-request reply budget stated in the dashboard request note, generation output limits and settings bounds. Lifecycle permissions: scoped control authorization ("Inferint request settings only; no server lifecycle authority") and driver scopes. Configured values stay separate from observed effects: launch rows carry provenance "launch" with "runtime activation is not independently confirmed", server defaults carry "reported-default", and discovery evidence priority keeps active/request/configured/observed meanings distinct.
+
+The one unmapped area was speculative decoding launch flags: `--model-draft`/`-md`, `--draft-max`/`--draft` and `--draft-min` fell into the dashboard "unmapped" group with "meaning and valid range unknown", even though the discovery LIBRARY already knows these controls. They are now labelled compute rows ("Speculative draft model/limit/minimum requested") with the same launch-observation honesty as every other flag.
+
+Run `node --test test/runner-dashboard.test.cjs test/runner-consumer-contracts.test.cjs` from the repository root. Linux x64, Node 24.14.0, baseline c637fae plus the local C6 change. All 11 tests passed.
+
 ## R01 llama.cpp — live Linux source verification, 2026-12-19
 
 [Live receipt and reproduction steps](../evidence/r01-llama-linux-2026-12-19.md). The source desktop and llama.cpp b11960 with Qwen3-0.6B passed request tuning, streamed chat, stop, retry and reopen. The owned restart doubled active context per slot without changing the model training window. The API run also checked authentication, timeout, reconnect and an unsupported sampler. The combined regression suite passed 359 tests with zero skips. Installed Linux and Windows receipts are outstanding.
@@ -354,7 +362,7 @@ For each deployment provider currently listed in scripts/alpha-support.cjs, clos
 | [x] C3 Modalities | C1 | Separate input and output types, native support and helper routes. A missing projector, disabled microphone and extracted PDF each show a different accurate explanation. |
 | [x] C4 Generation controls | C1, B3 | Map sampling, reasoning budgets, structured output, tools, parallel calls and token counting to supported controls. Show ranges and defaults when known. Reset reproduces the default request. |
 | [x] C5 Runtime observations | C1 | Show time to first token, throughput, queue time, memory and device placement when available. Label local measurements and server reports. Missing telemetry never appears as zero. |
-| [ ] C6 Runtime configuration | C1, B3 | Show cache, batching, offload, speculative decoding, concurrency, request limits and lifecycle permissions where reported. Configured values remain separate from observed effects. |
+| [x] C6 Runtime configuration | C1, B3 | Show cache, batching, offload, speculative decoding, concurrency, request limits and lifecycle permissions where reported. Configured values remain separate from observed effects. |
 | [ ] C7 Safe verification | C2, C3, C4 | Passive refresh sends no inference. Explicit probes record per-model results, cost warning where relevant and time. Changing model or server version invalidates stale verification. |
 | [ ] C8 Shared snapshot | C5, C6, C7, B4 | UI, assistant, request builder and redacted diagnostics agree on the same fixture before and after a model switch. Restricted tools cannot be dispatched. |
 

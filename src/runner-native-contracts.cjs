@@ -113,6 +113,21 @@ const DASHBOARD_FLAGS = [
   ["compute", "Prompt CPU threads", ["--threads-batch", "-tb"]],
   ["compute", "Batch size", ["--batch-size", "-b"]],
   ["compute", "Micro-batch size", ["--ubatch-size", "-ub"]],
+  [
+    "compute",
+    "Speculative draft model requested",
+    ["--model-draft", "-md"],
+  ],
+  [
+    "compute",
+    "Speculative draft token limit requested",
+    ["--draft-max", "--draft"],
+  ],
+  [
+    "compute",
+    "Speculative draft token minimum requested",
+    ["--draft-min"],
+  ],
   ["compute", "GPU devices", ["--device", "-dev"]],
   ["cache", "KV key format", ["--cache-type-k", "-ctk"]],
   ["cache", "KV value format", ["--cache-type-v", "-ctv"]],
