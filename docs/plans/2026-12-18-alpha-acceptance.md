@@ -284,6 +284,14 @@ The one unmapped area was speculative decoding launch flags: `--model-draft`/`-m
 
 Run `node --test test/runner-dashboard.test.cjs test/runner-consumer-contracts.test.cjs` from the repository root. Linux x64, Node 24.14.0, baseline c637fae plus the local C6 change. All 11 tests passed.
 
+## C7 safe verification — Linux source verification, 2026-12-19
+
+Passive refresh sends no inference: environment capture/reconnect only performs read-only HTTP model-list, `/props` and `/slots` reads, and the stored verification scope states "Independent read-only HTTP/model-list checks; no inference-quality or weight-file verification". Host telemetry samples come from device probes, never from generation. Explicit measurement is a separate, user-initiated path: the optimization baseline records per-model results (median server-native decode throughput, TTFT, wall time), per-sample reliability gates and timestamps, and optimization experiments carry resource preflight warnings.
+
+Stale-verification invalidation is now complete on both axes. A loaded-model change already forced `needs-review` with a rediscovery message; this change adds the runner-version axis: when the approved snapshot's runner version differs from the freshly observed one (both reported), reconnection marks the environment `needs-review`, states "The runner version changed since approval. Rediscover and confirm the new environment.", keeps the approved snapshot untouched, and records `versionChanged` in the reconnection audit event. Offline transitions still mark observations stale.
+
+Run `node --test test/environment.test.cjs` from the repository root. Linux x64, Node 24.14.0, baseline 25b9040 plus the local C7 change. All 15 tests passed.
+
 ## R01 llama.cpp — live Linux source verification, 2026-12-19
 
 [Live receipt and reproduction steps](../evidence/r01-llama-linux-2026-12-19.md). The source desktop and llama.cpp b11960 with Qwen3-0.6B passed request tuning, streamed chat, stop, retry and reopen. The owned restart doubled active context per slot without changing the model training window. The API run also checked authentication, timeout, reconnect and an unsupported sampler. The combined regression suite passed 359 tests with zero skips. Installed Linux and Windows receipts are outstanding.
@@ -363,7 +371,7 @@ For each deployment provider currently listed in scripts/alpha-support.cjs, clos
 | [x] C4 Generation controls | C1, B3 | Map sampling, reasoning budgets, structured output, tools, parallel calls and token counting to supported controls. Show ranges and defaults when known. Reset reproduces the default request. |
 | [x] C5 Runtime observations | C1 | Show time to first token, throughput, queue time, memory and device placement when available. Label local measurements and server reports. Missing telemetry never appears as zero. |
 | [x] C6 Runtime configuration | C1, B3 | Show cache, batching, offload, speculative decoding, concurrency, request limits and lifecycle permissions where reported. Configured values remain separate from observed effects. |
-| [ ] C7 Safe verification | C2, C3, C4 | Passive refresh sends no inference. Explicit probes record per-model results, cost warning where relevant and time. Changing model or server version invalidates stale verification. |
+| [x] C7 Safe verification | C2, C3, C4 | Passive refresh sends no inference. Explicit probes record per-model results, cost warning where relevant and time. Changing model or server version invalidates stale verification. |
 | [ ] C8 Shared snapshot | C5, C6, C7, B4 | UI, assistant, request builder and redacted diagnostics agree on the same fixture before and after a model switch. Restricted tools cannot be dispatched. |
 
 ## 5 · Interface and discoverability
