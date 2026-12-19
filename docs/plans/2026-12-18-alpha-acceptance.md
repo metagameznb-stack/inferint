@@ -468,3 +468,10 @@ After O2 and C3, run each row in the installed app with a known sample and a mod
 - Local repro under CI-calibrated load (6 busy loops pinned to 2 cores, `--test-concurrency=4`): 0 failures in 40 runs. Under 6x oversubscription (12 loops) a different failure appeared: `requests` was 10 instead of 8 — the run completed, but two extra model rounds occurred after the blocker resume, consistent with `finish_task` legitimately seeing a stale related-change review while the mapping refresh races (executor.cjs `relatedReviewRequired` -> continue).
 - Mitigation shipped (f72566a): assertions now surface the raw tool-result JSON before `.some()`/`.find()` access, so the next CI occurrence names the exact error instead of an opaque TypeError.
 - Status: open. If CI recurs, the diagnostic output identifies the root cause; the extreme-load `requests` fragility is documented, not speculatively "fixed".
+
+### Resolved — 2026-12-19 (evening)
+
+- The diagnostics earned their keep: CI run 50530725404 (linux, 65a1bef) recurred and named the exact failure at `project-code-runtime.test.cjs:237`:
+  `memory search must return evidence, got: {"error":"Project memory sources changed during retrieval; search again","permissionDenied":false}`
+- Root cause: project memory search fails closed when sources change mid-retrieval (watcher/write races land inside the retrieval window under load). The executor context path already retried that one read once from a fresh validated snapshot (`currentMemory`, tools.cjs), but the direct `memory-search` dispatch surfaced the transient error to callers. The earlier `TypeError ... 'some'` (C5) and the extreme-load `requests 10 !== 8` variant are downstream of the same transient error.
+- Fix (47820f3): the `memory-search` dispatch now retries only that exact transient message once from a fresh validated snapshot — identical semantics to `currentMemory`. Any other error, and a second failure, still surface; validation is never weakened. Targeted tests 33/33 pass locally (project-code-runtime, project-code, project-memory).
