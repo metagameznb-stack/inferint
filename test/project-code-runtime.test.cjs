@@ -220,6 +220,11 @@ test("protected runtime uses current map tools, attaches edit impacts and record
     if (requests === 2) {
       const r = JSON.parse(last.content);
       assert.ok(
+        Array.isArray(r.matches),
+        "find_code_references must return matches, got: " +
+          JSON.stringify(r).slice(0, 400),
+      );
+      assert.ok(
         r.matches.some(
           (r) => r.path === "view.cjs" && r.kind === "resolved-import",
         ),
@@ -229,6 +234,11 @@ test("protected runtime uses current map tools, attaches edit impacts and record
     }
     if (requests === 3) {
       const r = JSON.parse(last.content);
+      assert.ok(
+        Array.isArray(r.evidence),
+        "memory search must return evidence, got: " +
+          JSON.stringify(r).slice(0, 400),
+      );
       assert.ok(
         r.evidence.some(
           (r) => r.path === "view.cjs" && r.projectId === p.id && r.sha256,

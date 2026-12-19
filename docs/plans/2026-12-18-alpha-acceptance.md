@@ -300,6 +300,14 @@ Restricted tools cannot be dispatched, enforced and pinned: the runtime store's 
 
 Run `node --test test/shared-snapshot.test.cjs test/capability-runtime.test.cjs` from the repository root. Linux x64, Node 24.14.0, baseline 626dac4 plus the local C8 change. All 9 tests passed.
 
+## U1 navigation inventory — Linux source verification, 2026-12-19
+
+`scripts/parity/navigation-audit.cjs` maps every documented control and panel (149 controls + 25 panels = 174 paths) to a stable control ID, its DOM location and its path from chat. Statically present elements resolve to their view/panel container with a depth count; elements the modular renderer creates at runtime (composer.js, context-panel.js, project-plan.js, deployment-panel.js, master-prompt.js and others) resolve to their creating module. Flags: unreachable (an id in neither the HTML nor any renderer module), duplicate ids and deeper-than-two-menu paths (a control inside a panel inside a panel).
+
+Current audit state on 2026-12-19: 14 navigation views, zero dead entries, zero duplicates, zero deep paths; depth distribution 0:22 / 1:128 / 2:8. The only informational flag is two reachable views without panel-level help entries (`view-artifacts`, `view-projects`) — a discoverability gap for U3 to address, not an unreachable path. Fields stay label help keyed by display text in the parity inventory; they are not navigation.
+
+Run `node scripts/parity/navigation-audit.cjs --check` from the repository root (exit 0 means no hard flags) and `node --test test/navigation-audit.test.cjs`. Linux x64, Node 24.14.0, baseline 43a73de plus the local U1 change. All 4 tests passed.
+
 ## R01 llama.cpp — live Linux source verification, 2026-12-19
 
 [Live receipt and reproduction steps](../evidence/r01-llama-linux-2026-12-19.md). The source desktop and llama.cpp b11960 with Qwen3-0.6B passed request tuning, streamed chat, stop, retry and reopen. The owned restart doubled active context per slot without changing the model training window. The API run also checked authentication, timeout, reconnect and an unsupported sampler. The combined regression suite passed 359 tests with zero skips. Installed Linux and Windows receipts are outstanding.
@@ -386,7 +394,7 @@ For each deployment provider currently listed in scripts/alpha-support.cjs, clos
 
 | Ticket | After | Pass when |
 |---|---|---|
-| [ ] U1 Navigation inventory | G1 | Map every supported action and setting to a stable control ID and path from chat. Flag unreachable, duplicate and deeper-than-two-menu paths. |
+| [x] U1 Navigation inventory | G1 | Map every supported action and setting to a stable control ID and path from chat. Flag unreachable, duplicate and deeper-than-two-menu paths. |
 | [ ] U2 Everyday chat | O2, U1 | A new user can start a chat, change models, attach, send, stop, retry and reopen history without enabling advanced mode. No setup or admin panel obscures the composer after approval. |
 | [ ] U3 Settings access | U1, C4 | Model, server, tools and app settings expose every mapped option in at most two menu openings. Show help, current value, reset and reasons for disabled controls. |
 | [ ] U4 Search and keyboard | U3 | Search by label or alias opens the actual control. Keyboard navigation, Escape and focus return work. Search cannot bypass permission prompts. |
