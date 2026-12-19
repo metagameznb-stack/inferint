@@ -862,9 +862,19 @@ class ProjectCode {
         args,
         action === "memory-search" ? ["query", "mode"] : [],
       );
-      return action === "memory-search"
-        ? this.memory.search(chatId, args, signal)
-        : this.memory.status(chatId);
+      if (action !== "memory-search") return this.memory.status(chatId);
+      // Documented transient race: memory search fails closed with "search again"
+      // when sources change mid-retrieval. Retry that one read once from a fresh
+      // validated snapshot — same semantics as currentMemory() in tools.cjs for
+      // the executor context path. Any other error, and a second failure, still
+      // surface: validation is never weakened.
+      try {
+        return await this.memory.search(chatId, args, signal);
+      } catch (error) {
+        if (error.message !== "Project memory sources changed during retrieval; search again") throw error;
+        signal?.throwIfAborted();
+        return await this.memory.search(chatId, args, signal);
+      }
     }
     const keys = {
       map: [],
