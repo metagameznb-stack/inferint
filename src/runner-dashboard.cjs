@@ -12,6 +12,11 @@ function runnerDashboard(obs,{stale=false}={}){
  if(dashboard.slots)add('capacity','slots','Concurrent request slots',props.total_slots??status.concurrency?.serving??(Array.isArray(slots)?slots.length:null),'/props.total_slots or slot/status API','runtime');
  if(dashboard.slots)add('capacity','slots.busy','Busy request slots',Array.isArray(slots)&&slots.every(s=>typeof s.is_processing==='boolean')?slots.filter(s=>s.is_processing===true).length:null,'/slots.is_processing','runtime');
  if(dashboard.nativeContext)add('capacity','context.strata','Reported native context',status.context?.native,'/v1/status.context.native','runtime');
+// C5: server-reported telemetry appears only when the runner actually reports
+// it; absence never renders as zero.
+if(status.queue&&typeof status.queue.waiting==='number')add('capacity','queue.waiting','Queued requests',status.queue.waiting,'/status.queue.waiting','runtime','Server-reported request queue depth; not an Inferint measurement.');
+if(status.queue&&typeof status.queue.wait_ms==='number')add('capacity','queue.wait_ms','Queue wait',status.queue.wait_ms,'/status.queue.wait_ms','runtime','Server-reported queue wait time.','ms');
+if(Array.isArray(props.memory_breakdown)&&props.memory_breakdown.length)add('compute','memory.breakdown','Server memory breakdown',props.memory_breakdown,'/props.memory_breakdown','runtime','Runner-reported buffer allocation; a server report, not an Inferint measurement.');
  const parsed=parseFlags(obs.process?.arguments?.value),used=new Set();
  for(const [group,label,aliases]of (dashboard.flags||[])){const entries=parsed.filter(f=>aliases.includes(f.flag));entries.forEach(f=>used.add(f));const f=entries.at(-1);add(group,'launch.'+aliases[0],label,f?(f.presenceOnly?'Present':f.value):null,f?'Process command line: '+f.flag:'Process command line','launch',f?'Launch request; runtime activation is not independently confirmed.':'No explicit launch flag captured; no default inferred.');}
  const params=gen.params&&typeof gen.params==='object'?gen.params:Object.fromEntries(Object.entries(gen).filter(([k])=>k!=='n_ctx'));

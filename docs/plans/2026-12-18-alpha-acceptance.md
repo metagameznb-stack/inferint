@@ -268,6 +268,14 @@ Two previously unmapped capabilities now have skeletons and facts: `generation.p
 
 Run `node --test test/generation-controls.test.cjs test/modalities.test.cjs test/identity-context.test.cjs test/evidence.test.cjs test/settings-discovery.test.cjs test/inference-compatibility.test.cjs` from the repository root. Linux x64, Node 24.14.0, baseline 340f3c4 plus the local C4 change. All 71 tests passed. Installed-desktop receipts remain open with P2.
 
+## C5 runtime observations — Linux source verification, 2026-12-19
+
+Time to first token and throughput come from the optimization baseline (`src/optimization/baseline.cjs`): TTFT and wall time are client-measured and labelled; decode throughput is recorded both from server-native timings (`serverDecodeTokensPerSecond`) and client wall time (`clientTokensPerSecond`) with an explicit `tokenCountSource`. The resource panel shows "Baseline measurement has not been run." when no report exists — missing telemetry never appears as zero. Device placement stays honestly labelled: launch-flag observations say "runtime activation is not independently confirmed" and the LM Studio verifier states "device placement not independently verified".
+
+New guarded dashboard rows complete the server-report side: `queue.waiting` / `queue.wait_ms` from `/status.queue` and `memory.breakdown` from `/props.memory_breakdown`, each rendered only when the runner actually reports the field, labelled as a server report and not an Inferint measurement. A runner that reports no queue or memory telemetry gets no rows at all — absence is silence, never zero.
+
+Run `node --test test/runner-dashboard.test.cjs test/runner-consumer-contracts.test.cjs test/optimization-baseline.test.cjs` from the repository root. Linux x64, Node 24.14.0, baseline 4356a08 plus the local C5 change. All 17 tests passed.
+
 ## R01 llama.cpp — live Linux source verification, 2026-12-19
 
 [Live receipt and reproduction steps](../evidence/r01-llama-linux-2026-12-19.md). The source desktop and llama.cpp b11960 with Qwen3-0.6B passed request tuning, streamed chat, stop, retry and reopen. The owned restart doubled active context per slot without changing the model training window. The API run also checked authentication, timeout, reconnect and an unsupported sampler. The combined regression suite passed 359 tests with zero skips. Installed Linux and Windows receipts are outstanding.
@@ -345,7 +353,7 @@ For each deployment provider currently listed in scripts/alpha-support.cjs, clos
 | [x] C2 Identity and context | C1 | Show server build, protocol, model ID, architecture, quantization and tokenizer where available. A 128K model served at 8K shows both limits and computes remaining space from the active limit. |
 | [x] C3 Modalities | C1 | Separate input and output types, native support and helper routes. A missing projector, disabled microphone and extracted PDF each show a different accurate explanation. |
 | [x] C4 Generation controls | C1, B3 | Map sampling, reasoning budgets, structured output, tools, parallel calls and token counting to supported controls. Show ranges and defaults when known. Reset reproduces the default request. |
-| [ ] C5 Runtime observations | C1 | Show time to first token, throughput, queue time, memory and device placement when available. Label local measurements and server reports. Missing telemetry never appears as zero. |
+| [x] C5 Runtime observations | C1 | Show time to first token, throughput, queue time, memory and device placement when available. Label local measurements and server reports. Missing telemetry never appears as zero. |
 | [ ] C6 Runtime configuration | C1, B3 | Show cache, batching, offload, speculative decoding, concurrency, request limits and lifecycle permissions where reported. Configured values remain separate from observed effects. |
 | [ ] C7 Safe verification | C2, C3, C4 | Passive refresh sends no inference. Explicit probes record per-model results, cost warning where relevant and time. Changing model or server version invalidates stale verification. |
 | [ ] C8 Shared snapshot | C5, C6, C7, B4 | UI, assistant, request builder and redacted diagnostics agree on the same fixture before and after a model switch. Restricted tools cannot be dispatched. |
