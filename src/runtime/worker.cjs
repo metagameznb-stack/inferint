@@ -101,6 +101,13 @@ async function boot(value) {
           taskCheckpoint: p => store.executions.commitCheckpoint(p.taskId, p),
           taskCheckpoints: p => store.executions.checkpoints(p.taskId),
           taskReadCheckpoint: p => store.executions.readCheckpoint(p.checkpointId),
+          leaseAcquire: p => store.leases.acquire(p),
+          leaseAcquireAll: p => store.leases.acquireAll(p.resources, p),
+          leaseRelease: p => store.leases.release(p),
+          leaseReleaseOwner: p => store.leases.releaseOwner(p),
+          leaseHeartbeat: p => store.leases.heartbeat(p),
+          leaseReclaim: p => store.leases.reclaimDead(p),
+          leaseStatus: () => store.leases.status(),
           executionStart: p => {if (closing) throw Error('Runtime is shutting down'); return execution.start(p);}, executionStop: p => execution.stop(p)
         };
         if (!Object.hasOwn(methods, request.method)) throw Error('Unsupported runtime method');

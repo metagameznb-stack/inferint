@@ -45,6 +45,9 @@ class RuntimeStore {
     this.db.prepare('INSERT OR IGNORE INTO meta VALUES (?,?)').run('managed_hash', hash(this.managed));
     for (const f of FEATURES) this.db.prepare('INSERT OR IGNORE INTO preferences(feature) VALUES (?)').run(f.id);
     this.transaction(() => { this.queue = new QueueJournal(this); this.inputs = new (require('./inputs.cjs').Inputs)(this); this.executions = new ExecutionRepository(this); this.automations = new (require('../automations/runtime.cjs').AutomationRecords)(this); this.memory = new (require('../memory/service.cjs').MemoryService)(this); this.db.exec('PRAGMA user_version=9'); });
+    // UA-T04: durable admission leases (owner epoch + heartbeat, fixed-order
+    // acquisition, death-confirmed reclaim). Additive table; no version bump.
+    this.leases = new (require('./leases.cjs').AdmissionLeases)({db: this.db, now});
     this.transaction(() => {
       const old = this.db.prepare('SELECT value FROM meta WHERE key=?').get('managed_hash').value;
       if (old !== hash(this.managed)) {
