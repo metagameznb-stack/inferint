@@ -21,6 +21,11 @@ _Documents the master engineering spec roadmap (UA-*) against the verified repo 
 Pinned gate on 2026-12-20, node v24.14.0, `TMPDIR=/tmp`, clean tree at `d82702d`:
 **1800 tests · 1782 pass · 0 fail · 0 cancelled · 18 skip** (log: `/tmp/inferint-gate-baseline-d82702d.log`, duration 178.8 s). Matches the recorded baseline for this HEAD; no pre-existing local failures. The 18 skips are the platform-conditional guards listed above.
 
+### 0.2 M0 milestone gate result (`355ce70`, 2026-12-20)
+
+Pinned gate on 2026-12-20, node v24.14.0, `TMPDIR=/tmp`, tree at `355ce70` (F01–F03 closed):
+**1808 tests · 1790 pass · 0 fail · 0 cancelled · 18 skip** (log: `/tmp/inferint-gate-f03.log`, duration 156.3 s). Delta vs baseline: +5 (UA-F02 `test/runtime-migration.test.cjs`), +3 (UA-F03 `test/project-code-review-race.test.cjs`); skips unchanged. Red→green verified for F03: with the fix stashed, both barrier/churn regression tests fail; restored, all pass. Windows CI notes: the F02 backup-fault injection was POSIX-only (`chmod 0o555`) — made cross-platform in `8750100` (icacls deny-W on win32); the Windows deny ACE then survived blind unlock and broke temp-dir teardown (EPERM in `t.after`) — made probe-verified with retry and best-effort removal in `3af8b7a`. M0 (F01–F03) complete at source level; installed/live qualification remains alpha-lane (Q01).
+
 ## 1. Namespace and ticket reconciliation
 
 The alpha acceptance plan (`docs/plans/2026-12-18-alpha-acceptance.md`, 82 tickets) and the Linux adapter parity plan use G/P/O/B/R/C/U/M/W/Q IDs. This roadmap reuses several letters with different meanings (e.g. new C01–C03 vs alpha C1–C8; new M01–M04 vs adapter M1–M6; new R01 vs alpha R01–R03 live-server receipts). **All tickets in this ledger are namespaced `UA-*`** per spec §F01. Cross-references to alpha tickets are written `alpha:<ID>`.

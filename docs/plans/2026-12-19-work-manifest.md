@@ -48,7 +48,7 @@ Rebuilt from `8f9c441` (committed main, incl. C1–C8):
 - Repro under CI-calibrated load (6 busy loops on 2 cores, `--test-concurrency=4`): 0 failures in 40 runs
 - Under 6x oversubscription (12 loops): 1 catch showing `requests` 10 ≠ 8 — extra model rounds after blocker resume, consistent with `finish_task` seeing a stale related-change review while mapping refresh races (`relatedReviewRequired` → continue)
 - Shipped mitigation: diagnostic asserts surface the raw tool-result JSON before `.some()`/`.find()` access — next CI occurrence names the exact error
-- **Status: open** — documented, not speculatively "fixed"
+- **Status: addressed by UA-F03** (`355ce70`, 2026-12-20) — root cause pinned: `pendingReviews` settled reviews by generation-bound report id, so any generation churn orphaned still-valid reviews and `finish_task` saw spurious `relatedReviewRequired` (the extra model rounds). Settlement is now bound to the exact source revision (path + current sha256); deterministic barrier regression + stress suite in `test/project-code-review-race.test.cjs` (red without the fix). CI confirmation pending on the F03 run.
 
 ---
 
