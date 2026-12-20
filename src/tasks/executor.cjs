@@ -8,6 +8,7 @@ const {assertVerification}=require('../execution/verification-integrity.cjs');
 const {RunJournal}=require('../execution/run-journal.cjs');
 const {TOOLS:PROJECT_TOOLS,ACTIONS:PROJECT_ACTIONS,compact:compactProjectMap,memoryContext,currentMemory}=require('../projects/code/tools.cjs');
 const {DiagnosticRecovery,classify}=require('./diagnostic-recovery.cjs');
+const {revalidate,BY_OPERATION}=require('../capabilities/operation-descriptors.cjs');
 function tool(name,description,properties,required=[]){return {type:'function',function:{name,description,parameters:{type:'object',properties,required,additionalProperties:false}}};}
 const str={type:'string'};
 const CODING_TOOLS=[
@@ -23,7 +24,7 @@ const CODING_TOOLS=[
 ];
 
 class TaskExecutor {
- constructor({tasks,store,resolve,capabilities=null,projectCode=null,projectChecks=null,complete=core.complete,measure,compact=null,onDelta=()=>{},onUpdate=()=>{},journal=null,boundary=async()=>0,workspaceFactory=options=>new CodingWorkspace(options)}){Object.assign(this,{tasks,store,resolve,capabilities,projectCode,projectChecks,complete,measure,compact,onDelta,onUpdate,workspaceFactory,boundary});this.journal=journal||new RunJournal(store.root);this.diagnostics=new DiagnosticRecovery(tasks);}
+ constructor({tasks,store,resolve,capabilities=null,projectCode=null,projectChecks=null,complete=core.complete,measure,compact=null,onDelta=()=>{},onUpdate=()=>{},journal=null,boundary=async()=>0,workspaceFactory=options=>new CodingWorkspace(options),environmentPolicy={}}){Object.assign(this,{tasks,store,resolve,capabilities,projectCode,projectChecks,complete,measure,compact,onDelta,onUpdate,workspaceFactory,boundary,environmentPolicy});this.journal=journal||new RunJournal(store.root);this.diagnostics=new DiagnosticRecovery(tasks);}
  config(chatId){const task=this.tasks.record(chatId),config=this.store.state.taskWorkspaces?.[task.id];if(!config||config.chatId!==chatId)throw Error('Configure and approve a local coding workspace for this conversation first');assertVerification(config);assertApproved(config);return config;}
  async commandPolicy(chatId){
   if(!this.projectChecks)return {hostManagedCommands:[]};
@@ -105,17 +106,23 @@ class TaskExecutor {
      const name=call.function.name,operationId=crypto.randomUUID();assertLocalPolicy(policy,this.config(chatId));
      // Policy lookup is read-only and happens before an operation is journalled.
      // Cancellation here cannot imply a native command might have started.
-     let commandPreflightError=null;
+     let commandPreflightError=null,descriptorPreflightError=null;
      if(name==='run_command'){
       const latest=await this.commandPolicy(chatId);signal.throwIfAborted();
       if(latest.hostManagedCommands.includes(args?.name))commandPreflightError='This HTTP smoke launch recipe is host-managed; nothing was launched. Inspect get_project_checks, then use finish_task when ready for host-managed verification.';
      }
-     if(!this.tasks.beforeTool(chatId,{callId:call.id,name,args,effect:commandPreflightError?'read':['update_plan','finish_task','report_blocker','record_impact_review'].includes(name)?'control':['write_file','edit_file','run_command'].includes(name)?'write':name.startsWith('cap_')?this.capabilities?.effect?.(name)||'read':'read'}))return;
+     // UA-C01 stage 2: descriptor revalidation before dispatch. Coding tools
+     // carry no feature/network/capture gating; cap_* map to the connector
+     // descriptor so environment policy is enforced with the store's reason()
+     // vocabulary. A refusal flows through the existing preflight error path.
+     const descriptor=BY_OPERATION.get(name)||(name.startsWith('cap_')?BY_OPERATION.get('cap_connector'):null);
+     if(descriptor){const check=revalidate(descriptor,{policy:this.environmentPolicy||{},context:{network:config.execution?.network!=='deny'}});if(!check.allowed)descriptorPreflightError='Operation refused by environment policy: '+check.reason;}
+     if(!this.tasks.beforeTool(chatId,{callId:call.id,name,args,effect:(commandPreflightError||descriptorPreflightError)?'read':['update_plan','finish_task','report_blocker','record_impact_review'].includes(name)?'control':['write_file','edit_file','run_command'].includes(name)?'write':name.startsWith('cap_')?this.capabilities?.effect?.(name)||'read':'read'}))return;
      this.journal.pending(runId,{id:operationId,callId:call.id,name,started:new Date().toISOString()});
      let value,error=null,permissionDenied=false,runtimeReceipt=null;
      try{
       if(!args||typeof args!=='object'||Array.isArray(args))throw Error('Tool arguments must be a JSON object');
-      if(commandPreflightError)throw Error(commandPreflightError);
+      if(commandPreflightError||descriptorPreflightError)throw Error(descriptorPreflightError||commandPreflightError);
       if(name.startsWith('cap_')){if(config.execution?.network==='deny'&&!this.capabilities?.local?.(name))throw Error('This task denies network access; connectors are not available');if(!this.capabilities)throw Error('Connector is not enabled');value=await this.capabilities.call(name,args,{signal,network:config.execution?.network!=='deny',context:{chatId,taskId:this.tasks.record(chatId).id,callId:call.id},onDelivery:receipt=>{runtimeReceipt=receipt;}});}
       else if(name==='get_project_checks'&&this.projectChecks)value=await this.projectChecks('status',{});
       else if(this.projectCode&&PROJECT_ACTIONS[name])value=await this.projectCode(PROJECT_ACTIONS[name],args);

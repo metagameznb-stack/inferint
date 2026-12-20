@@ -186,3 +186,19 @@ test('isolated Node commands apply validated source patches but cannot alter hos
 });
 test('staged AppContainer runs real Node entry points and local require without host ancestor access',async t=>{if(process.platform!=='win32')return;const f=fixture(t);fs.writeFileSync(path.join(f.project,'calc.cjs'),'module.exports=(a,b)=>a+b');fs.writeFileSync(path.join(f.project,'check.cjs'),"if(require('./calc.cjs')(2,3)!==5)process.exit(1)");f.config.commands=[{name:'check',executable:process.execPath,args:['check.cjs'],timeoutMs:5000}];f.config.execution={identity:'current-user',isolation:'appcontainer',network:'deny'};const workspace=new CodingWorkspace({config:f.config,taskId:f.chat.taskRecord.id,dataRoot:f.store.root});try{const report=await workspace.command('check');assert.equal(report.exitCode,0,report.stderr);assert.equal(report.native.terminationConfirmed,true);assert.equal(report.native.profileRemoved,true);}finally{await workspace.close();}});
 test('isolated patch ingestion rejects hard-linked worker files before applying any host edit',async t=>{if(process.platform!=='win32')return;const f=fixture(t);fs.writeFileSync(path.join(f.project,'source.txt'),'original');f.config.commands=[{name:'noop',executable:process.execPath,args:['-e','process.exit(0)'],timeoutMs:5000}];f.config.verifications=[];f.config.execution={identity:'current-user',isolation:'appcontainer',network:'deny'};const workspace=new CodingWorkspace({config:f.config,taskId:f.chat.taskRecord.id,dataRoot:f.store.root});await workspace.isolated.prepare(f.config.commands[0]);const stage=workspace.isolated.stage;fs.linkSync(path.join(stage.project,'source.txt'),path.join(stage.project,'alias.txt'));try{await assert.rejects(workspace.command('noop'),error=>error.code==='UNRESOLVED_TOOL'&&/hard link/.test(error.message));assert.equal(fs.readFileSync(path.join(f.project,'source.txt'),'utf8'),'original');assert.equal(fs.existsSync(path.join(f.project,'alias.txt')),false);}finally{await workspace.close({preserve:true});}});
+test('UA-C01: dispatch revalidation refuses connector operations under a local-only policy',async t=>{
+ const f=fixture(t);let round=0,dispatched=0;
+ const agent=executor(f,async()=>++round===1?call('cap_fixture_tool',{}):call('report_blocker',{reason:'connector refused',question:'Continue without it?'}));
+ agent.environmentPolicy={localOnly:true};
+ agent.capabilities={tools:()=>[{type:'function',function:{name:'cap_fixture_tool',parameters:{type:'object'}}}],effect:()=>'write',local:()=>false,call:async()=>{dispatched++;return {ok:true};}};
+ await agent.run({chatId:f.chat.id});
+ assert.equal(dispatched,0,'the connector was never invoked under localOnly');
+ assert.ok(f.chat.messages.some(m=>m.role==='tool'&&/refused by environment policy/i.test(m.content)),'the refusal surfaced to the model');
+});
+test('UA-C01: with no environment policy the connector dispatches unchanged',async t=>{
+ const f=fixture(t);let round=0,dispatched=0;
+ const agent=executor(f,async()=>++round===1?call('cap_fixture_tool',{}):call('report_blocker',{reason:'stop',question:'ok?'}));
+ agent.capabilities={tools:()=>[{type:'function',function:{name:'cap_fixture_tool',parameters:{type:'object'}}}],effect:()=>'write',local:()=>false,call:async()=>{dispatched++;return {ok:true};}};
+ await agent.run({chatId:f.chat.id});
+ assert.equal(dispatched,1,'the connector ran once with no policy gating');
+});
