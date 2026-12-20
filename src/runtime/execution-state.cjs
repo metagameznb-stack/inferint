@@ -603,22 +603,13 @@ class ExecutionRepository {
       waitReason,
       stepCursor,
       task,
+      wake,
       now = Date.now(),
     } = input;
     if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 1)
       throw Error('Invalid task revision');
-    const allowed = [
-      'planned',
-      'active',
-      'recovering',
-      'needs_review',
-      'blocked',
-      'interrupted',
-      'complete',
-      'cancelled',
-    ];
-    if (status !== undefined && !allowed.includes(status))
-      throw Error('Invalid task status');
+    const lifecycle = require('../tasks/lifecycle.cjs');
+    if (status !== undefined) lifecycle.assertStatus(status);
     if (task !== undefined && task !== null) validateTask(task);
     this.runtime.queue.requireKey();
     return this.runtime.transaction(() => {
@@ -639,6 +630,10 @@ class ExecutionRepository {
         !['complete', 'cancelled'].includes(next.status)
       )
         throw Error('Terminal tasks cannot resume accidentally');
+      if (status !== undefined)
+        lifecycle.assertTransition(row.status, status, {wake});
+      if (next.status === 'blocked')
+        lifecycle.assertWaitReason(next.wait_reason);
       const current = this.readTask(taskId).value;
       if (task !== undefined && task !== null) {
         if (task.id !== taskId) throw Error('Task identity mismatch');
