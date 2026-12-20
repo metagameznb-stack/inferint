@@ -4488,6 +4488,34 @@ async function main() {
     }
   });
   handle('chat-attachment-reuse', (p) => chatAttachments.reuse(p.chatId, p.id));
+  // Drag-and-drop attaches a real local file path through the same pipeline
+  // as the picker (validation, capacity, sha256 dedupe all apply).
+  handle('chat-attachment-add-file', async (p) => {
+    if (
+      !p ||
+      Object.keys(p).some((k) => k !== 'chatId' && k !== 'path') ||
+      typeof p.path !== 'string' ||
+      !path.isAbsolute(p.path)
+    )
+      throw Error('Choose a local file');
+    chatAttachments.editable(p.chatId);
+    const stat = await fs.promises.stat(p.path).catch(() => null);
+    if (!stat?.isFile()) throw Error('The dropped file is not readable');
+    const controller = new AbortController();
+    const pending = chatAttachments.addFile(p.chatId, p.path, {
+      signal: controller.signal,
+      onProgress: (value) => push('progress', { chatId: p.chatId, ...value }),
+    });
+    if (!pending?.then) return pending;
+    controllers.set(p.chatId, controller);
+    emit();
+    try {
+      return await pending;
+    } finally {
+      controllers.delete(p.chatId);
+      emit();
+    }
+  });
   handle('chat-visual-enable', async (kind) => {
     const features = {
       camera: ['vision.image', 'vision.camera'],

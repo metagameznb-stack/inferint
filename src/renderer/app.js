@@ -32,7 +32,7 @@ function connection(){const list=availableConnections();return list.find(c=>c.id
 
 function chat(){return state.chats.find(c=>c.id===chatId);}
 
-function setView(name){view=name;window.InferintConversationVoice?.selection({view,chatId,model:chat()?.model,connectionId:chat()?.connectionId});if(name==='cowork')window.InferintCowork?.refresh();if(name==='vision')window.InferintVision?.refresh();if(name==='speech')window.InferintSpeech?.refresh();if(name==='projects'||name==='artifacts')window.InferintWorkspacePanels?.show(name,{state,call:action,refresh:async()=>{state=await action('bootstrap');render();},openChat:async id=>{state=await action('bootstrap',{chatId:id});chatId=id;render();setView('chat');}}).catch(e=>notice(e.message));for(const n of document.querySelectorAll('.view'))n.hidden=n.id!=='view-'+name;for(const n of document.querySelectorAll('nav button'))n.classList.toggle('active',n.dataset.view===name);$('view-title').textContent=names[name];$('section-label').textContent='WORKSPACE / '+name.toUpperCase();if(name==='health')renderHealth();}
+function setView(name){if($('vision-activation'))$('vision-activation').hidden=true;view=name;window.InferintConversationVoice?.selection({view,chatId,model:chat()?.model,connectionId:chat()?.connectionId});if(name==='cowork')window.InferintCowork?.refresh();if(name==='vision')window.InferintVision?.refresh();if(name==='speech')window.InferintSpeech?.refresh();if(name==='projects'||name==='artifacts')window.InferintWorkspacePanels?.show(name,{state,call:action,refresh:async()=>{state=await action('bootstrap');render();},openChat:async id=>{state=await action('bootstrap',{chatId:id});chatId=id;render();setView('chat');}}).catch(e=>notice(e.message));for(const n of document.querySelectorAll('.view'))n.hidden=n.id!=='view-'+name;for(const n of document.querySelectorAll('nav button'))n.classList.toggle('active',n.dataset.view===name);$('view-title').textContent=names[name];$('section-label').textContent='WORKSPACE / '+name.toUpperCase();if(name==='health')renderHealth();}
 
 for(const button of document.querySelectorAll('nav button'))button.onclick=()=>setView(button.dataset.view);
 
@@ -254,8 +254,19 @@ $('model').onchange=()=>{const c=connection();if(c)switchModel(c.id,$('model').v
 
 $('new-chat').onclick=async()=>{if(modelSwitching)return;const c=connection();if(!c){setView('servers');notice('Discover a running server or add its URL first.');return;}try{chatId=await action('new-chat',{connectionId:c.id,model:$('model').value||c.models[0]?.id});setView('chat');state=await action('bootstrap');render();$('input').focus();}catch{}};
 
+function imageDraftPrompt(imageMode){return imageMode==='ocr'?'Extract all text from this image verbatim. If it contains no text, describe what the image shows.':'Describe this image in detail. If the image contains text, transcribe it, then explain what it shows.';}
+function isVisionBlockage(message){return /vision|resident|gemma|staged|qualified|image input/i.test(String(message||''));}
+function showVisionActivation(reason){const box=$('vision-activation');if(!box)return;notice('');box.replaceChildren();
+ box.append(el('strong',null,'Vision is not ready for this image'));
+ box.append(el('p',null,String(reason||'The vision sidecar, model or adapter is not active.')));
+ const how=el('p','muted');how.textContent='How to enable: run a resident model with image input — it activates automatically. Or enable local vision to use the on-device sidecar, or import a compatible vision profile under Images & reading. Your message stays ready in the composer; press Send again once vision is active.';
+ box.append(how);
+ const enable=el('button',null,'Enable local vision');enable.type='button';enable.onclick=async()=>{try{await action('vision-enable',true);state=await action('bootstrap');render();notice('Local vision enabled. Press Send again to analyze the image. If assets are not staged yet, open Images & reading to import a vision model.');box.hidden=true;}catch(e2){notice(e2.message);}};
+ const open=el('button',null,'Open image settings');open.type='button';open.onclick=()=>{box.hidden=true;setView('vision');};
+ const dismiss=el('button',null,'Dismiss');dismiss.type='button';dismiss.onclick=()=>{box.hidden=true;};
+ box.append(enable,open,dismiss);box.hidden=false;}
 $('composer').onsubmit=async e=>{
- e.preventDefault();const text=$('input').value.trim();if(!text||modelSwitching)return;let owner=chatId;
+ e.preventDefault();let text=$('input').value.trim();const hasImage=(window.InferintComposer?.attachmentIds()||[]).some(id=>chat()?.attachments?.find(a=>a.id===id)?.kind==='image');if(!text&&hasImage)text=imageDraftPrompt(window.InferintComposer?.imageMode()||'describe');if(!text||modelSwitching)return;$('vision-activation').hidden=true;let owner=chatId;
  if(working){try{if(window.InferintComposer?.attachmentIds().length)throw Error('Queued input currently supports text only; keep attachments for a new request');const kind=$('active-input-kind').value;if(kind==='adjust'&&chat()?.lastExecutionMode==='autonomous'&&!confirm('This correction must keep the accepted task scope, checks and permissions. Continue?'))return;const p={id:crypto.randomUUID(),chatId,kind,text,scopeUnchanged:true};await action('chat-input-add',p);$('input').value='';queueDraft();notice(kind==='adjust'?'Correction saved for the next safe boundary.':'Next request saved. It will start after the current work settles.');}catch(e){notice(e.message);}return;}
  try{
   const capture=window.InferintSpeech?.captureState();if(capture?.active||capture?.pending||capture?.finishing)throw Error('Finish or cancel dictation before sending');
@@ -275,8 +286,22 @@ $('composer').onsubmit=async e=>{
    state=await action('bootstrap');render();notice(route.kind==='route-choice'?'Choose Chat or Coding. Your request is saved.':'Coding setup is required. Your request is saved.');
    await InferintTasks.fromPrompt({chatId:owner,requestId:route.requestId,call:action,refresh:async()=>{state=await action('bootstrap');render();},onStarted:()=>{if(chatId===owner&&$('input').value.trim()===text)$('input').value='';}});
   }else{if(chatId===owner&&$('input').value.trim()===text){$('input').value='';await persistDraft(draftPayload());}state=await action('bootstrap');render();}
- }catch(error){working=false;notice(error.message);renderSelectors();window.InferintComposer?.render();}
+ }catch(error){working=false;if(hasImage&&isVisionBlockage(error?.message))showVisionActivation(error?.message);else notice(error.message);renderSelectors();window.InferintComposer?.render();}
 };
+// Drag and drop attaches images/documents straight into the open conversation
+// — the same pipeline as the picker, without leaving the chat.
+window.addEventListener('dragenter',e=>{e.preventDefault();document.body?.classList.add('drag-drop');});
+window.addEventListener('dragover',e=>{e.preventDefault();});
+window.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body?.classList.remove('drag-drop');});
+window.addEventListener('drop',async e=>{
+ e.preventDefault();document.body?.classList.remove('drag-drop');
+ const files=[...(e.dataTransfer?.files||[])];if(!files.length)return;
+ try{
+  if(!chatId){const c=connection();if(!c)throw Error('Connect a model server first.');chatId=await action('new-chat',{connectionId:c.id,model:$('model').value||c.models[0]?.id});setView('chat');}
+  for(const file of files){const p=api.getPathForFile?.(file);if(!p)throw Error('The dropped file has no local path');await action('chat-attachment-add-file',{chatId,path:p});}
+  state=await action('bootstrap');render();window.InferintComposer?.render();
+ }catch(error){notice(error.message);}
+});
 
 document.addEventListener('coding-request-started',event=>{if(event.detail.chatId===chatId&&$('input').value.trim()===event.detail.text){$('input').value='';queueDraft();}});
 $('input').addEventListener('input',queueDraft);

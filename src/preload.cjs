@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 // The bridge is an action-name allowlist, not a permission grant. The main process
 // validates the sender and the protected runtime independently enforces authority.
 const allowed = new Set([
@@ -366,6 +366,7 @@ const allowed = new Set([
   'chat-visual-add',
   'chat-attachment-reuse',
   'chat-attachment-add',
+  'chat-attachment-add-file',
   'chat-attachment-remove',
   'chat-attachment-preview',
   'chat-attachment-show',
@@ -421,6 +422,9 @@ contextBridge.exposeInMainWorld('inferint', {
     if (!allowed.has(name)) throw new Error('Unsupported action');
     return ipcRenderer.invoke(name, payload);
   },
+  // Drag-and-drop support: resolve a dropped File to its local path in the
+  // privileged context. The main process still validates and re-reads it.
+  getPathForFile: (file) => webUtils.getPathForFile(file),
   onEvent: (callback) => {
     const listener = (_event, value) => callback(value);
     ipcRenderer.on('event', listener);

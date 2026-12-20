@@ -372,6 +372,7 @@ const rows = [
   ["chat-visual-add", "desktop portal", "effect", "files"],
   ["chat-attachment-reuse", "desktop portal", "effect", "files"],
   ["chat-attachment-add", "desktop portal", "effect", "files"],
+  ["chat-attachment-add-file", "desktop portal", "effect", "files"],
   ["chat-attachment-remove", "desktop portal", "effect", "files"],
   ["chat-attachment-preview", "desktop portal", "effect", "files"],
   ["chat-attachment-show", "desktop portal", "effect", "files"],

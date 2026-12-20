@@ -152,3 +152,6 @@ button.link{background:none;border:0;color:var(--accent);text-align:left;padding
 .web-research .web-ref button{margin:2px 8px 2px 0;text-align:left}
 .web-research .web-ref small{display:inline;margin:0}
 .web-research .web-handoff{margin:12px 0 4px}
+body.drag-drop #composer{outline:3px dashed var(--accent);outline-offset:6px}
+.vision-activation{display:grid;gap:10px;justify-items:start}
+.vision-activation p{margin:0}
