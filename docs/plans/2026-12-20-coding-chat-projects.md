@@ -48,6 +48,18 @@
   reload + readiness inertness, validation + stale-revision rejection,
   reference attach (copy, sha256, dedupe, directory rejection, legacy-record
   compatibility).
+- App-level: `test/prompt-ui-smoke.cjs` repaired (`a3e1c8f`) and passing on
+  Linux — it had pre-existing rot (missing `project-readiness` fixture
+  handler since `34969ad`, reproduced identically on the `e128a69` baseline
+  via a clean worktree). The lane now proves the explicit coding funnel
+  end-to-end plus the worker-settings dialog opening from the Projects
+  view; the scoped-account review segment is Windows-only by design
+  (AccountManager requires the native Windows helper) and is skipped with
+  an honest unsupported-message assertion elsewhere. `result.json`:
+  passed:true, errors:[], started:2, exactly-once continuation.
+- Live desktop verification: app relaunched from the working tree; sidebar
+  no longer shows "Coding settings" and the composer no longer shows the
+  Mode selector (screenshot 2026-12-20 04:09 local).
 - Count pins updated for the intentional removals: navigation-audit
   (148 controls / 24 panels / 172 mapped / 13 views), alpha-inventory floor
   (panels ≥ 24), ui-help view-entry count (11).
@@ -55,7 +67,8 @@
   evidence on both platforms).
 - Full platform gate on pinned node v24.14.0 + `TMPDIR=/tmp`:
   **1786 tests / 1768 pass / 0 fail / 18 skip** at `89da05a` (Issue 1
-  baseline 1783/1765).
+  baseline 1783/1765). CI: `d44eb07` success; `89da05a`/`4e3a080`/`a3e1c8f`
+  runs in progress at handoff.
 
 ## Follow-ups (not in this change)
 - Preferred language / repository connection are stored reference metadata;
