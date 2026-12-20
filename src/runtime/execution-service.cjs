@@ -23,10 +23,21 @@ class RuntimeExecutionService {
     if (!input || Object.keys(input).some(k => !['assetId', 'expectedRevision'].includes(k)) || !Number.isSafeInteger(input.expectedRevision)) throw Error('Invalid execution admission');
     if (this.active.size >= 2) throw Error('Runtime execution capacity reached');
     const bundle = this.readInput(input.assetId), meta = this.runtime.executions.acquire({...bundle, expectedRevision: input.expectedRevision});
+    // UA-T04: durable admission lease for this execution's model endpoint.
+    // A crashed predecessor's leases are released here (its session ownership
+    // would already block a live takeover); the heartbeat keeps a live lease
+    // reclaim-proof, and every exit path releases the owner's leases.
+    this.runtime.leases.releaseOwner({owner: meta.chat_id});
+    this.runtime.leases.acquire({kind: 'model_endpoint', resourceKey: 'runtime-execution:' + meta.chat_id, owner: meta.chat_id, epoch: meta.epoch});
     const entry = {meta, controller: new AbortController(), done: null}; this.active.set(meta.chat_id, entry);
+    entry.heartbeat = setInterval(() => { try { this.runtime.leases.heartbeat({kind: 'model_endpoint', resourceKey: 'runtime-execution:' + meta.chat_id, owner: meta.chat_id, epoch: meta.epoch}); } catch {} }, 40000);
+    entry.heartbeat.unref?.();
     // A durable ownership record exists before the acknowledgement or first model request.
     entry.done = new Promise(resolve => setImmediate(resolve)).then(() => this.run(entry)).catch(() => {this.active.delete(meta.chat_id); this.notify({type: 'execution-stopped', chatId: meta.chat_id, epoch: meta.epoch, failure: 'Runtime execution failed before its checkpoint could be finalized; recover before continuing'});});
     return meta;
+  }
+  releaseLeases(chatId) {
+    try { this.runtime.leases.releaseOwner({owner: chatId}); } catch {}
   }
   run(entry) {
     const root=path.basename(this.runtime.root)==='runtime'?path.dirname(this.runtime.root):this.runtime.root;
@@ -80,6 +91,7 @@ class RuntimeExecutionService {
       for (const message of chat.messages) if (message.status === 'writing') message.status = 'interrupted';
       try { entry.meta = repo.write(chatId, epoch, entry.meta.revision, {chat, config}, 'stopped'); }
       catch { failure = 'Runtime checkpoint could not be finalized; ownership retained for recovery'; }
+      clearInterval(entry.heartbeat); this.releaseLeases(chatId);
       this.active.delete(chatId); this.notify({type: 'execution-stopped', chatId, epoch, revision: entry.meta.revision, failure});
     }
   }
@@ -101,11 +113,12 @@ class RuntimeExecutionService {
       }});
     let failure = null, result;
     try {result = await executor.run({chatId, trackTask: config.trackTask, signal: entry.controller.signal});}
-    catch (error) {failure = String(error.message).slice(0, 1000);}
+    catch (error){failure = String(error.message).slice(0, 1000);}
     finally {
       for (const message of chat.messages) if (message.status === 'writing') message.status = 'interrupted';
       try {entry.meta = repo.write(chatId, epoch, entry.meta.revision, {chat, config}, 'stopped');}
       catch {failure = 'Runtime checkpoint could not be finalized; ownership retained for recovery';}
+      clearInterval(entry.heartbeat); this.releaseLeases(chatId);
       this.active.delete(chatId); this.notify({type: 'execution-stopped', chatId, epoch, revision: entry.meta.revision, failure, result});
     }
   }
@@ -115,6 +128,6 @@ class RuntimeExecutionService {
     entry.controller.abort(cause==='deadline'?new DOMException('Execution time budget exhausted','TimeoutError'):Error('Execution stopped by user'));
     return {stopping:true};
   }
-  async close() { const entries = [...this.active.values()]; for (const entry of entries) entry.controller.abort(Error('Runtime shutting down')); await Promise.allSettled(entries.map(e => e.done)); }
+  async close() { const entries = [...this.active.values()]; for (const entry of entries) {clearInterval(entry.heartbeat); this.releaseLeases(entry.meta.chat_id); entry.controller.abort(Error('Runtime shutting down'));} await Promise.allSettled(entries.map(e => e.done)); }
 }
 module.exports = {RuntimeExecutionService};
