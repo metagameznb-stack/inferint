@@ -604,7 +604,7 @@ function assertSender(event) {
 function handle(name, fn) {
   const dispatch = async (...args) => {
     if(quitting||headlessYielding)throw Error('Inferint is closing or switching modes; wait for the next session.');
-    if(['send','task-run','project-run','project-evidence-run','prompt-continue','task-answer','voice-start','primary-select','skills-build','project-brainstorm','project-plan-generate','speech-speak','vision-analyze','cowork-ask'].includes(name)){
+    if(['send','task-run','project-run','project-evidence-run','prompt-continue','task-answer','voice-start','primary-select','skills-build','skills-draft-url','project-brainstorm','project-plan-generate','speech-speak','vision-analyze','cowork-ask'].includes(name)){
       const p=args[0];await automations?.yield(typeof p==='string'?p:p?.chatId||p?.id);RemoteContext.context.getStore()?.check();
     }
     if (!RemoteContext.context.getStore())

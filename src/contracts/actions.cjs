@@ -20,6 +20,9 @@ const rows = [
   ["automations-read","desktop portal","effect","automations"],
 
   ["skills-inspect", "desktop portal", "effect", "capabilities"],
+  ["skills-list", "desktop portal", "read", "capabilities"],
+  ["skills-template", "desktop portal", "effect", "capabilities"],
+  ["skills-draft-url", "desktop portal", "effect", "capabilities"],
   ["skills-import-url", "desktop portal", "effect", "capabilities"],
   ["skills-import-text", "desktop portal", "effect", "capabilities"],
   ["skills-import-folder", "desktop", "effect", "capabilities"],

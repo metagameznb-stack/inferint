@@ -301,12 +301,20 @@ class LearningService {
     return { valid: true };
   }
   skillDraft(input, context) {
-    C.exact(input, ["id", "expectedRevision"]);
+    C.exact(input, ["id", "expectedRevision", "includeProposed"]);
+    if (
+      input.includeProposed !== undefined &&
+      typeof input.includeProposed !== "boolean"
+    )
+      throw Error("Invalid learning proposal export choice");
     const bound = this.access("export-skill", context, input),
       entry = this.entry(input.id, bound);
     C.versioned(entry, input.expectedRevision);
-    if (entry.kind !== "procedure" || !this.eligible(entry, bound))
+    const pending =
+      input.includeProposed === true && entry.status === "proposed";
+    if (entry.kind !== "procedure" || !(pending || this.eligible(entry, bound)))
       throw Error("Export a current accepted procedure");
+    if (pending) this.source(entry.source, entry.scope, entry.kind);
     if (C.sync(this.scan(C.copy(entry), C.copy(bound))) !== true)
       throw Error("Learning procedure is blocked");
     return require("./skill-bridge.cjs").toSkillDraft(entry);

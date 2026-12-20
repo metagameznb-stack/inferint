@@ -193,9 +193,38 @@ source revision; this does not eliminate repeated model-call cost.
 ## 6. Bridge reviewed procedures into existing skills
 
 `learning.skillDraft({id, expectedRevision}, scope)` returns `{markdown, activate:
-false, lesson}` for a current accepted procedure. The host can pass `markdown`
-to existing `Skills.importText`, which creates an inactive draft; activation still
-uses the existing registry review. Oversized exports are rejected, not truncated.
+false, lesson}` for a current accepted procedure. An explicit `includeProposed:
+true` also permits a still-pending procedure to be exported as an inactive draft.
+It does not accept the lesson or change memory authority.
+
+`skills.importLearningDraft(learning, {id, expectedRevision}, scope)` is the shared
+registry bridge. It supports proposed and accepted procedures, preserves source
+and lesson provenance, deduplicates repeat imports and appends a new draft version
+when that lesson changes. The result appears alongside template, URL and verified-
+task drafts on **Skills & recall**, in the same editor and activation flow.
+Oversized exports are rejected, not truncated. Existing registry versions remain
+the authority for active skill selection.
+
+The future host extraction hook can stage returned procedure proposals with:
+
+```js
+for (const { entry } of result.proposals) {
+  if (entry.kind === "procedure") {
+    skills.importLearningDraft(
+      learning,
+      {
+        id: entry.id,
+        expectedRevision: entry.revision,
+      },
+      scope,
+    );
+  }
+}
+```
+
+This bridge is available now; construction of the personal-learning runtime,
+its authenticated routes and automatic extraction hooks remains separate work.
+The existing verified-coding proposal hook already feeds the same skills list.
 
 Retain `lesson` provenance on the host's proposed-skill binding. Before activation,
 recheck the current lesson revision/source and registry artifact. If a lesson is

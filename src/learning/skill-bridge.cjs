@@ -5,10 +5,10 @@ const C = require("./contracts.cjs");
 function toSkillDraft(entry) {
   if (
     entry.schema !== "inferint.lesson/1" ||
-    entry.status !== "accepted" ||
+    !["accepted", "proposed"].includes(entry.status) ||
     entry.kind !== "procedure"
   )
-    throw Error("Only accepted procedures can become skill drafts");
+    throw Error("Only current procedures can become inactive skill drafts");
   const name = C.lesson({
     kind: entry.kind,
     key: entry.key,
@@ -55,6 +55,9 @@ function toSkillDraft(entry) {
     lesson: {
       id: entry.id,
       revision: entry.revision,
+      status: entry.status,
+      key: entry.key,
+      replaces: C.copy(entry.replaces || null),
       source: C.copy(entry.source),
       scope: C.copy(entry.scope),
     },
