@@ -1,8 +1,10 @@
 # Modular learning framework
 
-Status: additive library, pending application integration. Nothing imports this
-module from the live composition root. Loading it starts no model, scheduler,
-database, listener, migration or background work. It adds no browser/IPC routes.
+Status: integrated into the desktop composition root through
+[`runtime.cjs`](../src/learning/runtime.cjs) and owner-only desktop routes.
+See [Learning runtime](LEARNING_RUNTIME.md) for the user flow, persistence and
+qualification boundaries. Importing the domain library alone still starts no
+model, scheduler, database or listener.
 
 The library supports reviewed personal/project lessons, corrections, forgetting,
 bounded reference snapshots, optional model extraction, inactive skill export and
@@ -27,11 +29,17 @@ the current Memory Spaces implementation and filesystem paths. A different
 repository can implement the same port. Retrieval and model extraction can be
 replaced without changing the lesson lifecycle.
 
-## 1. Install storage in the existing runtime migration
+## 1. Compose protected storage
 
-Add the tables through a future versioned runtime migration, using the normal
-backup and rollback policy. `install` is deliberately explicit; it does not bump
-`PRAGMA user_version`, open a separate database or acquire an encryption key.
+The application host lazily installs schema version 1 in
+`<profile>/learning/learning.sqlite`, in one transaction. Its sealed records use
+the existing OS-protected SecretStorage with record identity binding. Newer
+schema versions fail closed. This isolates the module from the capability worker's
+schema and permits replacing its storage port independently.
+
+`SqliteLearningRepository.install` remains explicit and reusable. The following
+example shows an alternative host using an existing RuntimeStore transaction
+and codec; it is not the desktop composition's database ownership arrangement.
 
 ```js
 const {
@@ -41,7 +49,7 @@ const {
   LearningOutcomes,
 } = require("./learning/index.cjs");
 
-// Inside the host's future runtime migration transaction:
+// Inside an alternative host's runtime migration transaction:
 SqliteLearningRepository.install(runtime.db);
 
 const repository = new SqliteLearningRepository({
@@ -127,7 +135,7 @@ Kinds are `preference`, `fact` and `procedure`. Re-proposing the same key with
 changed text creates a pending correction bound to the current accepted record.
 The old lesson remains available until correction approval. A competing or stale
 correction requires a new review; reject its pending proposal before re-proposing.
-`reject`, `forget`, `list` and `history` support the future review interface.
+`reject`, `forget`, `list` and `history` support the desktop review interface.
 
 Forgetting tombstones every currently known record in the same owner/project,
 kind and key family, including pending corrections. Public history no longer
@@ -177,7 +185,7 @@ const extract = createExtractor({
 const result = await extract(selectedSourceReferences, scope, { signal });
 ```
 
-The two callbacks are future host adapters. The host owns model identity,
+The callbacks are host adapters. The desktop runtime owns model identity,
 credentials, resource admission, timeout and token budgets. Supply no tools to
 the extraction call. Its default opt-in is false. It handles at most eight
 selected sources/32,000 source-text characters and eight proposals. One malformed
@@ -185,9 +193,10 @@ candidate rejects the whole batch before persistence. Cancellation, revoked
 policy, changed sources and disabled opt-in prevent late results from landing.
 Extraction never accepts a proposal, activates a skill or changes permissions.
 
-The future scheduler owns durable extraction claims and retry decisions. The
-module does not register a turn-completion hook or automatically replay a model
-call after restart. Proposals themselves deduplicate by scope, key, text and
+The application host owns durable extraction claims and retry decisions. The
+extractor itself does not register a turn-completion hook or automatically replay
+a model call after restart; the desktop runtime supplies the hook. Proposals
+themselves deduplicate by scope, key, text and
 source revision; this does not eliminate repeated model-call cost.
 
 ## 6. Bridge reviewed procedures into existing skills
@@ -205,7 +214,7 @@ task drafts on **Skills & recall**, in the same editor and activation flow.
 Oversized exports are rejected, not truncated. Existing registry versions remain
 the authority for active skill selection.
 
-The future host extraction hook can stage returned procedure proposals with:
+The integrated completion hook stages returned procedure proposals with:
 
 ```js
 for (const { entry } of result.proposals) {
@@ -222,9 +231,9 @@ for (const { entry } of result.proposals) {
 }
 ```
 
-This bridge is available now; construction of the personal-learning runtime,
-its authenticated routes and automatic extraction hooks remains separate work.
-The existing verified-coding proposal hook already feeds the same skills list.
+The desktop runtime now constructs these services, provides authenticated local
+review routes, and invokes opt-in extraction after completed chat/coding work.
+The existing verified-coding proposal hook also feeds the same skills list.
 
 Retain `lesson` provenance on the host's proposed-skill binding. Before activation,
 recheck the current lesson revision/source and registry artifact. If a lesson is
@@ -261,8 +270,11 @@ lesson, 12,000 serialized entry characters per snapshot and 5,000 outcome record
 per owner. Rejected/superseded/forgotten entries consume the lesson-record budget;
 retention/compaction is a later host policy, not silent deletion.
 
-Before enabling the feature: add the versioned runtime migration, request/approval
-adapters, source resolver, review UI, task snapshot wiring, idle extraction claims,
-derived-skill invalidation, backup/deletion reconciliation and desktop/portal
-acceptance tests. These library tests do not certify installed-app behavior,
-model lesson quality, semantic retrieval or improved task success.
+The desktop host adds schema installation, protected codecs, live source checks,
+owner review UI, turn snapshots, idle extraction claims and derived-skill guards.
+`learning-runtime.test.cjs` covers these host paths. `runtime-execution.test.cjs`
+also verifies authenticated IPC revalidation before local coding effects.
+These checks do not certify installed-app behavior, model lesson quality,
+semantic retrieval or improved task success. Private lessons are excluded from
+portable setup/deployment snapshots; profile migration needs the original OS
+password store. Browser/remote conversations receive no personal learning context.

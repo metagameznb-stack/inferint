@@ -36,6 +36,16 @@ test('actual runtime owns coding generation, workspace writes and verified compl
   const disk=new Store(f.store.root,{recoverWriting:false}).state;assert.equal(disk.chats[0].taskRecord.status,'complete');assert.equal(disk.chats[0].runtimeExecution.proof,f.chat.runtimeExecution.proof);assert.equal(disk.taskWorkspaces[f.chat.taskRecord.id].root,f.project);
 });
 
+test('actual runtime revalidates learned context over authenticated IPC before a local write',async t=>{
+ const f=await fixture(t);let boundaries=0;
+ f.bridge.host=async request=>{
+  if(request.method==='learningBoundary'){boundaries++;if(f.requests>0)throw Error('Learning context changed before tool execution');return {valid:true};}
+  const result=await f.host(request);if(request.method==='resolve')result.context.learningBound=true;return result;
+ };
+ await assert.rejects(f.bridge.run(f.chat.id,{signal:new AbortController().signal}),/Learning context changed/);
+ assert.equal(f.requests,1);assert.equal(boundaries,2);assert.equal(fs.existsSync(path.join(f.project,'answer.txt')),false);assert.equal(f.chat.taskRecord.pending,null);
+});
+
 test('main-process stale writes cannot overwrite a live runtime-owned task', async t=>{
   const f=await fixture(t,{pause:true}),stop=new AbortController(),run=f.bridge.run(f.chat.id,{signal:stop.signal});await wait(()=>f.requests===1);
   f.chat.taskRecord.objective='Stale main-process overwrite';assert.throws(()=>f.store.save(),/owned by the runtime/);assert.notEqual(f.chat.taskRecord.objective,'Stale main-process overwrite');

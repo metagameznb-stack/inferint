@@ -537,6 +537,14 @@ class Skills {
   }
   call(name, args, options) {
     if (!this.has(name)) throw Error("Workflow is no longer approved");
+    const row = this.registry.rowFor(name);
+    const artifact = this.registry.artifact(row.id, row.activeVersion),
+      chat = this.store.state.chats.find(
+        (c) => c.id === options?.context?.chatId,
+      );
+    if (this.learningAuthority && artifact.source?.lesson && !chat)
+      throw Error("Learned skills require a scoped conversation");
+    this.learningAuthority?.(artifact, chat);
     return this.registry.call(name, args, options);
   }
   // 4. A conversation pins a reviewed artifact, rather than following mutable drafts.
@@ -547,6 +555,7 @@ class Skills {
     if (id === null) delete chat.workflowSelection;
     else {
       const row = this.registry.entry(id);
+      this.learningAuthority?.(this.registry.artifact(id, version), chat);
       if (
         row.activeVersion !== version ||
         this.registry.approved(row).kind !== "skill"
@@ -580,6 +589,7 @@ class Skills {
       );
     const value = this.registry.approved(row),
       artifact = this.registry.artifact(row.id, selection.version);
+    this.learningAuthority?.(artifact, chat);
     if (
       require("../capabilities/manifest.cjs").hash(artifact) !== selection.hash
     )
@@ -596,6 +606,7 @@ class Skills {
   // 5. Export portable guidance and approved text references, with source provenance.
   async export(id, version, file) {
     const artifact = this.registry.artifact(id, version);
+    this.learningAuthority?.(artifact);
     if (artifact.manifest?.kind !== "skill")
       throw Error("Choose a workflow version");
     Security.assertArtifact(artifact);

@@ -431,9 +431,300 @@
     };
     show();
   }
+  async function learningPanel(o) {
+    const { d, error } = modal("Learning & remembered lessons");
+    d.dataset.learningPanel = "true";
+    const chat = o.state.chats.find((c) => c.id === o.chatId);
+    const status = await o.call("learning-status");
+    d.append(
+      el(
+        "p",
+        "Review preferences, project facts and reusable procedures. Only accepted lessons are recalled. Extraction proposes changes for review.",
+      ),
+    );
+    if (!status.available) d.append(el("p", status.message));
+    const use = field(
+      d,
+      "Use approved lessons in local conversations",
+      el("input"),
+    );
+    use.type = "checkbox";
+    use.checked = status.use;
+    const extract = field(
+      d,
+      "Propose lessons after completed turns (uses the primary model)",
+      el("input"),
+    );
+    extract.type = "checkbox";
+    extract.checked = status.extract;
+    const excluded = field(
+      d,
+      "Exclude this conversation from learning and recall",
+      el("input"),
+    );
+    excluded.type = "checkbox";
+    excluded.checked = !!chat?.learningExcluded;
+    excluded.disabled = !chat;
+    button(
+      d,
+      "Save learning choices",
+      async () => {
+        await o.call("learning-configure", {
+          use: use.checked,
+          extract: extract.checked,
+          ...(chat ? { chatId: chat.id, excluded: excluded.checked } : {}),
+        });
+        await refresh(o);
+        error.textContent = "Learning choices saved.";
+      },
+      error,
+    );
+    const scope = field(d, "Lesson scope", el("select"));
+    if (chat?.projectId) {
+      const option = el("option", "This project");
+      option.value = "project";
+      scope.append(option);
+    }
+    const personalOption = el("option", "Personal");
+    personalOption.value = "personal";
+    scope.append(personalOption);
+    const context = () => ({
+      ...(chat ? { chatId: chat.id } : {}),
+      personal: scope.value === "personal",
+    });
+    const list = el("section");
+    list.dataset.learningList = "true";
+    d.append(list);
+    const editor = el("details");
+    editor.append(el("summary", "Remember or correct a lesson"));
+    d.append(editor);
+    const source = field(
+      editor,
+      "Evidence from your conversation",
+      el("select"),
+    );
+    const kind = field(editor, "Lesson type", el("select"));
+    for (const value of ["preference", "fact", "procedure"]) {
+      const option = el("option", value);
+      option.value = value;
+      kind.append(option);
+    }
+    const key = field(editor, "Lesson key", el("input"));
+    key.placeholder = "project-test-command";
+    key.maxLength = 64;
+    const text = field(editor, "Lesson text", el("textarea"));
+    text.rows = 6;
+    text.maxLength = 12000;
+    const evidenceText = el("pre");
+    editor.append(evidenceText);
+    let sources = [];
+    source.onchange = () => {
+      evidenceText.textContent =
+        sources.find((s) => s.id === source.value)?.text || "";
+    };
+    const reload = async () => {
+      const value = await o.call("learning-list", context());
+      list.replaceChildren();
+      for (const entry of value.entries) {
+        const row = el("article"),
+          bound = {
+            ...(chat ? { chatId: chat.id } : {}),
+            personal: entry.scope.projectId === null,
+            id: entry.id,
+            expectedRevision: entry.revision,
+          };
+        row.append(
+          el(
+            "strong",
+            entry.key +
+              " · " +
+              entry.kind +
+              " · " +
+              entry.status +
+              " · r" +
+              entry.revision,
+          ),
+          el("p", entry.scope.projectId ? "Project lesson" : "Personal lesson"),
+        );
+        if (entry.text) row.append(el("pre", entry.text));
+        row.append(el("p", "Evidence: " + entry.source.id));
+        if (entry.status === "proposed") {
+          const revive = field(
+            row,
+            "Explicitly restore this previously forgotten lesson",
+            el("input"),
+          );
+          revive.type = "checkbox";
+          button(
+            row,
+            "Accept lesson",
+            async () => {
+              await o.call("learning-accept", {
+                ...bound,
+                revive: revive.checked,
+              });
+              await reload();
+              await refresh(o);
+            },
+            error,
+          );
+          button(
+            row,
+            "Reject proposal",
+            async () => {
+              await o.call("learning-reject", bound);
+              await reload();
+              await refresh(o);
+            },
+            error,
+          );
+        }
+        if (["accepted", "proposed"].includes(entry.status)) {
+          button(
+            row,
+            "Propose correction",
+            async () => {
+              scope.value = entry.scope.projectId ? "project" : "personal";
+              await loadSources();
+              kind.value = entry.kind;
+              key.value = entry.key;
+              text.value = entry.text;
+              editor.open = true;
+              text.focus();
+            },
+            error,
+          );
+          if (entry.kind === "procedure")
+            button(
+              row,
+              "Open skill draft",
+              async () => {
+                const skill = await o.call("learning-skill", bound);
+                await refresh(o);
+                await review(skill.id, o);
+              },
+              error,
+            );
+          button(
+            row,
+            "Forget lesson and derived selections",
+            async () => {
+              await o.call("learning-forget", bound);
+              await reload();
+              await refresh(o);
+            },
+            error,
+          );
+        }
+        if (entry.status !== "forgotten")
+          button(
+            row,
+            "View lesson history",
+            async () => {
+              const history = await o.call("learning-history", bound),
+                details = modal("Lesson history");
+              details.d.append(el("pre", JSON.stringify(history, null, 2)));
+            },
+            error,
+          );
+        const outcomes = value.outcomes.filter(
+          (outcome) => outcome.entryId === entry.id,
+        );
+        if (outcomes.length)
+          row.append(
+            el(
+              "p",
+              outcomes.length +
+                " verified later-use observations. This does not measure whether the lesson caused success.",
+            ),
+          );
+        list.append(row);
+      }
+      if (!value.entries.length)
+        list.append(el("p", "No remembered lessons in this scope."));
+      for (const job of value.jobs)
+        list.append(
+          el(
+            "p",
+            "Extraction · " +
+              job.state +
+              (job.message ? " · " + job.message : "") +
+              (job.skillErrors?.length
+                ? " · Some procedures need manual skill review."
+                : ""),
+          ),
+        );
+    };
+    const loadSources = async () => {
+      sources = chat ? await o.call("learning-sources", context()) : [];
+      source.replaceChildren();
+      for (const item of sources) {
+        const option = el(
+          "option",
+          item.kind + " · " + item.text.slice(0, 100),
+        );
+        option.value = item.id;
+        source.append(option);
+      }
+      if (source.lastChild) source.value = source.lastChild.value;
+      source.onchange();
+    };
+    button(
+      editor,
+      "Save lesson proposal",
+      async () => {
+        await o.call("learning-propose", {
+          ...context(),
+          sourceId: source.value,
+          kind: kind.value,
+          key: key.value.trim(),
+          text: text.value,
+        });
+        await reload();
+        error.textContent =
+          "Proposal saved. Accept it after review to enable recall.";
+      },
+      error,
+    ).disabled = !chat;
+    button(
+      d,
+      "Extract proposals from the latest eligible sources",
+      async () => {
+        error.textContent = "Proposing lessons with the primary model…";
+        const result = await o.call("learning-extract", { chatId: chat.id });
+        await reload();
+        await refresh(o);
+        error.textContent = result.skipped
+          ? "Extraction skipped: " + result.skipped
+          : "Proposals ready for review.";
+      },
+      error,
+    ).disabled = !chat;
+    button(
+      d,
+      "Cancel lesson extraction",
+      () => o.call("learning-cancel"),
+      error,
+    );
+    button(d, "Refresh lessons", reload, error);
+    scope.onchange = async () => {
+      try {
+        await loadSources();
+        await reload();
+      } catch (e) {
+        error.textContent = e.message;
+      }
+    };
+    if (status.available) {
+      await loadSources();
+      await reload();
+    }
+  }
   async function open(o) {
     const { d, error } = modal("Skills & recall");
     d.dataset.skillsPage = "true";
+    if (!window.inferint.remote)
+      button(d, "Learning & remembered lessons", () => learningPanel(o), error);
     const progress = el("p");
     progress.setAttribute("role", "status");
     activePage = { o, progress };

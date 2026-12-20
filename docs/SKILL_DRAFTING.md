@@ -98,10 +98,11 @@ same lesson revision do not duplicate the skill. A later revision or correction
 creates another draft version for review, preserving the old active version.
 The source includes the lesson id, revision, status, scope and original evidence.
 
-The personal-learning runtime and its automatic extraction hook are still pending
-integration. The registry bridge is implemented; enabling this UI does not silently
-enable automatic personal-memory writes. Skill activation does not accept a
-pending personal-memory lesson or alter command permissions.
+The [personal-learning runtime](LEARNING_RUNTIME.md) is integrated. Open
+**Learning & remembered lessons** from this same page to enable approved-lesson
+recall or opt-in automatic proposals. Its procedure proposals enter this skills
+list automatically. Skill activation does not accept a pending memory lesson or
+alter command permissions. Both learning choices default to off.
 
 ## Review and recovery
 
@@ -112,9 +113,11 @@ install dependencies or grant execution permissions.
 
 Edits bind to the version shown in the editor. A concurrent change rejects a stale
 save. Source refocusing and model generation also recheck source version, model
-identity, cancellation and network permission before saving. The future learning
-host must invalidate derived selections when their lesson is forgotten or revoked;
-independent registry copies are not retroactively erased by memory deletion.
+identity, cancellation and network permission before saving. The learning host
+invalidates derived selections when their lesson is forgotten or revoked.
+Activation, use and export recheck the lesson revision and source. Independent
+registry copies remain inspectable; forgetting a lesson does not erase source
+conversations or manually edited skill history.
 
 Use saved-version review to activate an older revision, or disable an active
 skill. Generating a new draft does not silently switch a conversation's pinned

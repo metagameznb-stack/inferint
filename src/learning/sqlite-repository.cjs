@@ -1,5 +1,5 @@
 "use strict";
-// Explicitly installed by a future runtime migration. No database is opened here.
+// Explicitly installed by the host composition. No database is opened here.
 // The caller supplies its existing transaction and protected-record codec.
 const C = require("./contracts.cjs");
 class SqliteLearningRepository {

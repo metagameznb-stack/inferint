@@ -4,6 +4,8 @@ Latest source increment: [unified skill drafting](SKILL_DRAFTING.md) adds templa
 drafts, URL-to-template drafting, commit-pinned repository traversal and a common
 skills list for imported and system-generated proposals. These additions require
 a new source build; the installed 0.54.4 qualification below is historical.
+The [learning runtime](LEARNING_RUNTIME.md) now connects optional extraction,
+reviewed personal/project lessons and skill proposals to this same page.
 
 Included in installed **0.54.4** for the shared desktop and full browser workspace.
 See [packaged release verification](qualification-0.54.4/DEPLOYMENT.md) and the

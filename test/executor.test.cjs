@@ -13,6 +13,14 @@ function fixture(t){
 }
 const call=(name,args)=>({content:'',reasoning:'',tool_calls:[{id:crypto.randomUUID(),type:'function',function:{name,arguments:JSON.stringify(args)}}]});
 
+test('a revoked learning snapshot stops a pending local write before journalling or execution',async t=>{
+ const f=fixture(t);let revoked=false,checks=0;
+ const agent=executor(f,async()=>{revoked=true;return call('write_file',{path:'answer.txt',content:'42',expectedSha256:null});});
+ agent.validate=async()=>{checks++;if(revoked)throw Error('Learning context changed; refresh at a safe boundary');};
+ await assert.rejects(agent.run({chatId:f.chat.id}),/Learning context changed/);
+ assert.equal(fs.existsSync(path.join(f.project,'answer.txt')),false);assert.equal(f.chat.taskRecord.pending,null);assert.equal(f.chat.taskRecord.status,'interrupted');assert.equal(checks,2);
+});
+
 test('completion waits for the current related-location review before running verification',async t=>{
  const f=fixture(t);fs.writeFileSync(path.join(f.project,'answer.txt'),'42');let rounds=0,reviewed=false;const agent=executor(f,async()=>{rounds++;return rounds===2?call('record_impact_review',{reportId:'report',decision:'not_needed',note:'Reviewed caller compatibility'}):call('finish_task',{summary:'Ready'});});
  agent.projectCode=async(action,args)=>action==='map'?{files:[],coverage:{},scope:'fixture'}:action==='impact'?{pendingReviews:reviewed?[]:[{id:'report',path:'caller.cjs'}]}:(reviewed=true,{recorded:true,review:{path:'caller.cjs',decision:args.decision}});
