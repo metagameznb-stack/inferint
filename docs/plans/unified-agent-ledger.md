@@ -14,7 +14,7 @@ _Documents the master engineering spec roadmap (UA-*) against the verified repo 
   - Focused → `node --test test/<file>.test.cjs`
 - **Baseline gate run**: completed 2026-12-20 — 1800/1782/0/18 (see §0.1)
 - **Existing skips explained**: the 18 baseline skips are platform-conditional guards, not failures: Windows-only native-worker/AppContainer tests skip on Linux (`test/native-worker*.test.cjs`, `{skip:process.platform!=='win32'…}`), Linux-only isolation tests skip elsewhere (`test/executor.test.cjs`), `test/desktop-profile.test.cjs` win32-inverse skips, `test/native-settings-process.test.cjs` skips on non-linux/win32. All are `{skip:…}` conditions in-test, counted by the runner as skips.
-- **Known pre-existing failure**: none at baseline (gate result recorded in §0.1). The documented CI flake (`test/project-code-runtime.test.cjs` simulated-tool-server, run `50511706183`) is tracked as UA-F03, not a baseline failure.
+- **Known pre-existing failure**: none at baseline (gate result recorded in §0.1). The documented CI flake (`test/project-code-runtime.test.cjs` simulated-tool-server, run `50511706183`) is tracked as UA-F03, not a baseline failure — addressed by UA-F03 (`355ce70`): review settlement is revision-bound, removing the orphaned-review mechanism behind the spurious `relatedReviewRequired` rounds; CI confirmation pending on the new commit.
 
 ### 0.1 Baseline gate result (d82702d)
 
@@ -97,9 +97,9 @@ Startup/IPC `recovery-status` → `capabilityControls.client.call('recoveryStatu
 
 | UA ticket | Deps | Status | Next action |
 |---|---|---|---|
-| UA-F01 | — | verified-source | Done — ledger committed `abeb8c1`; gate 1800/1782/0/18 at `d82702d` |
+| UA-F01 | — | verified-source | Done — ledger committed `3fbf3c4`; gate 1800/1782/0/18 at `d82702d` |
 | UA-F02 | UA-F01 | verified-source | Done — inventory `docs/plans/2026-12-20-contract-migration-inventory.md`, ADR `docs/adr/2026-12-20-runtime-store-sole-writer.md`, tests `test/runtime-migration.test.cjs` (5/5) |
-| UA-F03 | UA-F01 | verified-source | Done — reviews now settle by exact source revision (path+sha256) in `pendingReviews` (`src/projects/code/service.cjs`), not the generation-bound report id; barrier-controlled regression + stress suite `test/project-code-review-race.test.cjs` (3/3, red without the fix); stale-manifest record guard unchanged |
+| UA-F03 | UA-F01 | verified-source | Done — commit `355ce70`: reviews settle by exact source revision (path+sha256) in `pendingReviews` (`src/projects/code/service.cjs`), not the generation-bound report id; barrier-controlled regression + stress suite `test/project-code-review-race.test.cjs` (3/3, red without the fix); gate 1808/1790/0/18; stale-manifest record guard unchanged |
 | UA-T01 | UA-F02 | pending | Canonical task projection on ExecutionRepository/TaskService |
 | UA-T02 | UA-T01 | pending | Explicit lifecycle states + typed wait reasons |
 | UA-T03 | UA-T02 | pending | Effect-class reconciliation on RunJournal |
