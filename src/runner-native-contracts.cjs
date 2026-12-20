@@ -85,12 +85,11 @@ function lmstudio(c, { model, binding }) {
   return {
     modelAliases: [
       binding?.authority?.instanceId,
-      binding?.authority?.modelKey,
     ].filter((v) => typeof v === "string"),
     targetModel: binding?.authority?.instanceId || model,
     modelLimit:
       c.native?.lmModels?.models?.find(
-        (m) => m.key === binding?.authority?.modelKey || m.key === model,
+        (m) => m.key === (binding?.authority?.modelKey ?? model) || m.loaded_instances?.some(i=>i.id===model),
       )?.max_context_length ?? null,
   };
 }

@@ -36,6 +36,10 @@ function setView(name){view=name;window.InferintConversationVoice?.selection({vi
 
 for(const button of document.querySelectorAll('nav button'))button.onclick=()=>setView(button.dataset.view);
 
+function lmStatus(entry){
+ if(entry.loaded===true)return 'Loaded'+(entry.context?' · '+entry.context+' tokens':'');
+ return entry.loaded===false?'Installed · Unloaded':'Load state unknown';
+}
 function ollamaStatus(entry){
  if(!entry?.ollama)return '';
  if(entry.loaded===true)return 'Loaded';
@@ -119,7 +123,7 @@ function mountBudget(){
 }
 const scheduleBudget=mountBudget();
 
-function renderSelectors(){const c=connection();if(c)connectionId=c.id;$('connection').replaceChildren(...availableConnections().map(c=>{const n=el('option',null,c.kind+' · '+new URL(c.base).host);n.value=c.id;return n;}));if(c)$('connection').value=c.id;const previous=api.remote?state.primarySelection?.model:chat()?.model||state.primarySelection?.model||$('model').value;$('model').replaceChildren(...(c?.models||[]).map(m=>{const n=el('option',null,m.id+(m.ollama?' — '+ollamaStatus(m):''));n.value=m.id;return n;}));if(c?.models?.some(m=>m.id===previous))$('model').value=previous;$('connection').disabled=!!api.remote||modelSwitching||working;$('model').disabled=!!api.remote||modelSwitching||working;const selected=c?.models?.find(m=>m.id===$('model').value);
+function renderSelectors(){const c=connection();if(c)connectionId=c.id;$('connection').replaceChildren(...availableConnections().map(c=>{const n=el('option',null,c.kind+' · '+new URL(c.base).host);n.value=c.id;return n;}));if(c)$('connection').value=c.id;const previous=api.remote?state.primarySelection?.model:chat()?.model||state.primarySelection?.model||$('model').value;$('model').replaceChildren(...(c?.models||[]).map(m=>{const n=el('option',null,m.id+(m.ollama?' — '+ollamaStatus(m):m.lmstudio?' — '+lmStatus(m):''));n.value=m.id;return n;}));if(c?.models?.some(m=>m.id===previous))$('model').value=previous;$('connection').disabled=!!api.remote||modelSwitching||working;$('model').disabled=!!api.remote||modelSwitching||working;const selected=c?.models?.find(m=>m.id===$('model').value);
 const profile=selected?.profile??{context:selected?.context??c?.context};
 const size=selected?.ollama?selected.context:profile.context;
 $('context-label').textContent=(size?(size%1024===0?size/1024+'K':size.toLocaleString())+' context':'Context not reported')+
@@ -579,6 +583,12 @@ function modelReport(c,model,view){
  const facts=[];
  const add=(label,value)=>{if(value!=null)facts.push(el('p','muted',label+' · '+value));};
  add('Server build',c.version);
+ if(entry?.lmstudio){
+  add('LM Studio API','v1');
+  add('Model key',entry.lmstudio.key);
+  add('Instance',entry.lmstudio.instance);
+  add('State',lmStatus(entry));
+ }
  if(entry?.ollama){
   const info=entry.ollama;
   add('Ollama',ollamaStatus(entry));

@@ -5,7 +5,7 @@
 function modelContext(connection, model) {
   const entry = connection.models?.find((m) => m.id === model);
   const positive = (n) => Number.isSafeInteger(n) && n > 0;
-  if (connection.kind === "ollama")
+  if (connection.kind === "ollama" || connection.kind === "lmstudio")
     return entry?.loaded === true && positive(entry.context)
       ? entry.context
       : null;

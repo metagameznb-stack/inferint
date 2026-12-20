@@ -42,7 +42,9 @@ module.exports=({valid,reading,at,standardAttachment})=>{
    detect:d=>Array.isArray(d.native.lmModels?.models)&&d.native.lmModels.models.some(m=>typeof m.key==='string'&&typeof m.type==='string'&&Array.isArray(m.loaded_instances)),fingerprint:'/api/v1/models typed model/instance records',
    project:native=>{
     const rows=[],models=[],add=(id,value,source,scope)=>rows.push(reading(schema('lmstudio').settings.find(d=>d.id===id),value,source,scope));
-    for(const m of native.lmModels?.models||[]){if(m.type!=='llm')continue;const instances=Array.isArray(m.loaded_instances)?m.loaded_instances:null;const scopes=instances?.length?instances:[null];for(const inst of scopes){const scope={model:m.key,instance:inst?.id||null},cfg=inst?.config||{};
+    for(const m of native.lmModels?.models||[]){if(m.type!=='llm')continue;const instances=Array.isArray(m.loaded_instances)?m.loaded_instances:null;const scopes=instances?.length?instances:[null];for(const inst of scopes){
+     if(typeof m.key!=='string'||!m.key.trim()||(instances?.length&&(typeof inst?.id!=='string'||!inst.id.trim())))throw Error('Invalid LM Studio model or instance identifier');
+     const scope={model:m.key,instance:inst?.id||null},cfg=inst?.config||{};
      add('model.loaded',instances?!!inst:null,'GET /api/v1/models.loaded_instances',scope);
      for(const [id,key]of [['context.active','context_length'],['runner.parallel','parallel'],['compute.batch','eval_batch_size'],['compute.flash_attention','flash_attention'],['cache.gpu_offload','offload_kv_cache_to_gpu']])add(id,cfg[key],'GET /api/v1/models.loaded_instances[].config.'+key,scope);
      add('model.quantization',m.quantization?.name,'GET /api/v1/models.quantization.name',scope);add('context.model_limit',m.max_context_length,'GET /api/v1/models.max_context_length (metadata)',scope);add('capability.vision',m.capabilities?.vision,'GET /api/v1/models.capabilities.vision',scope);add('capability.tools',m.capabilities?.trained_for_tool_use,'GET /api/v1/models.capabilities.trained_for_tool_use',scope);
@@ -50,6 +52,18 @@ module.exports=({valid,reading,at,standardAttachment})=>{
     }}
     return {rows,models};
    },
-   attach:(list,d)=>standardAttachment(list,d,{filter:m=>d.adapter.models.some(n=>n.id===m.id||n.key===m.id)})}
+   attach:(list,d)=>{
+    // A shared key can appear alongside its loaded instances in /v1/models.
+    // Use native instance IDs for routing and retain the key for unloaded models.
+    const native=d.adapter.models, seen=new Set();
+    const entries=native.map(n=>{
+     if(typeof n.id!=='string'||!n.id.trim()||seen.has(n.id))throw Error('Invalid or ambiguous LM Studio instance identifier');
+     seen.add(n.id);
+     return list.find(m=>m.id===n.id)||{id:n.id};
+    });
+    const result=standardAttachment(entries,d);
+    result.models.forEach((m,i)=>{m.lmstudio={key:native[i].key,instance:m.loaded===true?m.id:null};});
+    return result;
+   }}
  ].map(adapter=>({...adapter,nativeSettings:require('../native-settings-mappings.cjs')[adapter.id],control:ctx=>ctx.native()[adapter.id],...(adapter.id==='llama.cpp'?{catalog:require('../../schemas/generated/llama.cpp.json')}:{ }),...(['llama.cpp','ollama','lmstudio','strata'].includes(adapter.id)?{deployment:()=>require('../deployment/adapters/'+adapter.id+'.cjs')}:{ }),staging:{revision:1,scopes:['request','startup','environment','model'],sources:adapter.schema.sources,rules:adapter.id==='lmstudio'?[{scope:'model',when:{key:'autoFit',equals:true},forbid:['contextLength','gpu','gpuStrictVramCap']},{scope:'model',lte:['speculativeDraftMinTokens','speculativeDraftMaxTokens']}]:[],settings:adapter.id==='strata'?require('../runner-setting-rules.cjs').strata:adapter.id==='lmstudio'?require('../runner-setting-rules.cjs').lmstudio:[]}}));
 };
