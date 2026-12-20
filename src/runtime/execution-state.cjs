@@ -109,7 +109,12 @@ class ExecutionRepository {
         chat_id TEXT, project_id TEXT, revision INTEGER NOT NULL, status TEXT NOT NULL,
         wait_reason TEXT, step_cursor TEXT, orphaned INTEGER NOT NULL DEFAULT 0,
         body TEXT NOT NULL, created INTEGER NOT NULL, updated INTEGER NOT NULL);
-      CREATE INDEX IF NOT EXISTS task_records_chat ON task_records(chat_id);`);
+      CREATE INDEX IF NOT EXISTS task_records_chat ON task_records(chat_id);
+      CREATE TABLE IF NOT EXISTS task_checkpoints (
+        checkpoint_id TEXT PRIMARY KEY, task_id TEXT NOT NULL,
+        task_revision INTEGER NOT NULL, plan_revision INTEGER,
+        body TEXT NOT NULL, created INTEGER NOT NULL);
+      CREATE INDEX IF NOT EXISTS task_checkpoints_task ON task_checkpoints(task_id);`);
   }
   row(chatId) {
     if (!uuid(chatId)) throw Error('Invalid execution conversation');
@@ -696,6 +701,121 @@ class ExecutionRepository {
         });
       return { detached: result.changes };
     });
+  }
+  // UA-T02 stage 2b: lifecycle checkpoints. A checkpoint records the resumable
+  // state at an exact task revision and is committed BEFORE any lease handoff
+  // releases the work (T04 owns lease mechanics; this is its required seam).
+  // Bodies stay sealed like every other protected record.
+  static CHECKPOINT_LIMITS = Object.freeze({
+    completedSteps: 1000,
+    artifactHashes: 200,
+    pendingOperations: 100,
+    contextReferences: 100,
+  });
+  checkpointMeta(row) {
+    if (!row) return null;
+    const { body, ...safe } = row;
+    return safe;
+  }
+  commitCheckpoint(taskId, input = {}) {
+    const {
+      expectedRevision,
+      planRevision = null,
+      completedSteps = [],
+      artifactHashes = [],
+      pendingOperations = [],
+      contextReferences = [],
+      budgetRemaining = null,
+      nextStep = null,
+      now = Date.now(),
+    } = input;
+    if (!uuid(taskId)) throw Error('Invalid task identity');
+    if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 1)
+      throw Error('Invalid task revision');
+    if (planRevision !== null && (!Number.isSafeInteger(planRevision) || planRevision < 0))
+      throw Error('Invalid plan revision');
+    const limits = ExecutionRepository.CHECKPOINT_LIMITS;
+    const strings = (value, limit, label) => {
+      if (!Array.isArray(value) || value.length > limit)
+        throw Error('Invalid ' + label);
+      for (const item of value)
+        if (typeof item !== 'string' || !item.trim() || item.length > 400)
+          throw Error('Invalid ' + label);
+      return value;
+    };
+    strings(completedSteps, limits.completedSteps, 'completed steps');
+    const hashes = strings(artifactHashes, limits.artifactHashes, 'artifact hashes');
+    for (const hash of hashes)
+      if (!/^[a-f0-9]{64}$/.test(hash)) throw Error('Invalid artifact hash');
+    strings(pendingOperations, limits.pendingOperations, 'pending operation references');
+    strings(contextReferences, limits.contextReferences, 'context reconstruction references');
+    if (nextStep !== null && (typeof nextStep !== 'string' || nextStep.length > 400))
+      throw Error('Invalid next eligible step');
+    if (
+      budgetRemaining !== null &&
+      (typeof budgetRemaining !== 'object' || Array.isArray(budgetRemaining))
+    )
+      throw Error('Invalid remaining budget');
+    bounded({ taskId, completedSteps, artifactHashes, pendingOperations, contextReferences });
+    this.runtime.queue.requireKey();
+    const checkpointId = crypto.randomUUID();
+    return this.runtime.transaction(() => {
+      const row = this.taskRow(taskId);
+      if (!row) throw Error('Task not found');
+      if (row.revision !== expectedRevision)
+        throw Error('Task revision conflict; checkpoint the current revision before handoff');
+      const body = this.runtime.queue.seal(
+        {
+          taskId,
+          completedSteps,
+          artifactHashes,
+          pendingOperations,
+          contextReferences,
+          budgetRemaining,
+          nextStep,
+        },
+        ['checkpoint', taskId, checkpointId].join(':'),
+      );
+      this.db
+        .prepare(
+          'INSERT INTO task_checkpoints(checkpoint_id,task_id,task_revision,plan_revision,body,created) VALUES (?,?,?,?,?,?)',
+        )
+        .run(checkpointId, taskId, expectedRevision, planRevision, body, now);
+      this.runtime.event(null, 'task.checkpointed', {
+        taskId,
+        checkpointId,
+        revision: expectedRevision,
+      });
+      return this.checkpointMeta({
+        checkpoint_id: checkpointId,
+        task_id: taskId,
+        task_revision: expectedRevision,
+        plan_revision: planRevision,
+        created: now,
+      });
+    });
+  }
+  checkpoints(taskId) {
+    if (!uuid(taskId)) throw Error('Invalid task identity');
+    return this.db
+      .prepare(
+        'SELECT checkpoint_id,task_id,task_revision,plan_revision,created FROM task_checkpoints WHERE task_id=? ORDER BY created,checkpoint_id',
+      )
+      .all(taskId)
+      .map(row => this.checkpointMeta(row));
+  }
+  readCheckpoint(checkpointId) {
+    if (!uuid(checkpointId)) throw Error('Invalid checkpoint identity');
+    const row = this.db
+      .prepare('SELECT * FROM task_checkpoints WHERE checkpoint_id=?')
+      .get(checkpointId);
+    if (!row) throw Error('Checkpoint not found');
+    const value = this.runtime.queue.open(
+      row.body,
+      ['checkpoint', row.task_id, row.checkpoint_id].join(':'),
+    );
+    if (value.taskId !== row.task_id) throw Error('Checkpoint identity changed');
+    return { ...this.checkpointMeta(row), value };
   }
 }
 module.exports = {

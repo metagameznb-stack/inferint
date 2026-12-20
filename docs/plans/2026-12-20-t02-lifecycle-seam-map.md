@@ -63,10 +63,15 @@ authorization) is refused.
 
 ## Stages
 
-- 2a (this commit): `src/tasks/lifecycle.cjs` state machine (pure, validated),
+- 2a (landed `1ba8844`): `src/tasks/lifecycle.cjs` state machine (pure, validated),
   enforcement in `transitionTask`, unit + store tests (legal/illegal transitions,
   duplicate wake, typed wait reason, terminal immutability).
-- 2b: lifecycle checkpoint record (fields above) committed before lease release;
-  kill-at-boundary tests via real store restarts; stale checkpoint refusal.
+- 2b: `task_checkpoints` table + `commitCheckpoint` (CAS at exact task revision,
+  sealed bodies, field validation: completed steps, artifact hashes, pending
+  operation refs, context reconstruction refs, remaining budget, next eligible
+  step) + `checkpoints`/`readCheckpoint`; worker RPC `taskCheckpoint(s)`/
+  `taskReadCheckpoint`; kill/restart durability matrix across all 10 lifecycle
+  states + stale-revision/malformed checkpoint refusal. Lease handoffs must
+  commit a checkpoint first (T04 owns lease mechanics; this is the required seam).
 - 2c: startup reconciliation wiring (recovery-service seam) + never-hold-inference-slot-
   while-waiting (resource admission interaction). Late-result-after-cancellation tests.
