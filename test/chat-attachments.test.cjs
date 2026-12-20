@@ -51,3 +51,10 @@ test('PDF source links remain available through portable import and a second exp
  const sessions=new SessionService({store:f.store,resolve:async chat=>({connection:{...f.store.state.connections[0],model:'model'},system:'System',history:conversationHistory(chat),tools:[],generation:{}})}),bundle=new BundleService(sessions);
  let id=f.chat.id;for(let i=0;i<2;i++){const file=path.join(f.root,'pdf-'+i+'.inferint-session');await bundle.export({chatId:id,file});id=(await bundle.import({file,connectionId:'c'})).chatId;const record=f.attachments.record(id,a.id);assert.equal(record.kind,'pdf');assert.deepEqual(fs.readFileSync(record.path),fs.readFileSync(path.join(__dirname,'fixtures/chat-pdf/spec.pdf')));assert.equal(f.store.state.chats.find(c=>c.id===id).messages[0].attachments[0].id,a.id);}
 });
+
+test('images can be reused for follow-up questions while other kinds stay refused',t=>{
+ const f=fixture(t),a=f.attachments.add(f.chat.id,'screen.png',png);assert.equal(a.kind,'image');
+ f.chat.composeAttachments=[];
+ const row=f.attachments.reuse(f.chat.id,a.id);assert.notEqual(row.id,a.id);assert.deepEqual(f.chat.composeAttachments,[row.id]);
+ const note=f.attachments.add(f.chat.id,'note.txt',Buffer.from('hello'));assert.throws(()=>f.attachments.reuse(f.chat.id,note.id),/PDF or image/);
+});

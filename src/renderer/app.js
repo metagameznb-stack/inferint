@@ -742,7 +742,8 @@ window.InferintComposer?.init({
  call:action,error:notice,
  selection:()=>({chat:chat(),view,features:state.capabilityRuntime?.features||[],busy:!!state.busyChatIds?.includes(chatId),canSend:state.recoveryReports?.[chatId]?.canContinue!==false&&!!connection()&&(state.advancedMode||state.environment?.connectionState==='connected')}),
  ensureChat:async()=>{if(!chatId){const c=connection();if(!c)throw Error('Connect a model server first.');chatId=await action('new-chat',{connectionId:c.id,model:$('model').value||c.models[0]?.id});state=await action('bootstrap');render();}return chatId;},
- refresh:async()=>{state=await action('bootstrap');render();},saveDraft:()=>persistDraft(draftPayload())
+ refresh:async()=>{state=await action('bootstrap');render();},saveDraft:()=>persistDraft(draftPayload()),
+ openImageStudio:()=>setView('studio')
 });
 
 InferintConversationVoice.init({selection:()=>({view,chatId,model:chat()?.model,connectionId:chat()?.connectionId}),settings:()=>setView('speech'),review:route=>InferintTasks.fromPrompt({chatId:route.chatId,requestId:route.requestId,call:action,refresh:async()=>{state=await action('bootstrap');render();}})});

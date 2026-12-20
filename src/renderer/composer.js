@@ -25,11 +25,30 @@
    const folder=node('button','Show file'),close=node('button','Close');folder.type=close.type='button';folder.hidden=data.kind==='visual';folder.onclick=()=>options.call('chat-attachment-show',{chatId,id:source.id}).catch(error=>message(error.message));if(data.kind==='pdf'){const reuse=node('button','Use in next message');reuse.type='button';reuse.onclick=()=>operation(async()=>{await options.call('chat-attachment-reuse',{chatId,id:source.id});dialog.close();await options.refresh();message('PDF queued again. Cached pages will be reused for your next question.');});dialog.append(reuse);}close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove());dialog.append(folder,close);document.body.append(dialog);dialog.showModal();
   }catch(error){message(error.message);options.error?.(error.message);}
  }
+ const thumbCache=new Map();
+ function thumbnail(button,chat,a){const key=chat.id+':'+a.id;if(thumbCache.has(key))return;thumbCache.set(key,true);
+  const img=node('img');img.className='chat-image-thumb';img.alt='';img.hidden=true;button.prepend(img);
+  options.call('chat-attachment-preview',{chatId:chat.id,id:a.id}).then(data=>{if(data&&data.url){img.src=data.url;img.hidden=false;}}).catch(()=>{img.remove();thumbCache.delete(key);});}
+ function followupPrompt(imageMode){return imageMode==='ocr'?'Extract all text from this image verbatim. If it contains no text, describe what the image shows.':'Describe this image in detail. If the image contains text, transcribe it, then explain what it shows.';}
+ async function imageFollowup(chat,a,imageMode){await options.call('chat-attachment-reuse',{chatId:chat.id,id:a.id});await options.refresh();
+  const mode=$('attachment-image-mode');if(mode)mode.value=imageMode;
+  $('input').value=followupPrompt(imageMode);
+  const form=$('composer');if(form.requestSubmit)form.requestSubmit();else if(form.onsubmit)form.onsubmit(new Event('submit',{cancelable:true}));}
+ function imageMenu(chat,a){const dialog=node('dialog');dialog.className='attachment-dialog';dialog.append(node('h3',a.name||'Image'));
+  const act=(label,fn)=>{const b=node('button',label);b.type='button';b.onclick=async()=>{if(dialog.open)dialog.close();dialog.remove();try{await fn();}catch(e){message(e.message);options.error?.(e.message);}};dialog.append(b);};
+  act('Describe in detail',()=>imageFollowup(chat,a,'describe'));
+  act('Extract text (OCR)',()=>imageFollowup(chat,a,'ocr'));
+  act('Open original file',()=>options.call('chat-attachment-show',{chatId:chat.id,id:a.id}));
+  act('Open image studio',()=>options.openImageStudio?.());
+  const close=node('button','Close');close.type='button';close.onclick=()=>{if(dialog.open)dialog.close();dialog.remove();};dialog.append(close);
+  document.body.append(dialog);dialog.showModal();}
  function decorate(){if(!options)return;const chat=selected().chat;if(!chat)return;for(const el of $('messages').querySelectorAll('[data-message-id]')){
   const m=chat.messages.find(m=>m.id===el.dataset.messageId);if(!m)continue;const sources=m.attachments||m.grounding?.attachmentSources||(m.grounding?.kind==='attachments'?m.grounding.sources:null);if(!sources?.length||el.querySelector('.chat-source-list'))continue;
   if(typeof m.displayText==='string')el.querySelector('.content').textContent=m.displayText;
   const list=node('div');list.className='chat-source-list';list.append(node('small',m.role==='user'?'Attached sources':'Sources used'));
-  for(const a of sources){const button=node('button',a.name);button.type='button';button.onclick=()=>preview(chat.id,a);list.append(button);}el.append(list);
+  for(const a of sources){const button=node('button',a.name);button.type='button';button.onclick=()=>preview(chat.id,a);
+   if(a.kind==='image'){thumbnail(button,chat,a);button.addEventListener('contextmenu',e=>{e.preventDefault();imageMenu(chat,a);});}
+   list.append(button);}el.append(list);
   if(m.role==='user'){const evidence=node('details');evidence.className='attachment-evidence';evidence.append(node('summary','Evidence sent with this question'),node('pre',m.content));el.append(evidence);}
  }}
  function render(){if(!options)return;const s=selected(),chat=s.chat,id=chat?.id||null,capture=window.InferintSpeech?.captureState(),items=refs(),images=items.some(a=>a.kind==='image'),features=s.features||[];

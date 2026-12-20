@@ -6,7 +6,7 @@ function fixture(){const {document,window}=parseHTML('<html><body><div id="messa
  const requests=[],speech=[],chat={id:'one',messages:[],attachments:[],composeAttachments:[]},state={chat,view:'chat',canSend:true,busy:false,features:[]};let capture={active:false},controller;
  let playback={active:false};window.InferintSpeech={captureState:()=>capture,cancelCapture:async()=>{speech.push('cancel');capture={active:false};},dictate:async value=>speech.push(value),refresh:async()=>{},playbackState:()=>playback,stopPlayback:async()=>{speech.push('stop-audio');playback={active:false};}};
  const context=vm.createContext({document,window,MutationObserver:window.MutationObserver,Event:window.Event});vm.runInContext(fs.readFileSync(require.resolve('../src/renderer/composer.js'),'utf8'),context);controller=window.InferintComposer;
- controller.init({selection:()=>state,ensureChat:async()=>state.chat.id,error:()=>{},refresh:async()=>controller.render(),call:async(name,p)=>{requests.push({name,p});if(name==='chat-attachment-remove'){chat.composeAttachments=[];return {};}if(name==='chat-attachment-preview')return {kind:chat.attachments.find(a=>a.id===p.id)?.kind||'text',name:'notes.txt',text:'<script>not executable</script>'};return {cancelled:true};}});
+ controller.init({selection:()=>state,ensureChat:async()=>state.chat.id,error:()=>{},refresh:async()=>controller.render(),call:async(name,p)=>{requests.push({name,p});if(name==='chat-attachment-remove'){chat.composeAttachments=[];return {};}if(name==='chat-attachment-preview'){const a=chat.attachments.find(x=>x.id===p.id);return {kind:a?.kind||'text',name:'notes.txt',text:'<script>not executable</script>',url:a?.kind==='image'?'data:image/png;base64,AA':undefined};}return {cancelled:true};}});
  return {document,window,state,chat,requests,speech,controller,capture:value=>{capture=value;},playback:value=>{playback=value;}};
 }
 const item={id:'input-1',name:'notes.txt',kind:'text',mime:'text/plain',bytes:4,sha256:'a'.repeat(64)};
@@ -31,4 +31,20 @@ test('composer exposes cancellation for dictation and direct playback without le
 
 test('PDF preview offers scoped cached reuse for a follow-up question',async()=>{
  const f=fixture(),pdf={...item,kind:'pdf',mime:'application/pdf',name:'spec.pdf'};f.chat.attachments=[pdf];f.chat.composeAttachments=[pdf.id];f.controller.render();await f.document.querySelector('.attachment-chip button').onclick();const reuse=[...f.document.querySelectorAll('dialog button')].find(b=>b.textContent==='Use in next message');assert.ok(reuse);await reuse.onclick();assert.equal(f.requests.at(-1).name,'chat-attachment-reuse');assert.equal(f.requests.at(-1).p.id,pdf.id);assert.equal(f.requests.at(-1).p.chatId,'one');assert.equal(f.document.querySelector('dialog'),null);
+});
+test('image sources decorate with a thumbnail and a right-click follow-up menu',async()=>{
+ const f=fixture(),img={...item,kind:'image',mime:'image/png',name:'scene.png'};
+ f.chat.attachments=[img];f.chat.messages=[{id:'u',role:'user',content:'What is this?',displayText:'What is this?',attachments:[img]}];
+ const messages=f.document.getElementById('messages');messages.innerHTML='<article data-message-id="u"><div class="content">What is this?</div></article>';
+ f.controller.decorate();
+ const button=messages.querySelector('.chat-source-list button'),thumb=button.querySelector('img.chat-image-thumb');
+ assert.ok(thumb,'thumbnail placeholder attached');assert.equal(thumb.hidden,true);
+ await new Promise(r=>setTimeout(r,0));assert.equal(thumb.hidden,false);assert.equal(thumb.getAttribute('src'),'data:image/png;base64,AA');
+ button.dispatchEvent(new f.window.Event('contextmenu',{cancelable:true}));
+ const dialog=f.document.querySelector('dialog');assert.ok(dialog,'context menu opened');
+ assert.deepEqual([...dialog.querySelectorAll('button')].map(b=>b.textContent),['Describe in detail','Extract text (OCR)','Open original file','Open image studio','Close']);
+ await [...dialog.querySelectorAll('button')].find(b=>b.textContent==='Describe in detail').onclick();
+ const reuse=f.requests.find(r=>r.name==='chat-attachment-reuse');assert.ok(reuse);assert.equal(reuse.p.id,img.id);assert.equal(reuse.p.chatId,'one');
+ assert.match(f.document.getElementById('input').value,/Describe this image in detail/);
+ assert.equal(f.document.querySelector('dialog'),null);
 });
