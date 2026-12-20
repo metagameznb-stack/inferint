@@ -475,3 +475,31 @@ After O2 and C3, run each row in the installed app with a known sample and a mod
   `memory search must return evidence, got: {"error":"Project memory sources changed during retrieval; search again","permissionDenied":false}`
 - Root cause: project memory search fails closed when sources change mid-retrieval (watcher/write races land inside the retrieval window under load). The executor context path already retried that one read once from a fresh validated snapshot (`currentMemory`, tools.cjs), but the direct `memory-search` dispatch surfaced the transient error to callers. The earlier `TypeError ... 'some'` (C5) and the extreme-load `requests 10 !== 8` variant are downstream of the same transient error.
 - Fix (47820f3): the `memory-search` dispatch now retries only that exact transient message once from a fresh validated snapshot — identical semantics to `currentMemory`. Any other error, and a second failure, still surface; validation is never weakened. Targeted tests 33/33 pass locally (project-code-runtime, project-code, project-memory).
+
+## Windows gate environment finding — 8.3 short-name TEMP aliases (W1 follow-up)
+
+Native full gates run as scheduled tasks under the disposable QA user. Two runs of the
+same code diverged purely on environment (probed 2026-12-19, `E:\hermes\diag2*.log`):
+
+- The SSH/interactive QA session gets `TEMP=C:\Users\inferintqa340469\...` (long name).
+- The batch/scheduled-task session got `TEMP=C:\Users\INFERI~3\...` (8.3 short-name alias).
+- Node's async `fs.realpath` (promises) resolves 8.3 aliases to the long name; the
+  synchronous `fs.realpathSync` preserves the input form. `artifact()`/`unchanged()` in
+  `src/memory/embedding-provider.cjs` compare `canonical(await fs.realpath(file))` against
+  `canonical(file)` literally, so under a short-name TEMP every fixture-driven validation
+  ("Select an absolute local artifact without links", "Pinned embedding artifact changed")
+  fails even though no link is involved. The same literal-identity pattern affects
+  `src/cowork/media.cjs` (video), the repositories `same()` root comparison (git toplevel
+  returns the resolved form), and `src/storage/desktop-profile.cjs` (`saved.root !== isolated`
+  against a native-realpath'd stored root).
+- Consequence: 63 spurious failures in the batch gate (memory/semantic, worktrees, alpha
+  profile, launcher fixtures); SSH-context runs of the same code pass. The official gate6
+  run pins `TEMP`/`TMP` to the long name in the task wrapper to remove the variance.
+
+**W1 (follow-up product ticket):** make Windows path identity alias-tolerant without
+weakening link rejection — component-level reparse audit (the existing `noLinks()` walk in
+`src/repositories/service.cjs` is the right pattern) for link checks, and native-realpath
+expansion on both sides for cross-form equality (`fs.realpathSync.native`, already used by
+`activation()`). Sites: `embedding-provider.cjs` artifact/unchanged, `cowork/media.cjs`,
+repositories `same()`, `desktop-profile.cjs` configure/directory. Needs its own tests
+(junction fixtures on Windows) and review; do not rush into the acceptance window.
