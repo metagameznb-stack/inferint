@@ -4,14 +4,24 @@
 // (single-instance lock + dedicated worker); these tests pin the store-level
 // guarantees that make that safe: atomic backup-then-migrate, safe refusal on
 // unknown future schemas, and consistency under concurrent openers.
-const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), os = require('node:os');
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), os = require('node:os'), execFileSync = require('node:child_process').execFileSync;
 const {DatabaseSync} = require('node:sqlite');
 const {RuntimeStore} = require('../src/runtime/store.cjs');
 const D = require('../src/automations/definition.cjs');
 const KEY = '7'.repeat(64);
-function root(t) { const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'inferint-migration-')); t.after(() => { try { fs.chmodSync(directory, 0o755); } catch {} fs.rmSync(directory, {recursive: true, force: true}); }); return directory; }
+function root(t) { const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'inferint-migration-')); t.after(() => { unlockDirectory(directory); try { fs.chmodSync(directory, 0o755); } catch {} fs.rmSync(directory, {recursive: true, force: true}); }); return directory; }
 function downgrade(directory, version) { const db = new DatabaseSync(path.join(directory, 'runtime.sqlite')); db.exec(`PRAGMA user_version=${version}`); db.close(); }
 function inspect(directory, run) { const db = new DatabaseSync(path.join(directory, 'runtime.sqlite'), {readOnly: true}); try { return run(db); } finally { db.close(); } }
+// Fault injection for "backup cannot be written": POSIX denies via directory
+// mode; Windows ignores directory modes, so deny write through the ACL instead.
+function lockDirectory(directory) {
+  if (process.platform === 'win32') execFileSync('icacls', [directory, '/deny', `${process.env.USERNAME}:W`], {stdio: 'ignore'});
+  else fs.chmodSync(directory, 0o555);
+}
+function unlockDirectory(directory) {
+  if (process.platform === 'win32') { try { execFileSync('icacls', [directory, '/remove:d', process.env.USERNAME], {stdio: 'ignore'}); } catch {} }
+  else { try { fs.chmodSync(directory, 0o755); } catch {} }
+}
 
 test('a newer runtime schema fails safely without touching the stored profile', t => {
   const directory = root(t);
@@ -56,10 +66,10 @@ test('a migration that cannot write its checked backup preserves the profile and
   store.db.prepare("INSERT OR REPLACE INTO meta VALUES ('installation','f02-preserved')").run();
   store.close();
   downgrade(directory, 8);
-  fs.chmodSync(directory, 0o555);
+  lockDirectory(directory);
   try {
     assert.throws(() => new RuntimeStore({root: directory, assetKey: KEY}));
-  } finally { fs.chmodSync(directory, 0o755); }
+  } finally { unlockDirectory(directory); }
   const state = inspect(directory, db => ({version: db.prepare('PRAGMA user_version').get().user_version, check: db.prepare('PRAGMA quick_check').get().quick_check}));
   assert.equal(state.version, 8);
   assert.equal(state.check, 'ok');
