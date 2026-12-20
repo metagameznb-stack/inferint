@@ -23,7 +23,7 @@ const CODING_TOOLS=[
 ];
 
 class TaskExecutor {
- constructor({tasks,store,resolve,capabilities=null,projectCode=null,projectChecks=null,complete=core.complete,measure,compact=null,onDelta=()=>{},onUpdate=()=>{},journal=null,boundary=async()=>0,workspaceFactory=options=>new CodingWorkspace(options)}){Object.assign(this,{tasks,store,resolve,capabilities,projectCode,projectChecks,complete,measure,compact,onDelta,onUpdate,workspaceFactory,boundary});this.journal=journal||new RunJournal(store.root);this.diagnostics=new DiagnosticRecovery(tasks);}
+ constructor({tasks,store,resolve,capabilities=null,projectCode=null,projectChecks=null,complete=core.complete,measure,compact=null,onDelta=()=>{},onUpdate=()=>{},journal=null,boundary=async()=>0,validate=async()=>{},workspaceFactory=options=>new CodingWorkspace(options)}){Object.assign(this,{tasks,store,resolve,capabilities,projectCode,projectChecks,complete,measure,compact,onDelta,onUpdate,workspaceFactory,boundary,validate});this.journal=journal||new RunJournal(store.root);this.diagnostics=new DiagnosticRecovery(tasks);}
  config(chatId){const task=this.tasks.record(chatId),config=this.store.state.taskWorkspaces?.[task.id];if(!config||config.chatId!==chatId)throw Error('Configure and approve a local coding workspace for this conversation first');assertVerification(config);assertApproved(config);return config;}
  async commandPolicy(chatId){
   if(!this.projectChecks)return {hostManagedCommands:[]};
@@ -84,7 +84,7 @@ class TaskExecutor {
     if(context.connection.context&&count.tokens+maxTokens>context.connection.context-8)throw Error('Autonomous context budget is full. Checkpoint preserved; compact the conversation before resuming');
     const message={id:crypto.randomUUID(),role:'assistant',content:'',reasoning:'',status:'writing'};chat.messages.push(message);chat.lastSystem=system;this.store.save();this.onUpdate();
     const generationAbort=new AbortController(),generationSignal=AbortSignal.any([signal,generationAbort.signal]);const guard=new OutputGuard();let lastSave=Date.now(),result;
-    try{result=await this.complete(context.connection,context.key,requestMessages(true),{maxTokens,generation:context.generation||{},tools:activeTools,signal:generationSignal,onDelta:delta=>{
+    try{await this.validate(chatId);result=await this.complete(context.connection,context.key,requestMessages(true),{maxTokens,generation:context.generation||{},tools:activeTools,signal:generationSignal,onDelta:delta=>{
      const loop=(delta.text&&guard.observe('answer',delta.text))||(delta.reasoning&&guard.observe('reasoning',delta.reasoning));
      if(loop){const error=Error(loop.message);error.code='OUTPUT_LOOP';generationAbort.abort(error);throw error;}
      if(delta.text)message.content+=delta.text;if(delta.reasoning)message.reasoning+=delta.reasoning;
@@ -101,6 +101,7 @@ class TaskExecutor {
     }
     textOnly=0;
     for(const call of result.tool_calls){
+     await this.validate(chatId);
      signal?.throwIfAborted();let args;try{args=JSON.parse(call.function.arguments);}catch{args=null;}
      const name=call.function.name,operationId=crypto.randomUUID();assertLocalPolicy(policy,this.config(chatId));
      // Policy lookup is read-only and happens before an operation is journalled.

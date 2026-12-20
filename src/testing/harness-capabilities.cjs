@@ -257,6 +257,9 @@ async function run({ win, browser, store, call, wait, result, root, dialog }) {
     );
     const skill =
       "---\nname: review-changes\ndescription: Review approved source changes\n---\nInspect scoped changes, run approved checks and report evidence.";
+    await desktop(
+      `[...document.querySelectorAll('.workflow-dialog details')].find(d=>d.querySelector('summary')?.textContent==='Other skill import options').open=true`,
+    );
     await field(desktop, "Or paste an existing SKILL.md", skill);
     await click(desktop, "Import pasted skill");
     await wait(
@@ -270,12 +273,15 @@ async function run({ win, browser, store, call, wait, result, root, dialog }) {
       row = state.capabilities.find((c) => c.workflow);
     assert.ok(row);
     assert.notEqual(row.status, "active");
+    await desktop(
+      `[...document.querySelectorAll('.workflow-dialog details')].find(d=>d.querySelector('summary')?.textContent==='Draft again from source').open=true`,
+    );
     await field(
       desktop,
-      "What should this workflow help you do?",
+      "What should this skill help you do?",
       "Create a reusable source review workflow",
     );
-    await click(desktop, "Build a new workflow with the primary model");
+    await click(desktop, "Redraft from source with the primary model");
     await wait(
       async () =>
         (await call("skills-detail", { id: row.id })).skillOrigin ===
@@ -285,7 +291,7 @@ async function run({ win, browser, store, call, wait, result, root, dialog }) {
     await wait(
       () =>
         desktop(
-          `[...document.querySelectorAll('.workflow-dialog[open] textarea')].some(t=>t.getAttribute('aria-label')==='Workflow instructions'&&t.value.includes('Fixture source only'))`,
+          `[...document.querySelectorAll('.workflow-dialog[open] textarea')].some(t=>t.getAttribute('aria-label')==='Skill instructions'&&t.value.includes('Fixture source only'))`,
         ),
       "generated draft shown",
     );

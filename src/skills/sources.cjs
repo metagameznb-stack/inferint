@@ -93,8 +93,12 @@ async function remote(
   url,
   {
     signal,
-    inspect = require("../capabilities/inspect.cjs").inspect,
+    inspect,
     request = require("../web/network.cjs").request,
+    get,
+    onProgress,
+    skillPath,
+    assertCurrent,
   } = {},
 ) {
   const u = require("../web/network.cjs").address(url);
@@ -104,16 +108,28 @@ async function remote(
     )
   )
     throw Error("Use a public source URL without credentials");
-  if (u.hostname === "github.com" && /^\/[^/]+\/[^/]+\/?$/.test(u.pathname)) {
-    const source = await inspect(u.href, { signal, skillFiles: true });
+  if (["github.com", "raw.githubusercontent.com"].includes(u.hostname)) {
+    const source = await (
+      inspect || require("./repository-source.cjs").inspect
+    )(u.href, {
+      signal,
+      skillFiles: true,
+      get,
+      onProgress,
+      skillPath,
+      assertCurrent,
+    });
     return { ...source, kind: "repository" };
   }
+  assertCurrent?.();
   const response = await request(u.href, {
     signal,
     maxBytes: 512 * 1024,
     timeout: 20000,
     redirects: 3,
   });
+  signal?.throwIfAborted();
+  assertCurrent?.();
   if (response.status !== 200)
     throw Error(
       "Source is not publicly readable; supply an approved local export",
@@ -121,6 +137,23 @@ async function remote(
   const type = response.headers["content-type"] || "";
   if (!/text\/|application\/(?:json|xhtml)/i.test(type))
     throw Error("Use a readable repository page or article");
+  if (
+    /\/SKILL\.md$/i.test(new URL(response.url).pathname) &&
+    /text\/(?:plain|markdown)/i.test(type)
+  )
+    return snapshot(
+      response.url,
+      [
+        {
+          path: "SKILL.md",
+          content: new TextDecoder("utf-8", { fatal: true }).decode(
+            response.bytes,
+          ),
+        },
+      ],
+      "url",
+      "One public SKILL.md source; linked repository traversal requires a GitHub source URL.",
+    );
   const page = require("../web/extract.cjs").extract({
     html: response.bytes.toString("utf8"),
     url: response.url,
@@ -130,9 +163,13 @@ async function remote(
   });
   if (page.status !== "ok" || !page.text)
     throw Error("Source is blocked or empty; supply readable text instead");
+  if (page.text.length > 120000)
+    throw Error(
+      "Page exceeds the source text budget; use a shorter source or a reviewed local export",
+    );
   return snapshot(
     response.url,
-    [{ path: "article.txt", content: page.text.slice(0, 120000) }],
+    [{ path: "article.txt", content: page.text }],
     "article",
     "Readable page text only, not a complete repository. Private/login/challenge pages require a local export.",
   );

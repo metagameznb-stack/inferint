@@ -1,5 +1,12 @@
 # Workflows, queued input and earlier conversations
 
+Latest source increment: [unified skill drafting](SKILL_DRAFTING.md) adds template
+drafts, URL-to-template drafting, commit-pinned repository traversal and a common
+skills list for imported and system-generated proposals. These additions require
+a new source build; the installed 0.54.4 qualification below is historical.
+The [learning runtime](LEARNING_RUNTIME.md) now connects optional extraction,
+reviewed personal/project lessons and skill proposals to this same page.
+
 Included in installed **0.54.4** for the shared desktop and full browser workspace.
 See [packaged release verification](qualification-0.54.4/DEPLOYMENT.md) and the
 [implementation plan](plans/2026-12-03-harness-capability-expansion.md) for H0–H3
@@ -82,6 +89,7 @@ is instruction-only:
 name: review-changes
 description: Review scoped changes with existing approved checks
 ---
+
 Read the relevant source, use approved check recipes and report actual evidence.
 Stop and ask when required scope, evidence or permissions are missing.
 ```
@@ -217,17 +225,17 @@ this follow-up.
 
 ## Maintainer map
 
-| Concern | Implementation |
-| --- | --- |
-| Explicit client action inventory and preload generation | `src/contracts/actions.cjs`, `scripts/sync-action-preload.cjs` |
-| Sealed input custody and atomic checkpoint acknowledgement | `src/runtime/inputs.cjs`, execution state/service |
-| Author/route-aware admission and continuation | `src/chat/input-controller.cjs`, main prompt router |
-| Source snapshots, scanner and versioned workflow service | `src/skills/` and existing capabilities registry |
-| Exact current tool schemas and normal dispatch | `src/skills/tool-catalog.cjs`, host execution/chat brokers |
-| Scoped recall and existing embeddings | `src/memory/recall.cjs`, project-memory provider |
-| Shared desktop/browser controls | `src/renderer/workflows.js`, `queued-input.js` |
-| Unit/runtime and actual application journeys | `test/harness-*.test.cjs`, `src/testing/harness-capabilities.cjs` |
-| Real local-model comparison | `scripts/qualify-workflow-tools.cjs` |
+| Concern                                                    | Implementation                                                    |
+| ---------------------------------------------------------- | ----------------------------------------------------------------- |
+| Explicit client action inventory and preload generation    | `src/contracts/actions.cjs`, `scripts/sync-action-preload.cjs`    |
+| Sealed input custody and atomic checkpoint acknowledgement | `src/runtime/inputs.cjs`, execution state/service                 |
+| Author/route-aware admission and continuation              | `src/chat/input-controller.cjs`, main prompt router               |
+| Source snapshots, scanner and versioned workflow service   | `src/skills/` and existing capabilities registry                  |
+| Exact current tool schemas and normal dispatch             | `src/skills/tool-catalog.cjs`, host execution/chat brokers        |
+| Scoped recall and existing embeddings                      | `src/memory/recall.cjs`, project-memory provider                  |
+| Shared desktop/browser controls                            | `src/renderer/workflows.js`, `queued-input.js`                    |
+| Unit/runtime and actual application journeys               | `test/harness-*.test.cjs`, `src/testing/harness-capabilities.cjs` |
+| Real local-model comparison                                | `scripts/qualify-workflow-tools.cjs`                              |
 
 Action descriptors declare concrete names, client surfaces, classifications and
 contract versions. Payload validation remains in service handlers; these are not

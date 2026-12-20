@@ -14,7 +14,8 @@ function register({
   canFetch,
   route,
 }) {
-  let job = null;
+  let job = null,
+    progress = null;
   const work = async (fn, { network = false, model = false } = {}) => {
     if (job) throw Error("Finish or cancel the current workflow operation");
     if (network && !canFetch())
@@ -24,25 +25,63 @@ function register({
         "Active inference has priority; wait before building a workflow",
       );
     const controller = new AbortController();
+    const identity = route();
     job = controller;
+    progress = { stage: "starting" };
     emit();
     try {
-      return await fn(
-        AbortSignal.any([
-          controller.signal,
-          AbortSignal.timeout(model ? 600000 : 90000),
-        ]),
-      );
+      const signal = AbortSignal.any([
+        controller.signal,
+        AbortSignal.timeout(model ? 600000 : 90000),
+      ]);
+      const assertCurrent = () => {
+        signal.throwIfAborted();
+        if (identity !== route())
+          throw Error("Primary model changed during skill creation");
+        if (network && !canFetch())
+          throw Error("Remote source access was revoked");
+        if (model && busy())
+          throw Error(
+            "Interactive work has priority; retry skill drafting when idle",
+          );
+      };
+      return await fn(signal, assertCurrent);
     } finally {
       job = null;
+      progress = null;
       emit();
     }
   };
+  const onProgress = (value) => {
+    progress = value;
+    emit();
+  };
+  handle("skills-list", () => skills.list());
+  handle("skills-template", () => {
+    const value = skills.createTemplate();
+    emit();
+    return value;
+  });
+  handle("skills-draft-url", (p) =>
+    work(
+      (signal, assertCurrent) =>
+        skills.draftURL(p, generate, { signal, assertCurrent, onProgress }),
+      { network: true, model: true },
+    ),
+  );
   handle("skills-inspect", (p) =>
-    work((signal) => skills.inspectSource(p, { signal }), { network: true }),
+    work(
+      (signal, assertCurrent) =>
+        skills.inspectSource(p, { signal, assertCurrent, onProgress }),
+      { network: true },
+    ),
   );
   handle("skills-import-url", (p) =>
-    work((signal) => skills.importURL(p, { signal }), { network: true }),
+    work(
+      (signal, assertCurrent) =>
+        skills.importURL(p, { signal, assertCurrent, onProgress }),
+      { network: true },
+    ),
   );
   handle("skills-import-text", (p) => {
     const result = skills.importText(p.text);
@@ -72,7 +111,11 @@ function register({
     return value;
   });
   handle("skills-build", (p) =>
-    work((signal) => skills.build(p, generate, { signal }), { model: true }),
+    work(
+      (signal, assertCurrent) =>
+        skills.build(p, generate, { signal, assertCurrent }),
+      { model: true },
+    ),
   );
   handle("skills-from-task", (p) => {
     const value = skills.taskSource(p.chatId);
@@ -129,7 +172,7 @@ function register({
     return { enabled: p.enabled };
   });
   return {
-    status: () => ({ busy: !!job }),
+    status: () => ({ busy: !!job, progress }),
     async completed(chatId) {
       const chat = store.state.chats.find((c) => c.id === chatId),
         task = chat?.taskRecord;
@@ -148,7 +191,7 @@ function register({
       try {
         const source = skills.taskSource(chatId),
           value = await work(
-            (signal) =>
+            (signal, assertCurrent) =>
               skills.build(
                 {
                   id: source.id,
@@ -156,7 +199,7 @@ function register({
                     "Create a reusable workflow for this verified task, with its actual checks and limitations.",
                 },
                 generate,
-                { signal },
+                { signal, assertCurrent },
               ),
             { model: true },
           );

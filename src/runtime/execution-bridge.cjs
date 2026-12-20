@@ -285,6 +285,7 @@ class ExecutionBridge {
     if (
       ![
         'resolve',
+        'learningBoundary',
         'projectCode',
         'projectChecks',
         'measure',
