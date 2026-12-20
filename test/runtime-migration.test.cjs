@@ -9,18 +9,34 @@ const {DatabaseSync} = require('node:sqlite');
 const {RuntimeStore} = require('../src/runtime/store.cjs');
 const D = require('../src/automations/definition.cjs');
 const KEY = '7'.repeat(64);
-function root(t) { const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'inferint-migration-')); t.after(() => { unlockDirectory(directory); try { fs.chmodSync(directory, 0o755); } catch {} fs.rmSync(directory, {recursive: true, force: true}); }); return directory; }
+function root(t) { const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'inferint-migration-')); t.after(() => { removeDirectory(directory); }); return directory; }
 function downgrade(directory, version) { const db = new DatabaseSync(path.join(directory, 'runtime.sqlite')); db.exec(`PRAGMA user_version=${version}`); db.close(); }
 function inspect(directory, run) { const db = new DatabaseSync(path.join(directory, 'runtime.sqlite'), {readOnly: true}); try { return run(db); } finally { db.close(); } }
 // Fault injection for "backup cannot be written": POSIX denies via directory
 // mode; Windows ignores directory modes, so deny write through the ACL instead.
+// Unlock must be verified (a stale deny ACE would make rmSync throw EPERM), so
+// probe writability and retry before giving up; final teardown is best-effort.
+function canWrite(directory) {
+  const probe = path.join(directory, '.f02-write-probe');
+  try { fs.writeFileSync(probe, 'x'); fs.rmSync(probe, {force: true}); return true; }
+  catch { return false; }
+}
 function lockDirectory(directory) {
   if (process.platform === 'win32') execFileSync('icacls', [directory, '/deny', `${process.env.USERNAME}:W`], {stdio: 'ignore'});
   else fs.chmodSync(directory, 0o555);
 }
 function unlockDirectory(directory) {
-  if (process.platform === 'win32') { try { execFileSync('icacls', [directory, '/remove:d', process.env.USERNAME], {stdio: 'ignore'}); } catch {} }
-  else { try { fs.chmodSync(directory, 0o755); } catch {} }
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (process.platform === 'win32') { try { execFileSync('icacls', [directory, '/remove:d', process.env.USERNAME], {stdio: 'ignore'}); } catch {} }
+    else { try { fs.chmodSync(directory, 0o755); } catch {} }
+    if (canWrite(directory)) return true;
+  }
+  return canWrite(directory);
+}
+function removeDirectory(directory) {
+  unlockDirectory(directory);
+  try { fs.rmSync(directory, {recursive: true, force: true, maxRetries: 5, retryDelay: 50}); }
+  catch { try { fs.chmodSync(directory, 0o755); } catch {} try { fs.rmSync(directory, {recursive: true, force: true, maxRetries: 5, retryDelay: 50}); } catch {} }
 }
 
 test('a newer runtime schema fails safely without touching the stored profile', t => {
