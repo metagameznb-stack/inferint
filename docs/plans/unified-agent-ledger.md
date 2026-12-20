@@ -98,7 +98,7 @@ Startup/IPC `recovery-status` → `capabilityControls.client.call('recoveryStatu
 | UA ticket | Deps | Status | Next action |
 |---|---|---|---|
 | UA-F01 | — | verified-source | Done — ledger committed `abeb8c1`; gate 1800/1782/0/18 at `d82702d` |
-| UA-F02 | UA-F01 | pending | Inventory stores/schemas/IPC; migration policy ADR |
+| UA-F02 | UA-F01 | verified-source | Done — inventory `docs/plans/2026-12-20-contract-migration-inventory.md`, ADR `docs/adr/2026-12-20-runtime-store-sole-writer.md`, tests `test/runtime-migration.test.cjs` (5/5) |
 | UA-F03 | UA-F01 | pending | Deterministic barrier repro of stale related-review race |
 | UA-T01 | UA-F02 | pending | Canonical task projection on ExecutionRepository/TaskService |
 | UA-T02 | UA-T01 | pending | Explicit lifecycle states + typed wait reasons |
