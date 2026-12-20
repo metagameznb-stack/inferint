@@ -8,7 +8,7 @@ function harness() {
   const start = source.indexOf('function imageDraftPrompt(');
   const end = source.indexOf("$('composer').onsubmit=");
   assert.ok(start > 0 && end > start, 'image helper slice located');
-  const { document } = parseHTML('<html><body><div id="notice" hidden></div><aside id="vision-activation" hidden></aside></body></html>');
+  const { document } = parseHTML('<html><body><div id="notice" hidden></div><aside id="vision-activation" hidden></aside><aside id="speech-activation" hidden></aside></body></html>');
   const calls = [], notices = [], views = [];
   const context = {
     document,
@@ -82,4 +82,33 @@ test('activation card open-settings and dismiss stay in the app without navigati
   assert.equal(box.hidden, false);
   buttons[2].onclick();
   assert.equal(box.hidden, true);
+});
+
+test('speech setup quick card offers the preferred voice mode toggle and one-click preparation', async () => {
+  const h = harness();
+  h.context.state.uiPrefs = { voiceMode: 'dictation' };
+  h.context.showSpeechSetup('Speech assets have not been staged');
+  const box = h.document.getElementById('speech-activation');
+  assert.equal(box.hidden, false);
+  assert.match(box.textContent, /Speech setup needed/);
+  assert.match(box.textContent, /Speech assets have not been staged/);
+  assert.match(box.textContent, /Hardware selection is automatic/);
+  const select = box.querySelector('select');
+  assert.equal(select.options.length, 4);
+  assert.equal([...select.options].find(o => o.selected).value, 'dictation');
+  const buttons = [...box.querySelectorAll('button')];
+  const prepare = buttons.find(b => b.textContent === 'Enable and prepare speech');
+  assert.ok(prepare);
+  await prepare.onclick();
+  assert.deepEqual(h.calls.filter(c => c.name === 'speech-enable'), [{ name: 'speech-enable', p: true }]);
+  assert.ok(h.calls.some(c => c.name === 'speech-prepare'));
+  assert.equal(box.hidden, true);
+  h.context.showSpeechSetup();
+  const box2 = h.document.getElementById('speech-activation');
+  const select2 = box2.querySelector('select');
+  [...select2.options].find(o => o.value === 'read-aloud').selected = true;
+  await select2.onchange();
+  const call = h.calls.find(c => c.name === 'ui-prefs-set');
+  assert.ok(call);
+  assert.equal(call.p.voiceMode, 'read-aloud');
 });

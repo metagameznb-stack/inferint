@@ -6809,6 +6809,20 @@
       }
     },
     {
+      "id": "desktop-speech-voice-mode",
+      "group": "surface",
+      "source": "src/renderer/index.html",
+      "description": "desktop — speech-voice-mode",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
       "id": "desktop-open-studio",
       "group": "surface",
       "source": "src/renderer/index.html",

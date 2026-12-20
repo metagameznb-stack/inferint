@@ -265,6 +265,21 @@ function showVisionActivation(reason){const box=$('vision-activation');if(!box)r
  const open=el('button',null,'Open image settings');open.type='button';open.onclick=()=>{box.hidden=true;setView('vision');};
  const dismiss=el('button',null,'Dismiss');dismiss.type='button';dismiss.onclick=()=>{box.hidden=true;};
  box.append(enable,open,dismiss);box.hidden=false;}
+const speechModes={auto:'Auto · conversational by default',dictation:'Transcription / dictation',conversation:'Conversational speech','read-aloud':'Read answers aloud'};
+function showSpeechSetup(reason){const box=$('speech-activation');if(!box)return;box.replaceChildren();
+ box.append(el('strong',null,'Speech setup needed'));
+ box.append(el('p',null,String(reason||'Speech has not been set up on this machine yet. Enable it and prepare the local speech sources to use conversational speech, transcription and read-aloud.')));
+ box.append(el('p','muted','Hardware selection is automatic: recognition and speaking models are matched to this machine (GPU headroom and memory are checked before loading), and preparation stages the compatible local candidates. Sources, devices and model profiles live under Voice & audio.'));
+ const row=el('div','form-row'),label=el('label',null,'Preferred voice mode'),select=el('select');
+ for(const [id,name] of Object.entries(speechModes)){const option=el('option',null,name);option.value=id;select.append(option);}
+ const wanted=(state.uiPrefs||{}).voiceMode||'auto';
+ for(const option of select.options)if(option.value===wanted)option.selected=true;
+ select.onchange=()=>{const value=[...select.options].find(o=>o.selected)?.value||'auto';action('ui-prefs-set',{voiceMode:value}).then(prefs=>{state.uiPrefs=prefs;}).catch(e2=>notice(e2.message));};
+ row.append(label,select);box.append(row);
+ const prepare=el('button',null,'Enable and prepare speech');prepare.type='button';prepare.onclick=async()=>{try{await action('speech-enable',true);await action('speech-prepare',{chatId:null});state=await action('bootstrap');render();box.hidden=true;notice('Speech sources prepared. Voice conversation, dictation and read-aloud are ready.');}catch(e2){showSpeechSetup(e2.message);}};
+ const open=el('button',null,'Open speech settings');open.type='button';open.onclick=()=>{box.hidden=true;setView('speech');};
+ const dismiss=el('button',null,'Dismiss');dismiss.type='button';dismiss.onclick=()=>{box.hidden=true;};
+ box.append(prepare,open,dismiss);box.hidden=false;}
 $('composer').onsubmit=async e=>{
  e.preventDefault();let text=$('input').value.trim();const hasImage=(window.InferintComposer?.attachmentIds()||[]).some(id=>chat()?.attachments?.find(a=>a.id===id)?.kind==='image');if(!text&&hasImage)text=imageDraftPrompt(window.InferintComposer?.imageMode()||'describe');if(!text||modelSwitching)return;$('vision-activation').hidden=true;let owner=chatId;
  if(working){try{if(window.InferintComposer?.attachmentIds().length)throw Error('Queued input currently supports text only; keep attachments for a new request');const kind=$('active-input-kind').value;if(kind==='adjust'&&chat()?.lastExecutionMode==='autonomous'&&!confirm('This correction must keep the accepted task scope, checks and permissions. Continue?'))return;const p={id:crypto.randomUUID(),chatId,kind,text,scopeUnchanged:true};await action('chat-input-add',p);$('input').value='';queueDraft();notice(kind==='adjust'?'Correction saved for the next safe boundary.':'Next request saved. It will start after the current work settles.');}catch(e){notice(e.message);}return;}
@@ -288,6 +303,9 @@ $('composer').onsubmit=async e=>{
   }else{if(chatId===owner&&$('input').value.trim()===text){$('input').value='';await persistDraft(draftPayload());}state=await action('bootstrap');render();}
  }catch(error){working=false;if(hasImage&&isVisionBlockage(error?.message))showVisionActivation(error?.message);else notice(error.message);renderSelectors();window.InferintComposer?.render();}
 };
+// Speech invoked without setup opens the inline quick-setup card instead of
+// only failing inside the Voice & audio panel.
+window.addEventListener('inferint-speech-setup',event=>showSpeechSetup(event.detail&&event.detail.reason));
 // Drag and drop attaches images/documents straight into the open conversation
 // — the same pipeline as the picker, without leaving the chat.
 window.addEventListener('dragenter',e=>{e.preventDefault();document.body?.classList.add('drag-drop');});

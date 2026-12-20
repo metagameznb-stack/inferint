@@ -36,3 +36,15 @@ test('hiding an idle text chat sends no speech stop requests',async()=>{
  const f=fixture();await turn();f.hide();await turn();
  assert(!f.requests.some(r=>r.method.startsWith('speech-stop')));
 });
+test('preferred voice mode syncs from stored prefs and persists a new choice from settings',async()=>{
+ const f=fixture();await turn();await turn();
+ const mode=f.document.getElementById('speech-voice-mode');
+ assert.equal(mode.value,'auto');
+ mode.value='dictation';
+ await mode.onchange();
+ const call=f.requests.find(r=>r.method==='ui-prefs-set');
+ assert.ok(call,'ui-prefs-set invoked');
+ assert.equal(call.p.voiceMode,'dictation');
+ assert.match(f.document.getElementById('speech-status').textContent,/Preferred voice mode saved/);
+ assert.match(f.document.getElementById('speech-status').textContent,/dictation/i);
+});

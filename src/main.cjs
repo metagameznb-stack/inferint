@@ -5055,7 +5055,7 @@ async function main() {
   // Bounded keys only; never credential material.
   handle('ui-prefs', () => store.state.uiPrefs || {});
   handle('ui-prefs-set', (p) => {
-    require('./projects/spec.cjs').exact(p, ['conversationSort', 'theme']);
+    require('./projects/spec.cjs').exact(p, ['conversationSort', 'theme', 'voiceMode']);
     const next = { ...(store.state.uiPrefs || {}) };
     if (p.conversationSort !== undefined) {
       if (!['active', 'created', 'title', 'project'].includes(p.conversationSort))
@@ -5066,6 +5066,11 @@ async function main() {
       if (!['system', 'light', 'dark', 'chameleon'].includes(p.theme))
         throw Error('Unknown theme mode');
       next.theme = p.theme;
+    }
+    if (p.voiceMode !== undefined) {
+      if (!['auto', 'dictation', 'conversation', 'read-aloud'].includes(p.voiceMode))
+        throw Error('Unknown voice mode');
+      next.voiceMode = p.voiceMode;
     }
     store.state.uiPrefs = next;
     store.save();
