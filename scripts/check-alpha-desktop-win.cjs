@@ -2,8 +2,9 @@
 // Exercise a staged Windows alpha app on native Windows (no WSL/WSL2).
 // Mirrors check-alpha-desktop.cjs: first run renders onboarding, a duplicate
 // launch exits cleanly while the first stays alive, reopen works, close works,
-// and the production profile is never created. The app runs from a disposable
-// extracted directory with INFERINT_DATA_DIR and redirected APPDATA/LOCALAPPDATA.
+// and the production profile is never created. Run as a disposable Windows QA
+// user with --disposable-user. Electron uses the Windows known folder, ignoring
+// APPDATA redirection, so refuse an existing Alpha profile before launching.
 const fs = require("node:fs"),
   path = require("node:path"),
   os = require("node:os");
@@ -34,20 +35,51 @@ function alive(pid) {
   }
 }
 
-async function run(stage) {
+async function run(stage, { disposableUser = false } = {}) {
   assert.equal(
     process.platform,
     "win32",
     "Run on native Windows; WSL is not an accepted target",
   );
+  assert(
+    disposableUser,
+    "Run as a disposable Windows QA user with --disposable-user",
+  );
   const app = path.resolve(stage),
     exe = path.join(app, "Inferint Alpha.exe");
   assert.ok(fs.existsSync(exe), "Staged app is missing Inferint Alpha.exe");
   assert.equal((await check(app)).profile, "alpha");
+  const appData = execFileSync(
+    path.join(
+      process.env.SystemRoot,
+      "System32",
+      "WindowsPowerShell",
+      "v1.0",
+      "powershell.exe",
+    ),
+    [
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "[Environment]::GetFolderPath('ApplicationData')",
+    ],
+    { encoding: "utf8", windowsHide: true },
+  ).trim();
+  assert(
+    path.isAbsolute(appData),
+    "Windows did not report an absolute application data directory",
+  );
+  const profile = path.join(appData, "inferint-alpha"),
+    production = path.join(appData, "inferint"),
+    productionExisted = fs.existsSync(production);
+  assert(
+    !fs.existsSync(profile),
+    "Alpha profile already exists; use a clean disposable QA user",
+  );
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "inferint-win-p2-"));
   const env = {
     ...process.env,
-    APPDATA: path.join(dir, "appdata"),
+    APPDATA: appData,
     LOCALAPPDATA: path.join(dir, "localappdata"),
     TEMP: path.join(dir, "temp"),
     TMP: path.join(dir, "temp"),
@@ -55,7 +87,6 @@ async function run(stage) {
   for (const name of Object.keys(env))
     if (/^(INFERINT_|HARBOR_|ELECTRON_|NODE_OPTIONS)/.test(name))
       delete env[name];
-  env.INFERINT_DATA_DIR = path.join(dir, "profile");
   fs.mkdirSync(env.TEMP, { recursive: true });
   const launched = [];
   function output(log) {
@@ -64,13 +95,26 @@ async function run(stage) {
   async function launch(n) {
     const log = path.join(dir, n + ".log");
     const fd = fs.openSync(log, "a");
-    const child = spawn(exe, ["--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0", "--disable-gpu"], {
-      cwd: dir,
-      env,
-      windowsHide: true,
-      detached: false,
-      stdio: ["ignore", fd, fd],
-    });
+    let child;
+    try {
+      child = spawn(
+        exe,
+        [
+          "--remote-debugging-address=127.0.0.1",
+          "--remote-debugging-port=0",
+          "--disable-gpu",
+        ],
+        {
+          cwd: dir,
+          env,
+          windowsHide: true,
+          detached: false,
+          stdio: ["ignore", fd, fd],
+        },
+      );
+    } finally {
+      fs.closeSync(fd);
+    }
     launched.push(child);
     if (n === 2) {
       // Duplicate instance must exit cleanly on its own (single-instance lock).
@@ -94,8 +138,11 @@ async function run(stage) {
     }
     const port = await until(() => {
       const text = output(log);
-      if (!alive(child.pid)) throw Error("Alpha stopped before rendering: " + text.slice(-850));
-      return text.match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//)?.[1];
+      if (!alive(child.pid))
+        throw Error("Alpha stopped before rendering: " + text.slice(-850));
+      return text.match(
+        /DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//,
+      )?.[1];
     }, "renderer port");
     const pages = async () =>
       (await fetch("http://127.0.0.1:" + port + "/json/list")).json();
@@ -113,7 +160,7 @@ async function run(stage) {
       );
     await until(inspect, "visible setup and enabled server picker");
     assert(alive(child.pid));
-    assert(fs.existsSync(path.join(env.INFERINT_DATA_DIR, "state.json")));
+    assert(fs.existsSync(path.join(profile, "state.json")));
     return { child, pid: child.pid, inspect, pages, page, log, exited: false };
   }
   async function close(owner) {
@@ -142,7 +189,7 @@ async function run(stage) {
     const reopened = await launch(3);
     await close(reopened);
     assert(!launched.some((c) => c.exitCode === null && alive(c.pid)));
-    assert(!fs.existsSync(path.join(env.APPDATA, "inferint")));
+    assert.equal(fs.existsSync(production), productionExisted);
     return {
       desktop: "native Windows",
       staged: true,
@@ -164,13 +211,17 @@ async function run(stage) {
       }
     }
     await wait(400);
-    if (!launched.some((c) => c.exitCode === null && alive(c.pid)))
+    if (!launched.some((c) => c.exitCode === null && alive(c.pid))) {
+      if (launched.length) fs.rmSync(profile, { recursive: true, force: true });
       fs.rmSync(dir, { recursive: true, force: true });
+    }
   }
 }
 
 if (require.main === module)
-  run(process.argv[2])
+  run(process.argv[2], {
+    disposableUser: process.argv.includes("--disposable-user"),
+  })
     .then(console.log)
     .catch((error) => {
       console.error(error);
