@@ -10,7 +10,9 @@ const crypto = require('node:crypto');
 
 const CARD_KINDS = Object.freeze(['capability-operation-review', 'recovery']);
 const OUTCOMES = Object.freeze(['completed', 'failed', 'cancelled']);
-const PENDING_KINDS = Object.freeze(['task', 'capability']);
+// Recovery blocker kinds, faithful to recovery-service.cjs blockers():
+// checkpoint / capability / task / journal / delivery.
+const PENDING_KINDS = Object.freeze(['checkpoint', 'capability', 'task', 'journal', 'delivery']);
 
 const nonEmpty = (value, label) => {
   if (typeof value !== 'string' || !value.trim()) throw Error('Invalid ' + label);
@@ -20,12 +22,13 @@ const nonEmpty = (value, label) => {
 function pending(entry) {
   if (!entry || typeof entry !== 'object' || Array.isArray(entry))
     throw Error('Invalid pending operation');
-  const {pendingId, callId, name, kind} = entry;
-  nonEmpty(pendingId, 'pendingId');
-  nonEmpty(callId, 'callId');
-  nonEmpty(name, 'name');
+  const {kind, id, label, callId = null, pendingId = null} = entry;
   if (!PENDING_KINDS.includes(kind)) throw Error('Invalid pending kind');
-  return Object.freeze({pendingId, callId, name, kind});
+  nonEmpty(id, 'id');
+  nonEmpty(label, 'label');
+  if (callId !== null) nonEmpty(callId, 'callId');
+  if (pendingId !== null) nonEmpty(pendingId, 'pendingId');
+  return Object.freeze({kind, id, label, callId, pendingId});
 }
 
 function buildCard(kind, data) {
@@ -68,4 +71,29 @@ function validateCard(card) {
   return buildCard(card.kind, card);
 }
 
-module.exports = {CARD_KINDS, OUTCOMES, PENDING_KINDS, buildCard, validateCard};
+// Producer: build a typed recovery card from a recovery-service status report
+// ({chatId, canContinue, blockers}). Blockers map 1:1 to pending entries
+// (kind/id/label required; callId/pendingId optional, faithful to
+// recovery-service.cjs blockers()). This is the single typed source the desktop
+// renderer and the portal read from, so both surfaces render identical cards.
+function fromRecoveryReport(report) {
+  if (!report || typeof report !== 'object' || Array.isArray(report))
+    throw Error('Invalid recovery report');
+  const {chatId, canContinue, blockers = []} = report;
+  if (!Array.isArray(blockers)) throw Error('Invalid recovery blockers');
+  return buildCard('recovery', {
+    chatId,
+    canContinue,
+    pending: blockers.map((b) => ({
+      kind: b.kind,
+      id: b.id,
+      label: b.label,
+      callId: b.callId ?? null,
+      pendingId: b.pendingId ?? null,
+    })),
+  });
+}
+
+module.exports = {
+  CARD_KINDS, OUTCOMES, PENDING_KINDS, buildCard, validateCard, fromRecoveryReport,
+};
