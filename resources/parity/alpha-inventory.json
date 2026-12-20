@@ -5871,6 +5871,20 @@
       }
     },
     {
+      "id": "panels-view-studio",
+      "group": "panels",
+      "source": "src/renderer/ui-help.js",
+      "description": "view-studio — Image studio / Create images and avatars with the built-in generation workflow. The same workspace doubles as avatar creation via its mode toggle.",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
       "id": "panels-view-speech",
       "group": "panels",
       "source": "src/renderer/ui-help.js",
@@ -6785,6 +6799,20 @@
       "group": "surface",
       "source": "src/renderer/index.html",
       "description": "desktop — Review context",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
+      "id": "desktop-open-studio",
+      "group": "surface",
+      "source": "src/renderer/index.html",
+      "description": "desktop — Open image studio",
       "windows": {
         "result": "unknown",
         "evidence": []

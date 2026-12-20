@@ -155,3 +155,5 @@ button.link{background:none;border:0;color:var(--accent);text-align:left;padding
 body.drag-drop #composer{outline:3px dashed var(--accent);outline-offset:6px}
 .vision-activation{display:grid;gap:10px;justify-items:start}
 .vision-activation p{margin:0}
+.studio-preview{max-width:180px;border-radius:10px}
+#studio-reference-preview{max-width:220px;border-radius:10px}

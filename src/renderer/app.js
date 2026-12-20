@@ -18,7 +18,7 @@ let lastSpeechIdentity='';
 let lastVisionIdentity='';
 let state={connections:[],chats:[],profiles:[],extensions:{},logs:[]},view='chat',chatId=null,connectionId=null,working=false;
 
-const names={cowork:'Visual help',vision:'Images & reading',speech:'Voice & audio',memory:'Memory Spaces',web:'Web research',chat:'Chat',servers:'Connections',health:'Dashboard',runners:'Model servers',extensions:'Tools & features',logs:'Activity log',projects:'Projects',artifacts:'Artifacts'};
+const names={cowork:'Visual help',vision:'Images & reading',studio:'Image studio',speech:'Voice & audio',memory:'Memory Spaces',web:'Web research',chat:'Chat',servers:'Connections',health:'Dashboard',runners:'Model servers',extensions:'Tools & features',logs:'Activity log',projects:'Projects',artifacts:'Artifacts'};
 
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 
@@ -32,7 +32,7 @@ function connection(){const list=availableConnections();return list.find(c=>c.id
 
 function chat(){return state.chats.find(c=>c.id===chatId);}
 
-function setView(name){if($('vision-activation'))$('vision-activation').hidden=true;view=name;window.InferintConversationVoice?.selection({view,chatId,model:chat()?.model,connectionId:chat()?.connectionId});if(name==='cowork')window.InferintCowork?.refresh();if(name==='vision')window.InferintVision?.refresh();if(name==='speech')window.InferintSpeech?.refresh();if(name==='projects'||name==='artifacts')window.InferintWorkspacePanels?.show(name,{state,call:action,refresh:async()=>{state=await action('bootstrap');render();},openChat:async id=>{state=await action('bootstrap',{chatId:id});chatId=id;render();setView('chat');}}).catch(e=>notice(e.message));for(const n of document.querySelectorAll('.view'))n.hidden=n.id!=='view-'+name;for(const n of document.querySelectorAll('nav button'))n.classList.toggle('active',n.dataset.view===name);$('view-title').textContent=names[name];$('section-label').textContent='WORKSPACE / '+name.toUpperCase();if(name==='health')renderHealth();}
+function setView(name){if($('vision-activation'))$('vision-activation').hidden=true;view=name;window.InferintConversationVoice?.selection({view,chatId,model:chat()?.model,connectionId:chat()?.connectionId});if(name==='cowork')window.InferintCowork?.refresh();if(name==='vision')window.InferintVision?.refresh();if(name==='studio')window.InferintImageStudio?.refresh();if(name==='speech')window.InferintSpeech?.refresh();if(name==='projects'||name==='artifacts')window.InferintWorkspacePanels?.show(name,{state,call:action,refresh:async()=>{state=await action('bootstrap');render();},openChat:async id=>{state=await action('bootstrap',{chatId:id});chatId=id;render();setView('chat');}}).catch(e=>notice(e.message));for(const n of document.querySelectorAll('.view'))n.hidden=n.id!=='view-'+name;for(const n of document.querySelectorAll('nav button'))n.classList.toggle('active',n.dataset.view===name);$('view-title').textContent=names[name];$('section-label').textContent='WORKSPACE / '+name.toUpperCase();if(name==='health')renderHealth();}
 
 for(const button of document.querySelectorAll('nav button'))button.onclick=()=>setView(button.dataset.view);
 
@@ -335,6 +335,7 @@ $('history-sort').onchange=async event=>{
 $('history-search').oninput=()=>renderHistory();
 
 for(const name of ['files','web'])$('toggle-'+name).onclick=async()=>{const b=$('toggle-'+name);b.disabled=true;try{await action('extension',{name,enabled:!state.extensions[name]});}catch{}finally{b.disabled=false;}};
+$('open-studio').onclick=()=>setView('studio');
 
 $('pick-runner').onclick=async()=>{try{const p=await action('pick-executable');if(p)$('profile-command').value=p;}catch{}};
 
@@ -730,12 +731,13 @@ $('worker-settings').onclick=()=>InferintWorkerSettings.open(action).catch(e=>no
 
 document.addEventListener('task-reply-saved',e=>notice('Reply saved. '+e.detail.error));
 
-api.onEvent(event=>{if(event.type==='capability-attention-open')setView('extensions');});
+api.onEvent(event=>{if(event.type==='capability-attention-open')setView('extensions');if(event.type==='sprite')window.InferintImageStudio?.event(event.data);});
 
 $('execution-background').onchange=async event=>{try{await action('execution-background',event.target.checked);}catch(e){notice(e.message);render();}};
 
 InferintVision.init();
 InferintSpeech.init();
+window.InferintImageStudio?.init({call:action,notice});
 window.InferintComposer?.init({
  call:action,error:notice,
  selection:()=>({chat:chat(),view,features:state.capabilityRuntime?.features||[],busy:!!state.busyChatIds?.includes(chatId),canSend:state.recoveryReports?.[chatId]?.canContinue!==false&&!!connection()&&(state.advancedMode||state.environment?.connectionState==='connected')}),
