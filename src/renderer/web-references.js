@@ -31,18 +31,19 @@ async function readSource(doc,call,ref,offset=0){
   const result=await call('web-source',{jobId:ref.jobId,sourceId:ref.sourceId,offset});
   const d=doc.createElement('dialog');d.className='session-dialog web-dialog';
   d.append(el(doc,'h2',result.title||'Saved source'));
-  const close=el(doc,'button','Close');close.type='button';close.onclick=()=>{d.close();d.remove();};
+  const close=el(doc,'button','Close');close.type='button';close.onclick=()=>{d.close?.();d.remove();};
   d.append(close,el(doc,'p',result.url),el(doc,'p',result.coverage||'','muted'),el(doc,'p','Source '+result.sourceId+' · '+(result.sourceType||'')+' · '+(result.fetchedAt?new Date(result.fetchedAt).toLocaleString():''),'muted'));
   d.append(el(doc,'pre',result.text||result.unavailable||'No source text is available'));
-  if(result.nextOffset!==null&&result.nextOffset!==undefined){const next=el(doc,'button','Read next section');next.type='button';next.onclick=()=>{d.close();d.remove();return readSource(doc,call,ref,result.nextOffset);};d.append(next);}
-  doc.body.append(d);d.showModal();
+  if(result.nextOffset!==null&&result.nextOffset!==undefined){const next=el(doc,'button','Read next section');next.type='button';next.onclick=()=>{d.close?.();d.remove();return readSource(doc,call,ref,result.nextOffset);};d.append(next);}
+  doc.body.append(d);d.showModal?.();
 }
 /* Inline reference card for one cap_web_* tool result. */
-function card(m,{call,notice,assist,openPanel}){
-  if(typeof document==='undefined')return null;
-  const doc=document,s=summarize(m);
+function card(m,{call,notice,assist,openPanel,doc:docOption}){
+  const doc=docOption||(typeof document!=='undefined'?document:null);
+  if(!doc)return null;
+  const s=summarize(m);
   const n=el(doc,'article','message web-research');n.dataset.messageId=m.id;
-  n.append(el(doc,'div','role',s.label.toUpperCase()+(s.query?' · '+s.query:s.url?' · '+s.url:'')));
+  n.append(el(doc,'div',s.label.toUpperCase()+(s.query?' · '+s.query:s.url?' · '+s.url:''),'role'));
   if(s.status&&s.status!=='ok')n.append(el(doc,'p',humanize(s.status)+(s.message?' — '+s.message:''),'muted'));
   for(const ref of (s.references||[])){
     const row=el(doc,'div',undefined,'web-ref');
@@ -55,9 +56,9 @@ function card(m,{call,notice,assist,openPanel}){
   }
   if(s.kind==='assistance'){
     const row=el(doc,'div',undefined,'web-handoff');
-    row.append(el(doc,'strong',undefined,humanize(s.reason)||'Browser assistance needed'));
-    if(s.url)row.append(el(doc,'p',undefined,s.url));
-    if(s.message)row.append(el(doc,'p',undefined,s.message,'muted'));
+    row.append(el(doc,'strong',humanize(s.reason)||'Browser assistance needed'));
+    if(s.url)row.append(el(doc,'p',s.url));
+    if(s.message)row.append(el(doc,'p',s.message,'muted'));
     const assistButton=el(doc,'button','Assist research');assistButton.type='button';
     assistButton.onclick=()=>assist?assist({jobId:s.jobId,handoffId:s.handoffId}):undefined;
     row.append(assistButton);
@@ -71,40 +72,56 @@ function card(m,{call,notice,assist,openPanel}){
    buttons that open the reference in the user's browser. */
 function citations(node,{call}){
   const doc=node?.ownerDocument;if(!doc)return;
-  for(const content of node.querySelectorAll('.message .content')){
-    if(content.dataset.webCitations)continue;
-    content.dataset.webCitations='true';
-    const raw=content.textContent,pattern=/\[([^\]\n]{1,300})\]\((https?:\/\/[^)\s]{1,2000})\)/g;
-    let match,at=0;const nodes=[];
+  const linkify=text=>{
+    const raw=text.data,pattern=/\[([^\]\n]{1,300})\]\((https?:\/\/[^)\s]{1,2000})\)/g;
+    let match,at=0;const parts=[];
     while((match=pattern.exec(raw))){
-      nodes.push(doc.createTextNode(raw.slice(at,match.index)));
+      if(match.index>at)parts.push(doc.createTextNode(raw.slice(at,match.index)));
       const b=doc.createElement('button');b.type='button';b.className='speech-read';b.textContent=match[1];
       const url=match[2];
       b.onclick=async()=>{try{await call('web-open-url',{url});}catch(error){b.after(doc.createTextNode(' '+error.message));}};
-      nodes.push(b);at=pattern.lastIndex;
+      parts.push(b);at=pattern.lastIndex;
     }
-    if(nodes.length){nodes.push(doc.createTextNode(raw.slice(at)));content.replaceChildren(...nodes);}
+    if(!parts.length)return;
+    if(at<raw.length)parts.push(doc.createTextNode(raw.slice(at)));
+    let anchor=text;
+    for(const part of parts){anchor.parentNode.insertBefore(part,anchor.nextSibling);anchor=part;}
+    text.parentNode.removeChild(text);
+  };
+  // Walk text nodes only; never flatten existing citation buttons from other
+  // decorators (memory / conversation citations) that share this content node.
+  const walk=parent=>{
+    for(const child of [...parent.childNodes]){
+      if(child.nodeType===3)linkify(child);
+      else if(child.tagName!=='BUTTON'&&child.tagName!=='A')walk(child);
+    }
+  };
+  for(const content of node.querySelectorAll('.message .content')){
+    if(content.dataset.webCitations)continue;
+    content.dataset.webCitations='true';
+    walk(content);
   }
 }
 /* In-chat browser assistance popup: open the requested page, finish login or
    verification in the user's own browser, share the page text, resume research
    in the original conversation. Mirrors the Web research page flow. */
-async function assist({call,chatId,jobId,handoffId,refresh,notice,openPanel,onResumed}){
+async function assist({call,chatId,jobId,handoffId,refresh,notice,openPanel,onResumed,doc:docOption}){
   if(!jobId){if(notice)notice('No research job is attached to this request.');return;}
-  const doc=document;
+  const doc=docOption||(typeof document!=='undefined'?document:null);
+  if(!doc)return;
   const d=doc.createElement('dialog');d.className='session-dialog web-dialog';
   d.append(el(doc,'h2','Browser assistance'));
-  const close=el(doc,'button','Close');close.type='button';close.onclick=()=>{d.close();d.remove();};
+  const close=el(doc,'button','Close');close.type='button';close.onclick=()=>{d.close?.();d.remove();};
   const status=el(doc,'p','Checking the research job…');status.setAttribute('role','status');
   const body=el(doc,'div');
-  d.append(close,status,body);doc.body.append(d);d.showModal();
-  const clean=()=>{if(d.open)d.close();d.remove();};
+  d.append(close,status,body);doc.body.append(d);d.showModal?.();
+  const clean=()=>{if(d.open)d.close?.();d.remove();};
   const render=async job=>{
     body.replaceChildren();
     const item=(job.pending||[]).find(x=>!handoffId||x.id===handoffId)||(job.pending||[])[0];
     if(item){
       const row=el(doc,'div',undefined,'web-handoff');
-      row.append(el(doc,'strong',undefined,humanize(item.reason)||'Browser assistance needed'),el(doc,'p',undefined,item.url));
+      row.append(el(doc,'strong',humanize(item.reason)||'Browser assistance needed'),el(doc,'p',item.url));
       if(item.expires)row.append(el(doc,'p','This request expires '+new Date(item.expires).toLocaleTimeString(),'muted'));
       const open=el(doc,'button','Open page in my browser');open.type='button';
       open.onclick=async()=>{try{await call('web-open-handoff',{id:item.id});status.textContent='Page opened. Finish the login or verification there, then share the page text below.';}catch(error){status.textContent=error.message;}};
@@ -123,7 +140,7 @@ async function assist({call,chatId,jobId,handoffId,refresh,notice,openPanel,onRe
         }catch(error){status.textContent=error.message;}
       };
       row.append(field('Page URL',url),field('Page title',title),field('Copied page text',text),field('Keep the full source after restarting Inferint',retain),share);
-      if(window.inferint?.remote&&window.InferintWebAssistance){
+      if(typeof window!=='undefined'&&window.inferint?.remote&&window.InferintWebAssistance){
         const help=el(doc,'button','Help from this device');help.type='button';
         help.onclick=()=>{clean();InferintWebAssistance.open({call,refresh,item,onStarted:openPanel||(()=>undefined)});};
         row.append(help);
@@ -140,7 +157,7 @@ async function assist({call,chatId,jobId,handoffId,refresh,notice,openPanel,onRe
     panel.onclick=()=>{clean();if(openPanel)openPanel();};
     body.append(panel);
   };
-  try{render(await call('web-details',{jobId}));}
+  try{render(await call('web-details',{jobId}));status.textContent='';}
   catch(error){status.textContent=error.message;}
 }
 return{isToolMessage,summarize,card,citations,assist};
