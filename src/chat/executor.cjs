@@ -59,14 +59,14 @@ class ChatExecutor {
       if (grounding.active && user && !user.groundingQuestion) user.groundingQuestion = grounding.question.slice(0, 500);
       let parsed; try {parsed = JSON.parse(response.content);} catch {}
       const runtimeDelivery = response.delivery ? this.deliveryMarker(response.delivery, response.content) : null;
-      chat.messages.push({id: crypto.randomUUID(), role: 'tool', content: response.content, tool_call_id: call.id, status: 'complete', toolTrace:{elapsedMs:Date.now()-toolStarted,automatic,failed:!!parsed?.error||!!parsed?.permissionDenied}, ...(runtimeDelivery ? {runtimeDelivery} : {})});
+      chat.messages.push({id: crypto.randomUUID(), role: 'tool', content: response.content, tool_call_id: call.id, status: 'complete', toolTrace:{elapsedMs:Date.now()-toolStarted,automatic,failed:!!parsed?.error||!!parsed?.permissionDenied}, ...(runtimeDelivery ? {runtimeDelivery} : {}), ...(call.function.name.startsWith('cap_web_') ? {toolName: call.function.name, ...(args && typeof args.query === 'string' && args.query ? {webQuery: args.query.slice(0, 300)} : {})} : {})});
       this.store.save();
       if (response.delivery) await this.ask('capabilityAck', response.delivery);
       if (runId) journal.settled(runId, operationId, {error: !!parsed?.error});
       invoke('afterTool', {callId: call.id, result: response.content, error: parsed?.error || null});
       if (call.function.name.startsWith('cap_web_') && parsed?.status === 'needs_input') {
-        invoke('interrupted', 'Web research is waiting for browser assistance. Use Resume research after sharing the page.');
-        chat.messages.push({id: crypto.randomUUID(), role: 'assistant', content: 'This research needs browser assistance. Open Web research to complete the requested page and resume this conversation. Confidence remains low until this check is completed.', status: 'complete'});
+        invoke('interrupted', 'Web research is waiting for browser assistance. Complete the page with the in-chat assistance popup, then resume research.');
+        chat.messages.push({id: crypto.randomUUID(), role: 'assistant', content: 'This research needs browser assistance. Use the assistance popup in this conversation to open the requested page, finish the login or verification, and continue the research here. Confidence remains low until this check is completed.', status: 'complete', webAssist: {jobId: parsed.jobId || null, handoffId: parsed.handoffId || null, url: parsed.url || null, reason: parsed.reason || null}});
         this.store.save(); return {waiting: {jobId: parsed.jobId, tracked: !!tasks}};
       }
       if (parsed?.permissionDenied) throw Error('Hosted MCP invocation declined. Choose a new approach or review permissions before continuing.');

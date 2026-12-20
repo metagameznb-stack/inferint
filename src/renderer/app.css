@@ -147,3 +147,8 @@ button.link{background:none;border:0;color:var(--accent);text-align:left;padding
 #budget-info{line-height:1.55;white-space:pre-line}
 .budget-actions{display:flex;gap:8px;margin:6px 0}
 .budget-actions button{font-size:12px;padding:5px 10px}
+.web-research{background:var(--t34);border:1px solid var(--edge);padding:14px 18px;border-radius:10px}
+.web-research .web-ref{margin:8px 0;overflow-wrap:anywhere}
+.web-research .web-ref button{margin:2px 8px 2px 0;text-align:left}
+.web-research .web-ref small{display:inline;margin:0}
+.web-research .web-handoff{margin:12px 0 4px}

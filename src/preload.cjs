@@ -244,6 +244,7 @@ const allowed = new Set([
   'web-details',
   'web-source',
   'web-open-handoff',
+  'web-open-url',
   'web-share',
   'web-assist-prepare',
   'web-assist-complete',

@@ -5916,7 +5916,7 @@
       "id": "panels-view-web",
       "group": "panels",
       "source": "src/renderer/ui-help.js",
-      "description": "view-web — Web research / Search and review web sources. A blocked page may need your help before research can continue.",
+      "description": "view-web — Web research / Research happens inside conversations; this page keeps web settings, saved evidence and manual research. A blocked page may need your help before research can continue.",
       "windows": {
         "result": "unknown",
         "evidence": []
@@ -6183,6 +6183,104 @@
       "group": "fields",
       "source": "src/renderer/ui-help.js",
       "description": "Open web assistance — Open the web workflow to investigate missing server information or a page needing your help.",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
+      "id": "fields-e0f568536ca1",
+      "group": "fields",
+      "source": "src/renderer/ui-help.js",
+      "description": "Assist research — Open the browser assistance popup for a waiting web research request: open the page, finish the login or verification, and resume research in the conversation.",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
+      "id": "fields-b0f9764b27d4",
+      "group": "fields",
+      "source": "src/renderer/ui-help.js",
+      "description": "Open page in my browser — Open the requested page in your regular browser so you can sign in or complete verification yourself.",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
+      "id": "fields-e257f31e28d0",
+      "group": "fields",
+      "source": "src/renderer/ui-help.js",
+      "description": "Share page text — Record the page text you copied after completing the login or verification; the research continues with it as user-provided evidence.",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
+      "id": "fields-c24aef0d6e12",
+      "group": "fields",
+      "source": "src/renderer/ui-help.js",
+      "description": "Resume research — Continue the paused research in this conversation using the saved sources.",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
+      "id": "fields-58ec9ed43255",
+      "group": "fields",
+      "source": "src/renderer/ui-help.js",
+      "description": "Read saved text — Open the saved page text recorded during web research, with its coverage notes.",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
+      "id": "fields-ad6a5ec903f3",
+      "group": "fields",
+      "source": "src/renderer/ui-help.js",
+      "description": "Open requested page — Open the page this research is waiting on in your regular browser.",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
+      "id": "fields-a50e93a99329",
+      "group": "fields",
+      "source": "src/renderer/ui-help.js",
+      "description": "Paste page text — Paste the text of a page you completed in your browser so the research can continue.",
       "windows": {
         "result": "unknown",
         "evidence": []

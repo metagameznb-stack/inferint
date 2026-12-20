@@ -18,7 +18,7 @@
     const intro=parent.querySelector('.web-intro'),configBox=parent.querySelector('.web-config'),helper=parent.querySelector('.web-helper'),requestBox=parent.querySelector('.web-request'),jobsBox=parent.querySelector('.web-jobs');
     const web=runtime?.web,feature=runtime?.features?.find(f=>f.id==='web'),enabled=feature?.effective&&feature.provider==='web.public';
     const introKey=String(enabled)+':'+feature?.revision;
-    if(intro.dataset.key!==introKey){intro.dataset.key=introKey;intro.replaceChildren(el('h2','Research the web. Keep the evidence.'),el('p','Read public pages, search configured providers and share difficult pages from your regular browser. Login and verification stay in that browser.'));
+    if(intro.dataset.key!==introKey){intro.dataset.key=introKey;intro.replaceChildren(el('h2','Research the web. Keep the evidence.'),el('p','Research runs inside your conversations; this page keeps web settings, saved evidence and manual research. Read public pages, search configured providers and share difficult pages from your regular browser. Login and verification stay in that browser.'));
       intro.append(button(enabled?'Disable built-in web research':'Enable built-in web research',async()=>{if(!feature)throw Error('Capability controls are unavailable');await call('capability-controls-configure',{feature:'web',provider:'web.public',enabled:!enabled,expectedRevision:feature.revision});await refresh();}));
       intro.append(el('p',enabled?'Built-in web tools are available to chat. Website text is treated as untrusted evidence.':'Enable this provider to allow public research requests. Existing connector choices remain available in Capabilities.','muted'));
     }
@@ -51,6 +51,6 @@
       }
     }
   }
-  function attention(parent,{jobs,chatId,open}){if(!parent)return;const waiting=jobs.filter(j=>j.chatId===chatId&&(j.pending.length||j.resumeReady));parent.hidden=!waiting.length;parent.replaceChildren();if(waiting.length)parent.append(el('strong',waiting.some(j=>j.resumeReady)?'Web evidence is ready to resume':'Web research needs your browser'),el('p',window.inferint?.remote?'Your original research and sources are preserved. Choose Help from this device in Web research, open the requested page, then share its text to continue.':'Your original research and sources are preserved. Open the requested page and choose Watch this page and resume in the browser helper for automatic continuation.'),button('Open Web research',open));}
+  function attention(parent,{jobs,chatId,open}){if(!parent)return;const waiting=jobs.filter(j=>j.chatId===chatId&&(j.pending.length||j.resumeReady));parent.hidden=!waiting.length;parent.replaceChildren();if(waiting.length)parent.append(el('strong',waiting.some(j=>j.resumeReady)?'Web evidence is ready to resume':'Web research needs your browser'),el('p',window.inferint?.remote?'Your original research and sources are preserved. Choose Help from this device in Web research, open the requested page, then share its text to continue.':'Your original research and sources are preserved. Use the assistance popup to open the requested page, finish the login or verification, and resume research right here.'),button('Assist research',open));}
   window.InferintWeb={render,attention};
 })();

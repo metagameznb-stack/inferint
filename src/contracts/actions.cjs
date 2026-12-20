@@ -245,6 +245,7 @@ const rows = [
   ["web-details", "desktop portal", "read", "web"],
   ["web-source", "desktop portal", "effect", "web"],
   ["web-open-handoff", "desktop portal", "effect", "web"],
+  ["web-open-url", "desktop portal", "effect", "web"],
   ["web-share", "desktop portal", "effect", "web"],
   ["web-assist-prepare", "desktop portal", "effect", "web"],
   ["web-assist-complete", "desktop portal", "effect", "web"],

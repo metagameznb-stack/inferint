@@ -71,7 +71,7 @@
       )
         {
           const m=chat.messages[i];
-          if(m.groundingDraft||m.role==="tool"||(m.role==="assistant"&&m.tool_calls?.length&&!m.error))continue;
+          if(m.groundingDraft||(m.role==="tool"&&!/^cap_web_/.test(m.toolName||""))||(m.role==="assistant"&&m.tool_calls?.length&&!m.error))continue;
           visible.push(m);
         }
       visible.reverse();

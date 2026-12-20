@@ -78,6 +78,12 @@ test('a model that skips checks gets one bounded fallback cycle and a labeled lo
 test('browser assistance pauses before counter-query or inference rather than claiming checks completed', async t => {
   const f = await fixture(t, {mode: 'assist'}), result = await f.run();
   assert.equal(result.waiting.jobId, 'assisted-job'); assert.equal(f.calls.length, 2); assert.match(f.chat.messages.at(-1).content, /Confidence remains low/);
+  const webTool = f.chat.messages.find(m => m.role === 'tool' && m.toolName === 'cap_web_research');
+  assert.ok(webTool, 'web tool result must carry its tool name for chat rendering');
+  assert.match(webTool.webQuery, /evidence/);
+  assert.equal(f.chat.messages.at(-1).webAssist?.jobId, 'assisted-job');
+  const history = conversationHistory(f.chat);
+  assert.equal(history.some(m => m.toolName || m.webAssist || m.webQuery), false, 'display metadata must not leak into model history');
 });
 test('cancellation during web verification prevents remaining searches and final inference', async t => {
   const f = await fixture(t, {mode: 'cancel'}); await assert.rejects(f.run(), /Cancelled during source/);

@@ -3298,6 +3298,11 @@ async function main() {
     await shell.openExternal(link.url);
     return { opened: true };
   });
+  handle('web-open-url', async (p) => {
+    const { redacted } = require('./web/network.cjs');
+    await shell.openExternal(redacted(p?.url));
+    return { opened: true };
+  });
   handle('web-share', async (p) => {
     const result = await nativeWeb.share(p.handoffId, {
       ...p.page,
