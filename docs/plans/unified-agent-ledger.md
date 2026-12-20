@@ -99,7 +99,7 @@ Startup/IPC `recovery-status` → `capabilityControls.client.call('recoveryStatu
 |---|---|---|---|
 | UA-F01 | — | verified-source | Done — ledger committed `abeb8c1`; gate 1800/1782/0/18 at `d82702d` |
 | UA-F02 | UA-F01 | verified-source | Done — inventory `docs/plans/2026-12-20-contract-migration-inventory.md`, ADR `docs/adr/2026-12-20-runtime-store-sole-writer.md`, tests `test/runtime-migration.test.cjs` (5/5) |
-| UA-F03 | UA-F01 | pending | Deterministic barrier repro of stale related-review race |
+| UA-F03 | UA-F01 | verified-source | Done — reviews now settle by exact source revision (path+sha256) in `pendingReviews` (`src/projects/code/service.cjs`), not the generation-bound report id; barrier-controlled regression + stress suite `test/project-code-review-race.test.cjs` (3/3, red without the fix); stale-manifest record guard unchanged |
 | UA-T01 | UA-F02 | pending | Canonical task projection on ExecutionRepository/TaskService |
 | UA-T02 | UA-T01 | pending | Explicit lifecycle states + typed wait reasons |
 | UA-T03 | UA-T02 | pending | Effect-class reconciliation on RunJournal |
@@ -141,6 +141,7 @@ Startup/IPC `recovery-status` → `capabilityControls.client.call('recoveryStatu
 - **D1 (F01)**: Work on `main` (established repo pattern: direct push, CI on main); spec authorizes development in the approved repository, no dedicated branch requested.
 - **D2 (F01)**: UA-* namespace for all roadmap tickets; alpha plan keeps ownership of its 82 tickets and the 498-row inventory.
 - **D3 (F01)**: Extend, never replace: ExecutionRepository/TaskService (T01), RunJournal pending semantics (T03), existing preview/apply dialogs (C02), memory spaces/sources (M01), sprite handoff (I01/I02) are the authoritative seams per spec §3 invariants.
+- **D4 (F03)**: Related-change review settlement is bound to the exact source revision (path + current sha256), not the generation-bound report id. Generation churn (any edit advancing the map) no longer orphans a still-valid review — this removes the spurious `relatedReviewRequired` extra model rounds behind the documented CI flake. A review can never settle a newer or stale-manifest revision: the record-time stale guard (`report.generation !== s.generation` → "Related-change report is stale") is unchanged, and `pendingReviews` looks up by the file's *current* sha, so an older review cannot clear a newer dirty state. Publication stays serialized behind the single session job (compare-and-settle on revision, no arbitrary sleeps); regression coverage is the barrier-controlled `test/project-code-review-race.test.cjs` (deterministic parser gate) plus a bounded stress cycle.
 
 ## 6. Blockers
 

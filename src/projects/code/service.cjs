@@ -1105,27 +1105,38 @@ class ProjectCode {
     const reviews = this.projects
         ? this.projects.get(s.c.projectId).relatedReviews || []
         : [],
-      latest = new Map(
+      // Settle reviews by the exact source revision (path + current sha256),
+      // not the generation-bound report ID: generation churn must not orphan a
+      // still-valid review of unchanged source, and a review must never settle
+      // a newer or stale-manifest revision of the same path.
+      settled = new Map(
         reviews
           .filter(
             (r) => r.scope === s.id && r.specRevision === s.c.specRevision,
           )
-          .map((r) => [r.reportId, r]),
-      );
+          .map((r) => [r.path + "\u0000" + (r.sha256 || ""), r]),
+      ),
+      reviewFor = (r) =>
+        settled.get(r.path + "\u0000" + (s.sources.get(r.path)?.sha256 || "")) ||
+        null;
     const relevant = s.reports.filter(
       (r) => r.locations.length && (r.stepId || null) === (s.c.stepId || null),
     );
     return {
       pendingReviews: relevant
-        .filter((r) => !latest.has(r.id))
+        .filter((r) => !reviewFor(r))
         .map((r) => ({
           id: r.id,
           path: r.path,
           stale: r.generation !== s.generation,
         })),
       scopeReviewRequired: relevant
-        .filter((r) => latest.get(r.id)?.decision === "needs_scope_review")
-        .map((r) => ({ id: r.id, path: r.path, note: latest.get(r.id).note })),
+        .filter((r) => reviewFor(r)?.decision === "needs_scope_review")
+        .map((r) => ({
+          id: r.id,
+          path: r.path,
+          note: reviewFor(r).note,
+        })),
     };
   }
   dispose(s) {
