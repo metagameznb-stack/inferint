@@ -105,7 +105,7 @@ Startup/IPC `recovery-status` → `capabilityControls.client.call('recoveryStatu
 | UA-F01 | — | verified-source | Done — ledger committed `3fbf3c4`; gate 1800/1782/0/18 at `d82702d` |
 | UA-F02 | UA-F01 | verified-source | Done — inventory `docs/plans/2026-12-20-contract-migration-inventory.md`, ADR `docs/adr/2026-12-20-runtime-store-sole-writer.md`, tests `test/runtime-migration.test.cjs` (5/5) |
 | UA-F03 | UA-F01 | verified-source | Done — commit `355ce70`: reviews settle by exact source revision (path+sha256) in `pendingReviews` (`src/projects/code/service.cjs`), not the generation-bound report id; barrier-controlled regression + stress suite `test/project-code-review-race.test.cjs` (3/3, red without the fix); gate 1808/1790/0/18; stale-manifest record guard unchanged |
-| UA-T01 | UA-F02 | pending | Canonical task projection on ExecutionRepository/TaskService |
+| UA-T01 | UA-F02 | implementing | Stage 1a landed: `task_records` projection in ExecutionRepository (unique origin keys, optimistic revisions, sealed bodies, orphan survival) + `test/canonical-task.test.cjs` (7/7); gate 1815/1797/0/18. Stage 1b (worker RPC + migration of existing chat tasks) in progress |
 | UA-T02 | UA-T01 | pending | Explicit lifecycle states + typed wait reasons |
 | UA-T03 | UA-T02 | pending | Effect-class reconciliation on RunJournal |
 | UA-T04 | UA-T02 | pending | Admission leases; separate logical/physical concurrency |

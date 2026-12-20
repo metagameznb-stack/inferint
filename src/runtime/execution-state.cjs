@@ -103,7 +103,13 @@ class ExecutionRepository {
       chat_id TEXT PRIMARY KEY, task_id TEXT NOT NULL, epoch TEXT NOT NULL, revision INTEGER NOT NULL,
       digest TEXT NOT NULL, body TEXT NOT NULL, owner TEXT NOT NULL, status TEXT NOT NULL,
       mirror_revision INTEGER NOT NULL, mirror_digest TEXT NOT NULL, updated INTEGER NOT NULL);
-      CREATE TABLE IF NOT EXISTS execution_archives (id TEXT PRIMARY KEY, chat_id TEXT NOT NULL, body TEXT NOT NULL, created INTEGER NOT NULL);`);
+      CREATE TABLE IF NOT EXISTS execution_archives (id TEXT PRIMARY KEY, chat_id TEXT NOT NULL, body TEXT NOT NULL, created INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS task_records (
+        task_id TEXT PRIMARY KEY, origin_kind TEXT NOT NULL, origin_key TEXT NOT NULL UNIQUE,
+        chat_id TEXT, project_id TEXT, revision INTEGER NOT NULL, status TEXT NOT NULL,
+        wait_reason TEXT, step_cursor TEXT, orphaned INTEGER NOT NULL DEFAULT 0,
+        body TEXT NOT NULL, created INTEGER NOT NULL, updated INTEGER NOT NULL);
+      CREATE INDEX IF NOT EXISTS task_records_chat ON task_records(chat_id);`);
   }
   row(chatId) {
     if (!uuid(chatId)) throw Error('Invalid execution conversation');
@@ -473,6 +479,222 @@ class ExecutionRepository {
         epoch: input.epoch,
       });
       return this.meta(this.row(input.chatId));
+    });
+  }
+  // 4. Canonical durable task identity (UA-T01). One row per task; runs remain
+  // execution_sessions epochs. Origin keys are unique so a conversation or an
+  // automation slot admits exactly one task; every mutation is an
+  // optimistic-revision CAS and bodies stay sealed like other protected records.
+  taskAad(row) {
+    return ['task', row.task_id, row.revision].join(':');
+  }
+  taskRow(taskId) {
+    if (!uuid(taskId)) throw Error('Invalid task identity');
+    return (
+      this.db
+        .prepare('SELECT * FROM task_records WHERE task_id=?')
+        .get(taskId) || null
+    );
+  }
+  taskMeta(row) {
+    if (!row) return null;
+    const { body, ...safe } = row;
+    return safe;
+  }
+  readTask(taskId) {
+    const row = this.taskRow(taskId);
+    if (!row) throw Error('Task not found');
+    const value = this.runtime.queue.open(row.body, this.taskAad(row));
+    if (value.taskId !== row.task_id) throw Error('Task identity changed');
+    return { row, value };
+  }
+  listTasks(input) {
+    const after = input?.after || '';
+    if (after && !uuid(after)) throw Error('Invalid task cursor');
+    return this.db
+      .prepare(
+        'SELECT task_id,origin_kind,origin_key,chat_id,project_id,revision,status,wait_reason,step_cursor,orphaned,created,updated FROM task_records WHERE task_id>? ORDER BY task_id LIMIT 100',
+      )
+      .all(after);
+  }
+  admitTask({
+    taskId,
+    originKind,
+    originKey,
+    chatId = null,
+    projectId = null,
+    task,
+    now = Date.now(),
+  }) {
+    if (!uuid(taskId)) throw Error('Invalid task identity');
+    if (!['chat', 'automation', 'project', 'cowork'].includes(originKind))
+      throw Error('Invalid task origin');
+    if (
+      typeof originKey !== 'string' ||
+      !originKey.trim() ||
+      originKey.length > 400
+    )
+      throw Error('Invalid task origin key');
+    if (chatId !== null && !uuid(chatId))
+      throw Error('Invalid task conversation link');
+    validateTask(task);
+    if (task.id !== taskId) throw Error('Task identity mismatch');
+    bounded({ taskId, task });
+    this.runtime.queue.requireKey();
+    return this.runtime.transaction(() => {
+      const existing = this.db
+        .prepare('SELECT task_id FROM task_records WHERE origin_key=?')
+        .get(originKey);
+      if (existing)
+        throw Error(
+          'Task origin already admitted; reuse existing task ' + existing.task_id,
+        );
+      const row = {
+        task_id: taskId,
+        origin_kind: originKind,
+        origin_key: originKey,
+        chat_id: chatId,
+        project_id: projectId,
+        revision: 1,
+        status: task.status || 'planned',
+        wait_reason: null,
+        step_cursor: null,
+        orphaned: 0,
+        body: this.runtime.queue.seal({ taskId, task }, [
+          'task',
+          taskId,
+          1,
+        ].join(':')),
+        created: now,
+        updated: now,
+      };
+      this.db
+        .prepare(
+          'INSERT INTO task_records(task_id,origin_kind,origin_key,chat_id,project_id,revision,status,wait_reason,step_cursor,orphaned,body,created,updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+        )
+        .run(
+          row.task_id,
+          row.origin_kind,
+          row.origin_key,
+          row.chat_id,
+          row.project_id,
+          row.revision,
+          row.status,
+          row.wait_reason,
+          row.step_cursor,
+          row.orphaned,
+          row.body,
+          row.created,
+          row.updated,
+        );
+      this.runtime.event(null, 'task.admitted', { taskId, originKind });
+      return this.taskMeta(row);
+    });
+  }
+  transitionTask(taskId, input = {}) {
+    const {
+      expectedRevision,
+      status,
+      waitReason,
+      stepCursor,
+      task,
+      now = Date.now(),
+    } = input;
+    if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 1)
+      throw Error('Invalid task revision');
+    const allowed = [
+      'planned',
+      'active',
+      'recovering',
+      'needs_review',
+      'blocked',
+      'interrupted',
+      'complete',
+      'cancelled',
+    ];
+    if (status !== undefined && !allowed.includes(status))
+      throw Error('Invalid task status');
+    if (task !== undefined && task !== null) validateTask(task);
+    this.runtime.queue.requireKey();
+    return this.runtime.transaction(() => {
+      const row = this.taskRow(taskId);
+      if (!row) throw Error('Task not found');
+      if (row.revision !== expectedRevision)
+        throw Error('Task revision conflict; refresh the projection first');
+      const next = {
+        ...row,
+        revision: row.revision + 1,
+        status: status ?? row.status,
+        wait_reason: waitReason === undefined ? row.wait_reason : waitReason,
+        step_cursor: stepCursor === undefined ? row.step_cursor : stepCursor,
+        updated: now,
+      };
+      if (
+        ['complete', 'cancelled'].includes(row.status) &&
+        !['complete', 'cancelled'].includes(next.status)
+      )
+        throw Error('Terminal tasks cannot resume accidentally');
+      const current = this.readTask(taskId).value;
+      if (task !== undefined && task !== null) {
+        if (task.id !== taskId) throw Error('Task identity mismatch');
+        validateTask(task);
+      }
+      next.body = this.runtime.queue.seal(
+        { taskId, task: task ?? current.task },
+        this.taskAad(next),
+      );
+      const result = this.db
+        .prepare(
+          'UPDATE task_records SET revision=?,status=?,wait_reason=?,step_cursor=?,orphaned=?,body=?,updated=? WHERE task_id=? AND revision=?',
+        )
+        .run(
+          next.revision,
+          next.status,
+          next.wait_reason,
+          next.step_cursor,
+          next.orphaned,
+          next.body,
+          next.updated,
+          taskId,
+          expectedRevision,
+        );
+      if (!result.changes)
+        throw Error('Task revision conflict; refresh the projection first');
+      this.runtime.event(null, 'task.transitioned', {
+        taskId,
+        from: row.status,
+        to: next.status,
+        revision: next.revision,
+      });
+      return this.taskMeta(next);
+    });
+  }
+  cancelTask(taskId, { expectedRevision, reason, now = Date.now() }) {
+    if (typeof reason !== 'string' || !reason.trim() || reason.length > 2000)
+      throw Error('Invalid cancellation reason');
+    return this.transitionTask(taskId, {
+      expectedRevision,
+      status: 'cancelled',
+      waitReason: reason.trim(),
+      now,
+    });
+  }
+  // Conversation removal must never silently delete active work: rows survive,
+  // keep their origin provenance and are flagged orphaned for review.
+  detachConversation(chatId, now = Date.now()) {
+    if (!uuid(chatId)) throw Error('Invalid task conversation');
+    return this.runtime.transaction(() => {
+      const result = this.db
+        .prepare(
+          'UPDATE task_records SET orphaned=1,updated=? WHERE chat_id=? AND orphaned=0',
+        )
+        .run(now, chatId);
+      if (result.changes)
+        this.runtime.event(null, 'task.conversation_detached', {
+          chatId,
+          count: result.changes,
+        });
+      return { detached: result.changes };
     });
   }
 }
