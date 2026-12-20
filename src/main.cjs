@@ -288,6 +288,21 @@ async function initializeExecutionRuntime() {
     });
   }
   if (capabilityControls.snapshot.available) {
+    // UA-T01: map existing chat tasks into the canonical projection without
+    // changing identity. Origin keys are stable, so restarts replay safely;
+    // per-chat failures are isolated and reported, never fatal to startup.
+    try {
+      const migration = await require('./tasks/projection.cjs').migrateChatTasks({
+        client: capabilityControls.client,
+        chats: store.state.chats,
+        onDeferred: (reason, chatId) =>
+          console.error('[inferint] task projection deferred for ' + chatId + ': ' + reason),
+      });
+      if (migration.migrated || migration.duplicate || migration.failed)
+        console.error('[inferint] task projection migration ' + JSON.stringify(migration));
+    } catch (e) {
+      console.error('[inferint] task projection migration failed: ' + e.message);
+    }
     executionBridge = new ExecutionBridge({
       controls: capabilityControls,
       store,
@@ -567,6 +582,21 @@ function applyWindowTheme() {
   const dark = mode === 'dark' || (mode !== 'light' && nativeTheme.shouldUseDarkColors);
   nativeTheme.themeSource = mode === 'system' || mode === 'chameleon' ? 'system' : mode;
   win.setBackgroundColor(dark ? '#101721' : '#f4f6f8');
+}
+// UA-T01: mirror admitted chat tasks into the canonical runtime projection.
+// An unavailable runtime defers admission (the legacy JSON record stays
+// authoritative until the projection is proven); real conflicts propagate so
+// the caller can roll back before acknowledging.
+async function admitTaskProjection(chat, task) {
+  const {admitChatTask} = require('./tasks/projection.cjs');
+  return admitChatTask({
+    client:
+      capabilityControls?.snapshot.available
+        ? capabilityControls.client
+        : null,
+    chat,
+    task,
+  });
 }
 function emit() {
   projectMemory?.recordsChanged();
@@ -4094,7 +4124,20 @@ async function main() {
       throw Error(
         'Accept or discard the current Git task before starting another',
       );
+    const chat = taskService.chat(p.chatId),
+      before = chat.taskRecord,
+      history = chat.taskHistory;
     const result = taskService.createNext(p);
+    try {
+      await admitTaskProjection(chat, result);
+    } catch (e) {
+      // Acknowledgement must not precede durable admission: roll back.
+      chat.taskRecord = before;
+      if (history) chat.taskHistory = history;
+      else delete chat.taskHistory;
+      store.save();
+      throw e;
+    }
     await sessionService.autosave(p.chatId);
     return result;
   });
@@ -4105,7 +4148,16 @@ async function main() {
   });
   handle('task-create', async (p) => {
     if(taskService.chat(p.chatId).projectId)throw Error('Create project tasks from the accepted specification');
-    const result = taskService.create(p);
+    const chat = taskService.chat(p.chatId),
+      result = taskService.create(p);
+    try {
+      await admitTaskProjection(chat, result);
+    } catch (e) {
+      // Acknowledgement must not precede durable admission: roll back.
+      delete chat.taskRecord;
+      store.save();
+      throw e;
+    }
     await sessionService.autosave(p.chatId);
     return result;
   });

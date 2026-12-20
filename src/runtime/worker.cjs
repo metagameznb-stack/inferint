@@ -92,6 +92,12 @@ async function boot(value) {
           ,executionList: p => store.executions.list(p), executionView: p => store.executions.openView(p), executionChunk: p => store.executions.chunk(p), executionViewClose: p => store.executions.closeView(p),
           executionMirrorAck: p => store.executions.mirrorAck(p), executionRelease: p => {if (execution.active.has(p.chatId)) throw Error('Runtime execution is still active'); return store.executions.release(p);},
           executionProjectionValid: p => store.executions.validProjection(p),
+          taskAdmit: p => store.executions.admitTask(p),
+          taskRead: p => {const {row, value} = store.executions.readTask(p.taskId); return {...store.executions.taskMeta(row), task: value.task};},
+          taskList: p => store.executions.listTasks(p),
+          taskTransition: p => store.executions.transitionTask(p.taskId, p),
+          taskCancel: p => store.executions.cancelTask(p.taskId, p),
+          taskDetach: p => store.executions.detachConversation(p.chatId),
           executionStart: p => {if (closing) throw Error('Runtime is shutting down'); return execution.start(p);}, executionStop: p => execution.stop(p)
         };
         if (!Object.hasOwn(methods, request.method)) throw Error('Unsupported runtime method');

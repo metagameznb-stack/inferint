@@ -511,11 +511,16 @@ class ExecutionRepository {
   listTasks(input) {
     const after = input?.after || '';
     if (after && !uuid(after)) throw Error('Invalid task cursor');
+    const chatId = input?.chatId ?? null;
+    if (chatId !== null && !uuid(chatId))
+      throw Error('Invalid task conversation');
     return this.db
       .prepare(
-        'SELECT task_id,origin_kind,origin_key,chat_id,project_id,revision,status,wait_reason,step_cursor,orphaned,created,updated FROM task_records WHERE task_id>? ORDER BY task_id LIMIT 100',
+        'SELECT task_id,origin_kind,origin_key,chat_id,project_id,revision,status,wait_reason,step_cursor,orphaned,created,updated FROM task_records WHERE task_id>?' +
+          (chatId === null ? '' : ' AND chat_id=?') +
+          ' ORDER BY task_id LIMIT 100',
       )
-      .all(after);
+      .all(...(chatId === null ? [after] : [after, chatId]));
   }
   admitTask({
     taskId,
