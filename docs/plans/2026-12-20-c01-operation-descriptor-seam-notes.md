@@ -61,8 +61,16 @@ Wiring plan:
   into the TaskExecutor constructor (new option, default `{}`).
 - Insert the descriptor pre-check in the dispatch loop before `beforeTool`
   (executor.cjs:113): look up `BY_OPERATION.get(name)`, fall back to
-  `cap_connector` for `cap_*`; call `revalidate(desc, {policy: environmentPolicy,
-  context: {network: config.execution?.network !== 'deny'}})`.
+  `cap_connector` for `cap_*`; call `revalidate(desc, {policy: environmentPolicy})`
+  — **do NOT pass `context.network`**. Task-level network denial stays with the
+  executor's capability-aware gate (executor.cjs:129, `capabilities.local(name)`),
+  because instruction-only skills are local capabilities that must remain
+  available offline under deny-network. The descriptor layer enforces environment
+  POLICY only (disabled / denyCapture / localOnly / allowedProviders); folding
+  task-network into it (as this note originally planned) wrongly denies local
+  skills and broke the win32 "instruction-only skills remain available to
+  isolated deny-network coding tasks" test (CI run 50673432096). Fixed by
+  dropping context.network.
 - On deny: surface a typed refusal through the EXISTING error path (executor.cjs:
   134 catch → `value={error, permissionDenied}`) rather than a new block path,
   so journalling/settlement semantics stay intact. Decide whether a pre-dispatch
@@ -70,9 +78,10 @@ Wiring plan:
   at :114 before the try) — prefer refusing BEFORE journal so a policy-denied
   operation is never recorded as attempted; if that requires moving the journal
   call, do it carefully with the UNRESOLVED_TOOL/aborted contract in mind.
-- Consolidate the ad-hoc `config.execution?.network==='deny'` cap check
-  (executor.cjs:119) into the descriptor layer so network/provider/feature rules
-  have one source.
+- Do NOT consolidate the ad-hoc `config.execution?.network==='deny'` cap check
+  (executor.cjs:129) into the descriptor layer. That gate is capability-aware
+  (`capabilities.local(name)` — instruction-only skills stay available offline);
+  the descriptor layer is policy-only. Keeping them separate is deliberate.
 
 Tests required (heavy — executor fixtures):
 - dispatch-time deny for a cap_* op under denyCapture/localOnly/disabled feature;

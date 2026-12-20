@@ -112,11 +112,14 @@ class TaskExecutor {
       if(latest.hostManagedCommands.includes(args?.name))commandPreflightError='This HTTP smoke launch recipe is host-managed; nothing was launched. Inspect get_project_checks, then use finish_task when ready for host-managed verification.';
      }
      // UA-C01 stage 2: descriptor revalidation before dispatch. Coding tools
-     // carry no feature/network/capture gating; cap_* map to the connector
-     // descriptor so environment policy is enforced with the store's reason()
-     // vocabulary. A refusal flows through the existing preflight error path.
+     // carry no feature/capture gating; cap_* map to the connector descriptor so
+     // environment POLICY (disabled/denyCapture/localOnly/providers) is enforced
+     // with the store's reason() vocabulary. Task-level network denial stays with
+     // the executor's capability-aware gate below — instruction-only skills are
+     // local and must remain available offline. A refusal flows through the
+     // existing preflight error path.
      const descriptor=BY_OPERATION.get(name)||(name.startsWith('cap_')?BY_OPERATION.get('cap_connector'):null);
-     if(descriptor){const check=revalidate(descriptor,{policy:this.environmentPolicy||{},context:{network:config.execution?.network!=='deny'}});if(!check.allowed)descriptorPreflightError='Operation refused by environment policy: '+check.reason;}
+     if(descriptor){const check=revalidate(descriptor,{policy:this.environmentPolicy||{}});if(!check.allowed)descriptorPreflightError='Operation refused by environment policy: '+check.reason;}
      if(!this.tasks.beforeTool(chatId,{callId:call.id,name,args,effect:(commandPreflightError||descriptorPreflightError)?'read':['update_plan','finish_task','report_blocker','record_impact_review'].includes(name)?'control':['write_file','edit_file','run_command'].includes(name)?'write':name.startsWith('cap_')?this.capabilities?.effect?.(name)||'read':'read'}))return;
      this.journal.pending(runId,{id:operationId,callId:call.id,name,started:new Date().toISOString()});
      let value,error=null,permissionDenied=false,runtimeReceipt=null;
