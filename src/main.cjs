@@ -526,6 +526,7 @@ function snapshot() {
     workflowSuggestions:store.state.workflowSuggestions||{},
     lifecycle: lifecycleDesktop?.status() || null,
     recoveryReports: recoveryService?.summary() || {},
+    recoveryCards: recoveryService?.cards() || {},
     executionBackground: !!store.state.executionBackground,
     executionOwnership:
       executionBridge?.summary() ||

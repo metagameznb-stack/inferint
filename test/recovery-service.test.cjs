@@ -181,3 +181,24 @@ test('missing protected execution authority and unreadable journal block continu
     /Execution records unavailable/,
   );
 });
+test('cards() projects the recovery surface to typed control cards', (t) => {
+  const f = fixture(t);
+  f.runtime.recovery = {
+    items: [{ kind: 'capability', id: 'job', chatId: f.chat.id }],
+  };
+  const report = f.service.status(f.chat.id);
+  assert.equal(report.canContinue, false);
+  assert.ok(report.blockers.length >= 1);
+  const cards = f.service.cards();
+  const card = cards[f.chat.id];
+  assert.equal(card.kind, 'recovery');
+  assert.equal(card.chatId, f.chat.id);
+  assert.equal(card.canContinue, false);
+  assert.equal(card.pending.length, report.blockers.length);
+  assert.deepEqual(
+    card.pending.map((p) => p.kind),
+    report.blockers.map((b) => b.kind),
+  );
+  assert.equal(cards[f.other.id].canContinue, true);
+  assert.equal(cards[f.other.id].pending.length, 0);
+});

@@ -2,7 +2,8 @@
 const fs = require('node:fs'),
   path = require('node:path'),
   crypto = require('node:crypto'),
-  { atomic } = require('../core.cjs');
+  { atomic } = require('../core.cjs'),
+  { fromRecoveryReport } = require('../control/cards.cjs');
 const valid = (v) => typeof v === 'string' && /^[a-f0-9-]{36}$/.test(v);
 // 1. Recovery summaries are presentation metadata; authoritative ledgers decide
 // whether a conversation can continue. This file never authorizes tool replay.
@@ -313,6 +314,21 @@ class RecoveryService {
     return Object.fromEntries(
       this.store.state.chats.map((c) => [c.id, this.status(c.id)]),
     );
+  }
+  // Typed control-card projection of the recovery surface: the single typed
+  // source the desktop renderer and the portal read from, so both surfaces
+  // render identical cards. Defensive — a malformed report never breaks the
+  // source; recoveryReports still carries the raw report for the existing path.
+  cards() {
+    const out = {};
+    for (const [id, report] of Object.entries(this.summary())) {
+      try {
+        out[id] = fromRecoveryReport(report);
+      } catch {
+        /* omit the typed card for a malformed report; raw report still present */
+      }
+    }
+    return out;
   }
 }
 module.exports = { RecoveryService };
