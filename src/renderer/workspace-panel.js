@@ -152,6 +152,74 @@
         tasks.append(row);
       }
       card.append(tasks);
+      const codingSettings = node('div');
+      codingSettings.append(node('h4', null, 'Coding settings'));
+      codingSettings.append(node('p', 'muted', 'Optional defaults and references for this project. Chat continues normally without them; coding authority still comes from approved coding tasks.'));
+      const wsInput = node('input');
+      wsInput.value = p.settings?.workspaceRoot || '';
+      wsInput.placeholder = 'Workspace folder (absolute path)';
+      const chooseFolder = node('button', 'Choose folder');
+      chooseFolder.type = 'button';
+      chooseFolder.onclick = async () => {
+        try {
+          const chosen = await call('task-pick-workspace');
+          if (chosen) wsInput.value = chosen;
+        } catch (e) {
+          notice(e.message);
+        }
+      };
+      const langInput = node('input');
+      langInput.value = p.settings?.language || '';
+      langInput.placeholder = 'Preferred language, e.g. TypeScript';
+      const repoInput = node('input');
+      repoInput.value = p.settings?.repository || '';
+      repoInput.placeholder = 'GitHub repository, e.g. owner/name or clone URL';
+      const saveSettings = node('button', 'Save coding settings');
+      saveSettings.type = 'button';
+      saveSettings.onclick = async () => {
+        try {
+          await call('project-settings', { projectId: p.id, expectedRevision: p.revision, workspaceRoot: wsInput.value.trim() || null, language: langInput.value.trim(), repository: repoInput.value.trim() || null });
+          await loadProjects(call);
+          await refresh();
+        } catch (e) {
+          notice(e.message);
+        }
+      };
+      const wrap = (text, input) => { const l = node('label', text); l.append(input); return l; };
+      codingSettings.append(wrap('Workspace location', wsInput), chooseFolder, wrap('Preferred language', langInput), wrap('GitHub repository', repoInput), saveSettings);
+      const references = p.settings?.references || [];
+      const refsBox = node('div');
+      refsBox.append(node('h4', null, `Reference artifacts (${references.length})`));
+      if (!references.length) refsBox.append(node('p', 'muted', 'Attach spec sheets or documents for this project to consult.'));
+      for (const ref of references) {
+        const row = node('div', 'artifact-row');
+        row.append(node('div', 'artifact-main', node('strong', null, ref.name), node('small', null, `${fmtBytes(ref.size)} · ${fmtDate(ref.addedAt)}`)));
+        refsBox.append(row);
+      }
+      const attach = node('button', 'Attach reference');
+      attach.type = 'button';
+      attach.onclick = async () => {
+        try {
+          const r = await call('project-attach-reference', { projectId: p.id, expectedRevision: p.revision });
+          if (r && !r.cancelled) {
+            await loadProjects(call);
+            await refresh();
+          }
+        } catch (e) {
+          notice(e.message);
+        }
+      };
+      const openRefs = node('button', 'Open references folder');
+      openRefs.type = 'button';
+      openRefs.onclick = async () => {
+        try {
+          await call('project-references-folder', { projectId: p.id });
+        } catch (e) {
+          notice(e.message);
+        }
+      };
+      refsBox.append(attach, openRefs);
+      card.append(codingSettings, refsBox);
       const artifacts = node('div');
       artifacts.append(node('h4', null, `Artifacts (${p.artifacts?.length || 0})`));
       if (!p.artifacts?.length) artifacts.append(node('p', 'muted', 'No indexed files for this project yet.'));

@@ -8,6 +8,57 @@ const fs = require("node:fs"),
   S = require("./spec.cjs");
 const uuid = (v) => typeof v === "string" && /^[a-f0-9-]{36}$/.test(v),
   MAX = 2 * 1024 ** 2;
+const defaultSettings = () => ({
+  workspaceRoot: null,
+  language: "",
+  repository: null,
+  references: [],
+});
+// Per-project coding settings are inert reference metadata (owner feedback,
+// 2026-12-20): they never grant execution rights. Workspace authority still
+// comes only from approved task workspace configuration.
+function mergeSettings(current, patch) {
+  const base = {
+    ...defaultSettings(),
+    ...(current && typeof current === "object" ? current : {}),
+  };
+  if (!Array.isArray(base.references)) base.references = [];
+  if (patch && typeof patch === "object") {
+    if (patch.workspaceRoot !== undefined) {
+      if (patch.workspaceRoot !== null) {
+        if (
+          typeof patch.workspaceRoot !== "string" ||
+          !path.isAbsolute(patch.workspaceRoot)
+        )
+          throw Error("Workspace location must be an absolute folder path");
+        base.workspaceRoot = patch.workspaceRoot;
+      } else base.workspaceRoot = null;
+    }
+    if (patch.language !== undefined) {
+      if (
+        typeof patch.language !== "string" ||
+        patch.language.length > 80 ||
+        patch.language.includes("\0")
+      )
+        throw Error("Invalid preferred language");
+      base.language = patch.language.trim();
+    }
+    if (patch.repository !== undefined) {
+      if (
+        patch.repository !== null &&
+        (typeof patch.repository !== "string" ||
+          patch.repository.length > 300 ||
+          patch.repository.includes("\0"))
+      )
+        throw Error("Invalid repository connection");
+      base.repository =
+        typeof patch.repository === "string"
+          ? patch.repository.trim() || null
+          : null;
+    }
+  }
+  return base;
+}
 class ProjectSpecs {
   constructor({ store, busy = () => false, changed = () => {} }) {
     Object.assign(this, { store, busy, changed });
@@ -52,6 +103,12 @@ class ProjectSpecs {
         throw Error("Project record needs recovery");
       if (S.hash(S.normalize(value.spec, value.spec)) !== S.hash(value.spec))
         throw Error("Project specification is invalid");
+      if (
+        !value.settings ||
+        typeof value.settings !== "object" ||
+        Array.isArray(value.settings)
+      )
+        value.settings = defaultSettings();
       p = { key, value };
       this.cache.set(id, p);
     }
@@ -122,6 +179,43 @@ class ProjectSpecs {
     fn(p);
     p.revision++;
     return this.write(p);
+  }
+  setSettings({ projectId, expectedRevision, settings }) {
+    return this.edit(projectId, expectedRevision, (p) => {
+      p.settings = mergeSettings(p.settings, settings);
+    });
+  }
+  attachReference({ projectId, expectedRevision, sourcePath }) {
+    return this.edit(projectId, expectedRevision, (p) => {
+      if (typeof sourcePath !== "string" || !path.isAbsolute(sourcePath))
+        throw Error("Choose a reference file");
+      const stat = fs.lstatSync(sourcePath);
+      if (stat.isSymbolicLink() || !stat.isFile())
+        throw Error("References must be real files");
+      if (stat.size > 10 * 1024 ** 2)
+        throw Error("Reference files are limited to 10 MiB");
+      const name = path.basename(sourcePath).slice(0, 200) || "reference";
+      const sha256 = crypto
+        .createHash("sha256")
+        .update(fs.readFileSync(sourcePath))
+        .digest("hex");
+      if (
+        p.settings.references.some((r) => r.name === name && r.sha256 === sha256)
+      )
+        return;
+      const dir = path.join(this.root, "references", projectId);
+      fs.mkdirSync(dir, { recursive: true });
+      const storedName =
+        new Date().toISOString().replace(/[:.]/g, "-") + "-" + name;
+      fs.copyFileSync(sourcePath, path.join(dir, storedName));
+      p.settings.references.push({
+        name,
+        storedName,
+        sha256,
+        size: stat.size,
+        addedAt: new Date().toISOString(),
+      });
+    });
   }
   create({ chatId, name, idea, prepared = null, requestId = null }) {
     const chat = this.chat(chatId);

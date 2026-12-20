@@ -18,7 +18,7 @@ let lastSpeechIdentity='';
 let lastVisionIdentity='';
 let state={connections:[],chats:[],profiles:[],extensions:{},logs:[]},view='chat',chatId=null,connectionId=null,working=false;
 
-const names={cowork:'Visual help',vision:'Images & reading',speech:'Voice & audio',memory:'Memory Spaces',web:'Web research',coding:'Coding settings',chat:'Chat',servers:'Connections',health:'Dashboard',runners:'Model servers',extensions:'Tools & features',logs:'Activity log',projects:'Projects',artifacts:'Artifacts'};
+const names={cowork:'Visual help',vision:'Images & reading',speech:'Voice & audio',memory:'Memory Spaces',web:'Web research',chat:'Chat',servers:'Connections',health:'Dashboard',runners:'Model servers',extensions:'Tools & features',logs:'Activity log',projects:'Projects',artifacts:'Artifacts'};
 
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 

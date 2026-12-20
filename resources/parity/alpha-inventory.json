@@ -5829,20 +5829,6 @@
       }
     },
     {
-      "id": "panels-view-coding",
-      "group": "panels",
-      "source": "src/renderer/ui-help.js",
-      "description": "view-coding — Coding settings / Choose how coding work runs, which tools it may use and how results must be checked.",
-      "windows": {
-        "result": "unknown",
-        "evidence": []
-      },
-      "linux": {
-        "result": "unknown",
-        "evidence": []
-      }
-    },
-    {
       "id": "panels-view-memory",
       "group": "panels",
       "source": "src/renderer/ui-help.js",
@@ -6169,6 +6155,62 @@
       "group": "fields",
       "source": "src/renderer/ui-help.js",
       "description": "Open web assistance — Open the web workflow to investigate missing server information or a page needing your help.",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
+      "id": "fields-3db741003e46",
+      "group": "fields",
+      "source": "src/renderer/ui-help.js",
+      "description": "Choose folder — Choose the folder this project uses as its workspace location. Saving is a reference; coding authority still comes from approved coding tasks.",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
+      "id": "fields-6cd5052f57df",
+      "group": "fields",
+      "source": "src/renderer/ui-help.js",
+      "description": "Save coding settings — Store the optional workspace location, preferred language and GitHub repository connection for this project.",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
+      "id": "fields-a21816c97779",
+      "group": "fields",
+      "source": "src/renderer/ui-help.js",
+      "description": "Attach reference — Attach a spec sheet or document as a project reference that conversations can consult.",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
+      "id": "fields-b9f31e0447ce",
+      "group": "fields",
+      "source": "src/renderer/ui-help.js",
+      "description": "Open references folder — Open the folder holding the reference files attached to this project.",
       "windows": {
         "result": "unknown",
         "evidence": []

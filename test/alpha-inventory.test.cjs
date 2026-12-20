@@ -16,7 +16,7 @@ test("G1 tracks both platforms across the parity ledger, onboarding, backlog and
   assert(
     counts.ticket >= 82 && counts["first-run"] >= 8 && counts.feature >= 100,
   );
-  assert(counts.controls >= 138 && counts.panels >= 25 && counts.fields >= 33);
+  assert(counts.controls >= 138 && counts.panels >= 24 && counts.fields >= 33);
   for (const id of [
     "setup-local",
     "setup-discovery",

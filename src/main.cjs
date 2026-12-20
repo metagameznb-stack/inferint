@@ -5155,9 +5155,28 @@ async function main() {
       const artifacts = artifactRegistry
         ? artifactRegistry.list({ projectId: p.id, limit: 100 })
         : [];
-      return { ...p, conversations, tasks, artifacts };
+      return { ...p, conversations, tasks, artifacts, settings: record?.settings || null };
     }),
   );
+  handle('project-settings', (p) => {
+    if (!projectSpecs) throw Error('Projects are unavailable');
+    const { projectId, expectedRevision, workspaceRoot, language, repository } = p || {};
+    return projectSpecs.setSettings({ projectId, expectedRevision, settings: { workspaceRoot, language, repository } });
+  });
+  handle('project-attach-reference', async (p) => {
+    if (!projectSpecs) throw Error('Projects are unavailable');
+    const r = await dialog.showOpenDialog(win, {
+      properties: ['openFile'],
+      title: 'Attach a project reference (spec sheet, document)',
+    });
+    if (r.canceled) return { cancelled: true };
+    return projectSpecs.attachReference({ projectId: p?.projectId, expectedRevision: p?.expectedRevision, sourcePath: r.filePaths[0] });
+  });
+  handle('project-references-folder', (p) => {
+    const id = String(p?.projectId || '');
+    if (!/^[a-f0-9-]{36}$/.test(id)) throw Error('Invalid project ID');
+    return shell.openPath(path.join(store.root, 'projects', 'references', id));
+  });
   handle('save-transcript', async (id) => {
     const chat = store.state.chats.find((c) => c.id === id);
     if (!chat) throw new Error('Chat not found');

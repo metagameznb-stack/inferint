@@ -7,9 +7,9 @@ test("U1 navigation audit maps every documented control and panel", () => {
   const r = audit();
   assert.equal(r.schema, "inferint.navigation-audit/1");
   assert.equal(r.counts.controls, 148);
-  assert.equal(r.counts.panels, 25);
-  assert.equal(r.counts.mapped, 173);
-  assert.equal(r.views.length, 14);
+  assert.equal(r.counts.panels, 24);
+  assert.equal(r.counts.mapped, 172);
+  assert.equal(r.views.length, 13);
   assert.ok(r.views.includes("view-chat"));
   // No unreachable, duplicate or deeper-than-two-menu paths.
   assert.deepEqual(r.flags.dead, []);
