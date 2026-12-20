@@ -1,20 +1,21 @@
 {
   "schema": "inferint.alpha-receipt/1",
   "platform": "linux",
-  "packageSha256": "4ce177de1b894a2c72c1ccc5583a38f45b1687c31a967b37662fa2aabaa05921",
+  "packageSha256": "eb944cdd7596e055a2477a50d16bf9e7fa2b6817683ad73a4ff728154075db95",
   "artifact": "Inferint-0.54.4-linux-amd64-alpha.deb",
   "version": "0.54.4",
-  "baseline": "8f9c441 (committed main, 2026-12-19 rebuild including C1-C8)",
+  "baseline": "38b9c77 (committed main, 2026-12-20 rebuild including the R03 LM Studio routing fix)",
   "results": {
     "P1": "pass"
   },
   "scope": "Linux packaging and disposable profile tests only. No installed desktop launch.",
   "checks": [
     "Independent sha256sum matched the build manifest (build-metadata/artifacts.json)",
-    "Staged tree identity: version 0.54.4, alpha profile, inferint-alpha executable, launch script and START-HERE.txt present",
+    "Staged tree identity: version 0.54.4, alpha profile, inferint-alpha executable, desktop entry and START-HERE.txt present in stage tree and linux-unpacked",
     "Packaged worker and supervisor sha256 matched the native provenance manifest",
-    "Toolchain pinned in platform-release.json: node v24.14.0, electron 45.0.0, dotnet 10.0.404",
-    "Packaged application contains the C1-C8 source: evidence.cjs, modalities.cjs, generation.parallel_tools, memory.breakdown and the runner-version invalidation",
+    "Toolchain pinned in platform-release.json: node v24.14.0, electron 45.0.0, dotnet 10.0.404, runtime 10.0.15",
+    "Packaged application contains the R03 routing change: instance-id validation, lmStatus renderer status and loaded_instances routing strings present in app.asar",
+    "Verification suite: 43 pass, 0 fail, 1 Windows-only skip (alpha-*, desktop-profile, platform-release, platform-parity)",
     "Staged GNOME Wayland desktop check passed: first-run setup, duplicate-launch exit, reopen and clean close"
   ]
 }

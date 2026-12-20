@@ -951,8 +951,10 @@
       "source": "docs/plans/2026-12-18-alpha-acceptance.md",
       "description": "Alpha packaging — Both packages report the same version, isolate alpha data from production and show OS-appropriate launch instructions. Starting with a missing profile leaves production untouched.",
       "windows": {
-        "result": "unknown",
-        "evidence": []
+        "result": "pass",
+        "evidence": [
+          "resources/parity/p1-Inferint-0.54.4-win32-x64-alpha.exe.json"
+        ]
       },
       "linux": {
         "result": "pass",

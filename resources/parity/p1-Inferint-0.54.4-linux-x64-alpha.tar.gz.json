@@ -1,10 +1,10 @@
 {
   "schema": "inferint.alpha-receipt/1",
   "platform": "linux",
-  "packageSha256": "8efb36c1fa3625993b54e63264556a826416e44d24c9f125a5aa11a28efdf1d6",
+  "packageSha256": "17211c48253ad76f066aa392946454eb2514d4657bf33741a0c6e4ae65cbe720",
   "artifact": "Inferint-0.54.4-linux-x64-alpha.tar.gz",
   "version": "0.54.4",
-  "baseline": "8f9c441 (committed main, 2026-12-19 rebuild including C1-C8)",
+  "baseline": "38b9c77 (committed main, 2026-12-20 rebuild including the R03 LM Studio routing fix)",
   "results": {
     "P1": "pass"
   },
@@ -12,6 +12,8 @@
   "checks": [
     "Independent sha256sum matched the build manifest (build-metadata/artifacts.json)",
     "Staged tree identity: version 0.54.4, alpha profile, inferint-alpha executable, launch script and START-HERE.txt present in linux-unpacked",
-    "Toolchain pinned in platform-release.json: node v24.14.0, electron 45.0.0, dotnet 10.0.404"
+    "Packaged worker and supervisor sha256 matched the native provenance manifest",
+    "Toolchain pinned in platform-release.json: node v24.14.0, electron 45.0.0, dotnet 10.0.404, runtime 10.0.15",
+    "Verification suite: 43 pass, 0 fail, 1 Windows-only skip (alpha-*, desktop-profile, platform-release, platform-parity)"
   ]
 }

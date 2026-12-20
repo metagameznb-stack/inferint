@@ -1,0 +1,19 @@
+{
+  "schema": "inferint.alpha-receipt/1",
+  "platform": "windows",
+  "packageSha256": "ae113122da862eb925146a27b4169c39cd60f6522a13aace5fc005ac5921f63d",
+  "artifact": "Inferint-0.54.4-win32-x64-alpha.exe",
+  "version": "0.54.4",
+  "baseline": "38b9c77 (committed main, 2026-12-20 rebuild including the R03 LM Studio routing fix)",
+  "results": {
+    "P1": "pass"
+  },
+  "scope": "Native Windows packaging and disposable-profile tests only; no WSL. The staged desktop launch is deferred to the attended P2 phase: headless SSH sessions place processes in session 0 with no interactive desktop, so the Electron app initializes but never renders there.",
+  "checks": [
+    "Independent SHA-256 matched the build manifest (build-metadata/artifacts.json)",
+    "Packaged worker and supervisor sha256 matched the native provenance manifest",
+    "Toolchain pinned in platform-release.json: node v24.14.0, electron 45.0.0, dotnet 10.0.404",
+    "Verification suite: 41 pass, 0 fail, 2 Linux-only skips (alpha-*, desktop-profile, platform-release, platform-parity)",
+    "Staged desktop check not run headlessly: with a clean session the app initialized (91 MB, no output) but never exposed its renderer port in session 0; leaked singleton locks and fixture handles made repeat attempts fail. Attended desktop session required."
+  ]
+}
