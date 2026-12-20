@@ -1229,7 +1229,9 @@
       },
       "linux": {
         "result": "unknown",
-        "evidence": []
+        "evidence": [
+          "docs/evidence/r03-lmstudio-linux-2026-12-19.md"
+        ]
       }
     },
     {

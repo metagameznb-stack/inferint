@@ -3,7 +3,7 @@
 _2026-12-19 · compiled from verified repo state (git log, CI runs, plan-doc ticket ledger, package receipts)_
 
 **Repo**: `metagameznb-stack/inferint` @ `~/.hermes/cache/scratch/inferint-linux/repo`
-**HEAD**: `6da7e58` (pushed) · **CI**: green on last 3 runs (`43a73de`, `f72566a`, `6da7e58` — success, windows+linux)
+**Pre-manifest HEAD**: `6da7e58` (pushed) · **CI**: green on last 3 runs (`43a73de`, `f72566a`, `6da7e58` — success, windows+linux)
 **Local gate**: 1771 tests / 1753 pass / 0 fail / 18 skip (pinned node v24.14.0, `TMPDIR=/tmp`)
 
 ---
@@ -52,19 +52,40 @@ Rebuilt from `8f9c441` (committed main, incl. C1–C8):
 
 ---
 
+## Evidence reconciliation against 65a1bef and the R03 working tree
+
+The [acceptance plan](2026-12-18-alpha-acceptance.md) marks 13 of 82 tickets complete. The [OS inventory](../../resources/parity/alpha-inventory.json) has five Linux passes (G1–G3, P1, B1) and zero Windows passes across 498 rows. C1–C8 and U1 have plan checkmarks but no OS passes. Keep these measures separate. Both local package hashes match the 8f9c441 receipts. The diff to 65a1bef adds documentation, receipts, audit and test changes. The packages predate the R03 routing fix.
+
+| Earlier reference | What can be reused | Remaining acceptance work |
+|---|---|---|
+| P1–P2 and O1–O9 in the acceptance plan | Linux staged launch, source journeys and walkthrough rehearsal | Clean installed profiles, desktop launches and attended beginner walkthrough on both OSes |
+| B1–B4 verification rerun | 352 source tests and three Linux Electron journeys recorded, including B2–B4 | Repeat installed journeys and capture Windows evidence |
+| [R01](../evidence/r01-llama-linux-2026-12-19.md) and [R02](../evidence/r02-ollama-linux-2026-12-19.md) | Linux source desktop and live backend runs | Repeat against the same service versions from both installed clients |
+| [R03](../evidence/r03-lmstudio-linux-2026-12-19.md) | Two live instance IDs verified through request and response, cancellation and recovery | Desktop switch and reopen, remaining shared contract checks, both installed clients |
+| [December 16 adapter work](2026-12-16-linux-adapter-parity.md) | Speech, generation, vision, memory, takeover and desktop helper probes | Match by behavior. Earlier M1 speech and M4 vision do not correspond to current M1 image and M4 audio. Reuse relevant fixtures for M1, M4, M6, M9, W2, P5 and W9. |
+| U1 navigation audit | Static paths pass. Projects and Artifacts are flagged without view help. | U3 control help and reset checks, U2 everyday chat, then U5 actual click counts |
+
+## Recommended order
+
+1. Finish R03 desktop and failure-path evidence. Continue with R04 Strata unloaded-model recovery. Keep the remaining adapters independently testable.
+2. Start U3 and Q1 now. Generate support claims from dated OS receipts. Preserve unknown results when only source evidence exists. Start P10 isolation tests early because W3 depends on them.
+3. Restore Windows access and prepare clean Linux and Windows profiles in parallel. Rebuild matching packages with the routing change, record hashes and complete P1 → P2 → O1 → O2. Run O3–O8 setup branches before the attended O9 walkthrough.
+4. Use U2 and U3 for U5 traversal, U3 for U4 search, and U5 for U6 extraction. Run W4 tools from C8, then W5 and W6. Schedule attended microphone and login tests separately.
+5. Rehearse Q2 on one candidate and evaluate Q3 only with matched receipts. Track the project-runtime race separately until reproduced.
+
 ## Left to do — solo-actionable
 - **U3 Settings access** (unblocked: U1 + C4 done) — every mapped option within 2 menu openings; help, current value, reset, disabled reasons
 - **Q1 Support matrix generator** (unblocked: G2 done) — generate from receipts; expired/missing shows unverified; reconcile README + ALPHA_SUPPORT_MATRIX.md
-- **B2–B4 at fixture level** against the G3 test server (unknown endpoint, setting effects, model changes) — produces evidence; ticket closure still needs native rows
+- **B2–B4** — reuse the existing fixture and Linux source runs, then collect installed evidence
 - **M/W fixture-level rows** where source/fixture evidence suffices
-- **U5 Linux-side navigation traversal** (Windows half blocked on TheComputer)
+- **U5 Linux-side navigation traversal** after U2 and U3 (Windows half needs TheComputer)
 - **P10 isolation design work** — parity goal definition; Linux current-user limitation documented as open
 - **CI flake root-cause** — waits on next occurrence (diagnostics armed)
 
 ## Left to do — needs Mike / access
-- **TheComputer access** (currently `Permission denied (publickey)`) → all Windows-native rows: P2, O1–O9, W1–W10, P3–P9, attended M rows
+- **TheComputer access** (restored 2026-12-19; native test gate run as disposable QA user — 1756/1770, only the documented AppContainer limit fails) → remaining Windows-native rows: P2, O1–O9, W1–W10, P3–P9, attended M rows
 - **Attended desktop sessions** — fresh standard-user install, O9 beginner walkthrough, P4 login/watchdog, M5 mic denial/grant
-- **Live versioned backends** for R01–R14 (llama.cpp, Ollama, LM Studio, Strata, vLLM, SGLang, TabbyAPI, KoboldCpp, TGI, Halogen, MLX-LM, LMDeploy, OpenAI-compat, Anthropic-compat) + D1–D4 deployment tickets after O7
+- **Matched installed-client runs** for R01–R14 (llama.cpp, Ollama, LM Studio, Strata, vLLM, SGLang, TabbyAPI, KoboldCpp, TGI, Halogen, MLX-LM, LMDeploy, OpenAI-compat, Anthropic-compat) + D1–D4 deployment tickets after O7
 - **Q2 candidate rehearsal** and **Q3 alpha sign-off**
 
 ---
