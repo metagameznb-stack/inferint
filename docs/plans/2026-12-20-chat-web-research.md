@@ -45,15 +45,37 @@ covers both lists.
 - `test/web-references.test.cjs` — 6 tests: descriptor kinds (results /
   assistance / error / note), handoff details, graceful degradation on
   malformed payloads.
+- `test/web-references-dom.test.cjs` — 4 linkedom tests (added in `8403e5f`
+  after live screenshot review caught two renderer bugs): card reference
+  links call `web-open-url`; the assistance handoff shows reason + URL; the
+  popup offers Open page in my browser / Share page text / Resume research /
+  Open Web research page and resumes with the fresh sequence; citations
+  linkify markdown links idempotently without flattening other decorators'
+  buttons.
 - `test/chat-grounding.test.cjs` assist test extended: tool-message stamps,
   `webAssist.jobId`, history-leak assertion.
 - Full platform gate on pinned node v24.14.0 + `TMPDIR=/tmp`:
-  **1779 tests / 1761 pass / 0 fail / 18 skip** (baseline 1773/1755 at
-  `e128a69`).
+  **1783 tests / 1765 pass / 0 fail / 18 skip** at `8403e5f` (baseline
+  1773/1755 at `e128a69`; intermediate `7866fce` 1779/1761).
+- Live Wayland verification: desktop app relaunched from the working tree;
+  the assistance popup auto-opened for a genuinely pending handoff and
+  rendered with the open-page button, paste form and share controls
+  (screenshot 2026-12-20 03:28 local; the Close-button help tooltip overlays
+  the reason line in captures — hover artifact, not missing content).
+- App-level lanes via `scripts/check-web-assistance.cjs`: manual (desktop
+  chat waiting flow) PASS, automatic (browser helper) PASS. Portal mode
+  fails identically on the pre-change baseline `e128a69`
+  ("Render frame was disposed") — environmental on this box, not a
+  regression.
 - Pitfall found and fixed: `test/model-selection.test.cjs` slices app.js
   between `function initialSelection(` and the first
   `action('bootstrap').then` occurrence — any new helper using that exact
   literal before boot breaks the slice. Kept the literal unique to the boot
   line (async/await helper instead).
+- Pitfall found and fixed: `el(doc,tag,text,className)` transposition made
+  the reason line and URL render as empty elements (text landed in `class=`);
+  caught by live screenshot review, now pinned by the DOM tests. `assist()`
+  and `card()` take an injectable document and guard `showModal`/`close` so
+  the DOM is unit-testable in Node.
 - `resources/parity/alpha-inventory.json` refreshed (+99 lines) for the new
   ui-help rows and the `view-web` copy change.
