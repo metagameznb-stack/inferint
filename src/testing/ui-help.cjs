@@ -26,7 +26,7 @@ async function run({win,browser,wait,result,root,restart}){
    assert.equal(await js('document.getElementById("ui-help-tooltip").hidden'),true);
    await js('document.getElementById("ui-tooltips-toggle").click()');
    assert.equal(await js('InferintUIHelp.enabled()'),false);
-   await js('InferintUIHelp.show(document.getElementById("prompt-mode"))');
+   await js('InferintUIHelp.show(document.getElementById("send"))');
    assert.equal(await js('document.getElementById("ui-help-tooltip").hidden'),true);
    await js('document.getElementById("ui-tooltips-toggle").click()');
    assert.equal(await js('InferintUIHelp.enabled()'),true);

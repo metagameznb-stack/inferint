@@ -312,7 +312,7 @@ app
           );
           // An explicit setup request opens the native-backed form without asking a model.
           await js(
-            "document.getElementById('input').value='Set up Inferint as a service';document.getElementById('prompt-mode').value='auto';document.getElementById('composer').requestSubmit();true;",
+            "document.getElementById('input').value='Set up Inferint as a service';document.getElementById('composer').requestSubmit();true;",
           );
           await wait(() => js("!!document.querySelector('.lifecycle-dialog')"));
           assert.match(

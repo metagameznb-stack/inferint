@@ -32,6 +32,15 @@ class PromptRouter {
   const continuation=mode==='auto'&&(chat.pendingCodingRequest?.text===text||(/^\s*(?:continue|resume|keep going|carry on)[.!]?\s*$/i.test(text)&&!!(chat.pendingCodingRequest||this.store.state.taskWorkspaces?.[chat.taskRecord?.id])));
   if(!codingIntent(text,mode)&&!continuation){if(mode==='chat'&&chat.pendingCodingRequest?.text===text){const pending=chat.pendingCodingRequest;delete chat.pendingCodingRequest;try{this.store.save();}catch(e){chat.pendingCodingRequest=pending;throw e;}}return {kind:'chat',chatId};}
   const decision=analyzeIntent(text,mode);
+  // Standard chat never blocks on coding setup: in auto mode an ambiguous or
+  // unprepared request is answered as a normal chat message with a short note.
+  // The structured coding workflow stays available through explicit selection
+  // (task panel, project plan) and per-project coding settings.
+  if(mode==='auto'&&!continuation){
+   if(decision.route==='choose')return {kind:'chat',chatId,codingNote:'Answered as chat — ambiguous requests stay in the conversation. Use Run as Coding in the task panel for the structured coding workflow.'};
+   const state=this.readiness(chatId);
+   if(!state.ready)return {kind:'chat',chatId,codingNote:'Answered as chat — '+state.reason};
+  }
   const previous=chat.pendingCodingRequest;
   const request=previous?.text===text&&JSON.stringify(previous.input)===JSON.stringify(input)&&(!input||previous.imageMode===imageMode)&&!!previous.sourceTools===sourceTools?{...previous}:{id:admissionId||crypto.randomUUID(),text,sourceTools,created:new Date().toISOString(),...(input?{input,imageMode}:{})};
   request.needsRouteChoice=decision.route==='choose'&&!continuation;chat.pendingCodingRequest=request;try{this.store.save();}catch(e){if(previous)chat.pendingCodingRequest=previous;else delete chat.pendingCodingRequest;throw e;}

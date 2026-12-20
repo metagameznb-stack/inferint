@@ -191,7 +191,7 @@ async function run({ win, browser, store, call, wait, result, root, dialog }) {
     await choose(web, id);
     await choose(desktop, id);
     await web(
-      'document.getElementById("prompt-mode").value="chat";document.getElementById("input").value="HARNESS_START";document.getElementById("composer").requestSubmit()',
+      'document.getElementById("input").value="HARNESS_START";document.getElementById("composer").requestSubmit()',
     );
     await wait(() => !!release, "held model response for live input");
     await wait(
@@ -315,7 +315,7 @@ async function run({ win, browser, store, call, wait, result, root, dialog }) {
       toolDiscovery: true,
     });
     await desktop(
-      'document.getElementById("prompt-mode").value="chat";document.getElementById("input").value="HARNESS_WORKFLOW";document.getElementById("composer").requestSubmit()',
+      'document.getElementById("input").value="HARNESS_WORKFLOW";document.getElementById("composer").requestSubmit()',
     );
     await wait(
       () =>

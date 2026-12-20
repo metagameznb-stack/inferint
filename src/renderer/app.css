@@ -42,7 +42,7 @@ body[data-onboarding=true]>.sidebar,body[data-onboarding=true]>main{display:none
 
 .command-editor fieldset{border:1px solid var(--t107);border-radius:8px;margin:14px 0;padding:14px}.command-editor input{width:100%;margin:5px 0}.command-editor fieldset>div{margin:8px 0}.command-editor button{margin:5px 6px 5px 0}.command-editor details>textarea{width:100%}
 
-#prompt-route{padding:8px 30px;border-bottom:1px solid var(--t108);font-size:12px;background:var(--t109)}#prompt-route button{padding:4px 8px;margin-left:8px;font-size:11px}#task-record pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:140px;overflow:auto}
+#task-record pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:140px;overflow:auto}
 
 #task-attention{margin:12px 32px;padding:14px;border:1px solid var(--t110);border-radius:10px;background:var(--t111);color:var(--t112);max-height:30vh;overflow:auto;flex-shrink:0}#task-attention[hidden]{display:none}.task-attention-item+.task-attention-item{border-top:1px solid var(--t113);margin-top:12px;padding-top:12px}.task-attention-item p{white-space:pre-wrap;margin:8px 0}.task-reply-notice{border-left:3px solid var(--t110);padding:10px;margin-bottom:10px}
 .capability-dialog textarea{width:100%;box-sizing:border-box;font-family:monospace}.capability-dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto}.capability-dialog button,#capability-registry button{margin:6px 8px 6px 0}.capability-dialog label{display:block}#capability-registry>input{width:100%;box-sizing:border-box}#capability-registry article{border-top:1px solid var(--t107);padding:12px 0;margin-top:12px}

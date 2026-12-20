@@ -363,7 +363,7 @@ app
             "state.secureStorage.restartRequired=false;renderProtectedStorage()",
           );
           if(r02&&live){
-            await js("$('prompt-mode').value='chat';$('input').value='Write a short poem';$('input').dispatchEvent(new Event('input'))");
+            await js("$('input').value='Write a short poem';$('input').dispatchEvent(new Event('input'))");
             await wait("!$('chat-budget').hidden && !$('chat-budget').textContent.includes('Checking chat budget')");
             const preview=await js("$('chat-budget').textContent");
             console.log("Ollama draft preview",preview);
@@ -371,7 +371,7 @@ app
           }
           for (const [i, text] of prompts.entries()) {
             await js(
-              "$('prompt-mode').value='chat';$('input').value=" +
+              "$('input').value=" +
                 JSON.stringify(text) +
                 ";$('input').dispatchEvent(new Event('input'));$('composer').requestSubmit()",
             );

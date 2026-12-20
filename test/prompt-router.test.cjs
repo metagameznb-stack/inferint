@@ -9,23 +9,28 @@ test('auto routes explicit implementation requests but leaves explanatory and or
  for(const text of ['How do I fix a bug in Python?','Explain this JavaScript function','Can you explain how to fix this Python bug?','Just explain the code, do not edit it','What is an API?','Write a poem','Fix my bicycle'])assert.equal(codingIntent(text),false,text);
  assert.equal(codingIntent('Fix src/app.ts','chat'),false);assert.equal(codingIntent('Change the welcome message','coding'),true);assert.throws(()=>codingIntent('test','unknown'),/mode/);
 });
-test('unconfigured coding requests are durable and do not become executed conversation messages',t=>{
- const f=fixture(t),r=f.router.stage({chatId:f.chat.id,text:'Fix app.ts'});assert.equal(r.kind,'coding-setup');assert.equal(r.step,'task');assert.equal(f.chat.messages.length,0);
- const fresh=new Store(f.store.root);assert.equal(fresh.state.chats[0].pendingCodingRequest.id,r.requestId);assert.equal(fresh.state.chats[0].pendingCodingRequest.text,'Fix app.ts');
- assert.equal(f.router.stage({chatId:f.chat.id,text:'Fix app.ts'}).requestId,r.requestId);
+test('unconfigured auto coding requests stay in chat without blocking the conversation',t=>{
+ const f=fixture(t),r=f.router.stage({chatId:f.chat.id,text:'Fix app.ts'});
+ assert.equal(r.kind,'chat');assert.match(r.codingNote,/Define the coding objective/);assert.equal(f.chat.messages.length,0);assert.equal(f.chat.pendingCodingRequest,undefined);
+ const explicit=f.router.stage({chatId:f.chat.id,text:'Fix app.ts',mode:'coding'});
+ assert.equal(explicit.kind,'coding-setup');assert.equal(explicit.step,'task');
+ const fresh=new Store(f.store.root);assert.equal(fresh.state.chats[0].pendingCodingRequest.id,explicit.requestId);assert.equal(fresh.state.chats[0].pendingCodingRequest.text,'Fix app.ts');
+ assert.equal(f.router.stage({chatId:f.chat.id,text:'Fix app.ts',mode:'coding'}).requestId,explicit.requestId);
 });
 test('configured coding request is consumed once and preserves the exact user request',t=>{
  const f=fixture(t);configured(f);const r=f.router.stage({chatId:f.chat.id,text:'Fix the login bug'});assert.equal(r.kind,'coding');f.router.consume({chatId:f.chat.id,requestId:r.requestId});
  assert.equal(f.chat.messages[0].content,'Fix the login bug');assert.equal(f.chat.messages[0].id,r.requestId);assert.equal(f.chat.pendingCodingRequest,undefined);assert.throws(()=>f.router.consume({chatId:f.chat.id,requestId:r.requestId}),/already submitted/);
 });
 test('missing workspace, disabled coding and unresolved task route to setup rather than execution',t=>{
- const f=fixture(t);configured(f);f.store.state.taskWorkspaces={};let r=f.router.stage({chatId:f.chat.id,text:'Fix the code'});assert.equal(r.step,'workspace');
+ const f=fixture(t);configured(f);f.store.state.taskWorkspaces={};
+ assert.equal(f.router.stage({chatId:f.chat.id,text:'Fix the code'}).kind,'chat');
+ let r=f.router.stage({chatId:f.chat.id,text:'Fix the code',mode:'coding'});assert.equal(r.step,'workspace');
 f.store.state.advancedMode=false;assert.throws(()=>f.router.consume({chatId:f.chat.id,requestId:r.requestId}),/project folder/);
- f.tasks.interrupted(f.chat.id,'Unknown previous operation');r=f.router.stage({chatId:f.chat.id,text:'Fix the code'});assert.equal(r.step,'recovery');assert.equal(f.chat.messages.length,0);
+ f.tasks.interrupted(f.chat.id,'Unknown previous operation');r=f.router.stage({chatId:f.chat.id,text:'Fix the code',mode:'coding'});assert.equal(r.step,'recovery');assert.equal(f.chat.messages.length,0);
 });
 test('completed tasks require a new goal and archive their record without reusing command authority',t=>{
  const f=fixture(t);configured(f);f.tasks.verify({chatId:f.chat.id,criterionId:f.chat.taskRecord.criteria[0].id,note:'Verified'});f.tasks.complete(f.chat.id);const old=f.chat.taskRecord.id;
- assert.equal(f.router.stage({chatId:f.chat.id,text:'Fix another bug'}).step,'task');f.tasks.createNext({chatId:f.chat.id,objective:'Next fix',criteria:['New check'],plan:['Inspect']});
+ assert.match(f.router.stage({chatId:f.chat.id,text:'Fix another bug'}).codingNote,/Define a new coding task/);f.tasks.createNext({chatId:f.chat.id,objective:'Next fix',criteria:['New check'],plan:['Inspect']});
  assert.equal(f.chat.taskHistory[0].id,old);assert.equal(f.chat.taskHistory[0].status,'complete');assert.notEqual(f.chat.taskRecord.id,old);assert.equal(f.router.readiness(f.chat.id).step,'workspace');
 });
 test('busy requests and stale request IDs cannot run or replace a pending coding request',t=>{
@@ -33,25 +38,28 @@ test('busy requests and stale request IDs cannot run or replace a pending coding
  f.router.stage({chatId:f.chat.id,text:'Fix other.ts'});assert.throws(()=>f.router.consume({chatId:f.chat.id,requestId:r.requestId}),/changed/);assert.equal(f.chat.messages.length,0);
 });
 test('Chat override cancels matching pending coding intent without running code',t=>{
- const f=fixture(t);f.router.stage({chatId:f.chat.id,text:'Write a Python function'});assert.equal(f.router.stage({chatId:f.chat.id,text:'Write a Python function',mode:'chat'}).kind,'chat');assert.equal(f.chat.pendingCodingRequest,undefined);
+ const f=fixture(t);f.router.stage({chatId:f.chat.id,text:'Write a Python function',mode:'coding'});assert.equal(f.router.stage({chatId:f.chat.id,text:'Write a Python function',mode:'chat'}).kind,'chat');assert.equal(f.chat.pendingCodingRequest,undefined);
 });
 test('explicit continuation uses an existing coding task while unrelated chat does not',t=>{
  const f=fixture(t);configured(f);assert.equal(f.router.stage({chatId:f.chat.id,text:'Continue.'}).kind,'coding');assert.equal(f.router.stage({chatId:f.chat.id,text:'What is the weather?'}).kind,'chat');
 });
-test('ambiguous Auto requests wait for an explicit route choice even when coding is configured',t=>{
- const f=fixture(t);configured(f);const r=f.router.stage({chatId:f.chat.id,text:'I might refactor this code, maybe just discuss it'});assert.equal(r.kind,'route-choice');assert.equal(f.chat.messages.length,0);assert.equal(f.chat.pendingCodingRequest.needsRouteChoice,true);
- const choice=f.router.stage({chatId:f.chat.id,text:f.chat.pendingCodingRequest.text,mode:'coding',requestId:r.requestId});assert.equal(choice.kind,'coding');assert.throws(()=>f.router.stage({chatId:f.chat.id,text:'Fix another bug',mode:'coding',requestId:'stale'}),/stale/);
+test('ambiguous Auto requests stay in chat while explicit Coding runs when prepared',t=>{
+ const f=fixture(t);configured(f);
+ const auto=f.router.stage({chatId:f.chat.id,text:'I might refactor this code, maybe just discuss it'});
+ assert.equal(auto.kind,'chat');assert.match(auto.codingNote,/ambiguous/i);assert.equal(f.chat.messages.length,0);assert.equal(f.chat.pendingCodingRequest,undefined);
+ const explicit=f.router.stage({chatId:f.chat.id,text:'I might refactor this code, maybe just discuss it',mode:'coding'});assert.equal(explicit.kind,'coding');
+ assert.throws(()=>f.router.stage({chatId:f.chat.id,text:'Fix another bug',mode:'coding',requestId:'stale'}),/stale/);
 });
 test('per-chat drafts reject stale autosaves and execution clears only its matching draft',t=>{
  const f=fixture(t);configured(f);f.router.saveDraft({chatId:f.chat.id,text:'Fix app.ts',mode:'coding',revision:1});const r=f.router.stage({chatId:f.chat.id,text:'Fix app.ts',mode:'coding'});f.router.consume({chatId:f.chat.id,requestId:r.requestId});assert.equal(f.chat.composeDraft.text,'');assert.equal(f.router.saveDraft({chatId:f.chat.id,text:'Fix app.ts',mode:'coding',revision:1}).saved,false);
  const next=f.router.stage({chatId:f.chat.id,text:'Fix next.ts'});f.router.saveDraft({chatId:f.chat.id,text:'An unrelated new draft',mode:'chat',revision:3});f.router.consume({chatId:f.chat.id,requestId:next.requestId});assert.equal(f.chat.composeDraft.text,'An unrelated new draft');
 });
 
-test('legacy verifier approvals route to review and preserve the request without execution',t=>{const f=fixture(t);configured(f);delete f.store.state.taskWorkspaces[f.chat.taskRecord.id].verificationPins;const result=f.router.stage({chatId:f.chat.id,text:'Fix the code'});assert.equal(result.kind,'coding-setup');assert.match(result.reason,/legacy coding settings/);assert.equal(f.chat.messages.length,0);assert.ok(f.chat.pendingCodingRequest);});
+test('legacy verifier approvals route to review and preserve the request without execution',t=>{const f=fixture(t);configured(f);delete f.store.state.taskWorkspaces[f.chat.taskRecord.id].verificationPins;const result=f.router.stage({chatId:f.chat.id,text:'Fix the code',mode:'coding'});assert.equal(result.kind,'coding-setup');assert.match(result.reason,/legacy coding settings/);assert.equal(f.chat.messages.length,0);assert.ok(f.chat.pendingCodingRequest);});
 
 test('coding attachments survive setup and require the exact prepared sources before one committed turn',async t=>{
  const f=fixture(t),{ChatAttachments}=require('../src/chat/attachments.cjs'),sources=new ChatAttachments({store:f.store}),a=sources.add(f.chat.id,'spec.md',Buffer.from('Write answer.txt containing 42')),text='Implement code from the attached specification',ids=[a.id];
- let route=f.router.stage({chatId:f.chat.id,text,attachmentIds:ids});assert.equal(route.kind,'coding-setup');const saved=new Store(f.store.root).state.chats[0].pendingCodingRequest;assert.deepEqual(saved.input.attachments,[a]);assert.equal(f.chat.messages.length,0);assert.throws(()=>f.router.consume({chatId:f.chat.id,requestId:route.requestId}),/Define the coding/);
+ let route=f.router.stage({chatId:f.chat.id,text,mode:'coding',attachmentIds:ids});assert.equal(route.kind,'coding-setup');const saved=new Store(f.store.root).state.chats[0].pendingCodingRequest;assert.deepEqual(saved.input.attachments,[a]);assert.equal(f.chat.messages.length,0);assert.throws(()=>f.router.consume({chatId:f.chat.id,requestId:route.requestId}),/Define the coding/);
  configured(f);assert.throws(()=>f.router.consume({chatId:f.chat.id,requestId:route.requestId}),/Prepare the original/);
  const prepared=await sources.prepare(f.chat.id,text,ids);assert.throws(()=>f.router.consume({chatId:f.chat.id,requestId:route.requestId,prepared:{...prepared,input:{...prepared.input,text:'different'}}}),/original/);
  f.router.consume({chatId:f.chat.id,requestId:route.requestId,prepared});sources.consume(f.chat.id);assert.equal(f.chat.messages.length,1);assert.equal(f.chat.messages[0].displayText,text);assert.deepEqual(f.chat.messages[0].attachments,[a]);assert.match(f.chat.messages[0].content,/answer.txt/);assert.equal(sources.draft(f.chat.id).length,0);assert.throws(()=>f.router.consume({chatId:f.chat.id,requestId:route.requestId,prepared}),/already submitted/);

@@ -6,9 +6,9 @@ const { audit, domMap } = require("../scripts/parity/navigation-audit.cjs");
 test("U1 navigation audit maps every documented control and panel", () => {
   const r = audit();
   assert.equal(r.schema, "inferint.navigation-audit/1");
-  assert.equal(r.counts.controls, 149);
+  assert.equal(r.counts.controls, 148);
   assert.equal(r.counts.panels, 25);
-  assert.equal(r.counts.mapped, 174);
+  assert.equal(r.counts.mapped, 173);
   assert.equal(r.views.length, 14);
   assert.ok(r.views.includes("view-chat"));
   // No unreachable, duplicate or deeper-than-two-menu paths.

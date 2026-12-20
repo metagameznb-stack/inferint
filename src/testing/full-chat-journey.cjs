@@ -117,7 +117,7 @@ async function run({
     store.save();
     await api("bootstrap");
     await web(
-      'document.getElementById("composer-source-tools").checked=true;document.getElementById("prompt-mode").value="chat";document.getElementById("input").value="Create a downloadable file from the attached source";document.getElementById("composer").requestSubmit()',
+      'document.getElementById("composer-source-tools").checked=true;document.getElementById("input").value="Create a downloadable file from the attached source";document.getElementById("composer").requestSubmit()',
     );
     await wait(
       () =>

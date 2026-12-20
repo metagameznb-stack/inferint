@@ -4110,21 +4110,7 @@
       "id": "controls-input",
       "group": "controls",
       "source": "src/renderer/ui-help.js",
-      "description": "input — Write your request here. Attach files or choose a task mode when needed. Enter sends; Shift+Enter adds a new line.",
-      "windows": {
-        "result": "unknown",
-        "evidence": []
-      },
-      "linux": {
-        "result": "unknown",
-        "evidence": []
-      }
-    },
-    {
-      "id": "controls-prompt-mode",
-      "group": "controls",
-      "source": "src/renderer/ui-help.js",
-      "description": "prompt-mode — Auto chooses a suitable workflow. Chat answers normally. Coding uses the project workflow and its permission checks.",
+      "description": "input — Write your request here. Attach files or images when needed. Enter sends; Shift+Enter adds a new line.",
       "windows": {
         "result": "unknown",
         "evidence": []
