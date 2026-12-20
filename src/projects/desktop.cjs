@@ -12,6 +12,8 @@ function register({
   complete,
   changed,
   coordinator,
+  admitTask = null,
+  save = null,
 }) {
   const same = (chatId, id) => {
     if (service.chat(chatId).projectId !== id)
@@ -73,8 +75,31 @@ function register({
     );
     return service.view(p.projectId);
   });
-  handle("project-task", (p) => {
+  handle("project-task", async (p) => {
+    const chat = tasks.chat(p.chatId),
+      before = chat.taskRecord,
+      history = chat.taskHistory;
+    const project = chat.projectId ? service.get(chat.projectId) : null,
+      bindings = project ? project.bindings.length : 0,
+      revision = project ? project.revision : 0;
     const result = service.makeTask(p, tasks);
+    if (admitTask) {
+      try {
+        await admitTask(chat, chat.taskRecord, "project");
+      } catch (e) {
+        // Acknowledgement must not precede durable admission: undo the local commit.
+        if (project) {
+          project.bindings.length = bindings;
+          project.revision = revision;
+          service.write(project);
+        }
+        chat.taskRecord = before;
+        if (history) chat.taskHistory = history;
+        else delete chat.taskHistory;
+        if (save) save();
+        throw e;
+      }
+    }
     changed();
     return result;
   });

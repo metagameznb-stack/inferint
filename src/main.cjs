@@ -587,7 +587,7 @@ function applyWindowTheme() {
 // An unavailable runtime defers admission (the legacy JSON record stays
 // authoritative until the projection is proven); real conflicts propagate so
 // the caller can roll back before acknowledging.
-async function admitTaskProjection(chat, task) {
+async function admitTaskProjection(chat, task, kind = 'chat') {
   const {admitChatTask} = require('./tasks/projection.cjs');
   return admitChatTask({
     client:
@@ -596,6 +596,7 @@ async function admitTaskProjection(chat, task) {
         : null,
     chat,
     task,
+    kind,
   });
 }
 function emit() {
@@ -4385,6 +4386,8 @@ async function main() {
     handle,
     changed: emit,
     coordinator:projectCoordinator,
+    admitTask: (chat, task, kind) => admitTaskProjection(chat, task, kind),
+    save: () => store.save(),
     prepare: async (id, request) => {
       if (controllers.has(id) || executionBridge?.owns(id))
         throw Error('Conversation is running');
