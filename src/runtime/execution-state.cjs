@@ -372,6 +372,27 @@ class ExecutionRepository {
       results.push(
         this.write(row.chat_id, row.epoch, row.revision, value, 'interrupted'),
       );
+      // UA-T02 stage 2c: reconcile the canonical projection with the previous
+      // owner's epoch. Active/recovering work becomes interrupted; queued
+      // (planned) work stays runnable; typed wait states survive untouched for
+      // T03 effect-class reconciliation. Terminal rows are never touched.
+      if (row.task_id) {
+        const projection = this.taskRow(row.task_id);
+        if (projection && ['active', 'recovering'].includes(projection.status)) {
+          try {
+            this.transitionTask(row.task_id, {
+              expectedRevision: projection.revision,
+              status: 'interrupted',
+            });
+          } catch (e) {
+            results.push({
+              ...this.meta(row),
+              recoveryError:
+                'Projection reconciliation failed: ' + e.message,
+            });
+          }
+        }
+      }
     }
     return results;
   }

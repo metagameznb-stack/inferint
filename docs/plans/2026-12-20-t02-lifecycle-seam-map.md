@@ -73,5 +73,11 @@ authorization) is refused.
   `taskReadCheckpoint`; kill/restart durability matrix across all 10 lifecycle
   states + stale-revision/malformed checkpoint refusal. Lease handoffs must
   commit a checkpoint first (T04 owns lease mechanics; this is the required seam).
-- 2c: startup reconciliation wiring (recovery-service seam) + never-hold-inference-slot-
-  while-waiting (resource admission interaction). Late-result-after-cancellation tests.
+- 2c (landed with this commit): startup reconciliation of the canonical projection
+  inside `recover()` (runs from the RuntimeStore constructor): runtime-owned sessions
+  from a dead owner reconcile active/recovering projection work to `interrupted`;
+  queued (planned) work stays runnable; typed wait states (incl. `uncertain_effect`)
+  survive untouched for T03 effect-class reconciliation; terminal rows untouched.
+  `test/task-recovery.test.cjs` 4/4. Remaining host-side seams (documented, not
+  guessed): inference-slot release on entering `blocked` and late-result settlement
+  after cancellation live in execution-service/host admission (T03/T04 depend on them).
