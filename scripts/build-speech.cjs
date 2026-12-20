@@ -30,4 +30,5 @@ for(const project of ['InferintSpeech','InferintMagpie','InferintSpeechSuperviso
  hosts[project]={file:'src/native/'+name,sha256,bytes};
  console.log('Published '+rid+' speech host: '+name+' ('+bytes+' bytes)');
 }
+fs.mkdirSync(path.join(cache,rid),{recursive:true});
 fs.writeFileSync(path.join(cache,rid,'speech-build.json'),JSON.stringify({schema:'inferint.speech-build/1',rid,sdk:version,targetFramework:'net10.0',runtime,hosts},null,2));
