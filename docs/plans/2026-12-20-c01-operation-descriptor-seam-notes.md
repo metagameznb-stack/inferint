@@ -41,14 +41,44 @@ New module `src/capabilities/operation-descriptors.cjs`:
   blocks capture-effect ops; localOnly blocks network; disabled feature blocks;
   low-risk read always allowed).
 
-## Planned Stage 2 (dispatch wiring)
+## Planned Stage 2 (dispatch wiring) — fully mapped
 
-- Executor tool-call dispatch calls `revalidate` before executing; deny surfaces
-  as a typed refusal (existing tool-error path), never a silent skip.
-- Reuse the existing effect map so descriptors and effects cannot drift (single
-  source).
-- Tests: dispatch-time deny for a capture op under denyCapture; allow passes
-  through unchanged; unknown operation refused.
+Policy sources (verified):
+- `execution/policy.cjs` `executionPolicy(config)` → per-task execution policy
+  (identity/isolation/network/env allowlist), already asserted every iteration
+  (`assertLocalPolicy`, executor.cjs:42,105,178). This is NOT the environment
+  policy.
+- `RuntimeStore.managed` = `managedPolicy(policy)` (store.cjs:22) — the
+  environment policy (disabled/localOnly/denyCapture/allowedProviders). The
+  store already enforces it with typed reasons in `reason()` (store.cjs:73-84:
+  disabled_by_environment / capture_denied_by_environment /
+  provider_denied_by_environment / network_denied_by_environment). Descriptor
+  `revalidate` mirrors these rules; reuse the same vocabulary.
+
+Wiring plan:
+- `execution-service.cjs` runObserved constructs TaskExecutor with access to
+  `this.runtime` (RuntimeStore). Thread `environmentPolicy: this.runtime.managed`
+  into the TaskExecutor constructor (new option, default `{}`).
+- Insert the descriptor pre-check in the dispatch loop before `beforeTool`
+  (executor.cjs:113): look up `BY_OPERATION.get(name)`, fall back to
+  `cap_connector` for `cap_*`; call `revalidate(desc, {policy: environmentPolicy,
+  context: {network: config.execution?.network !== 'deny'}})`.
+- On deny: surface a typed refusal through the EXISTING error path (executor.cjs:
+  134 catch → `value={error, permissionDenied}`) rather than a new block path,
+  so journalling/settlement semantics stay intact. Decide whether a pre-dispatch
+  policy refusal should journal as an attempted operation (current loop journals
+  at :114 before the try) — prefer refusing BEFORE journal so a policy-denied
+  operation is never recorded as attempted; if that requires moving the journal
+  call, do it carefully with the UNRESOLVED_TOOL/aborted contract in mind.
+- Consolidate the ad-hoc `config.execution?.network==='deny'` cap check
+  (executor.cjs:119) into the descriptor layer so network/provider/feature rules
+  have one source.
+
+Tests required (heavy — executor fixtures):
+- dispatch-time deny for a cap_* op under denyCapture/localOnly/disabled feature;
+- allow passes through unchanged; unknown op refused;
+- coding tools (no feature/network/capture) unaffected by environment policy;
+- existing runtime-execution suite stays green (no behavior change for allowed ops).
 
 ## Constraints
 
