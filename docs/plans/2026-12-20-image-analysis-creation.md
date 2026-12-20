@@ -89,3 +89,24 @@ progress; Phase 2 scoped below.
 - Full platform gate on pinned node v24.14.0, TMPDIR=/tmp.
 - prompt-ui smoke lane for chat-native coding must stay green.
 - Live desktop check: drag-drop an image, image-only send, activation card.
+## Phase 2 + Issue 4 verification (2026-12-20)
+
+- Image Studio (cee097f): studio view + avatar toggle, generator card,
+  plan/backend selection, starters/import/reference handoff. 5 dedicated
+  renderer tests; navigation-audit pins moved to 25 panels / 14 views /
+  173 mapped; inventory refreshed (+studio panel and surface rows).
+- Chat image thumbnails + right-click menu (5dc47ae): inert previews from
+  the cached attachment preview, scoped menu (describe / OCR / open original
+  / open studio), reuse extended to images with the PDF capacity pipeline.
+- Speech quick setup + preferred voice mode (55900a4): inline setup card in
+  chat, ui-prefs voiceMode (auto/dictation/conversation/read-aloud) exposed
+  in Voice & audio settings and the quick card, voice button routes by the
+  preference; setup-caused speech failures dispatch the card.
+- Live speech qualification on Linux (rebuilt hosts, 0d9fabc): Magpie TTS
+  synthesized "Local speech is ready." — 28672 samples @ 22050 Hz, RTF 0.88,
+  first audio 687 ms; Nemo STT supervisor + worker booted in 1809 ms with the
+  nemotron q8 transcription inventory. Exit 0.
+- Platform gate: 1800 tests / 1782 pass / 0 fail / 18 skip.
+- Desktop relaunched on 55900a4 and renders; the Issue-1 Browser assistance
+  modal reopens from its persisted pending handoff and can be closed with
+  its Close button (pre-existing Issue 1 behaviour, not a regression).
