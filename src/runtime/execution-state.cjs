@@ -773,6 +773,55 @@ class ExecutionRepository {
       return this.taskMeta(started);
     });
   }
+  // UA-T06 stage 3: startup settlement of claimed-but-unstarted runs. A run
+  // claimed by acquireRun whose process died before executionStart leaves the
+  // projection active with a claim and NO session row; recover() only iterates
+  // session rows, so nothing settles it. Settle exactly those through the
+  // existing commit core; tasks with any session belong to the recover()/run
+  // path and are skipped, not second-guessed. Requires the protected key
+  // (sealed re-body); keyless callers are guarded by the store wrapper.
+  reconcileClaims({ now = Date.now() } = {}) {
+    const claimed = new Set();
+    for (const row of this.db
+      .prepare(
+        "SELECT detail FROM events WHERE kind='task.run_acquired' ORDER BY seq DESC LIMIT 500",
+      )
+      .all()) {
+      try {
+        const detail = JSON.parse(row.detail);
+        if (detail && typeof detail.taskId === 'string')
+          claimed.add(detail.taskId);
+      } catch {}
+    }
+    if (!claimed.size) return { settled: [] };
+    this.runtime.queue.requireKey();
+    return this.runtime.transaction(() => {
+      const settled = [];
+      for (const taskId of claimed) {
+        try {
+          const row = this.taskRow(taskId);
+          if (!row || !['active', 'recovering'].includes(row.status)) continue;
+          const session = this.db
+            .prepare(
+              'SELECT chat_id FROM execution_sessions WHERE task_id=? OR chat_id=? LIMIT 1',
+            )
+            .get(row.task_id, row.chat_id || '');
+          if (session) continue;
+          const meta = this.commitTransition(row, {
+            status: 'interrupted',
+            now,
+          });
+          settled.push({ taskId, revision: meta.revision });
+        } catch (e) {
+          settled.push({ taskId, error: String(e.message).slice(0, 200) });
+        }
+      }
+      this.runtime.event(null, 'runtime.claims_reconciled', {
+        settled: settled.length,
+      });
+      return { settled };
+    });
+  }
   cancelTask(taskId, { expectedRevision, reason, now = Date.now() }) {
     if (typeof reason !== 'string' || !reason.trim() || reason.length > 2000)
       throw Error('Invalid cancellation reason');

@@ -65,6 +65,45 @@ class RuntimeStore {
     });
     this.executions.recover();
     this.automations.recover();
+    // UA-T06 stage 3: restart ownership reconciliation runs at startup,
+    // beside the existing recover() passes, before any work becomes runnable.
+    this.reconcileOwnership();
+  }
+  // UA-T06 stage 3: startup ownership reconciliation. Composes the existing
+  // mechanisms — claimed-run settlement (when checkpoint bodies are readable)
+  // and read-only stale-lease OBSERVATION. Reclaim is deliberately NOT part
+  // of startup: the conservative death-confirmed reclaim contract in leases.cjs
+  // (pinned by the admission-leases restart test) stays the only reclaim
+  // authority, because a desktop-owned lease can outlive a runtime restart.
+  // Errors are recorded in the summary, never swallowed silently, never brick
+  // startup.
+  reconcileOwnership({ now = Date.now() } = {}) {
+    const summary = {
+      schema: 'inferint.ownership-reconciled/1',
+      claimsSettled: 0,
+      claimsSkipped: false,
+      staleLeases: 0,
+    };
+    if (this.queue.key) {
+      try {
+        summary.claimsSettled = this.executions
+          .reconcileClaims({ now })
+          .settled.filter((s) => !s.error).length;
+      } catch (e) {
+        summary.claimsError = String(e.message).slice(0, 200);
+      }
+    } else summary.claimsSkipped = true;
+    try {
+      summary.staleLeases = this.db
+        .prepare(
+          'SELECT COUNT(*) n FROM admission_leases WHERE state=? AND heartbeat<?',
+        )
+        .get('held', now - this.leases.leaseTtlMs).n;
+    } catch (e) {
+      summary.leaseError = String(e.message).slice(0, 200);
+    }
+    this.event(null, 'runtime.ownership_reconciled', summary);
+    return summary;
   }
   close() { this.memoryBudget?.stop();this.modelIdle?.close();this.vision?.close(); this.speech?.close(); this.web?.close(); this.memory?.dispose(); this.queue.close(); this.assets.close(); this.db.close(); }
   transaction(fn) {

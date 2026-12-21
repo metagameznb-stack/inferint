@@ -51,11 +51,15 @@ never makes.
 Composition root — no new authority, composes the two existing mechanisms:
 
 1. `executions.reconcileClaims` when `queue.key` exists (else recorded skip).
-2. `leases.reclaimDead({now, aliveEpochs: new Set()})` — at runtime startup
-   the previous owner process is gone (single-owner model; owner channel
-   guards concurrent launch), so every epoch is confirmed dead. Only leases
-   past the heartbeat TTL reclaim; fresh leases stay until stale. Errors
-   recorded in the summary, never swallowed silently, never brick startup.
+2. Read-only stale-lease OBSERVATION (`staleLeases` count in the summary).
+   **Decision revision (found during implementation):** startup reclaim was
+   designed as `reclaimDead({aliveEpochs: new Set()})` ("predecessor confirmed
+   dead"), but the pinned admission-leases restart contract forbids it — a
+   `desktop_target` lease is owned by the DESKTOP process, which can outlive a
+   runtime worker restart. The conservative death-confirmed `reclaimDead`
+   stays the only reclaim authority (explicit RPC call); startup only observes
+   and reports. Errors recorded in the summary, never swallowed silently,
+   never brick startup.
 3. Emits `runtime.ownership_reconciled` summary; returns it (testable).
 
 Called from the RuntimeStore constructor beside `automations.recover()` —
@@ -74,19 +78,19 @@ leases released — the handoff is visible in the consolidated view.
 - No new tables, no schema change, no version bump (events + existing tables).
 - Startup reconciliation is conservative: planned/queued work stays runnable
   (existing recover() semantics untouched); terminal tasks never touched;
-  keyless stores construct exactly as before.
-- Reclaim stays death-confirmed: the empty alive-set at startup is justified
-  by the single-owner model, documented here; mid-life reclaim calls keep
-  their explicit aliveEpochs contract.
+  keyless stores construct exactly as before; stale leases are OBSERVED,
+  never reclaimed at startup (pinned contract preserved).
+- Reclaim stays death-confirmed and explicit: the mid-life reclaimDead
+  aliveEpochs contract is unchanged.
 - No new permission authority; host authority checks untouched.
 
 ## Evidence plan
 
 - Focused `test/ownership-restart.test.cjs`: claimed-unstarted settles on
-  reopen (planned survives); live-session task left to recover(); stale lease
-  reclaimed at startup while fresh lease stays; keyless store constructs;
-  explicit handoff visible in the read model (owner host after release);
-  reconciled state clean in taskOwnership.
+  reopen (planned survives); live-session task left to recover(); startup
+  observes stale leases without reclaiming (explicit reclaim still the
+  authority); keyless store constructs; explicit handoff visible in the read
+  model (owner host after release); reconciled state clean in taskOwnership.
 - Adjacent: canonical-task (restart survival), task-recovery,
   admission-leases, execution-lease, ownership-readmodel,
   ownership-acquisition, capability-runtime (keyless fixtures).
