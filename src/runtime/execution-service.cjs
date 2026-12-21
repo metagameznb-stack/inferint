@@ -9,7 +9,7 @@ const {digest} = require('./queue.cjs');
 const {ChatExecutor} = require('../chat/executor.cjs');
 
 class RuntimeExecutionService {
-  constructor({runtime, notify, host}) { Object.assign(this, {runtime, notify, host}); this.active = new Map(); }
+  constructor({runtime, notify, host}) { Object.assign(this, {runtime, notify, host}); this.active = new Map(); this.runtime.ownership?.attachLiveRuns?.(this.active); }
   readInput(id) {
     const raw = this.runtime.db.prepare('SELECT manifest FROM assets WHERE id=?').get(id);
     if (!raw) throw Error('Execution input asset is missing'); const asset = JSON.parse(raw.manifest);

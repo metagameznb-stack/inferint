@@ -48,6 +48,10 @@ class RuntimeStore {
     // UA-T04: durable admission leases (owner epoch + heartbeat, fixed-order
     // acquisition, death-confirmed reclaim). Additive table; no version bump.
     this.leases = new (require('./leases.cjs').AdmissionLeases)({db: this.db, now});
+    // UA-T06 stage 1: consolidated ownership read-model. Read-only join of the
+    // task projection, execution sessions and admission leases (plus the live
+    // execution registry when attached); never a second authority.
+    this.ownership = new (require('./ownership.cjs').OwnershipReadModel)({executions: this.executions, leases: this.leases});
     this.transaction(() => {
       const old = this.db.prepare('SELECT value FROM meta WHERE key=?').get('managed_hash').value;
       if (old !== hash(this.managed)) {
