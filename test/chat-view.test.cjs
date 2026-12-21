@@ -36,6 +36,27 @@ test("bootstrap and history pages bound transfer without changing host history",
   assert.equal(JSON.stringify(a), before);
   assert.throws(() => View.page(a, { before: "missing" }), /History changed/);
 });
+test("portal projection carries the typed recovery control-card source", () => {
+  const a = chat(),
+    state = {
+      chats: [a],
+      busyChatIds: [],
+      recoveryReports: {chat: {chatId: "chat", canContinue: false, blockers: []}},
+      recoveryCards: {
+        chat: {
+          kind: "recovery", cardId: "card-1", chatId: "chat", canContinue: false,
+          pending: [{kind: "task", id: "t1", label: "Interrupted tool action", callId: "c1", pendingId: null}],
+        },
+      },
+    };
+  const boot = Projection.bootstrap(state, "chat");
+  // Portal parity: the typed control-card source reaches the portal unchanged,
+  // so desktop and portal render from one contract. Anti-drift: if the
+  // projection ever filters recoveryCards out, this fails.
+  assert.deepEqual(boot.recoveryCards, state.recoveryCards);
+  assert.equal(boot.recoveryCards.chat.kind, "recovery");
+  assert.equal(boot.recoveryCards.chat.pending[0].kind, "task");
+});
 test("sync sends only changed messages and metadata patches exclude transcript content", () => {
   const c = chat(),
     window = View.page(c),

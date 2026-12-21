@@ -46,18 +46,38 @@ drift from the authority:
 - note: string, trimmed length 20–4000
 - expectedUpdated: required (revision guard preserved)
 - feature / chatId / jobId: non-empty strings
-- pending[].kind ∈ {task, capability} (matches recovery-service's kinds)
+- pending[].kind ∈ {checkpoint, capability, task, journal, delivery} (the real
+  recovery-service blocker kinds; callId/pendingId optional — see Stage 2a)
 
-## Stage 2/3 (follow-ups, not in this commit)
+## Stage 2 — what landed (and one deliberate non-change)
 
-- **Desktop parity**: route the native `capability-operation-review` dialog and
-  the recovery renderer through the typed card payloads (build a card, hand the
-  card to the dialog/renderer) so desktop and portal consume one contract.
-- **Portal parity**: the web portal renders the same typed cards from the
-  broker's persisted payloads.
+- **Stage 2a — faithful contract + producer.** Mapped the real recovery surface
+  first: `recovery-service.cjs` blockers carry kinds
+  `checkpoint/capability/task/journal/delivery` with optional `callId`/`pendingId`.
+  Corrected the Stage 1 pending schema to match, and added
+  `fromRecoveryReport(report)` — maps a `status()` report to a validated typed
+  card. (`test/control-cards.test.cjs` 8/8.)
+- **Stage 2b — the exposed source.** `RecoveryService.cards()` (defensive typed
+  projection; a malformed report never breaks the source) + additive desktop
+  bootstrap `recoveryCards` field (`main.cjs`) alongside `recoveryReports`.
+- **Stage 2c — portal parity, pinned.** `remote/projection.cjs` `bootstrap()`
+  spreads the entire desktop state (`{...metadata(state)}`), so `recoveryCards`
+  already reaches the portal. Pinned by an anti-drift test in
+  `test/chat-view.test.cjs` (projection carries the typed source unchanged).
 
-These touch `src/main.cjs` (the desktop lifeline) and the portal renderer, so
-they are staged separately and need their own gate + review before landing.
+**Deliberate non-change — desktop recovery renderer.** `InferintRecovery.render`
+consumes the FULL report (`restored`, `source`, `context`, `interrupted`,
+`workspace`, `reportWarning`, `blockers`). The typed card is a deliberate SUBSET
+(canContinue + pending ops). Rewiring the working desktop renderer onto the card
+would DROP those fields — a regression, not parity. The desktop correctly keeps
+using the rich report; the typed card is the shared control-card payload for the
+portal/lightweight consumers, not a replacement for the desktop recovery view.
+
+## Remaining (needs a live environment)
+
+- Portal web-app rendering of recovery cards from the typed source.
+- Native desktop + portal qualification — source tests are not equivalent to
+  installed/native interaction (spec constraint).
 
 ## Tests
 
