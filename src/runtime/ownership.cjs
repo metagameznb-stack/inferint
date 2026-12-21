@@ -71,6 +71,24 @@ class OwnershipReadModel {
       updated: session.updated,
     };
   }
+  // UA-T06 stage 2: bounded read-back of recent run claims so a legitimately
+  // claimed-but-not-yet-started task is not reported as ownerless. Older
+  // claims fall out of the window and re-surface the gap — correct, because a
+  // long-claimed task with no session IS an ownership gap.
+  claimedTaskIds() {
+    const ids = new Set();
+    for (const row of this.executions.db
+      .prepare(
+        "SELECT detail FROM events WHERE kind='task.run_acquired' ORDER BY seq DESC LIMIT 500",
+      )
+      .all()) {
+      try {
+        const detail = JSON.parse(row.detail);
+        if (detail && typeof detail.taskId === 'string') ids.add(detail.taskId);
+      } catch {}
+    }
+    return ids;
+  }
   // Consolidated ownership of one canonical task. Read-only diagnostics
   // (`issues`) surface ownership disagreements without enforcing anything.
   taskOwnership(taskId) {
@@ -106,9 +124,14 @@ class OwnershipReadModel {
             sessionStatus: s.status,
             taskStatus: row.status,
           });
-    // 3. An active/recovering projection with no session at all has no owner.
-    if (['active', 'recovering'].includes(row.status) && !sessions.length)
-      issues.push({code: 'active-task-without-session', taskStatus: row.status});
+    // 3. An active/recovering projection with no session at all has no owner
+    // unless a run claim was recorded (acquireRun persists it before work).
+    let runClaimed = false;
+    if (['active', 'recovering'].includes(row.status) && !sessions.length) {
+      runClaimed = this.claimedTaskIds().has(row.task_id);
+      if (!runClaimed)
+        issues.push({code: 'active-task-without-session', taskStatus: row.status});
+    }
     return {
       taskId: row.task_id,
       originKind: row.origin_kind,
@@ -127,6 +150,7 @@ class OwnershipReadModel {
       leases,
       live,
       liveTracked: this.liveRuns !== null,
+      runClaimed,
       issues,
     };
   }

@@ -622,9 +622,19 @@ class ExecutionRepository {
       return this.taskMeta(row);
     });
   }
-  transitionTask(taskId, input = {}) {
+  liveOwners(row) {
+    return this.db
+      .prepare(
+        "SELECT chat_id,task_id,epoch,revision,status,owner,updated FROM execution_sessions WHERE (task_id=? OR chat_id=?) AND owner='runtime' AND status IN ('starting','running')",
+      )
+      .all(row.task_id, row.chat_id || '');
+  }
+  // UA-T06 stage 2: commit core shared by transitionTask and acquireRun.
+  // Operates on a row already read inside the caller's transaction (nested
+  // BEGIN is illegal); same CAS + lifecycle + sealed re-body rules, emits
+  // task.transitioned. Returns the fresh task meta.
+  commitTransition(row, input = {}) {
     const {
-      expectedRevision,
       status,
       waitReason,
       stepCursor,
@@ -632,67 +642,135 @@ class ExecutionRepository {
       wake,
       now = Date.now(),
     } = input;
-    if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 1)
-      throw Error('Invalid task revision');
     const lifecycle = require('../tasks/lifecycle.cjs');
     if (status !== undefined) lifecycle.assertStatus(status);
     if (task !== undefined && task !== null) validateTask(task);
+    const next = {
+      ...row,
+      revision: row.revision + 1,
+      status: status ?? row.status,
+      wait_reason: waitReason === undefined ? row.wait_reason : waitReason,
+      step_cursor: stepCursor === undefined ? row.step_cursor : stepCursor,
+      updated: now,
+    };
+    if (
+      ['complete', 'cancelled'].includes(row.status) &&
+      !['complete', 'cancelled'].includes(next.status)
+    )
+      throw Error('Terminal tasks cannot resume accidentally');
+    if (status !== undefined)
+      lifecycle.assertTransition(row.status, status, {wake});
+    if (next.status === 'blocked')
+      lifecycle.assertWaitReason(next.wait_reason);
+    const current = this.readTask(row.task_id).value;
+    if (task !== undefined && task !== null) {
+      if (task.id !== row.task_id) throw Error('Task identity mismatch');
+      validateTask(task);
+    }
+    next.body = this.runtime.queue.seal(
+      { taskId: row.task_id, task: task ?? current.task },
+      this.taskAad(next),
+    );
+    const result = this.db
+      .prepare(
+        'UPDATE task_records SET revision=?,status=?,wait_reason=?,step_cursor=?,orphaned=?,body=?,updated=? WHERE task_id=? AND revision=?',
+      )
+      .run(
+        next.revision,
+        next.status,
+        next.wait_reason,
+        next.step_cursor,
+        next.orphaned,
+        next.body,
+        next.updated,
+        row.task_id,
+        row.revision,
+      );
+    if (!result.changes)
+      throw Error('Task revision conflict; refresh the projection first');
+    this.runtime.event(null, 'task.transitioned', {
+      taskId: row.task_id,
+      from: row.status,
+      to: next.status,
+      revision: next.revision,
+    });
+    return this.taskMeta(next);
+  }
+  transitionTask(taskId, input = {}) {
+    const { expectedRevision, ownerEpoch } = input;
+    if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 1)
+      throw Error('Invalid task revision');
+    const lifecycle = require('../tasks/lifecycle.cjs');
+    if (input.status !== undefined) lifecycle.assertStatus(input.status);
+    if (input.task !== undefined && input.task !== null) validateTask(input.task);
     this.runtime.queue.requireKey();
     return this.runtime.transaction(() => {
       const row = this.taskRow(taskId);
       if (!row) throw Error('Task not found');
       if (row.revision !== expectedRevision)
         throw Error('Task revision conflict; refresh the projection first');
-      const next = {
-        ...row,
-        revision: row.revision + 1,
-        status: status ?? row.status,
-        wait_reason: waitReason === undefined ? row.wait_reason : waitReason,
-        step_cursor: stepCursor === undefined ? row.step_cursor : stepCursor,
-        updated: now,
-      };
-      if (
-        ['complete', 'cancelled'].includes(row.status) &&
-        !['complete', 'cancelled'].includes(next.status)
-      )
-        throw Error('Terminal tasks cannot resume accidentally');
-      if (status !== undefined)
-        lifecycle.assertTransition(row.status, status, {wake});
-      if (next.status === 'blocked')
-        lifecycle.assertWaitReason(next.wait_reason);
-      const current = this.readTask(taskId).value;
-      if (task !== undefined && task !== null) {
-        if (task.id !== taskId) throw Error('Task identity mismatch');
-        validateTask(task);
+      // UA-T06 stage 2: optional ownership binding. When a live run owns the
+      // task, a bound transition must carry its epoch; a stale-epoch writer
+      // conflicts instead of clobbering. Omitted binding keeps legacy
+      // semantics so restart reconciliation (stage 3) can still settle.
+      if (ownerEpoch !== undefined) {
+        const live = this.liveOwners(row);
+        if (live.length && !live.some((s) => s.epoch === ownerEpoch))
+          throw Error(
+            'Task ownership changed; the live run owns epoch ' + live[0].epoch,
+          );
       }
-      next.body = this.runtime.queue.seal(
-        { taskId, task: task ?? current.task },
-        this.taskAad(next),
-      );
-      const result = this.db
-        .prepare(
-          'UPDATE task_records SET revision=?,status=?,wait_reason=?,step_cursor=?,orphaned=?,body=?,updated=? WHERE task_id=? AND revision=?',
-        )
-        .run(
-          next.revision,
-          next.status,
-          next.wait_reason,
-          next.step_cursor,
-          next.orphaned,
-          next.body,
-          next.updated,
-          taskId,
-          expectedRevision,
-        );
-      if (!result.changes)
+      return this.commitTransition(row, input);
+    });
+  }
+  // UA-T06 stage 2: unattended ownership acquisition. One fire, one claim:
+  // CAS-guarded, lifecycle-authorized wake out of waiting states, live-owner
+  // conflict naming the owning epoch (duplicate ticks on the same origin key
+  // land here and are refused while the first run is live), and a durable
+  // task.run_acquired record persisted before any work starts. Composes the
+  // existing authorities; creates no session itself — the fire then starts
+  // work through the existing executionStart path with its own sole-owner
+  // and revision rules.
+  acquireRun(taskId, input = {}) {
+    const { expectedRevision, wake, actor, now = Date.now() } = input;
+    if (!uuid(taskId)) throw Error('Invalid task identity');
+    if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 1)
+      throw Error('Invalid task revision');
+    if (typeof actor !== 'string' || !actor.trim() || actor.length > 200)
+      throw Error('Invalid run owner actor');
+    this.runtime.queue.requireKey();
+    return this.runtime.transaction(() => {
+      const row = this.taskRow(taskId);
+      if (!row) throw Error('Task not found');
+      if (row.revision !== expectedRevision)
         throw Error('Task revision conflict; refresh the projection first');
-      this.runtime.event(null, 'task.transitioned', {
-        taskId,
-        from: row.status,
-        to: next.status,
-        revision: next.revision,
+      const live = this.liveOwners(row);
+      if (live.length)
+        throw Error(
+          'Task already has a live runtime owner; epoch ' +
+            live[0].epoch +
+            ' must be reconciled before a new run',
+        );
+      if (['complete', 'cancelled'].includes(row.status))
+        throw Error('Terminal tasks cannot resume accidentally');
+      let current = row;
+      if (['blocked', 'paused'].includes(row.status)) {
+        const lifecycle = require('../tasks/lifecycle.cjs');
+        lifecycle.assertTransition(row.status, 'planned', { wake });
+        current = this.commitTransition(row, { status: 'planned', wake, now });
+      }
+      if (current.status !== 'planned')
+        throw Error('Task is not startable from ' + current.status);
+      const started = this.commitTransition(current, {
+        status: 'active',
+        now,
       });
-      return this.taskMeta(next);
+      this.runtime.event(null, 'task.run_acquired', {
+        taskId,
+        actor,
+        revision: started.revision,
+      });
+      return this.taskMeta(started);
     });
   }
   cancelTask(taskId, { expectedRevision, reason, now = Date.now() }) {
