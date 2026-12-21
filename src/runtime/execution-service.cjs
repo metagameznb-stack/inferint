@@ -39,6 +39,20 @@ class RuntimeExecutionService {
   releaseLeases(chatId) {
     try { this.runtime.leases.releaseOwner({owner: chatId}); } catch {}
   }
+  // UA-T04 stage 4c: a typed wait must not hold an inference slot. Release
+  // the owner's admission leases and stop the heartbeat AT the wait
+  // transition (deterministic, idempotent); the execution's finally release
+  // stays as the safety net. Re-admission happens with the next start once
+  // the wait clears — resume starts a new execution (new epoch).
+  wait(chatId) {
+    const entry = this.active.get(chatId);
+    if (!entry) return { waiting: false };
+    clearInterval(entry.heartbeat);
+    entry.heartbeat = null;
+    entry.waiting = true;
+    this.releaseLeases(chatId);
+    return { waiting: true, chatId };
+  }
   run(entry) {
     const root=path.basename(this.runtime.root)==='runtime'?path.dirname(this.runtime.root):this.runtime.root;
     return require('../observability/journal.cjs').within(root,{chatId:entry.meta.chat_id,epoch:entry.meta.epoch,category:'runtime-execution'},()=>this.runObserved(entry));
@@ -65,6 +79,11 @@ class RuntimeExecutionService {
       ackDelivery: receipt => ask('capabilityAck', receipt)
     };
     const tasks = new TaskService({store: localStore, onUpdate: () => emit('execution-changed')});
+    // UA-T04 stage 4c: every blocked transition is a typed wait — release the
+    // admission leases at the transition, not at the next boundary. The
+    // executor returns on blocked; the finally release stays the safety net.
+    const baseBlock = tasks.block.bind(tasks);
+    tasks.block = (task, reason, kind) => { const result = baseBlock(task, reason, kind); this.wait(chatId); return result; };
     tasks.change(chatId, task => tasks.event(task, 'runtime_owner', {pid: process.pid, epoch}));
     const resolve = async () => {const resolved = await ask('resolve', {}); toolState = resolved.capabilities; return resolved.context;};
     const measure = (connection, messages, tools) => ask('measure', {messages, tools});
