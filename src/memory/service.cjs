@@ -8,6 +8,11 @@ const structure=require('./structure.cjs');
 const id = value => {if (typeof value !== 'string' || !/^[a-f0-9-]{36}$/.test(value)) throw Error('Invalid memory reference'); return value;};
 const hash = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const LIMITS = Object.freeze({spaces: 32, sourceBytes: 256*1024, spaceBytes: 8*1024**2, totalBytes: 32*1024**2, chunks: 5000, sources: 200});
+// UA-M01 stage 1: personal memory entries (Dec 4 Stage 2 scope) on the
+// existing store — explicit preferences/facts/procedures with revisions,
+// supersession and durable deletion markers. Never a second vector store.
+const ENTRY_TYPES = Object.freeze(['preference', 'fact', 'procedure']);
+const ENTRY_MAX = 4000;
 function text(value, max, label) {if (typeof value !== 'string' || !value.trim() || value.length > max || value.includes('\0')) throw Error('Invalid '+label); return value.trim();}
 const split=structure.split;
 // Authoritative bodies, labels and selections are encrypted. FTS lives only in
@@ -20,7 +25,10 @@ class MemoryService {
       CREATE INDEX IF NOT EXISTS memory_source_space ON memory_sources(space_id);
       CREATE TABLE IF NOT EXISTS memory_chunks(id TEXT PRIMARY KEY, source_id TEXT NOT NULL REFERENCES memory_sources(id), body TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS memory_chunk_source ON memory_chunks(source_id);
-      CREATE TABLE IF NOT EXISTS memory_selections(chat_id TEXT PRIMARY KEY, body TEXT NOT NULL);`);
+      CREATE TABLE IF NOT EXISTS memory_selections(chat_id TEXT PRIMARY KEY, body TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS memory_entries(id TEXT PRIMARY KEY, space_id TEXT NOT NULL REFERENCES memory_spaces(id), revision INTEGER NOT NULL, body TEXT NOT NULL);
+      CREATE INDEX IF NOT EXISTS memory_entry_space ON memory_entries(space_id);
+      CREATE TABLE IF NOT EXISTS memory_chat_exclusions(chat_id TEXT PRIMARY KEY, body TEXT NOT NULL);`);
     this.semantic=new (require('./semantic.cjs').SemanticMemory)(this);
     for(const row of this.db.prepare('SELECT id,manifest FROM assets').all()){const asset=JSON.parse(row.manifest);if(['memory-import','memory-export'].includes(asset.ownerId))runtime.assets.discard(row.id,asset.ownerId,'local-owner');}
   }
@@ -180,6 +188,93 @@ class MemoryService {
       this.runtime.event(null,'memory.forgotten',{spaceId:space.id,...(input.sourceId?{sourceId:input.sourceId}:{})});
     });this.invalidate(space.id);this.semantic.changed(space.id);
     return {removed:true,spaceId:space.id,sourceId:input.sourceId||null,freshRetrievalRevoked:true,retainedCopies:'Encrypted SQLite history/backups, exported files and excerpts already in conversations or durable tool replies may remain. Forgetting prevents fresh retrieval; it cannot retract those copies.'};
+  }
+  // UA-M01 stage 1: personal memory entries. Explicit remember under policy,
+  // revision + supersession (the source pattern generalized), durable
+  // deletion markers (restore-compatible), and exclusion that persists: an
+  // excluded conversation never contributes, before or after the fact.
+  chatExcluded(chatId) {return !!this.db.prepare('SELECT 1 FROM memory_chat_exclusions WHERE chat_id=?').get(id(chatId));}
+  setChatExclusion(input) {
+    exact(input,['chatId','excluded']);this.authority();const chatId=id(input.chatId);
+    if(typeof input.excluded!=='boolean')throw Error('Invalid exclusion flag');
+    this.runtime.transaction(()=>{
+      if(input.excluded)this.db.prepare('INSERT OR REPLACE INTO memory_chat_exclusions VALUES(?,?)').run(chatId,this.seal({chatId,excluded:true,at:new Date().toISOString()},'exclusion:'+chatId));
+      else this.db.prepare('DELETE FROM memory_chat_exclusions WHERE chat_id=?').run(chatId);
+      this.runtime.event(null,'memory.chat_exclusion',{chatId,excluded:input.excluded});
+    });
+    return {chatId,excluded:input.excluded};
+  }
+  excludedChats() {return this.db.prepare('SELECT chat_id FROM memory_chat_exclusions ORDER BY rowid').all().map(row=>row.chat_id);}
+  entry(spaceId,entryId) {
+    const row=this.db.prepare('SELECT * FROM memory_entries WHERE id=? AND space_id=?').get(id(entryId),id(spaceId));
+    if(!row)throw Error('Memory entry not found');
+    const entry=this.open(row.body,'entry:'+row.id);
+    if(entry.id!==row.id||entry.spaceId!==spaceId)throw Error('Memory entry identity failed authentication');
+    return {...entry,revision:row.revision};
+  }
+  remember(input) {
+    exact(input,['spaceId','type','content','sourceMessageIds','sourceChatId','supersedes','expectedRevision']);this.authority();
+    const space=this.space(input.spaceId);
+    if(input.expectedRevision!==undefined&&input.expectedRevision!==space.revision)throw Error('Memory Space changed; review the entry revision again');
+    if(!ENTRY_TYPES.includes(input.type))throw Error('Invalid memory entry type');
+    const content=text(input.content,ENTRY_MAX,'memory entry content');
+    if(!Array.isArray(input.sourceMessageIds)||input.sourceMessageIds.length>32||input.sourceMessageIds.some(m=>typeof m!=='string'||!/^[a-f0-9-]{36}$/.test(m)))throw Error('Invalid source message IDs');
+    const sourceChatId=input.sourceChatId===undefined||input.sourceChatId===null?null:id(input.sourceChatId);
+    if(sourceChatId&&this.chatExcluded(sourceChatId))throw Error('Excluded conversations never contribute to memory');
+    let supersedes=null;
+    if(input.supersedes!==undefined&&input.supersedes!==null){
+      supersedes=id(input.supersedes);
+      const prior=this.entry(space.id,supersedes);
+      if(prior.status!=='active')throw Error('Only an active entry can be superseded');
+    }
+    const entryId=crypto.randomUUID(),now=new Date().toISOString();
+    const entry={id:entryId,spaceId:space.id,type:input.type,content,sourceMessageIds:[...input.sourceMessageIds],sourceChatId,status:'active',supersedes,revision:1,embeddingRevision:1,created:now,updated:now};
+    this.runtime.transaction(()=>{
+      this.db.prepare('INSERT INTO memory_entries VALUES(?,?,1,?)').run(entryId,space.id,this.seal(entry,'entry:'+entryId));
+      if(supersedes){const prior=this.entry(space.id,supersedes);prior.status='superseded';prior.supersededBy=entryId;prior.updated=now;this.db.prepare('UPDATE memory_entries SET body=? WHERE id=?').run(this.seal(prior,'entry:'+prior.id),prior.id);}
+      this.bump(space.id);this.runtime.event(null,'memory.entry_remembered',{spaceId:space.id,entryId,type:entry.type,supersedes});
+    });
+    this.invalidate(space.id);this.semantic.changed(space.id);
+    return {spaceId:space.id,entryId,revision:1,status:'active'};
+  }
+  correct(input) {
+    exact(input,['spaceId','entryId','content','sourceMessageIds','expectedRevision']);
+    const prior=this.entry(input.spaceId,input.entryId);
+    return this.remember({spaceId:input.spaceId,type:prior.type,content:input.content,sourceMessageIds:input.sourceMessageIds||prior.sourceMessageIds,sourceChatId:prior.sourceChatId,supersedes:input.entryId,expectedRevision:input.expectedRevision});
+  }
+  forgetEntry(input) {
+    exact(input,['spaceId','entryId','expectedRevision']);this.runtime.queue.requireKey();
+    const space=this.space(input.spaceId);
+    if(space.revision!==input.expectedRevision)throw Error('Memory Space changed; review deletion again');
+    const entry=this.entry(space.id,input.entryId);
+    if(entry.status==='deleted')throw Error('Entry was already forgotten');
+    const now=new Date().toISOString();
+    // A durable deletion MARKER: the row stays (restore-compatible), status
+    // 'deleted' is never retrieved, and a backup restore brings the marker
+    // back so retrieval stays revoked.
+    this.runtime.transaction(()=>{
+      entry.status='deleted';entry.deletedAt=now;entry.updated=now;
+      this.db.prepare('UPDATE memory_entries SET body=? WHERE id=?').run(this.seal(entry,'entry:'+entry.id),entry.id);
+      this.bump(space.id);this.runtime.event(null,'memory.entry_forgotten',{spaceId:space.id,entryId:entry.id});
+    });
+    this.invalidate(space.id);this.semantic.changed(space.id);
+    return {removed:true,spaceId:space.id,entryId:entry.id,freshRetrievalRevoked:true,retainedCopies:'Encrypted SQLite history/backups may remain. Forgetting prevents fresh retrieval; it cannot retract those copies. The deletion marker survives restore.'};
+  }
+  entries(input) {
+    exact(input,['spaceId','offset']);this.runtime.queue.requireKey();
+    const space=this.space(input.spaceId),offset=input.offset??0;
+    if(!Number.isSafeInteger(offset)||offset<0)throw Error('Invalid entry cursor');
+    const rows=this.db.prepare('SELECT id FROM memory_entries WHERE space_id=? ORDER BY rowid').all(space.id);
+    const excluded=new Set(this.excludedChats());
+    const entries=[];
+    for(const row of rows){
+      const entry=this.entry(space.id,row.id);
+      if(entry.status!=='active')continue;
+      if(entry.sourceChatId&&excluded.has(entry.sourceChatId))continue;
+      entries.push(entry);
+    }
+    const page=entries.slice(offset,offset+10);
+    return {spaceId:space.id,entries:page,nextOffset:offset+page.length<entries.length?offset+page.length:null,total:entries.length};
   }
   export(input) {
     exact(input,['spaceId']);this.runtime.queue.requireKey();const space=this.space(input.spaceId),sources=this.db.prepare('SELECT id FROM memory_sources WHERE space_id=?').all(space.id).map(row=>{const s=this.source(space.id,row.id);return {title:s.title,text:s.text,sha256:s.sha256,revision:s.revision,provenance:s.provenance,created:s.created,superseded:!!s.supersededBy};});
