@@ -237,12 +237,73 @@ class AutomationRecords {
           now,
           now,
         );
+      // UA-A01: a durable task fire atomically associates its canonical task
+      // in the SAME transaction — before any work starts. The origin key is
+      // the fire id, so a retried claim (active-fire guard above) resolves the
+      // same origin; T06 acquisition claims ownership and records it durably.
+      let taskId = null;
+      if (j.definition.kind === "task") {
+        const { DEFAULTS } = require("../tasks/service.cjs");
+        taskId = crypto.randomUUID();
+        this.r.executions.admitTaskCore({
+          taskId,
+          originKind: "automation",
+          originKey: "automation:" + fireId,
+          task: {
+            schema: "harbor.task/1",
+            id: taskId,
+            objective: require("../core.cjs").sanitizeInput(
+              j.definition.prompt,
+            ),
+            criteria: [
+              {
+                id: "R001",
+                label:
+                  j.definition.title +
+                  " — scheduled result recorded in the Automations inbox",
+                verified: false,
+                evidence: null,
+              },
+            ],
+            plan: [
+              {
+                id: "P001",
+                label:
+                  "Run the scheduled prompt in a dedicated result conversation and record the outcome",
+              },
+            ],
+            constraints: [],
+            limits: { ...DEFAULTS, maxRounds: j.definition.limits.maxRounds },
+            usage: { rounds: 0, actions: 0, recoveries: 0 },
+            progress: {
+              generation: 0,
+              noProgress: 0,
+              repeat: 0,
+              failureRepeat: 0,
+              lastFailure: null,
+              seen: [],
+              trail: [],
+              evidence: [],
+            },
+            events: [],
+            status: "planned",
+            created: new Date(now).toISOString(),
+            updated: new Date(now).toISOString(),
+          },
+        });
+        this.r.executions.acquireRunCore(taskId, {
+          expectedRevision: 1,
+          actor: "automation:" + id + ":" + slot,
+          now,
+        });
+      }
       return {
         id: fireId,
         jobId: id,
         revision,
         lease,
         due,
+        taskId,
         definition: j.definition,
         binding: j.binding,
       };
@@ -333,8 +394,57 @@ class AutomationRecords {
             "UPDATE automation_jobs SET state='finished',updated=? WHERE id=? AND next_due IS NULL AND revision=? AND state='enabled'",
           )
           .run(now, f.job_id, f.revision);
+      // UA-A01: settle the canonical task associated with a durable task fire
+      // in the same transaction as its output receipt.
+      if (f.definition.kind === "task") this.settleTask(f, state, now);
       return { settled: true, inboxPublished: true };
     });
+  }
+  // UA-A01: task settlement for automation fires. completed -> complete with
+  // the fire as acceptance evidence; needs_input -> blocked waiting for user
+  // approval; failed/interrupted/cancelled -> interrupted. Terminal or already
+  // reconciled tasks are skipped (idempotent); restart settlement of claimed
+  // but unstarted runs stays with T06 reconcileClaims — never duplicated here.
+  settleTask(f, state, now) {
+    const repo = this.r.executions;
+    const row = repo.taskByOrigin("automation:" + f.id);
+    if (!row) return;
+    if (
+      ["complete", "cancelled", "interrupted"].includes(row.status) ||
+      !["active", "recovering"].includes(row.status)
+    )
+      return;
+    if (state === "completed") {
+      const { value } = repo.readTask(row.task_id);
+      repo.commitTransition(row, {
+        status: "complete",
+        task: {
+          ...value.task,
+          criteria: value.task.criteria.map((c) =>
+            c.verified
+              ? c
+              : {
+                  ...c,
+                  verified: true,
+                  evidence: {
+                    note:
+                      "Automation fire " +
+                      f.id +
+                      " recorded its result in the Automations inbox",
+                  },
+                },
+          ),
+        },
+        now,
+      });
+    } else if (state === "needs_input")
+      repo.commitTransition(row, {
+        status: "blocked",
+        waitReason: "user_approval",
+        now,
+      });
+    else
+      repo.commitTransition(row, { status: "interrupted", now });
   }
   recover() {
     for (const row of this.db

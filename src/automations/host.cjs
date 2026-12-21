@@ -56,7 +56,10 @@ function create({
         environment: controls.snapshot.managed,
       };
     let review;
-    if (d.kind === "report") {
+    // UA-A01: durable tasks use the same inspected model/tool/recall scope as
+    // reports; the binding value keeps kind 'task' so the runtime routes the
+    // fire through the canonical task path.
+    if (d.kind === "report" || d.kind === "task") {
       const model = primary();
       if (!model?.selection)
         throw Error("Select the primary model on desktop first");

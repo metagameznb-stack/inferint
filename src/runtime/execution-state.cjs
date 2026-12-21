@@ -572,55 +572,83 @@ class ExecutionRepository {
     if (task.id !== taskId) throw Error('Task identity mismatch');
     bounded({ taskId, task });
     this.runtime.queue.requireKey();
-    return this.runtime.transaction(() => {
-      const existing = this.db
-        .prepare('SELECT task_id FROM task_records WHERE origin_key=?')
-        .get(originKey);
-      if (existing)
-        throw Error(
-          'Task origin already admitted; reuse existing task ' + existing.task_id,
-        );
-      const row = {
-        task_id: taskId,
-        origin_kind: originKind,
-        origin_key: originKey,
-        chat_id: chatId,
-        project_id: projectId,
-        revision: 1,
-        status: task.status || 'planned',
-        wait_reason: null,
-        step_cursor: null,
-        orphaned: 0,
-        body: this.runtime.queue.seal({ taskId, task }, [
-          'task',
-          taskId,
-          1,
-        ].join(':')),
-        created: now,
-        updated: now,
-      };
-      this.db
-        .prepare(
-          'INSERT INTO task_records(task_id,origin_kind,origin_key,chat_id,project_id,revision,status,wait_reason,step_cursor,orphaned,body,created,updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
-        )
-        .run(
-          row.task_id,
-          row.origin_kind,
-          row.origin_key,
-          row.chat_id,
-          row.project_id,
-          row.revision,
-          row.status,
-          row.wait_reason,
-          row.step_cursor,
-          row.orphaned,
-          row.body,
-          row.created,
-          row.updated,
-        );
-      this.runtime.event(null, 'task.admitted', { taskId, originKind });
-      return this.taskMeta(row);
-    });
+    return this.runtime.transaction(() =>
+      this.admitTaskCore({ taskId, originKind, originKey, chatId, projectId, task, now }),
+    );
+  }
+  // UA-A01: non-transactional admission core. Callers that already hold the
+  // runtime transaction (the automation claim) compose it atomically with
+  // their own records; nested BEGIN is illegal. Same rules as admitTask.
+  admitTaskCore({
+    taskId,
+    originKind,
+    originKey,
+    chatId = null,
+    projectId = null,
+    task,
+    now = Date.now(),
+  }) {
+    const existing = this.db
+      .prepare('SELECT task_id FROM task_records WHERE origin_key=?')
+      .get(originKey);
+    if (existing)
+      throw Error(
+        'Task origin already admitted; reuse existing task ' + existing.task_id,
+      );
+    const row = {
+      task_id: taskId,
+      origin_kind: originKind,
+      origin_key: originKey,
+      chat_id: chatId,
+      project_id: projectId,
+      revision: 1,
+      status: task.status || 'planned',
+      wait_reason: null,
+      step_cursor: null,
+      orphaned: 0,
+      body: this.runtime.queue.seal({ taskId, task }, [
+        'task',
+        taskId,
+        1,
+      ].join(':')),
+      created: now,
+      updated: now,
+    };
+    this.db
+      .prepare(
+        'INSERT INTO task_records(task_id,origin_kind,origin_key,chat_id,project_id,revision,status,wait_reason,step_cursor,orphaned,body,created,updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      )
+      .run(
+        row.task_id,
+        row.origin_kind,
+        row.origin_key,
+        row.chat_id,
+        row.project_id,
+        row.revision,
+        row.status,
+        row.wait_reason,
+        row.step_cursor,
+        row.orphaned,
+        row.body,
+        row.created,
+        row.updated,
+      );
+    this.runtime.event(null, 'task.admitted', { taskId, originKind });
+    return this.taskMeta(row);
+  }
+  // UA-A01: bounded lookup of the canonical task by its unique origin key —
+  // the fire -> task association used to settle automation runs.
+  taskByOrigin(originKey) {
+    if (
+      typeof originKey !== 'string' ||
+      !originKey.trim() ||
+      originKey.length > 400
+    )
+      throw Error('Invalid task origin key');
+    const row = this.db
+      .prepare('SELECT task_id FROM task_records WHERE origin_key=?')
+      .get(originKey);
+    return row ? this.taskRow(row.task_id) : null;
   }
   liveOwners(row) {
     return this.db
@@ -667,8 +695,16 @@ class ExecutionRepository {
       if (task.id !== row.task_id) throw Error('Task identity mismatch');
       validateTask(task);
     }
+    // Keep the sealed record consistent with the projection column: a status
+    // transition that does not carry a full task update still reflects the
+    // new status inside the body, so durable readers never see a stale status.
+    const bodyTask = task ?? current.task;
+    const sealed =
+      status !== undefined && bodyTask.status !== next.status
+        ? { ...bodyTask, status: next.status }
+        : bodyTask;
     next.body = this.runtime.queue.seal(
-      { taskId: row.task_id, task: task ?? current.task },
+      { taskId: row.task_id, task: sealed },
       this.taskAad(next),
     );
     const result = this.db
@@ -739,39 +775,43 @@ class ExecutionRepository {
     if (typeof actor !== 'string' || !actor.trim() || actor.length > 200)
       throw Error('Invalid run owner actor');
     this.runtime.queue.requireKey();
-    return this.runtime.transaction(() => {
-      const row = this.taskRow(taskId);
-      if (!row) throw Error('Task not found');
-      if (row.revision !== expectedRevision)
-        throw Error('Task revision conflict; refresh the projection first');
-      const live = this.liveOwners(row);
-      if (live.length)
-        throw Error(
-          'Task already has a live runtime owner; epoch ' +
-            live[0].epoch +
-            ' must be reconciled before a new run',
-        );
-      if (['complete', 'cancelled'].includes(row.status))
-        throw Error('Terminal tasks cannot resume accidentally');
-      let current = row;
-      if (['blocked', 'paused'].includes(row.status)) {
-        const lifecycle = require('../tasks/lifecycle.cjs');
-        lifecycle.assertTransition(row.status, 'planned', { wake });
-        current = this.commitTransition(row, { status: 'planned', wake, now });
-      }
-      if (current.status !== 'planned')
-        throw Error('Task is not startable from ' + current.status);
-      const started = this.commitTransition(current, {
-        status: 'active',
-        now,
-      });
-      this.runtime.event(null, 'task.run_acquired', {
-        taskId,
-        actor,
-        revision: started.revision,
-      });
-      return this.taskMeta(started);
+    return this.runtime.transaction(() => this.acquireRunCore(taskId, input));
+  }
+  // UA-A01: non-transactional acquisition core (same contract as acquireRun)
+  // so the automation claim can compose it atomically with the fire record.
+  acquireRunCore(taskId, input = {}) {
+    const { expectedRevision, wake, actor, now = Date.now() } = input;
+    const row = this.taskRow(taskId);
+    if (!row) throw Error('Task not found');
+    if (row.revision !== expectedRevision)
+      throw Error('Task revision conflict; refresh the projection first');
+    const live = this.liveOwners(row);
+    if (live.length)
+      throw Error(
+        'Task already has a live runtime owner; epoch ' +
+          live[0].epoch +
+          ' must be reconciled before a new run',
+      );
+    if (['complete', 'cancelled'].includes(row.status))
+      throw Error('Terminal tasks cannot resume accidentally');
+    let current = row;
+    if (['blocked', 'paused'].includes(row.status)) {
+      const lifecycle = require('../tasks/lifecycle.cjs');
+      lifecycle.assertTransition(row.status, 'planned', { wake });
+      current = this.commitTransition(row, { status: 'planned', wake, now });
+    }
+    if (current.status !== 'planned')
+      throw Error('Task is not startable from ' + current.status);
+    const started = this.commitTransition(current, {
+      status: 'active',
+      now,
     });
+    this.runtime.event(null, 'task.run_acquired', {
+      taskId,
+      actor,
+      revision: started.revision,
+    });
+    return this.taskMeta(started);
   }
   // UA-T06 stage 3: startup settlement of claimed-but-unstarted runs. A run
   // claimed by acquireRun whose process died before executionStart leaves the

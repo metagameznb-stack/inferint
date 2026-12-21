@@ -29,8 +29,8 @@ function validate(p) {
     "checkIds",
     "limits",
   ]);
-  if (!["reminder", "report", "check"].includes(p.kind))
-    throw Error("Choose Reminder, Report or Project checks");
+  if (!["reminder", "report", "check", "task"].includes(p.kind))
+    throw Error("Choose Reminder, Report, Project checks or a durable task");
   const d = {
     title: text(p.title, "a title", 100),
     kind: p.kind,
@@ -82,6 +82,10 @@ function validate(p) {
     throw Error(
       "Only reports use read tools; only project checks select recipes",
     );
+  // Durable tasks carry the objective into a canonical task record whose
+  // objective bound is 4000 characters (tasks/service.cjs validateTask).
+  if (d.kind === "task" && d.prompt.length > 4000)
+    throw Error("Enter a durable task under 4000 characters");
   if (Buffer.byteLength(JSON.stringify(d)) > 16000)
     throw Error("Automation exceeds its definition budget");
   return d;

@@ -173,3 +173,42 @@ test("check scheduling requires a current approved check plan rather than comman
     /approved project/,
   );
 });
+test("durable tasks inspect through the report scope and execute in a dedicated conversation", async (t) => {
+  const f = fixture(t);
+  const def = D.validate({
+    title: "Durable task",
+    kind: "task",
+    prompt: "Summarize the overnight results",
+    sourceChatId: f.chat.id,
+    schedule: {
+      type: "interval",
+      timeZone: "UTC",
+      minutes: 60,
+      anchor: Date.now() + 3600000,
+    },
+  });
+  const binding = await f.host.inspect(def);
+  assert.equal(binding.value.kind, "task");
+  assert.equal(binding.value.sourceChatId, f.chat.id);
+  assert.ok(binding.value.model.selection);
+  assert.deepEqual(binding.value.tools, []);
+  assert.equal(
+    binding.review.destination,
+    "Dedicated result conversation and Automations inbox",
+  );
+  const fire = {
+    id: crypto.randomUUID(),
+    jobId: crypto.randomUUID(),
+    definition: def,
+    binding,
+  };
+  let chatId;
+  const result = await f.host.execute(fire, {
+    signal: new AbortController().signal,
+    check: async () => {},
+    config: { marker: "approved" },
+    setChat: async (id) => (chatId = id),
+  });
+  assert.equal(result.state, "completed");
+  assert.notEqual(chatId, f.chat.id);
+});
