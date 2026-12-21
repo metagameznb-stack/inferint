@@ -121,6 +121,20 @@ function startServer() {
 
 // Hardware measurement for the advisory step. On Windows we read free/total via
 // a small PowerShell probe; RAM from os, GPU free VRAM from nvidia-smi.
+async function freeVram() {
+  try {
+    const out = execFileSync(
+      'nvidia-smi',
+      ['--query-gpu=memory.free', '--format=csv,noheader,nounits'],
+      { timeout: 10000 },
+    ).toString();
+    const miB = Number(out.trim().split('\n')[0]);
+    return Number.isFinite(miB) ? miB * 1024 * 1024 : null;
+  } catch {
+    return null;
+  }
+}
+
 async function measureHardware() {
   const ramAvailableBytes = os.freemem();
   const ramTotalBytes = os.totalmem();
@@ -206,19 +220,26 @@ async function run() {
       // Real unload: stop the throwaway server process, freeing its VRAM.
       released.push(entry.id);
       const child = server.child;
+      const vramBefore = await freeVram();
       try {
         child.kill();
       } catch {}
       await new Promise((resolve) => {
-        if (child.exitCode !== null) return resolve();
+        if (child.exitCode !== null || child.signalCode !== null) return resolve();
         child.once('exit', resolve);
         setTimeout(resolve, 15000);
       });
       await new Promise((r) => setTimeout(r, 3000)); // let the driver reclaim VRAM
+      const vramAfter = await freeVram();
       step('main-model-released', {
         ok: true,
         entry: entry.id,
-        exited: child.exitCode !== null,
+        exited: child.exitCode !== null || child.signalCode !== null,
+        signalCode: child.signalCode,
+        vramFreeBeforeBytes: vramBefore,
+        vramFreeAfterBytes: vramAfter,
+        vramFreedBytes:
+          vramBefore !== null && vramAfter !== null ? vramAfter - vramBefore : null,
       });
     },
     async restore(entry) {
@@ -226,7 +247,18 @@ async function run() {
       const s = startServer();
       server.child = s.child;
       const ok = await waitForHealth(BASE);
-      step('main-model-reloaded', { ok, entry: entry.id });
+      let modelIdentity = null;
+      if (ok) {
+        try {
+          const r = await fetch(BASE + '/props', { signal: AbortSignal.timeout(5000) });
+          if (r.ok) {
+            const j = await r.json();
+            modelIdentity =
+              j.model_path || j.model || j.name || JSON.stringify(j).slice(0, 200);
+          }
+        } catch {}
+      }
+      step('main-model-reloaded', { ok, entry: entry.id, modelIdentity });
       if (!ok) throw Error('Main model did not become ready after handoff');
     },
     failed() {},
