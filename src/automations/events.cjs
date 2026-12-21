@@ -27,6 +27,12 @@ class EventRegistry {
     this.rateLimit = int(options.rateLimit, 10, 1, 1000);
     this.rateWindowMs = int(options.rateWindowMs, 300000, 1000, 86400000);
     this.maxDepth = int(options.maxDepth, 8, 0, 64);
+    // UA-A02 stage 2: host/runtime-wired trigger callback invoked INSIDE the
+    // record transaction after the INSERT — event and trigger are atomic.
+    // Never model-controlled; a throwing callback rolls back the event.
+    if (options.onAccepted !== undefined && typeof options.onAccepted !== 'function')
+      throw Error('Invalid event trigger callback');
+    this.onAccepted = options.onAccepted || null;
     this.producers = new Map();
     this.db.exec(`CREATE TABLE IF NOT EXISTS automation_events(id TEXT PRIMARY KEY,type TEXT NOT NULL,source TEXT NOT NULL,subject TEXT NOT NULL,revision INTEGER NOT NULL,time INTEGER NOT NULL,parent TEXT,dedupe_key TEXT NOT NULL UNIQUE,body TEXT NOT NULL,created INTEGER NOT NULL);
  CREATE INDEX IF NOT EXISTS automation_events_subject ON automation_events(subject,time DESC);
@@ -156,6 +162,7 @@ class EventRegistry {
           this.r.queue.seal(envelope, 'automation-event:' + id),
           now,
         );
+      if (this.onAccepted) this.onAccepted(envelope);
       const total = this.db
         .prepare('SELECT count(*) n FROM automation_events')
         .get().n;

@@ -23,14 +23,57 @@ class AutomationRecords {
     this.db = runtime.db;
     // UA-A02: durable bounded event registry alongside the job/fire/output
     // custody. Host registers producers; event payloads are data, never
-    // authorization.
-    this.events = new EventRegistry(runtime, events);
+    // authorization. Stage 2: accepted events request fires for subscribed
+    // jobs through the existing manual-request custody.
+    this.events = new EventRegistry(runtime, {
+      ...events,
+      onAccepted: (envelope) => this.triggerFromEvent(envelope),
+    });
     this.db
       .exec(`CREATE TABLE IF NOT EXISTS automation_jobs(id TEXT PRIMARY KEY,revision INTEGER NOT NULL,state TEXT NOT NULL,next_due INTEGER,requested_at INTEGER,body TEXT NOT NULL,created INTEGER NOT NULL,updated INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS automation_fires(id TEXT PRIMARY KEY,job_id TEXT NOT NULL,revision INTEGER NOT NULL,slot TEXT NOT NULL,due INTEGER NOT NULL,state TEXT NOT NULL,lease TEXT NOT NULL,chat_id TEXT,body TEXT NOT NULL,created INTEGER NOT NULL,updated INTEGER NOT NULL,UNIQUE(job_id,slot));
  CREATE TABLE IF NOT EXISTS automation_outputs(seq INTEGER PRIMARY KEY AUTOINCREMENT,fire_id TEXT UNIQUE NOT NULL,job_id TEXT NOT NULL,state TEXT NOT NULL,body TEXT NOT NULL,created INTEGER NOT NULL,read_at INTEGER);
  CREATE INDEX IF NOT EXISTS automation_fires_history ON automation_fires(job_id,created DESC);
  CREATE INDEX IF NOT EXISTS automation_fires_active ON automation_fires(state);`);
+  }
+  // UA-A02 stage 2: accepted event -> request a fire for every enabled job
+  // subscribed to it. NON-transactional: composed into the caller's (record)
+  // transaction so event and trigger are atomic. Coalescing: one pending
+  // request per job (requested_at is a single slot — N events between ticks
+  // = one fire). Self-trigger: the event's origin job is never triggered by
+  // its own event. Revocation: paused/removed jobs are not scanned.
+  triggerFromEvent(envelope) {
+    let requested = 0;
+    const now = this.r.now();
+    for (const row of this.db
+      .prepare('SELECT id,body FROM automation_jobs WHERE state=\'enabled\'')
+      .all()) {
+      const j = this.open(row.body, 'automation-job:' + row.id),
+        subs = j.definition.events || [];
+      if (
+        !subs.some(
+          (s) =>
+            s.type === envelope.type &&
+            (!s.subject || s.subject === envelope.subject),
+        )
+      )
+        continue;
+      if (
+        envelope.origin !== null &&
+        envelope.origin !== undefined &&
+        envelope.origin === row.id
+      )
+        continue;
+      const current = this.db
+        .prepare('SELECT requested_at FROM automation_jobs WHERE id=?')
+        .get(row.id);
+      if (current.requested_at !== null) continue;
+      this.db
+        .prepare('UPDATE automation_jobs SET requested_at=?,updated=? WHERE id=?')
+        .run(now, now, row.id);
+      requested += 1;
+    }
+    return requested;
   }
   seal(value, aad) {
     return this.r.queue.seal(bound(value), aad);

@@ -28,6 +28,7 @@ function validate(p) {
     "tools",
     "checkIds",
     "limits",
+    "events",
   ]);
   if (!["reminder", "report", "check", "task"].includes(p.kind))
     throw Error("Choose Reminder, Report, Project checks or a durable task");
@@ -46,6 +47,35 @@ function validate(p) {
       maxRounds: 6,
     },
   };
+  // UA-A02: optional event subscriptions — a reviewed, bounded list of
+  // {type, subject?} pairs. Matching events request a fire through the
+  // existing manual-request custody; event payloads stay inert data.
+  if (p.events !== undefined) {
+    if (
+      !Array.isArray(p.events) ||
+      !p.events.length ||
+      p.events.length > 8
+    )
+      throw Error("Choose up to 8 event subscriptions");
+    d.events = p.events.map((e) => {
+      if (
+        !e ||
+        typeof e !== "object" ||
+        Array.isArray(e) ||
+        Object.keys(e).some((k) => !["type", "subject"].includes(k))
+      )
+        throw Error("Invalid event subscription");
+      return {
+        type: text(e.type, "an event type", 64),
+        ...(e.subject === undefined || e.subject === null
+          ? {}
+          : { subject: text(e.subject, "an event subject", 400) }),
+      };
+    });
+    const keys = d.events.map((e) => e.type + "|" + (e.subject ?? ""));
+    if (new Set(keys).size !== keys.length)
+      throw Error("Duplicate event subscriptions");
+  }
   if (
     (d.sourceChatId !== null && !uuid(d.sourceChatId)) ||
     (d.kind !== "reminder" && !d.sourceChatId)
