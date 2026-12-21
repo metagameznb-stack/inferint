@@ -3,16 +3,28 @@
 // transaction/key. A claim advances the schedule before work can start.
 const crypto = require("node:crypto"),
   D = require("./definition.cjs"),
-  S = require("./schedule.cjs");
+  S = require("./schedule.cjs"),
+  { EventRegistry } = require("./events.cjs");
 const bound = (v, n = 48000) => {
   if (Buffer.byteLength(JSON.stringify(v)) > n)
     throw Error("Automation record exceeds its storage budget");
   return v;
 };
+// Local wall-time stamp of a UTC instant in a named zone (audit metadata for
+// the occurrence identity; policy and scheduling stay on the UTC instant).
+function localStamp(at, timeZone) {
+  const p = S.parts(at, timeZone),
+    pad = (n) => String(n).padStart(2, "0");
+  return `${p.year}-${pad(p.month)}-${pad(p.day)}T${pad(p.hour)}:${pad(p.minute)}`;
+}
 class AutomationRecords {
-  constructor(runtime) {
+  constructor(runtime, events = {}) {
     this.r = runtime;
     this.db = runtime.db;
+    // UA-A02: durable bounded event registry alongside the job/fire/output
+    // custody. Host registers producers; event payloads are data, never
+    // authorization.
+    this.events = new EventRegistry(runtime, events);
     this.db
       .exec(`CREATE TABLE IF NOT EXISTS automation_jobs(id TEXT PRIMARY KEY,revision INTEGER NOT NULL,state TEXT NOT NULL,next_due INTEGER,requested_at INTEGER,body TEXT NOT NULL,created INTEGER NOT NULL,updated INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS automation_fires(id TEXT PRIMARY KEY,job_id TEXT NOT NULL,revision INTEGER NOT NULL,slot TEXT NOT NULL,due INTEGER NOT NULL,state TEXT NOT NULL,lease TEXT NOT NULL,chat_id TEXT,body TEXT NOT NULL,created INTEGER NOT NULL,updated INTEGER NOT NULL,UNIQUE(job_id,slot));
@@ -231,6 +243,13 @@ class AutomationRecords {
               definition: j.definition,
               binding: j.binding,
               creator: j.creator,
+              // UA-A02: occurrence identity — UTC due plus the local schedule
+              // metadata of the fire (zone + local wall time at due).
+              occurrence: {
+                utc: due,
+                timeZone: j.definition.schedule.timeZone,
+                local: localStamp(due, j.definition.schedule.timeZone),
+              },
             },
             "automation-fire:" + fireId,
           ),
