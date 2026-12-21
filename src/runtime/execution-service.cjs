@@ -7,6 +7,7 @@ const {compress} = require('../context/compression.cjs');
 const {MAX} = require('./execution-state.cjs');
 const {digest} = require('./queue.cjs');
 const {ChatExecutor} = require('../chat/executor.cjs');
+const {runSegmentedExecution, SegmentRunner} = require('../tasks/segment-execution.cjs');
 
 class RuntimeExecutionService {
   constructor({runtime, notify, host}) { Object.assign(this, {runtime, notify, host}); this.active = new Map(); this.runtime.ownership?.attachLiveRuns?.(this.active); }
@@ -52,6 +53,27 @@ class RuntimeExecutionService {
     entry.waiting = true;
     this.releaseLeases(chatId);
     return { waiting: true, chatId };
+  }
+  // UA-T05 stage 5b: opt-in segmented execution. When config.segmentBudget is
+  // set and the execution's canonical task is admitted, the run becomes one
+  // SegmentRunner segment: budget carries across runs through checkpoints
+  // (cumulative), and a stalled verdict escalates to a typed wait (resource)
+  // on the canonical projection — releasing admission leases at the
+  // transition. Unadmitted tasks and budget-less runs keep the plain path.
+  async runSegmented(entry, chat, config, chatId, epoch, runSignal, executor) {
+    const budget = config.segmentBudget === true ? { minutes: config.maxMinutes || 30 } : config.segmentBudget;
+    const repo = this.runtime.executions;
+    if (!budget || !repo || !chat.taskRecord) return executor.run({ chatId, signal: runSignal });
+    let admitted = null;
+    try { admitted = repo.readTask(chat.taskRecord.id); } catch { admitted = null; }
+    if (!admitted) return executor.run({ chatId, signal: runSignal });
+    const runner = this.segments || (this.segments = new SegmentRunner({ repo }));
+    const result = await runSegmentedExecution({ runner, repo, taskId: chat.taskRecord.id, budget, task: chat.taskRecord, body: () => executor.run({ chatId, signal: runSignal }) });
+    if (result.verdict === 'stalled') {
+      this.notify({ type: 'execution-stalled', chatId, epoch, revision: entry.meta.revision, checkpointId: result.checkpointId, escalated: result.escalated });
+      if (result.escalated) this.wait(chatId);
+    }
+    return result;
   }
   run(entry) {
     const root=path.basename(this.runtime.root)==='runtime'?path.dirname(this.runtime.root):this.runtime.root;
@@ -104,7 +126,7 @@ class RuntimeExecutionService {
       }
     });
     let failure = null;
-    try { await executor.run({chatId, signal: runSignal}); }
+    try { await this.runSegmented(entry, chat, config, chatId, epoch, runSignal, executor); }
     catch (error) { failure = String(error.message).slice(0, 1000); try {tasks.interrupted(chatId, failure);} catch {} }
     finally {
       for (const message of chat.messages) if (message.status === 'writing') message.status = 'interrupted';
