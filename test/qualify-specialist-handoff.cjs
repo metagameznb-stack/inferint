@@ -181,12 +181,12 @@ async function run() {
   // 2-5. Capacity + advisory. The specialist needs more VRAM than is free
   // alongside the main model (forcing a genuine handoff) but less than what is
   // free once the main model is released (so the handoff converges).
-  const freeVram = hardware.devices.reduce((m, d) => Math.max(m, d.freeBytes || 0), 0);
+  const maxFreeVram = hardware.devices.reduce((m, d) => Math.max(m, d.freeBytes || 0), 0);
   const deviceId = hardware.devices[0]?.id || 'gpu0';
   const requirement = {
     ramBytes: 4 * GB,
     // Force exactly one release: above current free VRAM, below post-release free.
-    vramBytes: freeVram + 1 * GB,
+    vramBytes: maxFreeVram + 1 * GB,
     device: deviceId,
   };
   const advisory = assess({ hardware, requirement });
@@ -275,23 +275,29 @@ async function run() {
   });
 
   let specialistRan = false;
-  const result = await handoff.run(
-    { jobId: crypto.randomUUID(), profile: { adapter: 'qualification' }, signal: new AbortController().signal, progress: () => {} },
-    async () => {
-      specialistRan = true;
-      return { ok: true };
-    },
-  );
-  step('specialist-executed', { ok: specialistRan, result });
-
-  // Verify the main model is back and ready.
-  const reloaded = await waitForHealth(BASE, 30000);
-  step('main-model-ready-after-handoff', { ok: reloaded });
-
-  // Teardown.
+  let reloaded = false;
+  let handoffError = null;
   try {
-    server.child.kill();
-  } catch {}
+    const result = await handoff.run(
+      { jobId: crypto.randomUUID(), profile: { adapter: 'qualification' }, signal: new AbortController().signal, progress: () => {} },
+      async () => {
+        specialistRan = true;
+        return { ok: true };
+      },
+    );
+    step('specialist-executed', { ok: specialistRan, result });
+
+    // Verify the main model is back and ready.
+    reloaded = await waitForHealth(BASE, 30000);
+    step('main-model-ready-after-handoff', { ok: reloaded });
+  } catch (e) {
+    handoffError = e;
+  } finally {
+    // Teardown always runs so a failed handoff never leaves an orphaned server.
+    try {
+      server.child.kill();
+    } catch {}
+  }
 
   report.completed = new Date().toISOString();
   report.implementationChanged = implementationHash() !== report.implementationHash;
@@ -305,11 +311,13 @@ async function run() {
     specialistRan &&
     released.length > 0 &&
     reloaded &&
+    !handoffError &&
     !report.implementationChanged &&
     report.steps.every((s) => s.ok !== false);
   atomic(output, report);
   console.log('PASSED=' + report.passed);
   if (!report.passed) process.exitCode = 1;
+  if (handoffError) throw handoffError;
 }
 
 run().catch((e) => {
