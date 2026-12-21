@@ -36,6 +36,20 @@ class AutomationRecords {
  CREATE INDEX IF NOT EXISTS automation_fires_history ON automation_fires(job_id,created DESC);
  CREATE INDEX IF NOT EXISTS automation_fires_active ON automation_fires(state);`);
   }
+  // UA-A02 stage 3: host bootstrap registers event producers once, at boot.
+  // The registry validates every entry; a malformed or duplicate producer
+  // list fails the boot (fail-closed) so a bad list can never silently
+  // disable triggers or half-register.
+  registerEventProducers(list) {
+    if (!Array.isArray(list) || list.length > 8)
+      throw Error("Invalid event producer list");
+    for (const producer of list) {
+      if (!producer || typeof producer !== "object" || Array.isArray(producer))
+        throw Error("Invalid event producer");
+      this.events.registerProducer(producer.id, producer.types);
+    }
+    return this.events.producers.size;
+  }
   // UA-A02 stage 2: accepted event -> request a fire for every enabled job
   // subscribed to it. NON-transactional: composed into the caller's (record)
   // transaction so event and trigger are atomic. Coalescing: one pending
