@@ -8,9 +8,10 @@ const {MAX} = require('./execution-state.cjs');
 const {digest} = require('./queue.cjs');
 const {ChatExecutor} = require('../chat/executor.cjs');
 const {runSegmentedExecution, SegmentRunner} = require('../tasks/segment-execution.cjs');
+const {AdmissionQueue} = require('./admission-queue.cjs');
 
 class RuntimeExecutionService {
-  constructor({runtime, notify, host}) { Object.assign(this, {runtime, notify, host}); this.active = new Map(); this.runtime.ownership?.attachLiveRuns?.(this.active); }
+  constructor({runtime, notify, host, now = Date.now}) { Object.assign(this, {runtime, notify, host, now}); this.active = new Map(); this.queue = new AdmissionQueue({now}); this.runtime.ownership?.attachLiveRuns?.(this.active); }
   readInput(id) {
     const raw = this.runtime.db.prepare('SELECT manifest FROM assets WHERE id=?').get(id);
     if (!raw) throw Error('Execution input asset is missing'); const asset = JSON.parse(raw.manifest);
@@ -21,9 +22,19 @@ class RuntimeExecutionService {
     try { const value = JSON.parse(bytes.toString('utf8')); if (!value || Object.keys(value).some(k => !['chat', 'config'].includes(k))) throw Error(); return value; } catch { throw Error('Invalid execution input'); }
   }
   start(input) {
-    if (!input || Object.keys(input).some(k => !['assetId', 'expectedRevision'].includes(k)) || !Number.isSafeInteger(input.expectedRevision)) throw Error('Invalid execution admission');
-    if (this.active.size >= 2) throw Error('Runtime execution capacity reached');
-    const bundle = this.readInput(input.assetId), meta = this.runtime.executions.acquire({...bundle, expectedRevision: input.expectedRevision});
+    if (!input || Object.keys(input).some(k => !['assetId', 'expectedRevision', 'priority'].includes(k)) || !Number.isSafeInteger(input.expectedRevision)) throw Error('Invalid execution admission');
+    // UA-T04 stage 4c-2: a full capacity gate is no longer a blind first-come
+    // reject. The admission is QUEUED with an optional priority and aged so no
+    // waiter starves; a freed slot drains the queue by effective priority. The
+    // queue is bounded and in-memory — durable task admission stays with T01 —
+    // so this extends the existing gate, never a parallel scheduler.
+    if (this.active.size >= 2) return this._enqueue(input);
+    return this._admit(input);
+  }
+  // The post-capacity-gate admission body, shared by start and the queue drain.
+  _admit(input, bundle) {
+    bundle ||= this.readInput(input.assetId);
+    const meta = this.runtime.executions.acquire({...bundle, expectedRevision: input.expectedRevision});
     // UA-T04: durable admission lease for this execution's model endpoint.
     // A crashed predecessor's leases are released here (its session ownership
     // would already block a live takeover); the heartbeat keeps a live lease
@@ -36,6 +47,24 @@ class RuntimeExecutionService {
     // A durable ownership record exists before the acknowledgement or first model request.
     entry.done = new Promise(resolve => setImmediate(resolve)).then(() => this.run(entry)).catch(() => {this.active.delete(meta.chat_id); this.notify({type: 'execution-stopped', chatId: meta.chat_id, epoch: meta.epoch, failure: 'Runtime execution failed before its checkpoint could be finalized; recover before continuing'});});
     return meta;
+  }
+  _enqueue(input) {
+    // Validate + snapshot the input now (immediate-fail parity with the old
+    // reject path) and carry the bundle so the drain does not re-read it.
+    const bundle = this.readInput(input.assetId);
+    const item = this.queue.enqueue({priority: input.priority ?? 0, input, bundle});
+    if (!item) throw Error('Runtime execution capacity reached'); // bounded backpressure
+    return {queued: true, chatId: bundle.chat?.id ?? null, position: this.queue.size};
+  }
+  _drain() {
+    // Admit waiters into every freed slot, highest effective priority first.
+    // A waiter whose admission is now stale is dropped (surfaced, never silent).
+    while (this.active.size < 2 && this.queue.size) {
+      const waiter = this.queue.pick();
+      if (!waiter) break;
+      try { this._admit(waiter.input, waiter.bundle); }
+      catch { this.notify({type: 'execution-admission-stale', chatId: waiter.bundle?.chat?.id ?? null}); }
+    }
   }
   releaseLeases(chatId) {
     try { this.runtime.leases.releaseOwner({owner: chatId}); } catch {}
@@ -134,6 +163,7 @@ class RuntimeExecutionService {
       catch { failure = 'Runtime checkpoint could not be finalized; ownership retained for recovery'; }
       clearInterval(entry.heartbeat); this.releaseLeases(chatId);
       this.active.delete(chatId); this.notify({type: 'execution-stopped', chatId, epoch, revision: entry.meta.revision, failure});
+      this._drain(); // UA-T04 4c-2: a freed slot admits the next-highest-priority waiter
     }
   }
   async runChat(entry, {chat, config}) {
@@ -161,6 +191,7 @@ class RuntimeExecutionService {
       catch {failure = 'Runtime checkpoint could not be finalized; ownership retained for recovery';}
       clearInterval(entry.heartbeat); this.releaseLeases(chatId);
       this.active.delete(chatId); this.notify({type: 'execution-stopped', chatId, epoch, revision: entry.meta.revision, failure, result});
+      this._drain(); // UA-T04 4c-2: a freed slot admits the next-highest-priority waiter
     }
   }
   stop({chatId, epoch, cause='cancelled'}) {

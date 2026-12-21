@@ -58,4 +58,6 @@ Give execution admission an ordering so that when the concurrency capacity is sa
 
 ## Receipts (to be filled as stages land)
 
-- Stage 1: _pending_
+- **Stage 1 (landed):** `src/runtime/admission-queue.cjs` (bounded in-memory `AdmissionQueue`: priority + per-minute aging bonus capped at +10, FIFO tie-break, backpressure at 16); `RuntimeExecutionService` — `start` enqueues with optional bounded `priority` and returns `{queued:true}` on a full gate, `_admit` (extracted admission body) shared with `_drain`, which fills every freed slot by effective priority at both execution-exit finallys; stale waiters dropped + surfaced (`execution-admission-stale`). `test/admission-priority.test.cjs` 10/10. Adjacent T04/T05/T06 suites 42/42. Full gate **1992/1974/0/18 exit 0** (+10/+10 over the 1982/1964 HEAD baseline; the earlier +6 is `sprite-capacity.test.cjs` from `b224816`, landed after the P01 receipt — delta verified, not contamination).
+- **Stage 1.5 (remaining):** abort-while-queued cancellation (bridge `onAbort` is a no-op before the epoch arrives via a notification), stale-drop surfacing to the host, renderer queued-state display.
+- **Stage 2 (only with owner approval):** durable/restart-surviving admission queue — would be a new authority.
