@@ -5938,6 +5938,206 @@ async function main() {
     app.quit();
     return;
   }
+  // Alpha contract §4 (slice 1): live acceptance for durable unattended
+  // execution. Phase 'run' creates a REAL scheduled task through the
+  // production scheduling surface (the same Automations service the installed
+  // UI commits through), fires it against the approved live model, observes
+  // claim → canonical-task association → execution → settlement → inbox
+  // receipt, then cancels a second active run. Phase 'restart' reopens the
+  // same data root and asserts reconciliation produced no duplicate effects.
+  // Receipts: automation-acceptance-<phase>.json in the data root.
+  if (process.argv.includes('--automation-acceptance-self-test')) {
+    const phase = process.argv.includes('--acceptance-restart')
+      ? 'restart'
+      : 'run';
+    const receiptPath = path.join(store.root, 'automation-acceptance-' + phase + '.json');
+    const report = {
+      schema: 'inferint.automation-acceptance/1',
+      phase,
+      started: new Date().toISOString(),
+      steps: [],
+    };
+    const rpc = (method, params) => capabilityControls.client.call(method, params);
+    const settle = async (error) => {
+      if (error) {
+        report.passed = false;
+        report.error = error.stack || String(error);
+      } else report.passed = true;
+      report.ended = new Date().toISOString();
+      fs.writeFileSync(receiptPath, JSON.stringify(report, null, 2));
+      app.quit();
+    };
+    try {
+      const D = require('./automations/definition.cjs');
+      if (phase === 'run') {
+        const source = store.state.chats.find((c) => c.connectionId && c.model);
+        if (!source) throw Error('No seeded chat with a live connection');
+        const definition = D.validate({
+          title: 'Slice-1 acceptance task',
+          kind: 'task',
+          prompt: 'Reply with exactly one line: SLICE1_OK',
+          sourceChatId: source.id,
+          schedule: {
+            type: 'interval',
+            timeZone: 'UTC',
+            minutes: 5,
+            anchor: Date.now() + 5 * 60000,
+          },
+          tools: [],
+          checkIds: [],
+          limits: {
+            minutes: 5,
+            maxRounds: 6,
+            tokenBudget: 12000,
+            maxOutputTokens: 256,
+          },
+        });
+        const review = await automations.preview({ definition });
+        report.steps.push({
+          step: 'preview',
+          kind: review.definition.kind,
+          title: review.definition.title,
+        });
+        const created = await automations.commit(review.token, async () => true, 'desktop', () => {});
+        if (created.cancelled) throw Error('Approval was cancelled');
+        report.steps.push({ step: 'created', id: created.id, revision: created.revision });
+        const before = await rpc('taskList', {});
+        // Fire: request the manual run through the production custody path.
+        await automations.change({ id: created.id, revision: created.revision, action: 'request' });
+        const deadline = Date.now() + 5 * 60000;
+        let history = [];
+        let fire = null;
+        while (Date.now() < deadline) {
+          history = await rpc('automationHistory', { id: created.id });
+          fire = history.find((f) =>
+            ['completed', 'failed', 'interrupted', 'needs_input'].includes(f.state),
+          );
+          if (fire) break;
+          await new Promise((r) => setTimeout(r, 250));
+        }
+        if (!fire || fire.state !== 'completed')
+          throw Error('The scheduled run did not complete: ' + JSON.stringify(history));
+        report.steps.push({ step: 'fired', fireId: fire.id, state: fire.state, chatId: fire.chat_id });
+        // The canonical task was admitted at claim time and settled by finish.
+        const tasks = await rpc('taskList', {});
+        const task = tasks.find((t) => t.origin_key === 'automation:' + fire.id);
+        if (!task) throw Error('No canonical task associated with the fire');
+        if (task.status !== 'complete')
+          throw Error('The associated task did not settle complete: ' + task.status);
+        report.steps.push({
+          step: 'task',
+          taskId: task.task_id,
+          origin: task.origin_key,
+          status: task.status,
+          tasksBefore: before.length,
+          tasksAfter: tasks.length,
+        });
+        // The verified result: the answer landed in the result conversation
+        // and the Automations inbox receipt.
+        const resultChat = store.state.chats.find((c) => c.id === fire.chat_id);
+        const answer =
+          resultChat &&
+          [...resultChat.messages]
+            .reverse()
+            .find((m) => m.role === 'assistant' && m.status === 'complete');
+        if (!answer || !answer.content.includes('SLICE1_OK'))
+          throw Error('The scheduled result is missing: ' + JSON.stringify(answer?.content || null));
+        const inbox = await rpc('automationInbox', {});
+        report.steps.push({
+          step: 'result',
+          answer: answer.content.slice(0, 200),
+          inboxEntries: inbox.length,
+        });
+        // Cancel an ACTIVE run: request a second fire and cancel it while it
+        // is executing; it must settle without publishing a completed result.
+        await automations.change({ id: created.id, revision: created.revision, action: 'request' });
+        let second = null;
+        const cancelDeadline = Date.now() + 90000;
+        while (Date.now() < cancelDeadline) {
+          const rows = await rpc('automationHistory', { id: created.id });
+          second = rows.find((f) => f.id !== fire.id && ['claimed', 'running'].includes(f.state));
+          if (second) break;
+          await new Promise((r) => setTimeout(r, 50));
+        }
+        if (!second) throw Error('The second run never became active');
+        automations.cancel(second.id);
+        report.steps.push({ step: 'cancel', fireId: second.id });
+        let settled = null;
+        const settleDeadline = Date.now() + 60000;
+        while (Date.now() < settleDeadline) {
+          const rows = await rpc('automationHistory', { id: created.id });
+          settled = rows.find((f) => f.id === second.id && !['claimed', 'running'].includes(f.state));
+          if (settled) break;
+          await new Promise((r) => setTimeout(r, 100));
+        }
+        if (!settled) throw Error('The cancelled run never settled');
+        if (settled.state === 'completed')
+          throw Error('A cancelled run must not publish a completed result');
+        const afterTasks = await rpc('taskList', {});
+        const cancelledTask = afterTasks.find((t) => t.origin_key === 'automation:' + second.id);
+        report.steps.push({
+          step: 'cancel-settled',
+          state: settled.state,
+          cancelledTaskStatus: cancelledTask?.status || null,
+          tasksTotal: afterTasks.length,
+        });
+        // Capture the FINAL history fresh: the `history` variable above is
+        // stale (set during the first-fire poll, before the cancelled second
+        // fire existed). The restart phase compares fire count + states, so
+        // it must see every settled fire (completed + cancelled).
+        const finalHistory = await rpc('automationHistory', { id: created.id });
+        report.facts = {
+          jobId: created.id,
+          completedFire: fire.id,
+          cancelledFire: second.id,
+          completedTaskId: task.task_id,
+          cancelledTaskId: cancelledTask?.task_id || null,
+          history: finalHistory.map((f) => ({ id: f.id, state: f.state })),
+        };
+      } else {
+        // Phase 'restart': the same data root reopens; T06 reconciliation runs
+        // at startup. Assert the durable records are intact and no effect was
+        // duplicated or replayed.
+        const prior = JSON.parse(
+          fs.readFileSync(path.join(store.root, 'automation-acceptance-run.json'), 'utf8'),
+        );
+        if (!prior.passed) throw Error('The run phase did not pass; restart reconciliation has nothing to verify');
+        await automations.refresh();
+        const status = automations.status();
+        const job = status.jobs.find((j) => j.id === prior.facts.jobId);
+        if (!job) throw Error('The durable job did not survive the restart');
+        const history = await rpc('automationHistory', { id: prior.facts.jobId });
+        const states = Object.fromEntries(history.map((f) => [f.id, f.state]));
+        for (const row of prior.facts.history)
+          if (states[row.id] !== row.state)
+            throw Error('Fire ' + row.id + ' changed state across the restart: ' + states[row.id]);
+        if (history.length !== prior.facts.history.length)
+          throw Error('A fire was duplicated or lost across the restart');
+        const tasks = await rpc('taskList', {});
+        const completed = tasks.find((t) => t.task_id === prior.facts.completedTaskId);
+        if (!completed) throw Error('The completed task record did not survive the restart');
+        if (prior.facts.cancelledTaskId) {
+          const cancelled = tasks.find((t) => t.task_id === prior.facts.cancelledTaskId);
+          if (!cancelled) throw Error('The cancelled task record did not survive the restart');
+        }
+        const originKeys = tasks.map((t) => t.origin_key);
+        if (new Set(originKeys).size !== originKeys.length)
+          throw Error('Duplicate task origins after restart');
+        const inbox = await rpc('automationInbox', {});
+        report.steps.push({
+          step: 'reconciled',
+          jobState: job.state,
+          fires: history.length,
+          tasks: tasks.length,
+          inboxEntries: inbox.length,
+        });
+      }
+      await settle(null);
+    } catch (error) {
+      await settle(error);
+    }
+    return;
+  }
   deploymentDesktop = require('./deployment/desktop.cjs').register({
     handle,
     store,
