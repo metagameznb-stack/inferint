@@ -65,8 +65,10 @@ capability as a whole is **implementing** — stage 2 continues the slice.
 - Regression: sprite asset suites 10/10; full suite on pinned node v24.14.0
   (TMPDIR=/tmp): **2015 tests / 1997 pass / 0 fail / 18 skipped, exit 0**
   (+2/+2 over the slice-1 baseline 2013/1995/0/18). Established platform gate
-  (`scripts/ci-platform-gate.cjs`) re-run on the same tree: see gate log
-  `~/.hermes/cache/scratch/platform-gate-slice2-stage1.log`.
+  (`scripts/ci-platform-gate.cjs`) re-run on the same tree: 2015/1997/0/18
+  exit 0 (gate log `~/.hermes/cache/scratch/platform-gate-slice2-stage1.log`).
+- CI run `51181857069` (`54abd40`): success linux + windows (platform source
+  and package gates, including both platform release packages).
 - Security invariants preserved: the prepared runtime never contains symlinks
   (`plain()` still rejects them everywhere); link targets must be bare names inside
   the runtime directory and resolve only to files extracted from the same verified
