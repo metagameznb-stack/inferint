@@ -99,6 +99,7 @@ capability as a whole is **implementing** — stage 2.3 continues the slice.
   wiring with simulated APU counters); sprite suites 9/9 on the touched files.
 - Honesty contract preserved: capacity.cjs/handoff.cjs semantics unchanged — a missing
   report or unreadable counters still yield `null` ("unknown"), never "fits".
+- CI run `51186947479` (`492b8f8`): success linux + windows.
 
 ## Finding resolved
 
