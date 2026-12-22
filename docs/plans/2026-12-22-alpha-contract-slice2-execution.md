@@ -44,10 +44,11 @@ receipt log. It is not a roadmap: every work item maps to an existing ledger tic
 | Stage | Tickets | Content | Status |
 |---|---|---|---|
 | 2.1 | UA-I01 ( prerequisite) | Linux production asset install path: SONAME symlink entries recorded and materialized as verified copies of their chain-resolved target (bare-name-only targets, cycle detection, COPYFILE_EXCL, copies counted against the extract budget, pins describe the copies in both inspection and install modes so `verifyRuntimes` name/digest exactness holds); owner exec bit preserved from the archive unix mode (`0o600 \| mode&0o100`); 2 regression tests (materialization chain + escaping/dangling/cyclic rejection) | live-verified (install path) |
+| 2.2 | UA-I01 (§5 hardware measurement) | Honest unified-memory measurement: the runtime's own VRAM report (ggml `Device N: … VRAM: X MiB`, rides stderr — `exec` gained an opt-in `mergeStderr`) decides which driver memory domain the device allocates from (`pickDeviceMemory`: closest-domain match, free side from live driver counters; no report → unknown, never guessed); `linuxVram()` now returns both domains (visible carve-out + GTT pool). Fixes the APU mis-measurement that marked ROCm0 unavailable behind the 5 GiB gate; 2 regression tests (pure domain match + devices wiring) | live-verified (measurement) |
 
 Statuses follow contract §3. The install/verify/device-probe path is **live-verified**
 against the real pinned archive on real ROCm hardware (receipts below). The chat-to-image
-capability as a whole is **implementing** — stage 2 continues the slice.
+capability as a whole is **implementing** — stage 2.3 continues the slice.
 
 ## Receipts (stage 2.1)
 
@@ -75,17 +76,38 @@ capability as a whole is **implementing** — stage 2 continues the slice.
   archive; escaping (`../`), dangling and cyclic targets fail closed; extract budget
   (`maxTotalBytes`) accounts for materialized copies.
 
-## Finding for stage 2.2 (honest hardware measurement, §5)
+## Receipts (stage 2.2 — honest hardware measurement)
 
-`linuxVram()` reads only `mem_info_vram_total` — on this unified-memory APU (Strix Halo,
-gfx1151) that is a 2 GiB carve-out while GTT/unified total is 80 GiB. The in-app VRAM
-admission gate (5 GiB) therefore marks `ROCm0` unavailable on unified-memory hosts even
-though the GPU can draw from unified memory; the M3 headless acceptance bypassed the
-gate. §5 requires distinguishing discrete VRAM, unified memory and host RAM — stage 2.2
-addresses the measurement with hardware evidence before wiring generation options.
+- Defect (measured, not assumed): on this unified-memory APU (Strix Halo, gfx1151) the
+  driver exposes a 2 GiB visible carve-out (`mem_info_vram_total`) and an 80 GiB GTT pool
+  (`mem_info_gtt_total`); the ROCm runtime allocates from GTT and reports it itself
+  (`ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB)` — rides **stderr**).
+  The old `linuxVram()` stamped the carve-out onto the device, so the in-app 5 GiB gate
+  marked `ROCm0` unavailable although M3 generated 12/12 frames on it headlessly.
+- Fix: `exec` gained an opt-in `mergeStderr` (no behavior change for existing callers);
+  `linuxDevices()` merges the runtime's own per-device VRAM report and
+  `pickDeviceMemory()` matches it to the closest driver domain (free side from that
+  domain's live counters; no report → `null`, never guessed). `linuxVram()` now returns
+  both domains.
+- Live re-probe through the production path (`LocalAssets.devices()` on the installed
+  assets): `ROCm0 / AMD Radeon Graphics`, `totalBytes 85899345920` (80 GiB — exact
+  match to the runtime's 81920 MiB report), `freeBytes 21249503232` (~19.8 GiB live GTT
+  free with the 53 GB chat model resident) — the 5 GiB admission gate now sees measured
+  reality. Discrete-VRAM hosts keep the old domain (closest-match selects VRAM there);
+  Windows probe path untouched.
+- Regression: 2 new tests (pure domain match incl. unknown-stays-unknown; devices
+  wiring with simulated APU counters); sprite suites 9/9 on the touched files.
+- Honesty contract preserved: capacity.cjs/handoff.cjs semantics unchanged — a missing
+  report or unreadable counters still yield `null` ("unknown"), never "fits".
+
+## Finding resolved
+
+The stage-2.2 finding (carve-out vs unified pool mis-measurement) is **fixed and
+live-verified** above; the receipts stand as its evidence.
 
 ## Next
 
-Stage 2.2: continue the chat-to-image vertical slice — capacity/hardware measurement on
-unified memory, then the in-app options → prepare → generate → artifact → chat path
-against the now-installed production assets.
+Stage 2.3: the chat-to-image vertical slice proper — in-app options → prepare →
+generate → artifact → chat against the now-installed production assets, with the
+handoff/eviction path exercised honestly on unified memory (chat model residency
+counts against GTT free; cancellation and provider-failure paths tested).

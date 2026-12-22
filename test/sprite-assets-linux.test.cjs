@@ -10,7 +10,10 @@ const { test } = require("node:test"),
   crypto = require("node:crypto"),
   { spawn } = require("node:child_process"),
   { ZipFile } = require("yazl"),
-  { LocalAssets } = require("../src/sprite/local-assets.cjs"),
+  {
+    LocalAssets,
+    pickDeviceMemory,
+  } = require("../src/sprite/local-assets.cjs"),
   { validate, linuxNativeMatches } = require("../src/sprite/generators/klein.cjs");
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
 async function linuxFixture(t) {
@@ -243,6 +246,105 @@ test("linux setup rejects escaping, dangling and cyclic runtime links", async (t
     ])).install(),
     /Cyclic runtime symlink/,
   );
+});
+test("device memory picks the domain the runtime report matches, else stays unknown", () => {
+  const G = 1024 ** 3;
+  // Unified-memory APU driver counters: a small visible carve-out plus the
+  // GTT pool the ROCm runtime actually allocates from.
+  const apu = [
+    { totalBytes: 2 * G, usedBytes: 699920384 },
+    { totalBytes: 80 * G, usedBytes: 60 * G },
+  ];
+  // The APU runtime reports the GTT pool (81920 MiB), not the carve-out.
+  const a = pickDeviceMemory(81920 * 1024 ** 2, apu);
+  assert.equal(a.totalBytes, 80 * G);
+  assert.equal(a.freeBytes, 20 * G);
+  // Discrete card: the report matches the VRAM domain.
+  const d = pickDeviceMemory(
+    8 * G,
+    [
+      { totalBytes: 8 * G, usedBytes: 1 * G },
+      { totalBytes: 32 * G, usedBytes: 0 },
+    ],
+  );
+  assert.equal(d.totalBytes, 8 * G);
+  assert.equal(d.freeBytes, 7 * G);
+  // No report, no domains, unusable counters: unknown, never guessed.
+  assert.deepEqual(pickDeviceMemory(null, apu), {
+    freeBytes: null,
+    totalBytes: null,
+  });
+  assert.deepEqual(pickDeviceMemory(0, apu), {
+    freeBytes: null,
+    totalBytes: null,
+  });
+  assert.deepEqual(pickDeviceMemory(8 * G, null), {
+    freeBytes: null,
+    totalBytes: null,
+  });
+  assert.deepEqual(pickDeviceMemory(8 * G, []), {
+    freeBytes: null,
+    totalBytes: null,
+  });
+  assert.equal(
+    pickDeviceMemory(8 * G, [{ totalBytes: 8 * G, usedBytes: null }]).freeBytes,
+    null,
+  );
+});
+test("linux devices attach honest memory from the domain the runtime reports", async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "sprite-assets-mem-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const G = 1024 ** 3;
+  const a = new LocalAssets({
+    root,
+    platform: "linux",
+    arch: "x64",
+    source: {
+      id: "fixture",
+      platform: "linux",
+      architecture: "x64",
+      release: "fixture",
+      files: [],
+    },
+    execute: async () =>
+      "ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):\n" +
+      "  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB\n" +
+      "load_backend: loaded ROCm backend\n" +
+      "ROCm0\tAMD Radeon Graphics\n" +
+      "CPU\tAMD RYZEN AI MAX+ 395 w/ Radeon 8060S\n",
+  });
+  // Simulated live driver counters for a unified-memory APU.
+  a.linuxVram = () => [
+    { totalBytes: 2 * G, usedBytes: G / 2 },
+    { totalBytes: 80 * G, usedBytes: 60 * G },
+  ];
+  const [gpu] = await a.linuxDevices();
+  assert.equal(gpu.id, "ROCm0");
+  assert.equal(gpu.name, "AMD Radeon Graphics");
+  assert.equal(gpu.totalBytes, 80 * G);
+  assert.equal(gpu.freeBytes, 20 * G);
+  assert.equal(gpu.source, "sd-cli --list-devices");
+  // Without the runtime's report the memory stays unknown, never guessed.
+  const b = new LocalAssets({
+    root,
+    platform: "linux",
+    arch: "x64",
+    source: {
+      id: "fixture",
+      platform: "linux",
+      architecture: "x64",
+      release: "fixture",
+      files: [],
+    },
+    execute: async () => "ROCm0\tAMD Radeon Graphics\n",
+  });
+  b.linuxVram = () => [
+    { totalBytes: 2 * G, usedBytes: G / 2 },
+    { totalBytes: 80 * G, usedBytes: 60 * G },
+  ];
+  const [unknown] = await b.linuxDevices();
+  assert.equal(unknown.freeBytes, null);
+  assert.equal(unknown.totalBytes, null);
 });
 test("linux profiles accept ROCm and CPU backends only", { skip: process.platform !== "linux" }, () => {
   const base = { schema: "inferint.sprite-generator/1", adapter: "klein-local" };

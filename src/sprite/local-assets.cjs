@@ -40,7 +40,8 @@ function contained(base, relative) {
   return p;
 }
 const exec = (command, args, options = {}) =>
-  new Promise((resolve, reject) =>
+  new Promise((resolve, reject) => {
+    const { mergeStderr, ...execOptions } = options;
     execFile(
       command,
       args,
@@ -49,11 +50,12 @@ const exec = (command, args, options = {}) =>
         encoding: "utf8",
         timeout: 20000,
         maxBuffer: 1024 ** 2,
-        ...options,
+        ...execOptions,
       },
-      (e, out) => (e ? reject(e) : resolve(out)),
-    ),
-  );
+      (e, out, err) =>
+        e ? reject(e) : resolve(mergeStderr && err ? `${out}\n${err}` : out),
+    );
+  });
 async function extract(file, target, signal, policy = {}) {
   const yauzl = require("yauzl"),
     maxEntries = policy.maxEntries || 128,
@@ -234,6 +236,38 @@ async function extract(file, target, signal, policy = {}) {
     }
   }
   return pins;
+}
+// Decide which driver memory domain a ROCm device actually allocates from.
+// The runtime's own VRAM report (ggml/ROCm "Device N: ... VRAM: X MiB") is
+// authoritative: on a unified-memory APU it reports the GTT pool, not the
+// small visible carve-out; on a discrete card it reports the VRAM domain.
+// The free side comes from the matched domain's live driver counters. No
+// report, or a non-positive one, stays unknown (null) — never guessed.
+function pickDeviceMemory(reportedBytes, domains) {
+  if (
+    !Array.isArray(domains) ||
+    domains.length === 0 ||
+    !Number.isSafeInteger(reportedBytes) ||
+    reportedBytes <= 0
+  )
+    return { freeBytes: null, totalBytes: null };
+  let best = null,
+    bestDelta = Infinity;
+  for (const d of domains) {
+    const delta = Math.abs(d.totalBytes - reportedBytes);
+    if (delta < bestDelta) {
+      best = d;
+      bestDelta = delta;
+    }
+  }
+  const used = best.usedBytes;
+  return {
+    totalBytes: best.totalBytes,
+    freeBytes:
+      Number.isSafeInteger(used) && used >= 0 && used <= best.totalBytes
+        ? best.totalBytes - used
+        : null,
+  };
 }
 class LocalAssets {
   constructor({
@@ -540,58 +574,67 @@ class LocalAssets {
     const text = await this.execute(
         path.join(this.runtime("gpu"), this.executable()),
         ["--list-devices"],
+        // The runtime's per-device VRAM report rides stderr; merge it so the
+        // domain match below sees the runtime's own numbers.
+        { mergeStderr: true },
+      ),
+      output = String(text || ""),
+      // The runtime reports the VRAM total its allocator actually sees; on a
+      // unified-memory APU that is the GTT pool, not the visible carve-out.
+      reported = new Map(
+        [
+          ...output.matchAll(/Device (\d+):[^\n]*?\bVRAM: (\d+) MiB/g),
+        ].map((m) => [Number(m[1]), Number(m[2]) * 1024 ** 2]),
       ),
       memory = this.linuxVram();
-    return String(text || "")
+    return output
       .split("\n")
       .map((line) => line.split("\t"))
       .filter(
         (parts) => parts.length >= 2 && /^ROCm\d+$/.test(parts[0].trim()),
       )
-      .map(([id, name]) => ({
-        id: id.trim(),
-        name: (name || "").trim().slice(0, 200),
-        freeBytes: memory ? memory.freeBytes : null,
-        totalBytes: memory ? memory.totalBytes : null,
-        source: "sd-cli --list-devices",
-      }));
+      .map((parts) => {
+        const index = Number(/^ROCm(\d+)$/.exec(parts[0].trim())[1]),
+          measured = pickDeviceMemory(reported.get(index), memory);
+        return {
+          id: parts[0].trim(),
+          name: (parts[1] || "").trim().slice(0, 200),
+          freeBytes: measured.freeBytes,
+          totalBytes: measured.totalBytes,
+          source: "sd-cli --list-devices",
+        };
+      });
   }
   linuxVram() {
+    // Live counters for every memory domain the driver exposes for a card:
+    // the visible VRAM carve-out and the GTT pool (GPU-accessible system
+    // memory). On unified-memory APUs the ROCm runtime allocates from GTT,
+    // not from the small carve-out; which domain a device actually uses is
+    // decided by its own VRAM report (see pickDeviceMemory).
     try {
       for (const card of fs
         .readdirSync("/sys/class/drm")
         .filter((n) => /^card\d+$/.test(n))) {
         try {
-          const total = Number(
+          const read = (name) => {
+            const value = Number(
               fs.readFileSync(
-                path.join(
-                  "/sys/class/drm",
-                  card,
-                  "device",
-                  "mem_info_vram_total",
-                ),
-                "utf8",
-              ),
-            ),
-            used = Number(
-              fs.readFileSync(
-                path.join(
-                  "/sys/class/drm",
-                  card,
-                  "device",
-                  "mem_info_vram_used",
-                ),
+                path.join("/sys/class/drm", card, "device", name),
                 "utf8",
               ),
             );
-          if (Number.isSafeInteger(total) && total > 0)
-            return {
-              totalBytes: total,
-              freeBytes:
-                Number.isSafeInteger(used) && used >= 0
-                  ? Math.max(0, total - used)
-                  : null,
-            };
+            return Number.isSafeInteger(value) && value >= 0 ? value : null;
+          };
+          const domains = [];
+          for (const [totalName, usedName] of [
+            ["mem_info_vram_total", "mem_info_vram_used"],
+            ["mem_info_gtt_total", "mem_info_gtt_used"],
+          ]) {
+            const totalBytes = read(totalName);
+            if (Number.isSafeInteger(totalBytes) && totalBytes > 0)
+              domains.push({ totalBytes, usedBytes: read(usedName) });
+          }
+          if (domains.length) return domains;
         } catch {}
       }
     } catch {}
@@ -606,4 +649,4 @@ class LocalAssets {
     };
   }
 }
-module.exports = { LocalAssets, digest, contained, extract };
+module.exports = { LocalAssets, digest, contained, extract, pickDeviceMemory };
