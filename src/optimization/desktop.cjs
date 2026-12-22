@@ -6,7 +6,8 @@ const {Calibration,eligible}=require('./calibration.cjs');
 const {Experiments}=require('./experiments.cjs');
 const {inspect}=require('./watchdog.cjs');
 const clone=x=>JSON.parse(JSON.stringify(x));
-const samePath=(a,b)=>path.resolve(a).toLowerCase()===path.resolve(b).toLowerCase();
+const identityPath=file=>process.platform==='win32'?path.resolve(file).toLowerCase():path.resolve(file);
+const samePath=(a,b)=>identityPath(a)===identityPath(b);
 function processStartedAt(stamp){const m=/^\/Date\((\d+)(?:[+-]\d+)?\)\/$/.exec(stamp||''),value=m?Number(m[1]):Date.parse(stamp);if(!Number.isFinite(value))throw Error('optimization_process_start_unverified');return new Date(value).toISOString();}
 
 // Only the app supervisor may restart these profiles. A discovered external endpoint

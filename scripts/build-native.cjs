@@ -16,7 +16,17 @@ execFileSync(sdk,['publish',path.join(root,'src/native/InferintWorker.csproj'),'
  '-p:RuntimeFrameworkVersion='+runtime,'-p:RestoreConfigFile='+nuget,'-p:BaseIntermediateOutputPath='+path.join(cache,'obj',rid)+path.sep,'-p:BaseOutputPath='+path.join(cache,'bin',rid)+path.sep],{cwd:root,env,stdio:'inherit',windowsHide:true});
 const name='InferintWorker'+(rid==='win-x64'?'.exe':''),source=path.join(publish,name),target=path.join(root,'src/native',name);
 if(!fs.existsSync(source))throw Error('dotnet publish did not produce the worker executable');
-fs.copyFileSync(source,target);if(process.platform!=='win32')fs.chmodSync(target,0o755);
+// Linux refuses writes to a running executable. Publish a complete new inode.
+function installBinary(source,target){
+ if(process.platform!=='linux')return fs.copyFileSync(source,target);
+ const staged=target+'.'+require('node:crypto').randomUUID()+'.tmp';
+ try{
+  fs.copyFileSync(source,staged,fs.constants.COPYFILE_EXCL);
+  fs.chmodSync(staged,0o755);
+  fs.renameSync(staged,target);
+ }finally{fs.rmSync(staged,{force:true});}
+}
+installBinary(source,target);
 const sha256=require('node:crypto').createHash('sha256').update(fs.readFileSync(target)).digest('hex');
 fs.writeFileSync(path.join(publish,'worker-build.json'),JSON.stringify({schema:'inferint.worker-build/1',rid,sdk:version,targetFramework:'net10.0',runtime,sha256,bytes:fs.statSync(target).size},null,2));
 console.log('Published '+rid+' .NET 10 worker: '+path.relative(root,target));
@@ -24,7 +34,7 @@ if(!process.argv.includes('--worker-only')){
  const supervisor='InferintSupervisor'+(rid==='win-x64'?'.exe':''),output=path.join(cache,'supervisor',rid);
  execFileSync(sdk,['publish',path.join(root,'src/native/InferintSupervisor.csproj'),'-c','Release','-r',rid,'-o',output,'--nologo',
   '-p:RuntimeFrameworkVersion='+runtime,'-p:RestoreConfigFile='+nuget,'-p:BaseIntermediateOutputPath='+path.join(cache,'supervisor-obj',rid)+path.sep,'-p:BaseOutputPath='+path.join(cache,'supervisor-bin',rid)+path.sep],{cwd:root,env,stdio:'inherit',windowsHide:true});
- const file=path.join(root,'src/native',supervisor);fs.copyFileSync(path.join(output,supervisor),file);if(process.platform!=='win32')fs.chmodSync(file,0o755);
+ const file=path.join(root,'src/native',supervisor);installBinary(path.join(output,supervisor),file);
  fs.writeFileSync(path.join(output,'supervisor-build.json'),JSON.stringify({schema:'inferint.supervisor-build/1',rid,sdk:version,targetFramework:'net10.0',runtime,sha256:require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex'),bytes:fs.statSync(file).size},null,2));
 }
 if(process.argv.includes('--test-fixtures'))execFileSync(sdk,['publish',path.join(root,'test/fixtures/WorkerCodecProbe.csproj'),'-c','Release','-r',rid,'-o',path.join(cache,'codec',rid),'--nologo',

@@ -42,8 +42,8 @@ test('runtime settings do not allow a non-port value to reach the launch argumen
  const f=fixture(t);fs.mkdirSync(path.join(f.root,'state'));fs.writeFileSync(path.join(f.root,'state/qwen-runtime.json'),JSON.stringify({port:'--other-option'}));await assert.rejects(f.server.start('cpu'),/port settings/);assert.equal(f.state.launches.length,0);
 });
 
-test('GPU embeddings stay Windows-qualified when the selected platform is Linux',async t=>{
- const f=fixture(t);f.server.platform='linux';await assert.rejects(f.server.start('gpu'),/Windows-qualified only/);assert.equal(f.state.launches.length,0);
+test('Linux GPU embeddings reject a Windows-only runtime manifest',async t=>{
+ const f=fixture(t);f.server.platform='linux';await assert.rejects(f.server.start('gpu'),/No verified Linux Vulkan/);assert.equal(f.state.launches.length,0);
 });
 
 test('concurrent status and start wait for the complete GPU runtime configuration',async t=>{
@@ -51,4 +51,39 @@ test('concurrent status and start wait for the complete GPU runtime configuratio
  let release,reached;const gate=new Promise(resolve=>{release=resolve;}),reading=new Promise(resolve=>{reached=resolve;}),readFile=fs.promises.readFile;
  t.mock.method(fs.promises,'readFile',async function(file,...args){if(file===dev){reached();await gate;}return readFile.call(this,file,...args);});
  const first=f.server.configuration();await reading;const second=f.server.configuration().then(config=>config.gpuExecutable);await Promise.resolve();await Promise.resolve();release();await first;assert.equal(await second,path.join(f.gpu,'llama-server.exe'));assert.equal((await f.server.status()).gpuConfigured,true);
+});
+test('Vulkan startup requires explicit AMD selection and complete layer offload',()=>{
+ const {PassThrough}=require('node:stream'),{placement,environment}=require('../src/memory/linux-vulkan.cjs');
+ const stream=new PassThrough(),confirm=placement(stream);
+ stream.write('using device Vulkan0 (AMD Radeon Graphics (RADV GFX1151))\noffloaded 18/29 layers to GPU\n');
+ assert.throws(confirm,/offload/);
+ stream.write('offloaded 29/29 lay');stream.write('ers to GPU\n');
+ assert.equal(confirm().layers,29);
+ const other=new PassThrough(),check=placement(other);
+ other.write('using device Vulkan0 (software)\noffloaded 29/29 layers to GPU\n');
+ assert.throws(check,/offload/);
+ assert.deepEqual(environment({PATH:'/usr/bin',LLAMA_ARG_DEVICE:'cpu',GGML_BACKEND_PATH:'other',LD_PRELOAD:'other',VK_DRIVER_FILES:'other'}),{PATH:'/usr/bin'});
+});
+test('Linux GPU selection requires the exact verified executable and rejects unlisted libraries',async t=>{
+ const f=fixture(t);f.server.platform='linux';
+ const dir=path.join(f.bundle,'gpu'),exe=path.join(dir,'llama-server');
+ fs.mkdirSync(dir);fs.writeFileSync(exe,'verified server',{mode:0o755});
+ f.manifest.linuxGpuFiles=[{name:'llama-server',bytes:15,sha256:hash('verified server')}];
+ await f.server.verifyRuntime(exe,'gpu');
+ await assert.rejects(f.server.verifyRuntime(path.join(dir,'LLAMA-SERVER'),'gpu'),/Select the local/);
+ fs.writeFileSync(path.join(dir,'libbad.so.1'),'bad');
+ await assert.rejects(f.server.verifyRuntime(exe,'gpu'),/unverified library/);
+ fs.unlinkSync(path.join(dir,'libbad.so.1'));fs.appendFileSync(exe,'changed');
+ await assert.rejects(f.server.verifyRuntime(exe,'gpu'),/differs/);
+});
+test('Qwen remains busy until the owned embedding child exits',async t=>{
+ const f=fixture(t);await f.server.start('cpu');
+ const child=f.state.child;
+ let signals=0;child.kill=()=>{signals++;return true;};
+ const stopping=f.server.stop(),again=f.server.stop();
+ assert.equal((await f.server.status()).running,true);
+ await assert.rejects(f.server.start('cpu'),/finish stopping/);
+ child.signalCode='SIGTERM';child.emit('exit',null,'SIGTERM');
+ await Promise.all([stopping,again]);
+ assert.equal(signals,1);assert.equal((await f.server.status()).running,false);
 });

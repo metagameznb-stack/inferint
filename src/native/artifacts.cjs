@@ -9,8 +9,17 @@ function resolve(root,file){relative(file);let current=path.resolve(root);for(le
 async function digest(file){const hash=crypto.createHash('sha256');for await(const data of fs.createReadStream(file))hash.update(data);return hash.digest('hex');}
 async function verify(root,manifest,expected=target()){
  if(target(expected.platform,expected.arch).rid!==expected.rid)throw Error('Invalid expected native target');
- if(!['inferint.native-artifacts/1','inferint.native-artifacts/2'].includes(manifest?.schema)||manifest.target?.platform!==expected.platform||manifest.target?.arch!==expected.arch||manifest.target?.rid!==expected.rid||!Array.isArray(manifest.files)||!manifest.files.length)throw Error('Native manifest target mismatch');
- const names=new Set();let workers=0,supervisors=0;for(const entry of manifest.files){relative(entry.file);if(names.has(entry.file)||!['command-worker','lifecycle-supervisor','license'].includes(entry.role)||!Number.isSafeInteger(entry.bytes)||entry.bytes<1||!/^[a-f0-9]{64}$/.test(entry.sha256))throw Error('Invalid native artifact entry');names.add(entry.file);const file=resolve(root,entry.file);if(fs.statSync(file).size!==entry.bytes||await digest(file)!==entry.sha256)throw Error('Native artifact integrity mismatch: '+entry.file);if(entry.role!=='license'){if(entry.role==='command-worker')workers++;else supervisors++;const observed=binaryTarget(file);if(observed.rid!==expected.rid)throw Error('Executable target mismatch');if(expected.platform==='linux'&&process.platform!=='win32'&&(fs.statSync(file).mode&0o111)===0)throw Error('Native executable permission missing');}}
+ if(!['inferint.native-artifacts/1','inferint.native-artifacts/2','inferint.native-artifacts/3'].includes(manifest?.schema)||manifest.target?.platform!==expected.platform||manifest.target?.arch!==expected.arch||manifest.target?.rid!==expected.rid||!Array.isArray(manifest.files)||!manifest.files.length)throw Error('Native manifest target mismatch');
+ const desktop=manifest.schema==='inferint.native-artifacts/3';
+ if(desktop){
+  const paths={'command-worker':'InferintWorker','lifecycle-supervisor':'InferintSupervisor','desktop-helper':'InferintDesktop'};
+  if(expected.platform!=='linux')throw Error('Desktop helper manifest requires Linux');
+  for(const [role,name] of Object.entries(paths)){
+   const rows=manifest.files.filter(f=>f.role===role);
+   if(rows.length!==1||rows[0].file!=='app.asar.unpacked/src/native/'+name)throw Error('Invalid native helper path for '+role);
+  }
+ }
+ const names=new Set();let workers=0,supervisors=0;for(const entry of manifest.files){relative(entry.file);if(names.has(entry.file)||(!['command-worker','lifecycle-supervisor','license'].includes(entry.role)&&!(desktop&&entry.role==='desktop-helper'))||!Number.isSafeInteger(entry.bytes)||entry.bytes<1||!/^[a-f0-9]{64}$/.test(entry.sha256))throw Error('Invalid native artifact entry');names.add(entry.file);const file=resolve(root,entry.file);if(fs.statSync(file).size!==entry.bytes||await digest(file)!==entry.sha256)throw Error('Native artifact integrity mismatch: '+entry.file);if(entry.role!=='license'){if(entry.role==='command-worker')workers++;else if(entry.role==='lifecycle-supervisor')supervisors++;const observed=binaryTarget(file);if(observed.rid!==expected.rid)throw Error('Executable target mismatch');if(expected.platform==='linux'&&process.platform!=='win32'&&(fs.statSync(file).mode&0o111)===0)throw Error('Native executable permission missing');}}
  if(supervisors>1||(manifest.schema==='inferint.native-artifacts/2'&&supervisors!==1))throw Error('Exactly one lifecycle supervisor required');
  if(workers!==1||!['LICENSE.TXT','THIRD-PARTY-NOTICES.TXT'].every(name=>manifest.files.some(e=>e.role==='license'&&e.file==='native-licenses/'+name)))throw Error('Worker and license closure required');return {verified:true,target:expected,files:manifest.files.length,lifecycleSupervisor:supervisors===1};
 }

@@ -241,6 +241,13 @@
    "bytes": 2142720
   }
  ],
+ "linuxGpuFiles": [
+  {
+   "name": "llama-server",
+   "bytes": 50378312,
+   "sha256": "bea92f4c72f38bfaee18b0ee2dd0ba5e68b15410a1bf6ce894fe8eb6e1e9f88b"
+  }
+ ],
  "linuxCpuFiles": [
   {
    "name": "LICENSE",

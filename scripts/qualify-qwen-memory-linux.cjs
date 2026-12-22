@@ -5,21 +5,25 @@ const fs=require('node:fs'),fsp=require('node:fs/promises'),path=require('node:p
 const {QwenServer}=require('../src/memory/qwen-server.cjs'),{LlamaEmbeddingProvider,request}=require('../src/memory/embedding-provider.cjs');
 const spec=require('../src/memory/qwen-model.json');
 const root=path.resolve(process.argv[2]||'resources/parity/linux-memory-m6a-2026-12-16'),project=path.resolve(__dirname,'..'),key=crypto.randomBytes(32);
+const bundleRoot=path.resolve(process.argv[3]||path.join(project,'.cache/qwen-memory/bundle'));
 const encrypt=text=>{const iv=crypto.randomBytes(12),cipher=crypto.createCipheriv('aes-256-gcm',key,iv);return Buffer.concat([iv,cipher.update(text,'utf8'),cipher.final(),cipher.getAuthTag()]).toString('base64');};
 const decrypt=text=>{const b=Buffer.from(text,'base64'),cipher=crypto.createDecipheriv('aes-256-gcm',key,b.subarray(0,12));cipher.setAuthTag(b.subarray(-16));return Buffer.concat([cipher.update(b.subarray(12,-16)),cipher.final()]).toString('utf8');};
 (async()=>{
  await fsp.mkdir(root,{recursive:true});
  const settingsRoot=fs.mkdtempSync(path.join(os.tmpdir(),'inferint-m6a-settings-'));
- const server=new QwenServer({root:settingsRoot,bundleRoot:path.join(project,'.cache/qwen-memory/bundle'),encrypt,decrypt,authorize:async()=>{},isBusy:()=>false,pauseBackground:async()=>{}});
+ const server=new QwenServer({root:settingsRoot,bundleRoot,encrypt,decrypt,authorize:async()=>{},isBusy:()=>false,pauseBackground:async()=>{}});
  try{
   const started=performance.now();
   const launched=await server.start('cpu');
   const startupMs=Math.round(performance.now()-started);
+  const owner=await require('../src/optimization/linux-identity.cjs').inspectListener(new (require('../src/platform.cjs').PlatformAdapter)(),Number(new URL(launched.input.endpoint).port));
+  assert.equal(owner.pid,server.child.pid);
+  assert.equal(owner.executable,path.join(bundleRoot,'cpu','llama-server'));
   const profile=await LlamaEmbeddingProvider.probe(launched.input);
   assert.equal(profile.dimension,1024);
   assert.equal(profile.pooling,'last');
   assert.equal(profile.modelArtifact.sha256,spec.modelSha256,'model pin differs from the Windows-pinned artifact');
-  assert.equal(launched.artifacts.runtime.path,path.join(project,'.cache/qwen-memory/bundle','cpu','llama-server'));
+  assert.equal(launched.artifacts.runtime.path,path.join(bundleRoot,'cpu','llama-server'));
   const props=await request(launched.input.endpoint,'/props',null,launched.input.key);
   assert.ok(/11960/.test(props.build_info||''),'unexpected engine build: '+props.build_info);
   assert.ok(/8642541b2/.test(props.build_info||''),'engine commit differs from the pinned b11960 / 8642541b2: '+props.build_info);

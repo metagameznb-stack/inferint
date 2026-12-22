@@ -56,3 +56,21 @@ test('a bounded hands-free lease warms only recognition and releases it on stop'
 test('failed hands-free recognition setup clears its lease and does not claim a loaded model',async t=>{const f=fixture(t);await f.ready();f.enable();f.service.warm=async()=>{throw Error('probe failed');};await assert.rejects(f.service.prepareListening({chatId:'chat',leaseId:require('node:crypto').randomUUID(),maxMs:1000}),/probe failed/);assert.equal(f.service.listenLease,null);assert.equal(f.service.busy,false);});
 
 test('desktop microphone authority can use only a live explicitly authorized hands-free lease',async()=>{const {registerSpeechDesktop}=require('../src/speech/desktop.cjs');let listening=false;const win={webContents:{getURL:()=> 'file:///app.html'}},desktop=registerSpeechDesktop({handle:()=>{},controls:{feature:()=>({effective:true}),client:{executionListeners:new Set(),call:async()=>({})}},store:{},window:()=>win,push:()=>{},dialog:{},allowListening:()=>listening});const details={mediaType:'audio',isMainFrame:true,requestingUrl:'file:///app.html'};assert.equal(desktop.permissionCheck(win.webContents,'media','file://',details),false);listening=true;assert.equal(desktop.permissionCheck(win.webContents,'media','file://',details),true);assert.equal(desktop.permissionCheck(win.webContents,'media','file://',{...details,mediaType:'video'}),false);assert.equal(desktop.permissionCheck({},'media','file://',details),false);listening=false;assert.equal(desktop.permissionCheck(win.webContents,'media','file://',details),false);});
+test('packaged Linux speech rejects extra shared libraries and changed pinned libraries',{skip:process.platform!=='linux'},async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'inferint-library-check-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const {artifact}=require('../src/memory/embedding-provider.cjs');
+ const {SpeechService:Base}=require('../src/speech/base-service.cjs');
+ const service=new Base({runtime:{}});
+ await service.loading;
+ const lib=path.join(dir,'libnemo.so.1'),extra=path.join(dir,'libextra.so.2');
+ fs.writeFileSync(lib,'verified');
+ service.bundle={relativePaths:true,runtimes:{cpu:{directory:dir,pins:[await artifact(lib)]}},hosts:{}};
+ const profile={id:'test',runtime:'cpu',modality:'stt',modelPins:[await artifact(lib)]};
+ await service.verify(profile);
+ fs.writeFileSync(extra,'unexpected');
+ await assert.rejects(service.verify(profile),/unverified shared library/);
+ fs.unlinkSync(extra);
+ fs.appendFileSync(lib,'changed');
+ await assert.rejects(service.verify(profile),/changed/);
+});

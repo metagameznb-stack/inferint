@@ -4,9 +4,14 @@ const fs=require('node:fs'),path=require('node:path'),A=require('../../src/nativ
 module.exports=async function afterPack(context){
  const root=path.join(context.appOutDir,'resources'),manifest=JSON.parse(fs.readFileSync(path.join(root,'native-artifacts.json'),'utf8'));
  const target=A.target(context.electronPlatformName,'x64');
- if(target.platform==='linux')for(const name of ['InferintWorker','InferintSupervisor'])fs.chmodSync(A.resolve(root,'app.asar.unpacked/src/native/'+name),0o755);
+ if(target.platform==='linux')for(const name of ['InferintWorker','InferintSupervisor','InferintDesktop'])fs.chmodSync(A.resolve(root,'app.asar.unpacked/src/native/'+name),0o755);
  await A.verify(root,manifest,target);
  const release=JSON.parse(fs.readFileSync(path.join(root,'platform-release.json'),'utf8'));
+ if(release.vulkanEmbeddings){
+  const pins=JSON.parse(fs.readFileSync(path.join(root,'model-inventory.json'),'utf8'));
+  if(!pins.some(p=>p.file==='embeddings/qwen3/gpu/llama-server'))throw Error('Missing Vulkan embedding runtime');
+ }
+ if(release.stagedModels)await require('./linux-models.cjs').check(root,JSON.parse(fs.readFileSync(path.join(root,'model-inventory.json'),'utf8')));
  if(release.profile==='alpha'){
   const pkg=JSON.parse(require('@electron/asar').extractFile(path.join(root,'app.asar'),'package.json'));
   if(pkg.version!==release.version||pkg.name!=='inferint-alpha'||pkg.inferintRelease?.profile!=='alpha')throw Error('Alpha package identity mismatch');

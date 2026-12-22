@@ -13,6 +13,12 @@ async function check(directory,{smoke=false}={}){
  const worker=path.join(resources,manifest.files.find(file=>file.role==='command-worker').file),probe=JSON.parse(execFileSync(worker,['probe'],{encoding:'utf8',windowsHide:true}));assert.equal(probe.elevated,false);
  const report={schema:'inferint.package-check/1',target:selected,profile:release.profile,integrity,workerProbe:true,windowsNativeFiles:selected.platform==='linux'?0:undefined,smoke:null};
  if(!smoke)return report;
+ if(manifest.schema==='inferint.native-artifacts/3'&&process.env.DISPLAY){
+  const {PcAdapter}=require('../src/cowork/pc.cjs');
+  const desktop=new PcAdapter({executable:path.join(resources,'app.asar/src/native/InferintDesktop')});
+  assert.ok(Array.isArray(await desktop.list()),'Desktop helper did not return a window list');
+  report.desktopList=true;
+ }
  if(release.profile!=='core-preview')throw Error('This smoke driver is restricted to disposable core previews');
  const fixture=fs.mkdtempSync(path.join(os.tmpdir(),'inferint-package-smoke-')),env={...process.env,XDG_DATA_HOME:path.join(fixture,'data'),XDG_CONFIG_HOME:path.join(fixture,'config'),XDG_CACHE_HOME:path.join(fixture,'cache'),XDG_STATE_HOME:path.join(fixture,'state')};for(const key of ['INFERINT_DATA_DIR','HARBOR_DATA_DIR','ELECTRON_RUN_AS_NODE','NODE_OPTIONS'])delete env[key];
  // Windows retains its portable profile layout: override only this disposable run.

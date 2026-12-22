@@ -16,3 +16,20 @@ const e=value=>({value});
 function telemetry(){return {at:new Date().toISOString(),ramTotalBytes:e(128*G),ramAvailableBytes:e(100*G),gpus:[{id:'gpu0',memoryTotalBytes:e(16*G),memoryUsedBytes:e(3*G),temperatureC:e(45),driver:e('driver'),name:e('gpu')}]};}
 test('watchdog rejects stale, changed and pressured pools and missing thermal visibility',()=>{const a=telemetry(),identity=inspect(a,{}).identity;for(const mutate of [t=>{t.at='invalid';},t=>{t.gpus[0].memoryUsedBytes=e(15*G);},t=>{t.gpus[0].temperatureC=e(null);},t=>{t.gpus[0].driver=e('new-driver');}]){const t=clone(a);mutate(t);assert.throws(()=>inspect(t,{},identity));}});
 test('watchdog bounds hanging probes and trips on pressure during active sampling',async()=>{const hanging=new Watchdog({sample:()=>new Promise(()=>{}),settings:{},onTrip:()=>{},timeoutMs:10});await assert.rejects(hanging.start(),/telemetry_unavailable/);let n=0,tripped;const done=new Promise(r=>{tripped=r;}),w=new Watchdog({sample:async()=>{const t=telemetry();if(n++)t.ramAvailableBytes=e(G);return t;},settings:{},intervalMs:5,onTrip:tripped});await w.start();const error=await Promise.race([done,new Promise((_,reject)=>setTimeout(()=>reject(Error('watchdog timeout')),500))]);assert.match(error.message,/memory_pressure/);await w.stop();});
+test('Linux calibration requires the same pinned engine and placement evidence',t=>{
+ const {s,recipe}=fixture(t);
+ s.observations.os.value.platform='linux';
+ assert.equal(eligible(s,recipe).cacheBytes,0);
+ s.engine.dependencyFingerprint=null;
+ assert.throws(()=>eligible(s,recipe),/provider_unmapped/);
+});
+test('Linux runtime fingerprint tracks shared libraries and refuses indirect dependencies',{skip:process.platform!=='linux'},async t=>{
+ const {root,recipe,calibration}=fixture(t);
+ for(const name of ['libggml.so','libllama.so.0.1']){
+  const before=await calibration.dependencies(recipe);
+  fs.writeFileSync(path.join(root,name),'library');
+  assert.notEqual(await calibration.dependencies(recipe),before);
+ }
+ fs.symlinkSync('libggml.so',path.join(root,'other.so'));
+ await assert.rejects(calibration.dependencies(recipe),/dependency_unavailable/);
+});

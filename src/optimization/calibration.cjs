@@ -6,7 +6,7 @@ function without(args,flags){const a=[];for(let i=0;i<args.length;i++){if(flags.
 function domain(snapshot,recipe){return hash({environment:snapshot.fingerprint,values:Object.fromEntries(Object.entries(snapshot.current).filter(([k])=>!['threads','threads_batch'].includes(k))),command:recipe.command,args:without(recipe.args,[...THREAD_FLAGS,...LOG_FLAGS])});}
 function eligible(s,recipe){
  const v=s.current,a=recipe?.args||[],g=s.model.geometry;
- if(s.engine.id!=='llama.cpp'||!/^b11960(?:-|$)/.test(s.engine.version||'')||!s.engine.executableSha256||!s.engine.dependencyFingerprint||s.observations.os.value?.platform!=='win32')throw Error('optimization_calibration_provider_unmapped');
+ if(s.engine.id!=='llama.cpp'||!/^b11960(?:-|$)/.test(s.engine.version||'')||!s.engine.executableSha256||!s.engine.dependencyFingerprint||!['win32','linux'].includes(s.observations.os.value?.platform))throw Error('optimization_calibration_provider_unmapped');
  if(s.topology!=='dedicated'||s.pools.length!==2||!s.gpuPoolId||!s.artifact.completeMetadata||!g?.available||g.arch!=='qwen35')throw Error('optimization_dense_single_gpu_required');
  if(v.parallel!==1||Number(S.readFlag(a,['--parallel','-np']).value)!==1||!Number.isInteger(v.context_tokens)||v.context_tokens<2048||v.context_tokens>16384||v.kv_format!=='f16'||v.kv_gpu_offload!==true||v.flash_attention!==true||!Number.isInteger(v.threads)||!Number.isInteger(v.threads_batch)||!Number.isInteger(v.batch_size)||!Number.isInteger(v.ubatch_size))throw Error('optimization_explicit_single_user_settings_required');
  if(v.threads<1||v.threads_batch<1||v.threads>s.cpuLogicalThreads||v.threads_batch>s.cpuLogicalThreads)throw Error('optimization_explicit_cpu_thread_budget_required');
@@ -20,7 +20,7 @@ function eligible(s,recipe){
 class Calibration{
  constructor({root,now=Date.now}){this.root=path.join(root,'optimization-calibration');fs.mkdirSync(this.root,{recursive:true});this.now=now;this.closures=new Map();this.provider=this.resolve.bind(this);this.provider.dependencies=this.dependencies.bind(this);}
  async dependencies(recipe){
-  if(!recipe?.command)return null;const dir=path.dirname(recipe.command),files=[recipe.command,...fs.readdirSync(dir).filter(n=>/\.dll$/i.test(n)).map(n=>path.join(dir,n))];
+  if(!recipe?.command)return null;const dir=path.dirname(recipe.command),files=[recipe.command,...fs.readdirSync(dir).filter(n=>/\.dll$/i.test(n)||(process.platform==="linux"&&/\.so(?:\.\d+)*$/.test(n))).map(n=>path.join(dir,n))];
   for(const file of recipe.runtimeFiles||[]){if(!path.isAbsolute(file))throw Error('optimization_absolute_dependency_required');files.push(file);}
   for(const flags of [['--mmproj','-mm'],['--chat-template-file']]){const p=S.readFlag(recipe.args||[],flags).value;if(p){if(!path.isAbsolute(p))throw Error('optimization_absolute_dependency_required');files.push(p);}}
   const sorted=[...new Set(files)].sort(),signature=hash(sorted.map(file=>{const s=fs.statSync(file);if(!s.isFile()||fs.lstatSync(file).isSymbolicLink())throw Error('optimization_dependency_unavailable');return [file,s.size,s.mtimeMs,s.ctimeMs,s.ino];}));
