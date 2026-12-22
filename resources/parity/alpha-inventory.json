@@ -870,6 +870,54 @@
       }
     },
     {
+      "id": "LINUX-189aa7276542",
+      "group": "linux-check",
+      "source": "test/optimization-calibration.test.cjs",
+      "description": "Linux runtime fingerprint tracks shared libraries and refuses indirect dependencies",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "pass",
+        "evidence": [
+          "resources/parity/linux-audit-2026-12-21.json"
+        ]
+      }
+    },
+    {
+      "id": "LINUX-d12174a72b14",
+      "group": "linux-check",
+      "source": "test/optimization-linux-identity.test.cjs",
+      "description": "Linux listener observation matches a disposable local server",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "pass",
+        "evidence": [
+          "resources/parity/linux-model-candidate-2026-12-21.json"
+        ]
+      }
+    },
+    {
+      "id": "LINUX-50cb5dd1d388",
+      "group": "linux-check",
+      "source": "test/speech.test.cjs",
+      "description": "packaged Linux speech rejects extra shared libraries and changed pinned libraries",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "pass",
+        "evidence": [
+          "resources/parity/linux-model-candidate-2026-12-21.json"
+        ]
+      }
+    },
+    {
       "id": "LINUX-0768dce4fb9c",
       "group": "linux-check",
       "source": "test/sprite-assets-linux.test.cjs",

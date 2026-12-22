@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-22",
+  "base": "e0f1e786c18fbe8ca9c1256b53570b75e32ffc35",
+  "localChanges": true,
+  "scope": "Linux x64 AMD Radeon RADV GFX1151, Vulkan0 only. Packaged resource comparison and desktop startup, separate source Electron UI tests with disposable profiles and synthetic notes.",
+  "source": "8642541b255bfb5dc39cd351a178be09013a55d6",
+  "compiler": "GNU 13.3.0",
+  "commands": [
+    "bash scripts/build-qwen-vulkan.sh <llama.cpp-checkout>",
+    "node scripts/build-platform-release.cjs --formats dir --staged-models --vulkan",
+    "node scripts/qualify-qwen-vulkan.cjs <app>/resources/embeddings/qwen3",
+    "node scripts/check-platform-release.cjs --app <app> --smoke"
+  ],
+  "hashes": {
+    "app.asar": "40d4621b4de5738a73bcdacd918f65c24a8a03f2319d06490907375ec5413784",
+    "native-artifacts.json": "9352b6d8290642e3649c68cd18878ce3f43493ef4ccdd173db8593bca583b338",
+    "model-inventory.json": "ac7c9850e40560077d7d62873f39fd313e39b0d37fb1673537b9a2a47f66e8d6",
+    "embeddings/qwen3/gpu/llama-server": "bea92f4c72f38bfaee18b0ee2dd0ba5e68b15410a1bf6ce894fe8eb6e1e9f88b"
+  },
+  "desktop": {
+    "schema": "inferint.package-check/1",
+    "target": {
+      "platform": "linux",
+      "arch": "x64",
+      "rid": "linux-x64"
+    },
+    "profile": "core-preview",
+    "integrity": {
+      "verified": true,
+      "target": {
+        "platform": "linux",
+        "arch": "x64",
+        "rid": "linux-x64"
+      },
+      "files": 5,
+      "lifecycleSupervisor": true
+    },
+    "workerProbe": true,
+    "windowsNativeFiles": 0,
+    "smoke": {
+      "rendered": true,
+      "bridge": true,
+      "nodeUnavailable": true,
+      "writableProfile": true,
+      "sandboxBypass": false,
+      "environment": "desktop"
+    },
+    "desktopList": true
+  },
+  "comparison": {
+    "platform": "linux",
+    "engine": "b11960 / 8642541b2",
+    "model": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+    "dimension": 1024,
+    "pooling": "last",
+    "placement": {
+      "device": "Vulkan0",
+      "architecture": "GFX1151",
+      "layers": 29
+    },
+    "minimumCosine": 0.9995791931228852,
+    "vectors": 8,
+    "correctTopResults": 4,
+    "stopped": true
+  },
+  "ui": {
+    "x11": {
+      "passed": true,
+      "actualMainPreloadRenderer": true,
+      "actualRuntimeUtilityProcess": true,
+      "realPinnedQwenGpu": true,
+      "embeddingResponsesSimulated": false,
+      "environmentDiscoverySimulated": true,
+      "chatModelUsed": false,
+      "visibleMemoryPanel": true,
+      "setupBuildActivationViaUI": true,
+      "noGenerationBeforeExplicitBuild": true,
+      "paraphraseSearchAndCitation": true,
+      "explicitStopKillsOwnedProcess": true,
+      "restartReusesProfile": true,
+      "revocationKillsOwnedProcess": true,
+      "renderErrors": [],
+      "quitShutdownCheckedExternally": true,
+      "childrenChecked": 3,
+      "screenshots": {
+        "qwen-setup": "captured",
+        "memory-overview": "captured"
+      }
+    },
+    "wayland": {
+      "passed": true,
+      "actualMainPreloadRenderer": true,
+      "actualRuntimeUtilityProcess": true,
+      "realPinnedQwenGpu": true,
+      "embeddingResponsesSimulated": false,
+      "environmentDiscoverySimulated": true,
+      "chatModelUsed": false,
+      "visibleMemoryPanel": true,
+      "setupBuildActivationViaUI": true,
+      "noGenerationBeforeExplicitBuild": true,
+      "paraphraseSearchAndCitation": true,
+      "explicitStopKillsOwnedProcess": true,
+      "restartReusesProfile": true,
+      "revocationKillsOwnedProcess": true,
+      "screenshots": {
+        "qwen-setup": "captured",
+        "memory-overview": "Capture timed out"
+      },
+      "renderErrors": [],
+      "quitShutdownCheckedExternally": true,
+      "childrenChecked": 3
+    }
+  },
+  "limits": [
+    "No other GPU family qualified.",
+    "The Wayland results screenshot timed out after the visible citation check.",
+    "The distribution installer has not been updated."
+  ]
+}

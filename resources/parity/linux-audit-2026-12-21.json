@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-21",
+  "baseCommit": "e0f1e786c18fbe8ca9c1256b53570b75e32ffc35",
+  "localChanges": true,
+  "platform": "linux",
+  "arch": "x64",
+  "node": "v24.14.0",
+  "command": [
+    "node",
+    "--test",
+    "--test-name-pattern=Linux runtime fingerprint tracks shared libraries and refuses indirect dependencies",
+    "test/optimization-calibration.test.cjs"
+  ],
+  "output": [
+    "(node:2869487) ExperimentalWarning: SQLite is an experimental feature and might change at any time",
+    "(Use `node --trace-warnings ...` to show where the warning was created)",
+    "✔ Linux runtime fingerprint tracks shared libraries and refuses indirect dependencies (4.966597ms)",
+    "ℹ tests 1",
+    "ℹ suites 0",
+    "ℹ pass 1",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 38.669592"
+  ],
+  "installed": {
+    "profile": "core-preview",
+    "version": "0.54.4",
+    "matchingSourceFiles": 470,
+    "asarSha256": "bed294d9614ced804e24b275391cb001e167adfd272b2935d9b9fb1caa1a4651",
+    "smoke": "GNOME desktop via X11, disposable profile, renderer and bridge available, renderer Node unavailable, sandbox enabled"
+  },
+  "remaining": [
+    [
+      "src/deployment/contract.cjs",
+      "Configured deployment manifests accept Windows x64 only. Installation, bootstrap and runner adapters still depend on Windows executables."
+    ],
+    [
+      "src/execution/account-manager.cjs",
+      "Scoped accounts and AppContainer isolation lack Linux equivalents. Current-user execution is a distinct trust boundary."
+    ],
+    [
+      "src/memory/qwen-server.cjs",
+      "Local GPU embeddings require a qualified Linux runtime and manifest. CPU support exists."
+    ],
+    [
+      "src/optimization/portfolio-native.cjs",
+      "Portfolio backend discovery still uses Windows process queries. Linux calibration tests do not qualify live GPU trials."
+    ],
+    [
+      "scripts/release/platform.cjs",
+      "Core Preview excludes bundled models. Locally staged speech and vision assets do not establish full release support."
+    ]
+  ]
+}

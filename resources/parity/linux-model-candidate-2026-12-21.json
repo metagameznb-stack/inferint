@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-21",
+  "base": "e0f1e786c18fbe8ca9c1256b53570b75e32ffc35",
+  "localChanges": true,
+  "scope": "Local Linux x64 directory candidate with staged assets. Synthetic model probes, disposable desktop profile and isolated editing fixture only.",
+  "commands": [
+    "node scripts/build-platform-release.cjs --formats dir --staged-models",
+    "node scripts/check-platform-release.cjs --app <candidate>/linux-unpacked --smoke",
+    "node scripts/qualify-linux-models.cjs <candidate>/linux-unpacked/resources",
+    "node scripts/parity/sandbox-feasibility.cjs --bwrap /usr/bin/bwrap --supervised"
+  ],
+  "hashes": {
+    "app.asar": "6a3090599cacaeff88089be99ecd6f925dd95ac213e8d2d4b8b5524e78cf1278",
+    "model-inventory.json": "46e969a8d01859422b328521a787143d7b5e9b1df86c05c778d57fc6b24a0400",
+    "native-artifacts.json": "9352b6d8290642e3649c68cd18878ce3f43493ef4ccdd173db8593bca583b338"
+  },
+  "tests": [
+    {
+      "id": "LINUX-d12174a72b14",
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=Linux listener observation matches a disposable local server",
+        "test/optimization-linux-identity.test.cjs"
+      ],
+      "result": "pass"
+    },
+    {
+      "id": "LINUX-50cb5dd1d388",
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=packaged Linux speech rejects extra shared libraries and changed pinned libraries",
+        "test/speech.test.cjs"
+      ],
+      "result": "pass"
+    }
+  ],
+  "desktop": {
+    "schema": "inferint.package-check/1",
+    "target": {
+      "platform": "linux",
+      "arch": "x64",
+      "rid": "linux-x64"
+    },
+    "profile": "core-preview",
+    "integrity": {
+      "verified": true,
+      "target": {
+        "platform": "linux",
+        "arch": "x64",
+        "rid": "linux-x64"
+      },
+      "files": 5,
+      "lifecycleSupervisor": true
+    },
+    "workerProbe": true,
+    "windowsNativeFiles": 0,
+    "smoke": {
+      "rendered": true,
+      "bridge": true,
+      "nodeUnavailable": true,
+      "writableProfile": true,
+      "sandboxBypass": false,
+      "environment": "desktop"
+    },
+    "desktopList": true
+  },
+  "models": {
+    "resources": 569,
+    "english-stt-cpu": {
+      "booted": true
+    },
+    "english-tts-cpu": {
+      "samples": 24576,
+      "bytes": 49152
+    },
+    "english-tts-kokoro": {
+      "samples": 58200,
+      "bytes": 116400
+    },
+    "vision": "Based on the image provided:\n\n* **Error Code:** **E42: connection refused**\n* **What the user should not delete:** **Do not delete the backup.**\n\nThe message explicitly instructs the user not to delete the backup, likely because the system is currently in a state where the backup process is active or incomplete, and deleting it could cause further issues.",
+    "memory": {
+      "passed": true,
+      "platform": "linux",
+      "mode": "cpu",
+      "dimension": 1024,
+      "pooling": "last",
+      "modelSha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+      "engineParityPin": "b11960 / 8642541b2",
+      "runtimeBuildInfo": "b11960-8642541b2",
+      "startupMs": 1132,
+      "queryAndSourceMs": 444,
+      "queryPreview": [
+        0.004695528652518988,
+        0.005801485385745764,
+        -0.006500412244349718,
+        -0.02297292836010456
+      ],
+      "ownedProcessStopped": true,
+      "scope": "Native owned Qwen CPU lifecycle/provider qualification on Linux; same pinned model and engine build as Windows; GPU CUDA lane stays Windows-qualified"
+    }
+  },
+  "sandbox": {
+    "schema": "inferint.parity-sandbox-feasibility/1",
+    "environment": "native-linux",
+    "passed": true,
+    "checks": {
+      "hostRead": false,
+      "hostWrite": false,
+      "connected": false,
+      "allowed": true,
+      "capabilitiesDropped": true,
+      "noNewPrivileges": true,
+      "inheritedSecret": null,
+      "runtimeVersion": "v22.23.5",
+      "nativeTerminationConfirmed": true,
+      "stagedEditVerified": true,
+      "hostLoopbackDenied": true,
+      "parentDeathRevokedDescendants": true,
+      "unrelatedListenerPreserved": true
+    },
+    "sandbox": {
+      "version": "bubblewrap 0.9.0",
+      "sha256": "e318903862396f96de3df57264e0158682b952fd3fb53ac23d876413e7b30f71"
+    },
+    "limits": [
+      "Mechanism feasibility only; not the production namespace/file provider",
+      "Read-only system libraries are mounted; host home and sockets are absent",
+      "Cgroup supervision exercised for the staged edit only; dedicated identities remain unqualified"
+    ]
+  }
+}
