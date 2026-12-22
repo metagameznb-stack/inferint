@@ -66,7 +66,8 @@ async function extract(file, target, signal, policy = {}) {
       ),
     );
   const seen = new Set(),
-    pins = [];
+    pins = [],
+    links = [];
   let total = 0;
   try {
     await new Promise((resolve, reject) => {
@@ -78,8 +79,7 @@ async function extract(file, target, signal, policy = {}) {
           if (
             (seen.size >= maxEntries && !entry.fileName.endsWith("/")) ||
             seen.has(entry.fileName) ||
-            entry.generalPurposeBitFlag & 1 ||
-            ((entry.externalFileAttributes >>> 16) & 0xf000) === 0xa000
+            entry.generalPurposeBitFlag & 1
           )
             throw Error("Unsupported runtime archive");
           if (entry.fileName.endsWith("/")) {
@@ -101,6 +101,49 @@ async function extract(file, target, signal, policy = {}) {
             if (!name || name.includes("/") || name.includes("\\"))
               throw Error("Unexpected nested runtime archive");
           }
+          if (((entry.externalFileAttributes >>> 16) & 0xf000) === 0xa000) {
+            // SONAME links (libggml.so.1 -> libggml.so.1.0.0) carry the target
+            // path as their content. Record them and materialize verified
+            // copies of the resolved target after the pass; the prepared
+            // runtime never contains symlinks (plain() keeps rejecting them).
+            const stream = await new Promise((r, j) =>
+              zip.openReadStream(entry, (e, s) => (e ? j(e) : r(s))),
+            );
+            const chunks = [];
+            let size = 0;
+            await pipeline(
+              stream,
+              new Transform({
+                transform(b, _e, cb) {
+                  size += b.length;
+                  if (size > 4096)
+                    return cb(Error("Unsupported runtime archive"));
+                  cb(null, b);
+                },
+              }),
+              new Writable({
+                write(b, _e, cb) {
+                  chunks.push(b);
+                  cb();
+                },
+              }),
+            );
+            const to = Buffer.concat(chunks).toString("utf8");
+            if (
+              !to ||
+              to.includes("/") ||
+              to.includes("\\") ||
+              to === "." ||
+              to === ".."
+            )
+              throw Error("Unsupported runtime archive");
+            seen.add(entry.fileName);
+            links.push({ name, to });
+            zip.readEntry();
+            return;
+          }
+          const unixMode = (entry.externalFileAttributes >>> 16) & 0o777;
+          const writeMode = target ? 0o600 | (unixMode & 0o100) : 0o600;
           const out = contained(
             target || path.join(os.tmpdir(), "sprite-archive-inspection"),
             name,
@@ -134,7 +177,7 @@ async function extract(file, target, signal, policy = {}) {
               },
             }),
             target
-              ? fs.createWriteStream(out, { flags: "wx", mode: 0o600 })
+              ? fs.createWriteStream(out, { flags: "wx", mode: writeMode })
               : new Writable({
                   write(_b, _e, cb) {
                     cb();
@@ -151,6 +194,44 @@ async function extract(file, target, signal, policy = {}) {
     });
   } finally {
     zip.close();
+  }
+  // SONAME links (libggml.so.1 -> libggml.so.1.0.0) are materialized as
+  // verified copies of their resolved target; links may chain. Pins describe
+  // the copies in both inspection and install modes so verify() stays exact.
+  if (links.length > 0) {
+    const fileMap = new Map(pins.map((p) => [p.file, p]));
+    for (const link of links) {
+      let current = link.to;
+      const walked = new Set([link.name]);
+      while (!fileMap.has(current)) {
+        if (walked.has(current))
+          throw Error(`Cyclic runtime symlink: ${link.name}`);
+        const next = links.find((l) => l.name === current);
+        if (!next) throw Error(`Symlink target not found: ${current}`);
+        walked.add(current);
+        current = next.to;
+      }
+      const resolved = fileMap.get(current);
+      if (target) {
+        const linkPath = contained(target, link.name),
+          targetPath = contained(target, current);
+        if (!fs.existsSync(targetPath))
+          throw Error(`Symlink target not extracted: ${current}`);
+        const targetStat = fs.statSync(targetPath);
+        if (!targetStat.isFile() || targetStat.size !== resolved.bytes)
+          throw Error(`Symlink target does not match its pin: ${current}`);
+        fs.copyFileSync(targetPath, linkPath, fs.constants.COPYFILE_EXCL);
+        fs.chmodSync(linkPath, targetStat.mode & 0o777);
+        total += targetStat.size;
+        if (total > maxTotalBytes)
+          throw Error("Runtime archive exceeds setup budget");
+      }
+      pins.push({
+        file: link.name,
+        bytes: resolved.bytes,
+        sha256: resolved.sha256,
+      });
+    }
   }
   return pins;
 }
