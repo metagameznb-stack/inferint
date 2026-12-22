@@ -62,7 +62,13 @@ class SegmentRunner {
     }
     const before = this.normalize(progress);
     const startedAt = this.now();
-    const deadline = limits.minutes === null ? null : startedAt + limits.minutes * 60000;
+    // Alpha contract §4 (slice 1): budgets are cumulative — a segment's time
+    // window is the REMAINING minutes allowance (limit minus carried spend),
+    // never a fresh full window. An allowance already exhausted by earlier
+    // segments surfaces as exhaustion instead of silently running more work.
+    const windowMinutes = limits.minutes === null ? null : Math.max(0, limits.minutes - spent.minutes);
+    const deadline = windowMinutes === null ? null : startedAt + windowMinutes * 60000;
+    const exhaustedBefore = BUDGET_FIELDS.some(field => limits[field] !== null && spent[field] >= limits[field]);
     const controller = new AbortController();
     let snapshot = before;
     let budgetExhausted = null;
@@ -87,15 +93,23 @@ class SegmentRunner {
       }
     };
     try {
-      await body({report, consume, signal: controller.signal, deadline});
+      if (!exhaustedBefore) await body({report, consume, signal: controller.signal, deadline});
     } catch (error) {
       if (error !== budgetExhausted) throw error;
       // Budget exhaustion ends the segment at this boundary; the verdict
       // below still requires durable progress to count as healthy.
     }
+    // Minutes actually elapsed in this segment count against the cumulative
+    // allowance (floored to whole minutes so the carry stays integer-valid).
+    const elapsedMinutes = limits.minutes === null ? 0 : Math.max(0, Math.floor((this.now() - startedAt) / 60000));
     const budgetRemaining = {};
-    for (const field of BUDGET_FIELDS)
-      if (limits[field] !== null) budgetRemaining[field] = Math.max(0, limits[field] - spent[field]);
+    for (const field of BUDGET_FIELDS) {
+      if (limits[field] === null) continue;
+      budgetRemaining[field] =
+        field === 'minutes'
+          ? Math.max(0, limits[field] - spent[field] - elapsedMinutes)
+          : Math.max(0, limits[field] - spent[field]);
+    }
     const checkpoint = this.repo.commitCheckpoint(taskId, {
       expectedRevision,
       completedSteps: snapshot.completedSteps,
@@ -103,10 +117,19 @@ class SegmentRunner {
       nextStep: snapshot.nextStep,
       budgetRemaining: Object.keys(budgetRemaining).length ? budgetRemaining : null,
     });
+    // A segment that overran its cumulative minute window is exhausted even
+    // when its body never called consume (the deadline is enforced here too).
+    if (deadline !== null && this.now() >= deadline && budgetExhausted === null)
+      budgetExhausted = Error('Segment minute budget exhausted');
     const progressed = !SegmentRunner.same(before, snapshot);
+    const exhausted = budgetExhausted !== null || exhaustedBefore;
     return {
       verdict: progressed ? 'progress' : 'stalled',
-      budgetExhausted: budgetExhausted !== null,
+      // Alpha contract §4 (slice 1): the stall taxonomy is explicit —
+      // legitimate progress, exhausted budget, or no progress. Callers map
+      // these to honest typed waits; 'resource' is never a default label.
+      reason: progressed ? 'progress' : exhausted ? 'budget_exhausted' : 'no_progress',
+      budgetExhausted: exhausted,
       checkpointId: checkpoint.checkpoint_id,
       taskRevision: expectedRevision,
       budgetRemaining: Object.keys(budgetRemaining).length ? budgetRemaining : null,

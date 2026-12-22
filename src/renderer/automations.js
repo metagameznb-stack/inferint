@@ -115,6 +115,7 @@
       ["reminder", "Reminder (no model needed)"],
       ["report", "Read-only report"],
       ["check", "Approved project checks"],
+      ["task", "Durable task (canonical task record)"],
     ])
       option(kind, v, l);
     const prompt = field(form, "What should Inferint do?", el("textarea"));
@@ -174,7 +175,9 @@
     checks.multiple = true;
     checks.size = 4;
     const scopeNote = el("p");
-    form.append(scopeNote);
+    const taskNote = el("p");
+    taskNote.hidden = true;
+    form.append(scopeNote, taskNote);
     const budget = el("details");
     budget.append(el("summary", "Time and model limits"));
     form.append(budget);
@@ -207,6 +210,13 @@
       tools.parentElement.hidden = kind.value !== "report";
       checks.parentElement.hidden = kind.value !== "check";
       budget.hidden = kind.value === "reminder";
+      // Alpha contract §4 (slice 1): durable tasks carry the canonical task
+      // objective bound (4000 chars) and REQUIRE a source conversation.
+      prompt.maxLength = kind.value === "task" ? 4000 : 8000;
+      taskNote.hidden = kind.value !== "task";
+      if (kind.value === "task" && !source.value)
+        taskNote.textContent =
+          "A durable task runs as a canonical task record: select the source conversation it belongs to.";
     };
     kind.onchange = cadence.onchange = () => {
       review = null;
@@ -229,8 +239,10 @@
           "Project checks need an approved workspace and check plan: " +
           v.project.reason;
     };
-    source.onchange = () =>
+    source.onchange = () => {
       loadOptions().catch((e) => (error.textContent = e.message));
+      if (kind.value === "task") show();
+    };
     const fill = async (value) => {
       editing = value.id || null;
       revision = value.revision ?? null;
@@ -478,16 +490,43 @@
         for (const j of status.jobs) {
           const a = el("article");
           a.className = "card";
-          a.append(
+          // Alpha contract §4 (slice 1): objective, time zone, allowed
+          // tools and budget are part of the exposed job surface.
+          const rows = [
             el("strong", j.title + " · " + j.state),
             el("p", j.schedule),
+            el("p", "Objective: " + (j.objective || "—").slice(0, 200)),
+            el("p", "Time zone: " + (j.timeZone || "UTC")),
+            j.allowedTools?.length
+              ? el("p", "Allowed tools: " + j.allowedTools.join(", "))
+              : j.kind === "report"
+                ? el("p", "Allowed tools: none selected (read-only, no tools)")
+                : null,
+            j.checkIds?.length
+              ? el("p", "Approved checks: " + j.checkIds.join(", "))
+              : null,
+            j.limits
+              ? el(
+                  "p",
+                  "Budget: " +
+                    j.limits.minutes +
+                    " min · " +
+                    j.limits.maxRounds +
+                    " rounds · " +
+                    j.limits.tokenBudget +
+                    " tokens · " +
+                    j.limits.maxOutputTokens +
+                    " reply tokens",
+                )
+              : null,
             el(
               "p",
               j.nextDueAt
                 ? "Next: " + new Date(j.nextDueAt).toLocaleString()
                 : "No future occurrence",
             ),
-          );
+          ];
+          a.append(...rows.filter(Boolean));
           button(
             a,
             "Review or resume",

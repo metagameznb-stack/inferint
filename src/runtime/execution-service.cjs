@@ -104,9 +104,26 @@ class RuntimeExecutionService {
     try { admitted = repo.readTask(chat.taskRecord.id); } catch { admitted = null; }
     if (!admitted) return executor.run({ chatId, signal: runSignal });
     const runner = this.segments || (this.segments = new SegmentRunner({ repo }));
-    const result = await runSegmentedExecution({ runner, repo, taskId: chat.taskRecord.id, budget, task: chat.taskRecord, body: () => executor.run({ chatId, signal: runSignal }) });
+    // Alpha contract §4 (slice 1): charge the run's ACTUAL consumption from
+    // the existing authorities — canonical task usage counters (model rounds,
+    // tool actions) and delivered message usage (tokens) — never invented ones.
+    const usage = () => {
+      const record = chat.taskRecord, tokens = { value: 0 };
+      for (const message of chat.messages || []) {
+        const u = message && message.usage;
+        if (!u) continue;
+        for (const field of ['prompt_tokens', 'completion_tokens'])
+          if (Number.isSafeInteger(u[field]) && u[field] > 0) tokens.value += u[field];
+      }
+      return {
+        rounds: record?.usage?.rounds || 0,
+        actions: record?.usage?.actions || 0,
+        tokens: tokens.value,
+      };
+    };
+    const result = await runSegmentedExecution({ runner, repo, taskId: chat.taskRecord.id, budget, task: chat.taskRecord, usage, body: () => executor.run({ chatId, signal: runSignal }) });
     if (result.verdict === 'stalled') {
-      this.notify({ type: 'execution-stalled', chatId, epoch, revision: entry.meta.revision, checkpointId: result.checkpointId, escalated: result.escalated });
+      this.notify({ type: 'execution-stalled', chatId, epoch, revision: entry.meta.revision, checkpointId: result.checkpointId, escalated: result.escalated, reason: result.reason });
       if (result.escalated) this.wait(chatId);
     }
     return result;

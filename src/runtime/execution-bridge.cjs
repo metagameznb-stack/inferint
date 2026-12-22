@@ -95,6 +95,9 @@ class ExecutionBridge {
       epoch: entry.meta?.epoch,
       revision: entry.meta?.revision,
       running: this.entries.has(chatId),
+      // Alpha contract §4 (slice 1): a run waiting for admission capacity is
+      // queued, not started — no epoch exists until a slot actually frees.
+      queued: !!this.entries.get(chatId)?.queued && !this.entries.get(chatId)?.epoch,
       conflict: this.conflicts.has(chatId),
       reason: this.conflicts.get(chatId) || null,
     }));
@@ -442,7 +445,12 @@ class ExecutionBridge {
         expectedRevision: existing?.revision || 0,
       });
       entry.epoch = meta.epoch;
-      if (meta.queued) entry.queued = true; // UA-T04 4c-2: waiting for capacity, not started yet
+      if (meta.queued) {
+        entry.queued = true; // UA-T04 4c-2: waiting for capacity, not started yet
+        // Alpha contract §4 (slice 1): push the queued state immediately —
+        // without this the display would lag until the next state event.
+        this.onChange();
+      }
       if (combined.aborted) onAbort();
       const outcome = await done;
       if (entry.queued && !entry.epoch) {

@@ -6,10 +6,20 @@
 // The executor itself is untouched: the wrapper only observes durable
 // progress (verified acceptance criteria) and never fights the T02 state
 // machine — escalation is refused from states where blocked is illegal.
+//
+// Alpha contract §4 (slice 1): the snapshot carries verified artifact/file
+// evidence (not an empty list), the segment is charged with the run's ACTUAL
+// consumption (model rounds, tool actions, delivered tokens, elapsed time),
+// and a stall is never labelled a resource failure by default — budget
+// exhaustion and no-progress stalls are distinct, user-decision waits.
 const {SegmentRunner} = require('./segment-runner.cjs');
+const HASH = /^[a-f0-9]{64}$/;
 
 // Durable progress snapshot from the task record: verified acceptance
-// criteria are completed steps; the first unverified criterion is next.
+// criteria are completed steps; verified command evidence carries the
+// workspace fingerprint (sha256) it was verified against, which is the
+// artifact/file evidence a checkpoint may claim. Unverified activity —
+// file churn, drafts, partial replies — is never progress.
 function snapshotOf(task) {
   const criteria = Array.isArray(task && task.criteria) ? task.criteria : [];
   const completedSteps = criteria
@@ -17,9 +27,15 @@ function snapshotOf(task) {
     .map((c) => c.id)
     .sort();
   const next = criteria.find((c) => c && c.verified !== true);
+  const hashes = new Set();
+  for (const c of criteria) {
+    const evidence = c && c.verified === true ? c.evidence : null;
+    if (evidence && typeof evidence === 'object' && HASH.test(evidence.workspaceHash || ''))
+      hashes.add(evidence.workspaceHash);
+  }
   return {
     completedSteps,
-    artifactHashes: [],
+    artifactHashes: [...hashes].sort(),
     nextStep: next && typeof next.id === 'string' ? next.id : null,
   };
 }
@@ -48,6 +64,7 @@ async function runSegmentedExecution({
   taskId,
   budget,
   task,
+  usage = null,
   body,
 }) {
   const checkpoints = repo.checkpoints(taskId);
@@ -57,6 +74,7 @@ async function runSegmentedExecution({
   const used = carryFrom(latest && latest.value, budget);
   const before = snapshotOf(task);
   const current = repo.readTask(taskId);
+  const usageBefore = usage ? usage() : null;
   const result = await runner.runSegment({
     taskId,
     expectedRevision: current.row.revision,
@@ -65,16 +83,36 @@ async function runSegmentedExecution({
     progress: before,
     body: async (ctx) => {
       await body(ctx);
+      // Durable progress is recorded at the boundary FIRST, then the run's
+      // actual consumption is charged, so a segment that both advanced and
+      // spent records both facts. The counters come from the existing
+      // authorities (task usage + delivered message usage), never invented.
+      // consume() also enforces the cumulative minute deadline even when no
+      // usage source is wired, so an overran window can never pass silently.
       ctx.report(snapshotOf(task));
+      const now = usage ? usage() : null;
+      ctx.consume(
+        now
+          ? {
+              rounds: Math.max(0, (now.rounds || 0) - (usageBefore.rounds || 0)),
+              steps: Math.max(0, (now.actions || 0) - (usageBefore.actions || 0)),
+              tokens: Math.max(0, (now.tokens || 0) - (usageBefore.tokens || 0)),
+            }
+          : {},
+      );
     },
   });
   let escalated = false;
   if (result.verdict === 'stalled') {
     const fresh = repo.readTask(taskId);
     if (ESCALATABLE.has(fresh.row.status)) {
+      // Alpha contract §4: never label every stall a resource failure. An
+      // exhausted budget and a no-progress stall both need a user decision
+      // (review scope/budget, or accept the stall); 'resource' stays reserved
+      // for waits whose actual cause is a resource the system observed.
       repo.commitTransition(fresh.row, {
         status: 'blocked',
-        waitReason: 'resource',
+        waitReason: 'user_approval',
       });
       escalated = true;
     }

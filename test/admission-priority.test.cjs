@@ -4,7 +4,7 @@
 // bounded backpressure) plus service-level wiring (enqueue on a full capacity
 // gate, drain-by-priority when a slot frees) against a real in-process store.
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), os = require('node:os'), crypto = require('node:crypto');
-const {AdmissionQueue, AGING_STEP_MS, MAX_AGING_BONUS, MAX_QUEUE} = require('../src/runtime/admission-queue.cjs');
+const {AdmissionQueue, AGING_STEP_MS, MAX_AGING_BONUS, MAX_QUEUE, MAX_PRIORITY} = require('../src/runtime/admission-queue.cjs');
 const {RuntimeStore} = require('../src/runtime/store.cjs');
 const {RuntimeExecutionService} = require('../src/runtime/execution-service.cjs');
 const KEY = '7'.repeat(64);
@@ -51,6 +51,29 @@ test('starvation is bounded: a priority-0 waiter eventually outranks fresher low
   q.enqueue({priority: MAX_AGING_BONUS - 1, id: 'fresh'});
   assert.equal(q.effectivePriority(q.items.find(i => i.id === 'starved'), now), MAX_AGING_BONUS);
   assert.equal(q.pick().id, 'starved');
+});
+
+test('bounded fairness under sustained maximum-priority arrivals (contract §4): a priority-0 waiter is admitted within the aging window', () => {
+  let now = 0;
+  const q = new AdmissionQueue({now: () => now});
+  q.enqueue({priority: 0, id: 'waiter'});
+  let admittedAt = null;
+  // A sustained stream: every minute one fresh MAX_PRIORITY arrival, and every
+  // minute one capacity slot frees (pick drains one waiter). Under the old
+  // +10 aging cap the waiter could never overcome this stream; the bound is
+  // now the aging window itself, never infinity.
+  for (let step = 1; step <= MAX_PRIORITY * 2 && admittedAt === null; step++) {
+    now = step * AGING_STEP_MS;
+    q.enqueue({priority: MAX_PRIORITY, id: 'arrival-' + step});
+    assert.ok(q.size <= MAX_QUEUE, 'the stream never exceeds the bounded queue');
+    const picked = q.pick();
+    if (picked.id === 'waiter') admittedAt = now;
+  }
+  assert.notEqual(admittedAt, null, 'the waiter is admitted despite the sustained stream');
+  assert.ok(
+    admittedAt <= AGING_STEP_MS * MAX_PRIORITY,
+    'admission happens within the bounded aging window, not after it',
+  );
 });
 
 test('aging bonus is capped (never grows without bound)', () => {
@@ -188,4 +211,92 @@ test('cancelQueued removes a waiting admission so it never starts (abort-while-q
   await doneA;
   assert.equal(service.active.get(c), undefined, 'a cancelled waiter never starts');
   assert.equal(service.active.size, 1, 'only the other running execution remains');
+});
+
+// Alpha contract §4 (slice 1): restart semantics + stale/cancel races. The
+// transient interactive queue may be lost on restart — durable task records
+// (T01) stay the recovery authority, never a new queue.
+
+test('a queued admission whose checkpoint moved is dropped and surfaced, never silent', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'inferint-adm-stale-'));
+  const store = new RuntimeStore({root: directory, assetKey: KEY});
+  const events = [];
+  const service = new RuntimeExecutionService({runtime: store, notify: e => events.push(e), host: hanging});
+  t.after(async () => { try { await service.close(); } catch {} store.close(); try { fs.rmSync(directory, {recursive: true, force: true}); } catch {} });
+  const a = crypto.randomUUID(), b = crypto.randomUUID(), c = crypto.randomUUID();
+  const assetA = addChat(store, a, 'a'), assetB = addChat(store, b, 'b'), assetC = addChat(store, c, 'c');
+  const metaA = service.start({assetId: assetA, expectedRevision: 0});
+  service.start({assetId: assetB, expectedRevision: 0});
+  // Chat c already has a durable execution record at a newer revision (a
+  // previous run settled); the queued waiter still expects revision 0.
+  const bundle = JSON.parse(Buffer.from(store.assets.read({id: assetC, ownerId: 'execution-input', audienceId: 'local-owner', sequence: 0}).data, 'base64').toString('utf8'));
+  const meta = store.executions.acquire({chat: bundle.chat, config: bundle.config, expectedRevision: 0});
+  store.executions.write(c, meta.epoch, meta.revision, {chat: bundle.chat, config: bundle.config}, 'stopped');
+  const qc = service.start({assetId: assetC, expectedRevision: 0});
+  assert.equal(qc.queued, true);
+  // A slot frees: the stale waiter cannot be admitted — it is dropped AND
+  // surfaced (execution-admission-stale), never silently discarded.
+  const doneA = service.active.get(a).done;
+  service.stop({chatId: a, epoch: metaA.epoch, cause: 'cancelled'});
+  await doneA;
+  assert.equal(service.active.get(c), undefined, 'a stale waiter never starts');
+  assert.ok(events.some(e => e.type === 'execution-admission-stale' && e.chatId === c), 'the stale drop is surfaced');
+  assert.equal(service.queue.size, 0);
+});
+
+test('a cancel arriving after the drain picked the waiter settles via the active-run path', async t => {
+  const {store, service, chatId: a, assetId: assetA} = fixture(t, hanging);
+  const b = crypto.randomUUID(), c = crypto.randomUUID();
+  const assetB = addChat(store, b, 'b'), assetC = addChat(store, c, 'c');
+  const metaA = service.start({assetId: assetA, expectedRevision: 0});
+  service.start({assetId: assetB, expectedRevision: 0});
+  service.start({assetId: assetC, expectedRevision: 0});
+  // Freeing the slot admits C synchronously (drain is not interruptible).
+  const doneA = service.active.get(a).done;
+  service.stop({chatId: a, epoch: metaA.epoch, cause: 'cancelled'});
+  await doneA;
+  assert.ok(service.active.get(c), 'C was admitted by the drain');
+  // A cancel landing after the pick is honestly reported as "not queued" —
+  // the run is now active and is stopped through the stop() path, never
+  // silently lost.
+  assert.equal(service.cancelQueued(c).cancelled, false);
+  const doneC = service.active.get(c).done;
+  service.stop({chatId: c, epoch: service.active.get(c).meta.epoch, cause: 'cancelled'});
+  await doneC;
+  assert.equal(service.active.get(c), undefined, 'the admitted run stops cleanly through the active path');
+});
+
+test('restart loses the transient wait position but durable task records stay recoverable', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'inferint-adm-restart-'));
+  const store = new RuntimeStore({root: directory, assetKey: KEY});
+  t.after(() => { store.close(); try { fs.rmSync(directory, {recursive: true, force: true}); } catch {} });
+  const chatId = crypto.randomUUID(), taskId = crypto.randomUUID();
+  const task = {
+    schema: 'harbor.task/1', id: taskId, objective: 'Durable work survives a restart',
+    criteria: [{id: 'R001', label: 'the record stays readable', verified: false, evidence: null}],
+    plan: [{id: 'P001', label: 'run the work'}], constraints: [],
+    limits: {maxRounds: 10, maxActions: 20, maxRecoveries: 2, repeatLimit: 3, noProgressLimit: 4},
+    usage: {rounds: 0, actions: 0, recoveries: 0},
+    progress: {generation: 0, noProgress: 0, repeat: 0, failureRepeat: 0, lastFailure: null, seen: [], trail: [], evidence: []},
+    events: [], status: 'planned',
+    created: new Date().toISOString(), updated: new Date().toISOString(),
+  };
+  store.executions.admitTask({taskId, originKind: 'chat', originKey: 'chat:' + chatId + ':' + taskId, chatId, task});
+  // A queued interactive position exists before the "restart".
+  const service = new RuntimeExecutionService({runtime: store, notify: () => {}, host: hanging});
+  service.start({assetId: addChat(store, crypto.randomUUID(), 'q'), expectedRevision: 0});
+  service.start({assetId: addChat(store, crypto.randomUUID(), 'q'), expectedRevision: 0});
+  const queued = service.start({assetId: addChat(store, crypto.randomUUID(), 'q'), expectedRevision: 0});
+  assert.equal(queued.queued, true);
+  await service.close();
+  // After the restart: the transient wait position is GONE (honest loss),
+  // but the durable task record is intact and readable — the existing task
+  // authority, never a new queue, remains the recovery path.
+  const restarted = new RuntimeExecutionService({runtime: store, notify: () => {}, host: hanging});
+  t.after(async () => { try { await restarted.close(); } catch {} });
+  assert.equal(restarted.queue.size, 0, 'the transient wait position does not survive restart');
+  const row = store.executions.readTask(taskId);
+  assert.equal(row.row.task_id, taskId);
+  assert.equal(row.value.task.objective, 'Durable work survives a restart');
+  assert.equal(row.row.status, 'planned', 'the durable task record is untouched by the lost queue position');
 });

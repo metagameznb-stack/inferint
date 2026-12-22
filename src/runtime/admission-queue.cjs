@@ -8,8 +8,16 @@
 // positions and never persists.
 const MAX_QUEUE = 16;          // bounded backpressure — never imply unbounded memory
 const AGING_STEP_MS = 60000;   // one priority level per minute waited
-const MAX_AGING_BONUS = 10;    // aging can raise effective priority at most this much
 const MAX_PRIORITY = 100;
+// Alpha contract §4 (slice 1): the aging bonus must be able to traverse the
+// ENTIRE priority range — a +10 cap against a 0..100 range can never overcome
+// a sustained stream of high-priority arrivals, so a low-priority waiter
+// starves forever. Capping at MAX_PRIORITY keeps fairness bounded: after
+// MAX_PRIORITY * AGING_STEP_MS every waiter ties the freshest maximum-priority
+// arrival and FIFO (earlier arrival) decides. Interactive responsiveness is
+// preserved: fresh arrivals still outrank every waiter whose bonus has not
+// yet closed the gap, and freed slots drain immediately.
+const MAX_AGING_BONUS = MAX_PRIORITY; // aging can raise effective priority at most this much
 
 class AdmissionQueue {
   constructor({ now = Date.now, max = MAX_QUEUE } = {}) {

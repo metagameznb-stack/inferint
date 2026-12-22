@@ -1,9 +1,13 @@
 'use strict';
-// UA-T05 stage 5b: segmented execution wrapper. Pins: a stalled segment
-// escalates to a typed wait (resource) on the canonical projection only from
-// legal source states; durable progress (verified criteria) counts as
-// progress; budget carries across runs through checkpoint budgetRemaining
-// (cumulative); unadmitted tasks and budget-less runs keep the plain path.
+// UA-T05 stage 5b + alpha contract §4 (slice 1): segmented execution wrapper.
+// Pins: a stalled segment escalates to a user-decision typed wait on the
+// canonical projection only from legal source states (never a default
+// resource label); durable progress (verified criteria) counts as progress;
+// verified command evidence reaches the checkpoint as artifact hashes while
+// user notes and file churn claim nothing; the segment is charged with actual
+// consumption from existing counters; budgets (steps/tokens/rounds/minutes)
+// carry cumulatively across runs and an exhausted allowance never runs work;
+// unadmitted tasks and budget-less runs keep the plain path.
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), os = require('node:os'), crypto = require('node:crypto');
 const {RuntimeStore} = require('../src/runtime/store.cjs');
 const {RuntimeExecutionService} = require('../src/runtime/execution-service.cjs');
@@ -40,7 +44,7 @@ function fixture(t, status = 'active') {
   return {store, runner, chatId, taskId};
 }
 
-test('a stalled segment escalates to a typed wait (resource) with a boundary checkpoint', async t => {
+test('a stalled segment escalates to a user-decision typed wait with a boundary checkpoint', async t => {
   const {store, runner, taskId} = fixture(t);
   const task = store.executions.readTask(taskId).value.task;
   const result = await runSegmentedExecution({
@@ -48,10 +52,11 @@ test('a stalled segment escalates to a typed wait (resource) with a boundary che
     body: async ({consume}) => { consume({steps: 1}); }, // no criterion verified
   });
   assert.equal(result.verdict, 'stalled');
+  assert.equal(result.reason, 'no_progress', 'a stall without budget cause is no-progress, never a default resource label');
   assert.equal(result.escalated, true);
   const after = store.executions.readTask(taskId);
   assert.equal(after.row.status, 'blocked');
-  assert.equal(after.row.wait_reason, 'resource');
+  assert.equal(after.row.wait_reason, 'user_approval', 'alpha contract §4: stalls need a user decision, not a resource failure label');
   assert.ok(store.executions.checkpoints(taskId).length >= 1, 'the boundary checkpoint exists for host escalation');
 });
 
@@ -128,8 +133,9 @@ test('service.runSegmented: admitted task with budget runs the segment and escal
   const chat = {id: chatId, taskRecord: taskRecord(taskId)};
   const result = await service.runSegmented({meta: {revision: 0}}, chat, {segmentBudget: {minutes: 5}}, chatId, 'epoch', new AbortController().signal, {run: async () => 'ran'});
   assert.equal(result.verdict, 'stalled');
-  assert.equal(store.executions.readTask(taskId).row.wait_reason, 'resource');
-  assert.ok(events.some(e => e.type === 'execution-stalled' && e.chatId === chatId && e.escalated === true), 'the stall is visible to the host');
+  assert.equal(result.reason, 'no_progress');
+  assert.equal(store.executions.readTask(taskId).row.wait_reason, 'user_approval', 'alpha contract §4: a stall is a user decision, never a default resource label');
+  assert.ok(events.some(e => e.type === 'execution-stalled' && e.chatId === chatId && e.escalated === true && e.reason === 'no_progress'), 'the stall is visible to the host with its reason');
 });
 
 test('snapshot and carry helpers are pure and total', () => {
@@ -142,6 +148,129 @@ test('snapshot and carry helpers are pure and total', () => {
   assert.deepEqual(carryFrom({budgetRemaining: {steps: 3}}, {steps: 5}), {steps: 2});
   assert.deepEqual(carryFrom(null, {steps: 5}), {});
   assert.deepEqual(carryFrom({budgetRemaining: {steps: 0}}, {steps: 5}), {steps: 5});
+});
+
+test('verified command evidence reaches the checkpoint as artifact hashes (contract §4)', async t => {
+  const {store, runner, taskId} = fixture(t);
+  const task = store.executions.readTask(taskId).value.task;
+  const hash = 'a'.repeat(64);
+  const result = await runSegmentedExecution({
+    runner, repo: store.executions, taskId, budget: {steps: 5}, task,
+    body: async () => {
+      task.criteria[0].verified = true;
+      task.criteria[0].evidence = {source: 'command', note: 'check exited 0', command: 'check', workspaceHash: hash, at: new Date().toISOString(), generation: 0};
+    },
+  });
+  assert.equal(result.verdict, 'progress');
+  assert.deepEqual(result.snapshot.artifactHashes, [hash]);
+  const saved = store.executions.readCheckpoint(result.checkpointId);
+  assert.deepEqual(saved.value.artifactHashes, [hash], 'the durable checkpoint carries verified artifact evidence');
+});
+
+test('user-verified evidence without a file fingerprint claims no artifact hashes', async t => {
+  const {store, runner, taskId} = fixture(t);
+  const task = store.executions.readTask(taskId).value.task;
+  const result = await runSegmentedExecution({
+    runner, repo: store.executions, taskId, budget: {steps: 5}, task,
+    body: async () => {
+      task.criteria[0].verified = true;
+      task.criteria[0].evidence = {source: 'user', note: 'verified by hand', at: new Date().toISOString(), generation: 0};
+    },
+  });
+  assert.equal(result.verdict, 'progress');
+  assert.deepEqual(result.snapshot.artifactHashes, [], 'a user note is a claim, not a file fingerprint');
+});
+
+test('arbitrary file churn and bookkeeping movement are never progress', async t => {
+  const {store, runner, taskId} = fixture(t);
+  const task = store.executions.readTask(taskId).value.task;
+  const result = await runSegmentedExecution({
+    runner, repo: store.executions, taskId, budget: {steps: 5}, task,
+    body: async () => {
+      task.progress.noProgress += 1;
+      task.progress.generation += 1;
+      task.progress.trail.push({action: 'write_file', at: new Date().toISOString()});
+    },
+  });
+  assert.equal(result.verdict, 'stalled');
+  assert.equal(result.reason, 'no_progress');
+  assert.deepEqual(result.snapshot.completedSteps, []);
+  assert.deepEqual(result.snapshot.artifactHashes, []);
+});
+
+test('the segment is charged with actual consumption from existing counters (contract §4)', async t => {
+  const {store, runner, taskId} = fixture(t);
+  const task = store.executions.readTask(taskId).value.task;
+  const messages = [{usage: {prompt_tokens: 100, completion_tokens: 50}}];
+  const usage = () => ({
+    rounds: task.usage.rounds,
+    actions: task.usage.actions,
+    tokens: messages.reduce((n, m) => n + (m.usage.prompt_tokens || 0) + (m.usage.completion_tokens || 0), 0),
+  });
+  const result = await runSegmentedExecution({
+    runner, repo: store.executions, taskId,
+    budget: {steps: 10, tokens: 500, rounds: 4}, task, usage,
+    body: async () => {
+      task.usage.rounds += 2;
+      task.usage.actions += 3;
+      messages.push({usage: {prompt_tokens: 200, completion_tokens: 100}});
+      task.criteria[0].verified = true;
+    },
+  });
+  assert.equal(result.verdict, 'progress');
+  assert.deepEqual(result.budgetRemaining, {steps: 7, tokens: 200, rounds: 2}, 'actual rounds/actions/tokens are charged, not invented');
+});
+
+test('the minutes window is cumulative and an exhausted allowance skips the body', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'inferint-segminutes-'));
+  const store = new RuntimeStore({root: directory, assetKey: KEY});
+  t.after(() => { store.close(); try { fs.rmSync(directory, {recursive: true, force: true}); } catch {} });
+  const taskId = uuid();
+  store.executions.admitTask({taskId, originKind: 'chat', originKey: 'chat:' + taskId + ':' + taskId, chatId: uuid(), task: taskRecord(taskId)});
+  let clock = 0;
+  const runner = new SegmentRunner({repo: store.executions, now: () => clock});
+  // First segment: 30 of the 60-minute cumulative allowance elapse.
+  const first = await runSegmentedExecution({
+    runner, repo: store.executions, taskId, budget: {minutes: 60},
+    task: store.executions.readTask(taskId).value.task,
+    body: async () => { clock += 30 * 60000; },
+  });
+  assert.equal(first.budgetRemaining.minutes, 30, 'elapsed minutes are charged against the cumulative allowance');
+  // Second segment: the window is the REMAINING 30 minutes — a 31-minute
+  // overrun exhausts the budget instead of silently running a fresh hour.
+  let ran = false;
+  const second = await runSegmentedExecution({
+    runner, repo: store.executions, taskId, budget: {minutes: 60},
+    task: store.executions.readTask(taskId).value.task,
+    body: async () => { ran = true; clock += 31 * 60000; },
+  });
+  assert.equal(ran, true, 'a partially remaining window still runs, bounded by its deadline');
+  assert.equal(second.budgetExhausted, true, 'the overran window is surfaced as exhaustion');
+  assert.equal(second.reason, 'budget_exhausted');
+  assert.equal(second.budgetRemaining.minutes, 0);
+  // Third segment: nothing remains — the body must not run at all.
+  ran = false;
+  const third = await runSegmentedExecution({
+    runner, repo: store.executions, taskId, budget: {minutes: 60},
+    task: store.executions.readTask(taskId).value.task,
+    body: async () => { ran = true; },
+  });
+  assert.equal(ran, false, 'an exhausted cumulative budget never runs more work');
+  assert.equal(third.budgetExhausted, true);
+  assert.equal(third.reason, 'budget_exhausted');
+});
+
+test('an exhausted budget stall is reason budget_exhausted, not no_progress', async t => {
+  const {store, runner, taskId} = fixture(t);
+  const task = store.executions.readTask(taskId).value.task;
+  const result = await runSegmentedExecution({
+    runner, repo: store.executions, taskId, budget: {steps: 2}, task,
+    body: async ({consume}) => { consume({steps: 2}); },
+  });
+  assert.equal(result.verdict, 'stalled');
+  assert.equal(result.reason, 'budget_exhausted');
+  assert.equal(result.budgetExhausted, true);
+  assert.equal(store.executions.readTask(taskId).row.wait_reason, 'user_approval');
 });
 
 test('runObserved delegates to runSegmented and escalation releases leases (drift guard)', () => {

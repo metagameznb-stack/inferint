@@ -122,6 +122,14 @@ class AutomationRecords {
           title: j.definition.title,
           kind: j.definition.kind,
           schedule: S.describe(j.definition.schedule),
+          // Alpha contract §4 (slice 1): the job surface exposes the full
+          // reviewed definition facts — objective, time zone, allowed tools
+          // and budget — not just the schedule line.
+          objective: j.definition.prompt,
+          timeZone: j.definition.schedule.timeZone,
+          allowedTools: j.definition.tools,
+          checkIds: j.definition.checkIds,
+          limits: j.definition.limits,
           nextDueAt: j.next_due,
           requestedAt: j.requested_at,
           updated: j.updated,
