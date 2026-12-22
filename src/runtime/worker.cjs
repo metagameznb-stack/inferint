@@ -108,7 +108,7 @@ async function boot(value) {
           leaseHeartbeat: p => store.leases.heartbeat(p),
           leaseReclaim: p => store.leases.reclaimDead(p),
           leaseStatus: () => store.leases.status(),
-          executionStart: p => {if (closing) throw Error('Runtime is shutting down'); return execution.start(p);}, executionStop: p => execution.stop(p)
+          executionStart: p => {if (closing) throw Error('Runtime is shutting down'); return execution.start(p);}, executionStop: p => execution.stop(p), executionAdmissionCancel: p => execution.cancelQueued(p.chatId)
         };
         if (!Object.hasOwn(methods, request.method)) throw Error('Unsupported runtime method');
         const diagnostics=require('../observability/journal.cjs'),diagnosticRoot=path.basename(store.root)==='runtime'?path.dirname(store.root):store.root;

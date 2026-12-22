@@ -168,3 +168,24 @@ test('queued wait positions are transient: in-memory per service, never durable 
   t.after(async () => { try { await restarted.close(); } catch {} });
   assert.equal(restarted.queue.size, 0, 'a restart does not resurrect queued wait positions');
 });
+
+test('cancelQueued removes a waiting admission so it never starts (abort-while-queued)', async t => {
+  const {store, service, chatId: a, assetId: assetA} = fixture(t, hanging);
+  const b = crypto.randomUUID(), c = crypto.randomUUID();
+  const assetB = addChat(store, b, 'b'), assetC = addChat(store, c, 'c');
+  const metaA = service.start({assetId: assetA, expectedRevision: 0});
+  service.start({assetId: assetB, expectedRevision: 0});
+  const qc = service.start({assetId: assetC, expectedRevision: 0});
+  assert.equal(qc.queued, true);
+  assert.equal(service.queue.size, 1);
+  // The host cancels the queued admission when the user aborts a waiting run.
+  assert.equal(service.cancelQueued(c).cancelled, true);
+  assert.equal(service.queue.size, 0);
+  assert.equal(service.cancelQueued(b).cancelled, false, 'an active (not queued) chat is not "cancelled"');
+  // Freeing a slot now admits nothing — the cancelled waiter is gone.
+  const doneA = service.active.get(a).done;
+  service.stop({chatId: a, epoch: metaA.epoch, cause: 'cancelled'});
+  await doneA;
+  assert.equal(service.active.get(c), undefined, 'a cancelled waiter never starts');
+  assert.equal(service.active.size, 1, 'only the other running execution remains');
+});

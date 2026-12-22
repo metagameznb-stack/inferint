@@ -43,6 +43,12 @@ class AdmissionQueue {
     }
     return this.items.splice(best, 1)[0];
   }
+  // Remove and return the first waiter matching predicate (cancellation).
+  removeWhere(predicate) {
+    const idx = this.items.findIndex(predicate);
+    if (idx === -1) return null;
+    return this.items.splice(idx, 1)[0];
+  }
   clear() { this.items.length = 0; }
 }
 

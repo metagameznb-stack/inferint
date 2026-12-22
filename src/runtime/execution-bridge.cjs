@@ -320,6 +320,14 @@ class ExecutionBridge {
       return;
     }
     if (message.type === 'execution-progress') return this.onProgress(message);
+    if (message.type === 'execution-admission-stale') {
+      // UA-T04 4c-2 stage 1.5: a queued admission was dropped as stale before it
+      // started. Settle the waiting run so it does not hang on a checkpoint that
+      // will never exist.
+      if (entry.queued && !entry.epoch)
+        entry.stopped({ failure: 'Queued execution became stale; it was not started' });
+      return;
+    }
     if (message.type === 'execution-stopped') {
       entry.stopped(message);
       return;
@@ -395,6 +403,13 @@ class ExecutionBridge {
           .call('executionStop', { chatId, epoch: entry.epoch,
             cause: combined.reason?.name==='TimeoutError'||combined.reason?.code==='EXECUTION_TIMEOUT'?'deadline':'cancelled' })
           .catch(() => {});
+      else if (entry.queued) {
+        // UA-T04 4c-2 stage 1.5: aborted while still queued for capacity —
+        // cancel the waiting admission and settle the run; it never acquired
+        // a checkpoint, so there is nothing to stop, only un-enqueue.
+        this.client.call('executionAdmissionCancel', { chatId }).catch(() => {});
+        entry.stopped({ failure: 'Execution cancelled before it started' });
+      }
     };
     combined.addEventListener('abort', onAbort);
     const disconnected = () => {
@@ -427,8 +442,15 @@ class ExecutionBridge {
         expectedRevision: existing?.revision || 0,
       });
       entry.epoch = meta.epoch;
+      if (meta.queued) entry.queued = true; // UA-T04 4c-2: waiting for capacity, not started yet
       if (combined.aborted) onAbort();
       const outcome = await done;
+      if (entry.queued && !entry.epoch) {
+        // UA-T04 4c-2 stage 1.5: the run was queued and settled (cancelled, or
+        // dropped stale) before it ever acquired a session — there is no
+        // checkpoint to view or release. The catch block cleans up ownership.
+        throw Error(outcome.failure || 'Execution was cancelled before it started');
+      }
       await entry.pulling;
       const view = await this.client.executionView(chatId);
       if (!(await this.project(view)))

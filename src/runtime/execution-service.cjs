@@ -66,6 +66,13 @@ class RuntimeExecutionService {
       catch { this.notify({type: 'execution-admission-stale', chatId: waiter.bundle?.chat?.id ?? null}); }
     }
   }
+  // UA-T04 stage 1.5: cancel a queued (not-yet-started) admission by chat id.
+  // The host uses this when a run is aborted while still waiting for capacity;
+  // a started execution is untouched (it is stopped via stop(), not here).
+  cancelQueued(chatId) {
+    const removed = this.queue.removeWhere(item => item.bundle?.chat?.id === chatId);
+    return {cancelled: !!removed, chatId};
+  }
   releaseLeases(chatId) {
     try { this.runtime.leases.releaseOwner({owner: chatId}); } catch {}
   }
