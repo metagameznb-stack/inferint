@@ -1,5 +1,7 @@
 # Unified agent ledger
 
+> **Governance note (2026-12-23):** [`docs/MASTER_DOCUMENT.md`](../MASTER_DOCUMENT.md) v1.0 is now the sole governing document. The UA-* ticket system is retired; work is tracked against its 22 numbered features. This ledger remains as a historical status/evidence record. Statuses below use the legacy vocabulary; the master document's seven-status vocabulary (pending · implementing · source-verified · integrated · live-verified · accepted · blocked) governs going forward.
+
 _Documents the master engineering spec roadmap (UA-*) against the verified repo state. Maintained per the spec's mandatory execution protocol. Statuses: pending · implementing · verified-source · verified-live · blocked · accepted. Source tests never equate to installed qualification._
 
 ## 0. Baseline record (F01)

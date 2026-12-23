@@ -2,7 +2,7 @@
 
 ## Current roadmap
 
-The [six-stage development plan](DEVELOPMENT_PLAN.md) governs forward work. The original preview table below is historical. [Platform strategy](decisions/0001-platform-strategy.md) keeps Windows development and targets both Windows and Linux. The [service boundary decision](decisions/0002-service-boundary.md) identifies decisions that require review before implementation changes.
+The [master document](MASTER_DOCUMENT.md) (v1.0, owner-approved 2026-12-23) is the sole governing document: it supersedes the six-stage development plan, the master engineering spec, and the alpha completion contract, and retires the UA-*/alpha ticket systems in favor of its 22 numbered features. Platform policy is Linux first, Windows eventually (superseding the Windows-primary posture in [Platform strategy](decisions/0001-platform-strategy.md)). The [six-stage development plan](DEVELOPMENT_PLAN.md) and the original preview table below are historical; the referenced `reference/universal_local_ai_harness_6_stage_spec.docx` is corrupt (invalid zip, unrecoverable). The [service boundary decision](decisions/0002-service-boundary.md) identifies decisions that require review before implementation changes.
 
 ## Design
 
