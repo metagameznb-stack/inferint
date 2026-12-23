@@ -99,7 +99,7 @@ Each of the 22 numbered features has:
 - Hardware facts recorded with provenance so recommendations are auditable ("why did it pick this model?" always answerable).
 - One detection authority (`capabilities/` + `platform-intelligence`), extending existing modules — no new hardware store.
 
-**Where we are today:** `src/capabilities/`, `src/platform-intelligence.cjs`, hardware-optimization spec exist; detection is partially built. *Audit needed* for completeness against this spec. Status: implementing.
+**Where we are today:** `src/capabilities/`, `src/platform-intelligence.cjs`, hardware-optimization spec exist. Mandated audit against HEAD completed 2026-12-23 (`docs/plans/2026-12-23-item1-autodetection-audit.md`): source probing is built (adapters for llama.cpp/ollama/lmstudio/vllm/sglang/halogen + openai-compatible fallback, loopback port/process scan, health/kind capture), hardware inventory is built (`platform.inventory()` with per-fact `evidence()` provenance + timestamp, unified-vs-dedicated memory detection), first-run surfacing and on-demand/source-change re-scan are built, and Linux-first detection (procfs//sys/nvidia-smi, Windows adapter) is built. Primary remaining gap is step 3: the "what fits here" map is a fixed three-model chat catalog without quantization variants, expected speed classes, or per-capability (chat/vision/speech/embeddings/image) recommendations. Status: implementing.
 
 ---
 
