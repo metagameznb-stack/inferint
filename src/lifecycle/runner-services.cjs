@@ -11,6 +11,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const { ServiceRegistry, serviceGrant } = require('./registry.cjs');
+const { ReceiptStore } = require('./receipts.cjs');
 
 // Mirrors the existing in-memory recovery gate (attempts < 2) but persists
 // across app restarts: at most two automatic recoveries per window per runner.
@@ -57,6 +58,35 @@ class RunnerServiceRegistry {
   constructor({ root, now = Date.now } = {}) {
     this.registry = new ServiceRegistry({ root, now });
     this.now = now;
+    // Durable, verifiable operation history (master doc item 2). Best-effort:
+    // a receipts failure never blocks a lifecycle operation, same posture as
+    // the registry itself.
+    try {
+      this.receipts = new ReceiptStore({ root, now });
+    } catch {
+      this.receipts = null;
+    }
+  }
+
+  // Best-effort receipt recording; never throws into the caller.
+  receipt(operation, profile, outcome, reason) {
+    if (!this.receipts) return;
+    try {
+      const id =
+        profile && typeof profile.id === 'string' ? profile.id.trim() : '';
+      const entry = id ? this.registry.get('runner:' + id) : null;
+      this.receipts.record({
+        operation,
+        serviceId: 'runner:' + (id || 'unknown'),
+        provider: entry?.descriptor?.provider || '',
+        executableHash: entry?.executableHash || null,
+        descriptorHash: entry?.grant?.descriptorHash || null,
+        outcome,
+        reason,
+      });
+    } catch {
+      // Receipts are history, never a gate.
+    }
   }
 
   // Owned adoption at spawn: the grant binds the current descriptor and the
@@ -67,6 +97,7 @@ class RunnerServiceRegistry {
     const executableHash = fileDigest(descriptor.executable);
     const grant = serviceGrant(descriptor, executableHash, { now: this.now });
     this.registry.register(descriptor, { grant, executableHash });
+    this.receipt('adopt', profile, 'owned', 'Adopted at spawn; grant binds reviewed bytes.');
     return { serviceId: descriptor.serviceId };
   }
 
@@ -79,20 +110,29 @@ class RunnerServiceRegistry {
       profile && typeof profile.id === 'string' ? profile.id.trim() : '';
     const entry = id ? this.registry.get('runner:' + id) : null;
     if (!entry) return { allowed: true, reason: 'not-adopted' };
-    if (!entry.owned) return { allowed: false, reason: 'not-owned' };
-    if (!this.registry.grantValid(entry, entry.grant))
+    if (!entry.owned) {
+      this.receipt('recovery', profile, 'refused', 'not-owned');
+      return { allowed: false, reason: 'not-owned' };
+    }
+    if (!this.registry.grantValid(entry, entry.grant)) {
+      this.receipt('recovery', profile, 'refused', 'stale-grant');
       return { allowed: false, reason: 'stale-grant' };
+    }
     try {
       this.registry.verify(entry.descriptor.serviceId);
     } catch (e) {
+      this.receipt('recovery', profile, 'refused', 'executable-changed');
       return {
         allowed: false,
         reason: 'executable-changed',
         detail: String(e.message).slice(0, 200),
       };
     }
-    if (!this.registry.restartAllowed(entry.descriptor.serviceId, entry.grant))
+    if (!this.registry.restartAllowed(entry.descriptor.serviceId, entry.grant)) {
+      this.receipt('recovery', profile, 'refused', 'restart-budget-exhausted');
       return { allowed: false, reason: 'restart-budget-exhausted' };
+    }
+    this.receipt('recovery', profile, 'allowed', 'Registry gate holds; recovery proceeds.');
     return { allowed: true, reason: 'ok' };
   }
 
@@ -103,6 +143,7 @@ class RunnerServiceRegistry {
     const entry = this.registry.get(serviceId);
     if (!entry || !entry.owned) return { recorded: false, reason: 'not-owned' };
     this.registry.recordRestart(serviceId);
+    this.receipt('restart', profile, 'recorded', 'Gated recovery restart recorded.');
     return { recorded: true, serviceId };
   }
 }
