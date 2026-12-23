@@ -250,6 +250,28 @@ test("researchWithCapabilities: researches one scope and returns a capability ma
   assert.equal(vision.sizeBytes, BASELINES.vision.sizeBytes);
 });
 
+test("researchWithCapabilities: attaches revision-pinned adoption descriptors to shortlist entries", async () => {
+  const SHA = "c".repeat(64);
+  const request = mock((url) => {
+    if (url.includes("/tree/main")) return json([{ path: "m-Q4_K_M.gguf", size: 3 * G, lfs: { oid: SHA } }]);
+    if (url.includes("?")) return json([{ id: "org/chat", downloads: 100, likes: 5, pipeline_tag: "text-generation", createdAt: "2026-01-01T00:00:00.000Z", tags: ["license:mit"] }]);
+    return json({ id: "org/chat", sha: "rev999", gguf: { total: 3_000_000_000, architecture: "qwen3" }, tags: [] });
+  });
+  const r = await researchWithCapabilities({ scope: "chat", hardware: { ram: 8 * G, disk: 16 * G }, request, limit: 3 });
+  const entry = r.shortlist[0];
+  assert.ok(Array.isArray(entry.adoption) && entry.adoption.length === 1);
+  assert.deepEqual(entry.adoption[0], {
+    repoId: "org/chat",
+    revision: "rev999",
+    file: "m-Q4_K_M.gguf",
+    quantization: "Q4_K_M",
+    sizeBytes: 3 * G,
+    sha256: SHA,
+    architecture: "qwen3",
+    url: "https://huggingface.co/org/chat/resolve/rev999/m-Q4_K_M.gguf",
+  });
+});
+
 test("listQuantizations: per-quantization inventory — GGUF labels parsed, shards summed, sorted by file", async () => {
   const request = mock((url) => {
     assert.match(url, /tree\/main$/);

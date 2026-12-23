@@ -330,7 +330,14 @@ async function researchWithCapabilities({ scope, hardware, request, limit = 12, 
   const result = await research({ scope, hardware, request, limit, signal });
   const { fromFit } = require("./capability-fit.cjs");
   const capabilities = fromFit(hardware, evidenceFromResearch([result]));
-  return { ...result, capabilities };
+  // Attach install-ready adoption descriptors to each shortlist entry so the
+  // renderer (which cannot require this module) can offer verified adoption.
+  // Entries with no revision or no file digest simply carry an empty list.
+  const shortlist = (Array.isArray(result.shortlist) ? result.shortlist : []).map((entry) => ({
+    ...entry,
+    adoption: adoptionPlans({ entry }),
+  }));
+  return { ...result, shortlist, capabilities };
 }
 
 // Resolve a dynamic shortlist entry into install-ready adoption descriptors —
