@@ -61,3 +61,6 @@ item-1 capability map (`capability-fit.cjs`) uses single-quantization baseline s
 same correct `min(ram, disk)` budget — it does not sum files, so this specific defect was not
 present there. The shared, corrected piece is the fit arithmetic (size vs `min(ram, disk)`),
 which both mechanisms now rely on with a correct size input.
+
+## CI
+- This slice `46680c5`: run `51419355446` **success** (linux + windows).

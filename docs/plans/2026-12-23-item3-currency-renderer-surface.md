@@ -50,3 +50,5 @@ Until now the pipeline was IPC-only; this slice makes it visible in the Electron
 - Docs reconciliation `611cfe7`: run `51410094551` linux success, windows failure was a transient
   EPERM on temp-dir cleanup (`.cache/ci-temp`, syscall rm) — infra flake, not a code failure;
   failed job re-run armed.
+- `611cfe7` re-run: **success** (linux + windows) — the EPERM was confirmed a transient infra flake.
+- This slice `c86eb19`: run `51415868317` **success** (linux + windows).
