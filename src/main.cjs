@@ -4890,7 +4890,7 @@ async function main() {
     const scope=p&&p.scope;
     if(!require('./optimization/model-currency.cjs').SCOPE_TAGS[scope])throw Error('Unknown capability scope.');
     const fit=await require('./optimization/setup-fit.cjs').inspectFit(resourcePlanner.platform,store.root);
-    return require('./optimization/model-currency.cjs').research({scope,hardware:fit,request:require('./web/network.cjs').request,limit:p&&p.limit});
+    return require('./optimization/model-currency.cjs').researchWithCapabilities({scope,hardware:fit,request:require('./web/network.cjs').request,limit:p&&p.limit});
   });
   const modelFit=()=>require('./optimization/setup-fit.cjs').inspectFit(resourcePlanner.platform,store.root);
   handle('setup-model-list',async()=>{

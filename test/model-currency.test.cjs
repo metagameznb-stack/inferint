@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test"),
   assert = require("node:assert/strict");
-const { SCOPE_TAGS, discover, estimateSizeBytes, describeModel, inferFit, shortlist, research, evidenceFromResearch } = require("../src/optimization/model-currency.cjs");
+const { SCOPE_TAGS, discover, estimateSizeBytes, describeModel, inferFit, shortlist, research, evidenceFromResearch, researchWithCapabilities } = require("../src/optimization/model-currency.cjs");
 const { fromFit, BASELINES } = require("../src/optimization/capability-fit.cjs");
 const G = 1024 ** 3;
 
@@ -228,4 +228,24 @@ test("evidenceFromResearch: feeding currency evidence refines the capability map
   assert.equal(chatAfter.sizeSource, "huggingface-currency");
   // Fit verdict still reflects the refined size against the budget.
   assert.equal(chatAfter.fits, 3 * G <= Math.min(8 * G, 16 * G));
+});
+
+test("researchWithCapabilities: researches one scope and returns a capability map refined by its measured size", async () => {
+  const request = mock((url) => {
+    if (url.includes("/tree/main")) return json([{ path: "m.gguf", size: 3 * G }]);
+    if (url.includes("?")) return json([{ id: "org/chat", downloads: 100, likes: 5, pipeline_tag: "text-generation", createdAt: "2026-01-01T00:00:00.000Z", tags: ["license:mit"] }]);
+    return json({ id: "org/chat", safetensors: { total: 3_000_000_000 }, tags: [] });
+  });
+  const r = await researchWithCapabilities({ scope: "chat", hardware: { ram: 8 * G, disk: 16 * G }, request, limit: 3 });
+  // Research ran: scope + shortlist present.
+  assert.equal(r.scope, "chat");
+  assert.ok(Array.isArray(r.shortlist) && r.shortlist.length > 0);
+  // Researched scope refined by the measured size; other scopes stay baseline.
+  const chat = r.capabilities.find((c) => c.scope === "chat");
+  assert.equal(chat.sizeBytes, 3 * G);
+  assert.equal(chat.sizeConfidence, "high");
+  assert.equal(chat.sizeSource, "huggingface-currency");
+  const vision = r.capabilities.find((c) => c.scope === "vision");
+  assert.equal(vision.sizeConfidence, "low");
+  assert.equal(vision.sizeBytes, BASELINES.vision.sizeBytes);
 });

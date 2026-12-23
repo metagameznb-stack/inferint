@@ -247,6 +247,8 @@ function renderCurrencyResults(out,r){
  const gib=n=>n==null?'unknown':(n/1024**3).toFixed(1)+' GiB';
  out.replaceChildren();
  out.append(el('p','muted','Scope '+r.scope+' · '+r.pipelineTag+' · budget '+gib(r.budgetBytes)+' · generated '+r.generatedAt));
+ const cap=(Array.isArray(r.capabilities)?r.capabilities:[]).find(c=>c&&c.scope===r.scope);
+ if(cap&&cap.sizeBytes!=null)out.append(el('p','muted','Capability map · '+cap.scope+' size refined to '+gib(cap.sizeBytes)+' ('+(cap.sizeConfidence||'unknown')+' confidence via '+(cap.sizeSource||'unknown')+') — advisory, never a hard limit'));
  if(!Array.isArray(r.shortlist)||!r.shortlist.length){out.append(el('p','muted','No current models found for this capability.'));return;}
  for(const m of r.shortlist){
   const verdict=m.fit&&m.fit.fits===true?'fits':m.fit&&m.fit.fits===false?'too large':'unknown fit';

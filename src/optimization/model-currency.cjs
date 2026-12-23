@@ -232,4 +232,17 @@ function evidenceFromResearch(researchResults) {
   return out;
 }
 
-module.exports = { SCOPE_TAGS, WEIGHT_EXT, discover, estimateSizeBytes, describeModel, inferFit, shortlist, research, evidenceFromResearch };
+// Run currency research for one scope and refine the item-1 capability map
+// with the measured evidence just gathered. Returns the research result plus a
+// `capabilities` map in which the researched scope's size estimate is superseded
+// by the measured figure (other scopes stay at general-knowledge baselines).
+// A pure composition over already-tested seams (research + evidenceFromResearch
+// + capability-fit.fromFit); ADVISORY ONLY — never installs, adopts, or swaps.
+async function researchWithCapabilities({ scope, hardware, request, limit = 12, signal } = {}) {
+  const result = await research({ scope, hardware, request, limit, signal });
+  const { fromFit } = require("./capability-fit.cjs");
+  const capabilities = fromFit(hardware, evidenceFromResearch([result]));
+  return { ...result, capabilities };
+}
+
+module.exports = { SCOPE_TAGS, WEIGHT_EXT, discover, estimateSizeBytes, describeModel, inferFit, shortlist, research, evidenceFromResearch, researchWithCapabilities };
