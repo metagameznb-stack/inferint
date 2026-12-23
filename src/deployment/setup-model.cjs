@@ -136,13 +136,18 @@ async function install({
   root,
   profiles = [],
   id,
+  model: provided = null,
   inspectFit,
   confirm,
   fetcher = fetch,
   signal = new AbortController().signal,
   progress = () => {},
 }) {
-  const model = selected(id);
+  // `provided` lets the currency-adoption handoff pass a descriptor-resolved
+  // model straight in; bundled installs keep resolving a pinned catalogue entry
+  // via `id`. Everything downstream (reuse check, space gate, consent, download
+  // -> size+sha256 verify -> GGUF architecture check -> register) is identical.
+  const model = provided ?? selected(id);
   const reuse = await existing(root, profiles, model, signal);
   if (reuse) return { file: reuse, reused: true };
   const folder = await directory(root),
@@ -211,4 +216,28 @@ async function install({
     await fsp.rm(temp, { force: true, maxRetries: 3 });
   }
 }
-module.exports = { install, models, selected, assess, existing };
+// Map a currency adoption descriptor (from model-currency.adoptionPlans) onto
+// the model shape install() consumes, so a dynamic Hugging Face model is adopted
+// with the SAME download -> size+sha256 verify -> GGUF-architecture check ->
+// register discipline as a bundled pin. The descriptor already carries the
+// revision-pinned resolve URL and the file's LFS sha256 captured live from HF.
+// memoryBytes reuses the (sourced) file size as the GGUF load estimate; license
+// stays unknown (null) where the descriptor does not state it — unknown stays
+// unknown, never invented.
+function fromAdoption(descriptor) {
+  return {
+    id: descriptor.repoId + ":" + descriptor.file,
+    repo: descriptor.repoId,
+    revision: descriptor.revision,
+    filename: descriptor.file,
+    quantization: descriptor.quantization ?? null,
+    downloadBytes: descriptor.sizeBytes,
+    memoryBytes: descriptor.sizeBytes,
+    sha256: descriptor.sha256,
+    architecture: descriptor.architecture ?? null,
+    url: descriptor.url,
+    license: null,
+    licenseUrl: null,
+  };
+}
+module.exports = { install, models, selected, assess, existing, fromAdoption };

@@ -85,3 +85,48 @@ test("never replaces an occupied destination", async (t) => {
   await assert.rejects(install(opts), /No file was overwritten/);
   assert.equal(await fs.readFile(file, "utf8"), "keep");
 });
+
+const CURRENCY_DESCRIPTOR = {
+  repoId: "org/model",
+  revision: "rev123",
+  file: "m-Q4_K_M.gguf",
+  quantization: "Q4_K_M",
+  sizeBytes: 500,
+  sha256: "a".repeat(64),
+  architecture: "qwen3",
+  url: "https://huggingface.co/org/model/resolve/rev123/m-Q4_K_M.gguf",
+};
+
+test("fromAdoption maps a currency descriptor onto the install model shape", () => {
+  const { fromAdoption } = require("../src/deployment/setup-model.cjs");
+  const m = fromAdoption(CURRENCY_DESCRIPTOR);
+  assert.equal(m.filename, "m-Q4_K_M.gguf");
+  assert.equal(m.downloadBytes, 500);
+  assert.equal(m.memoryBytes, 500); // file size reused as the GGUF load estimate
+  assert.equal(m.sha256, "a".repeat(64));
+  assert.equal(m.architecture, "qwen3");
+  assert.equal(m.revision, "rev123");
+  assert.equal(m.url, CURRENCY_DESCRIPTOR.url);
+  assert.equal(m.license, null); // unknown stays unknown
+});
+
+test("install adopts a currency descriptor-resolved model behind the same gates", async (t) => {
+  const opts = await setup(t);
+  const { fromAdoption } = require("../src/deployment/setup-model.cjs");
+  const model = fromAdoption(CURRENCY_DESCRIPTOR);
+  // Consent gate still applies to a currency model (nothing auto-installs).
+  let seen = null;
+  assert.deepEqual(
+    await install({ ...opts, model, confirm: async (m) => ((seen = m), false) }),
+    { cancelled: true },
+  );
+  assert.equal(seen.diskOK, true);
+  assert.equal(seen.filename, "m-Q4_K_M.gguf");
+  assert.equal(seen.sha256, "a".repeat(64));
+  // Space gate blocks before consent, same as a bundled pin.
+  await assert.rejects(
+    install({ ...opts, model, inspectFit: async () => ({ disk: 1 }) }),
+    /free space/,
+  );
+  assert.deepEqual(await fs.readdir(opts.root), []);
+});
