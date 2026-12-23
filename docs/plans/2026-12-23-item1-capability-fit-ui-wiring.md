@@ -52,3 +52,6 @@ chat catalog from `setup-fit.cjs`; the renderer had no capability map to show.
 Live online-benchmark evidence ingestion via the item-3/13 currency pipeline, fed through the same
 `evidenceByScope` seam (not built — item 3 status is pending). Until then the map refines only from
 general-knowledge baselines and any local evidence the harness already holds.
+
+## CI receipt
+CI run `51396377640` (`9266f4d`): success — linux + windows.
