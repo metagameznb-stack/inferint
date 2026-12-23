@@ -93,6 +93,42 @@ async function estimateSizeBytes({ repoId, request, signal } = {}) {
   } catch { return null; }
 }
 
+// Per-model evidence from the HF model-detail endpoint (the list endpoint used
+// by discover() carries no safetensors block). Extracts honest, sourced facts:
+// exact parameter scale (safetensors.parameters), the repo's total weight-file
+// bytes (safetensors.totalFileSize — an upper bound; a user downloads one
+// quantization, so estimateSizeBytes stays the realistic download figure), and
+// arxiv provenance tags. Best-effort: returns nulls for fields the repo does
+// not expose (gated/missing model, no safetensors) — unknown stays unknown.
+async function describeModel({ repoId, request, signal } = {}) {
+  if (typeof repoId !== "string" || !repoId.includes("/")) return null;
+  try {
+    const body = await readJson(request, HF_TREE + repoId, { signal });
+    if (!body || typeof body !== "object") return null;
+    const st = body.safetensors && typeof body.safetensors === "object" ? body.safetensors : null;
+    let parameters = null;
+    if (st) {
+      if (Number.isSafeInteger(st.total) && st.total > 0) parameters = st.total;
+      else if (st.parameters && typeof st.parameters === "object") {
+        let sum = 0, ok = false;
+        for (const v of Object.values(st.parameters)) if (Number.isSafeInteger(v) && v > 0) { sum += v; ok = true; }
+        if (ok) parameters = sum;
+      }
+    }
+    const totalFileSizeBytes = st && Number.isSafeInteger(st.totalFileSize) && st.totalFileSize > 0 ? st.totalFileSize : null;
+    const arxiv = (Array.isArray(body.tags) ? body.tags : [])
+      .filter((t) => typeof t === "string" && t.startsWith("arxiv:"))
+      .map((t) => t.slice("arxiv:".length));
+    return {
+      repoId,
+      parameters,
+      totalFileSizeBytes,
+      arxiv: arxiv.length ? arxiv : null,
+      source: "huggingface",
+    };
+  } catch { return null; }
+}
+
 // Infer whether a candidate fits the observed hardware budget, showing the
 // arithmetic. Budget is min(ram, disk) as derived by the setup fit planner.
 // Unknown size or unknown hardware yields an honest unknown, never a guess.
@@ -138,18 +174,26 @@ function shortlist({ candidates, hardware } = {}) {
       createdAt: candidate.createdAt ?? null,
       sizeBytes: bytes(candidate.sizeBytes),
       speedClass: candidate.speedClass ?? null,
+      evidence: candidate.evidence ?? null,
       fit,
       source: "huggingface",
     }));
 }
 
-// Full currency pass for one scope: discover -> (best-effort size) -> rank.
-// `hardware` is the setup fit planner's summary ({ram, disk, ...}).
-async function research({ scope, hardware, request, limit = 12, signal, withSizes = true } = {}) {
+// Full currency pass for one scope: discover -> (best-effort size + evidence) -> rank.
+// `hardware` is the setup fit planner's summary ({ram, disk, ...}). Evidence
+// (parameter scale, real weight-file total, arxiv provenance) is gathered per
+// candidate from the model-detail endpoint; it is DATA with a source, never a
+// fit verdict, and quality/benchmark stays unknown where HF exposes no scores.
+async function research({ scope, hardware, request, limit = 12, signal, withSizes = true, withEvidence = true } = {}) {
   const candidates = await discover({ scope, request, limit, signal });
   const sized = [];
-  if (withSizes) for (const c of candidates) sized.push({ ...c, sizeBytes: await estimateSizeBytes({ repoId: c.repoId, request, signal }) });
-  else sized.push(...candidates);
+  for (const c of candidates) {
+    const entry = { ...c };
+    if (withSizes) entry.sizeBytes = await estimateSizeBytes({ repoId: c.repoId, request, signal });
+    if (withEvidence) entry.evidence = await describeModel({ repoId: c.repoId, request, signal });
+    sized.push(entry);
+  }
   const ram = hardware ? bytes(hardware.ram) : null;
   const disk = hardware ? bytes(hardware.disk) : null;
   return {
@@ -161,4 +205,4 @@ async function research({ scope, hardware, request, limit = 12, signal, withSize
   };
 }
 
-module.exports = { SCOPE_TAGS, WEIGHT_EXT, discover, estimateSizeBytes, inferFit, shortlist, research };
+module.exports = { SCOPE_TAGS, WEIGHT_EXT, discover, estimateSizeBytes, describeModel, inferFit, shortlist, research };

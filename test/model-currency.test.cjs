@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test"),
   assert = require("node:assert/strict");
-const { SCOPE_TAGS, discover, estimateSizeBytes, inferFit, shortlist, research } = require("../src/optimization/model-currency.cjs");
+const { SCOPE_TAGS, discover, estimateSizeBytes, describeModel, inferFit, shortlist, research } = require("../src/optimization/model-currency.cjs");
 const G = 1024 ** 3;
 
 // Mock fetch authority matching web/network.cjs request(value, opts) -> {status, bytes}.
@@ -133,4 +133,62 @@ test("research: withSizes=false leaves size unknown (fit unknown, not guessed)",
   assert.equal(r.shortlist[0].sizeBytes, null);
   assert.equal(r.shortlist[0].fit.reason, "size-unknown");
   assert.equal(r.shortlist[0].fit.fits, null);
+});
+
+test("describeModel: extracts parameter scale, weight-file total, and arxiv provenance from the detail endpoint", async () => {
+  const request = mock((url) => {
+    assert.match(url, /api\/models\/org\/chat$/); // detail endpoint, not /tree/main
+    return json({
+      id: "org/chat",
+      safetensors: { parameters: { BF16: 4_000_000_000 }, total: 4_000_000_000, totalFileSize: 8_000_000_000 },
+      tags: ["license:mit", "arxiv:2505.09388", "arxiv:2401.00001"],
+    });
+  });
+  const ev = await describeModel({ repoId: "org/chat", request });
+  assert.equal(ev.parameters, 4_000_000_000);
+  assert.equal(ev.totalFileSizeBytes, 8_000_000_000);
+  assert.deepEqual(ev.arxiv, ["2505.09388", "2401.00001"]);
+  assert.equal(ev.source, "huggingface");
+});
+
+test("describeModel: sums per-dtype parameter counts when total is absent", async () => {
+  const request = mock(() => json({ safetensors: { parameters: { BF16: 2_000_000_000, F32: 1_000_000_000 } } }));
+  const ev = await describeModel({ repoId: "org/chat", request });
+  assert.equal(ev.parameters, 3_000_000_000);
+  assert.equal(ev.totalFileSizeBytes, null); // not exposed -> unknown
+});
+
+test("describeModel: unknown stays unknown and failure degrades to null (never throws into research)", async () => {
+  const noSafetensors = await describeModel({ repoId: "org/chat", request: mock(() => json({ id: "org/chat", tags: ["license:mit"] })) });
+  assert.equal(noSafetensors.parameters, null);
+  assert.equal(noSafetensors.totalFileSizeBytes, null);
+  assert.equal(noSafetensors.arxiv, null);
+  const fail = await describeModel({ repoId: "org/chat", request: mock(() => { throw Error("net down"); }) });
+  assert.equal(fail, null);
+  const badId = await describeModel({ repoId: "noslash", request: mock(() => json({})) });
+  assert.equal(badId, null);
+});
+
+test("research: each shortlist entry carries its sourced evidence (parameters, weight total, arxiv)", async () => {
+  const request = mock((url) => {
+    if (url.includes("/tree/main")) return json([{ path: "m.gguf", size: 4 * G }]);
+    if (url.includes("?")) return json([{ id: "org/chat", downloads: 100, likes: 5, pipeline_tag: "text-generation", createdAt: "2026-01-01T00:00:00.000Z", tags: ["license:mit"] }]);
+    return json({ id: "org/chat", safetensors: { total: 4_000_000_000, totalFileSize: 8_000_000_000 }, tags: ["arxiv:2505.09388"] });
+  });
+  const r = await research({ scope: "chat", hardware: { ram: 8 * G, disk: 16 * G }, request, limit: 3 });
+  const entry = r.shortlist[0];
+  assert.equal(entry.sizeBytes, 4 * G); // realistic download figure (tree walk)
+  assert.equal(entry.evidence.parameters, 4_000_000_000);
+  assert.equal(entry.evidence.totalFileSizeBytes, 8_000_000_000);
+  assert.deepEqual(entry.evidence.arxiv, ["2505.09388"]);
+  assert.equal(entry.evidence.source, "huggingface");
+});
+
+test("research: withEvidence=false leaves evidence null (opt-out, honest unknown)", async () => {
+  const request = mock((url) => {
+    if (url.includes("/tree/main")) return json([{ path: "m.gguf", size: 4 * G }]);
+    return json([{ id: "org/chat", downloads: 100, likes: 5, pipeline_tag: "text-generation", tags: [] }]);
+  });
+  const r = await research({ scope: "chat", hardware: { ram: 8 * G, disk: 16 * G }, request, withEvidence: false });
+  assert.equal(r.shortlist[0].evidence, null);
 });
