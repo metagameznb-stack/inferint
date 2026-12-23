@@ -166,7 +166,7 @@ Each of the 22 numbered features has:
 - Unknown capability = visible "unknown" state, never a silent default.
 - No model-family or parameter-count prohibition anywhere (owner invariant).
 
-**Where we are today:** `capabilities/`, `backend-compatibility.cjs`, `runner-adapters*` exist; model-agnostic architecture debt doc (2026-12-21) tracks D1/D2. *Audit needed.* Status: implementing.
+**Where we are today:** `capabilities/`, `backend-compatibility.cjs`, `runner-adapters*` exist; model-agnostic architecture debt doc (2026-12-21) tracks D1/D2. (audit resolved 2026-12-23 — docs/plans/2026-12-23-implementing-items-audit.md) Status: implementing.
 
 ---
 
@@ -250,7 +250,7 @@ Each of the 22 numbered features has:
 - Tools are adapters over **one execution authority** — no parallel tool paths.
 - File ingest respects folder scoping; ingested content is never auto-executed (the walk-don't-execute rule from item 10 applies to everything the harness reads).
 
-**Where we are today:** chat tools (`chat-tool.cjs`) and `mcp.cjs` exist; a unified typed tool layer is partial. *Audit needed.* Status: implementing.
+**Where we are today:** chat tools (`src/sprite/chat-tool.cjs`) and `mcp.cjs` exist; a unified typed tool layer is partial. (audit resolved 2026-12-23 — docs/plans/2026-12-23-implementing-items-audit.md) Status: implementing.
 
 ---
 
@@ -271,7 +271,7 @@ Each of the 22 numbered features has:
 - One memory authority; no shadow stores.
 - Retrieval is relevance-ranked with shown provenance; verification includes non-retrieval tests (excluded/superseded/deleted entries must NOT come back).
 
-**Where we are today:** `memory/` exists; M01 personal-memory entries landed (seam notes 2026-12-21); memory-aware chat image generation shipped (`726af1a`). Retrieval-wiring completeness: *audit needed*. Status: implementing.
+**Where we are today:** `memory/` exists; M01 personal-memory entries landed (seam notes 2026-12-21); memory-aware chat image generation shipped (`726af1a`). Retrieval-wiring completeness: audited 2026-12-23 (retrieval/semantic/grounding suites present and passing; docs/plans/2026-12-23-implementing-items-audit.md). Status: implementing.
 
 ---
 
@@ -382,7 +382,7 @@ Each of the 22 numbered features has:
 - Re-read authoritative state at boundaries; test revision conflicts; arbitrary file churn never counts as progress.
 - Diagnostics are advisory with provenance; stale-revision results are never presented as current.
 
-**Where we are today:** `projects/` exists; P01 diagnostics seam notes (2026-12-21) — stage 1 partial; full coordinator not built. *Audit needed.* Status: implementing (stage 1).
+**Where we are today:** `projects/` exists; P01 diagnostics seam notes (2026-12-21) — stage 1 partial; full coordinator not built. (audit resolved 2026-12-23 — docs/plans/2026-12-23-implementing-items-audit.md) Status: implementing (stage 1).
 
 ---
 
@@ -489,7 +489,7 @@ Each of the 22 numbered features has:
 - Single source of truth for settings; modes are views, not stores.
 - Advanced mode exposes real internals only — a panel never exposes an unconnected feature.
 
-**Where we are today:** `renderer/`, `settings-runtime`, `native-settings-*` exist; alpha U-lane covered some settings UX; the two-layer split is not formalized. *Audit needed.* Status: implementing.
+**Where we are today:** `renderer/`, `settings-runtime`, `native-settings-*` exist; alpha U-lane covered some settings UX; the two-layer split is not formalized. (audit resolved 2026-12-23 — docs/plans/2026-12-23-implementing-items-audit.md) Status: implementing.
 
 ---
 
