@@ -562,7 +562,7 @@ async function showHardwareFit(){
   if(info.topology==='dedicated')capacity.push(size(info.vram)+' dedicated GPU memory free');
   if(info.topology==='shared')capacity.push('GPU shares system memory');
   panel.replaceChildren(el('strong',null,model?'Suggested model · '+model.name:'Manual setup'),el('p','muted',capacity.join(' · ')));
-  if(!model){panel.append(el('p',null,help[info.reason]));return;}
+  if(model){
   const description=m=>'Q4_K_M · '+size(m.downloadBytes)+' model download · about '+size(m.memoryBytes)+(m.device==='gpu'?' GPU memory':' RAM');
   panel.append(el('p',null,description(model)));
   const details=el('details');
@@ -572,6 +572,14 @@ async function showHardwareFit(){
   details.append(el('p','muted','Estimates assume GGUF Q4_K_M, one chat and 8,192 tokens of context. Larger contexts need more memory. Server downloads are separate.'));
   for(const other of info.options.slice(1))details.append(el('p',null,other.name+' · '+description(other)));
   panel.append(details);
+  }else panel.append(el('p',null,help[info.reason]));
+  if(Array.isArray(info.capabilities)&&info.capabilities.length){
+  const caps=el('details');
+  caps.append(el('summary',null,'What fits per capability'));
+  caps.append(el('p','muted','One representative model per capability, sized against the memory and disk above. These are advisory estimates that improve as Inferint measures this machine — never a hard limit.'));
+  for(const c of info.capabilities)caps.append(el('p',null,c.scope+': '+c.name+' · '+size(c.sizeBytes)+(c.speedClass?' · '+c.speedClass:'')+' · '+(c.status==='fits'?'fits here':c.status==='too-large'?'too large here':'unknown')));
+  panel.append(caps);
+  }
  }catch{
   if(revision===fitRevision&&setupPage==='local')panel.textContent='Hardware check unavailable. Choose an installed server manually.';
  }

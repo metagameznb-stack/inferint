@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test"),
   assert = require("node:assert/strict");
-const { SCOPES, BASELINES, refine, capabilities } = require("../src/optimization/capability-fit.cjs");
+const { SCOPES, BASELINES, refine, capabilities, fromFit } = require("../src/optimization/capability-fit.cjs");
 const G = 1024 ** 3;
 
 test("one representative model per capability scope", () => {
@@ -97,4 +97,26 @@ test("capabilities: evidence refines the per-scope estimate end to end", () => {
   assert.equal(before.sizeBytes, BASELINES.chat.sizeBytes);
   assert.equal(after.sizeBytes, 6 * G);
   assert.equal(after.sizeConfidence, "high");
+});
+
+test("fromFit: maps a computed fit summary onto the capability map", () => {
+  const fit = { ram: 8 * G, disk: 20 * G, topology: "cpu" };
+  const caps = fromFit(fit);
+  assert.equal(caps.length, SCOPES.length);
+  const emb = caps.find((c) => c.scope === "embeddings");
+  assert.equal(emb.status, "fits");
+});
+
+test("fromFit: unknown budgets yield unknown, not a guess", () => {
+  const caps = fromFit({ ram: null, disk: null });
+  assert.ok(caps.every((c) => c.status === "unknown" && c.reason === "hardware-unknown"));
+  assert.deepEqual(fromFit(undefined).map((c) => c.status), caps.map((c) => c.status));
+});
+
+test("fromFit: evidence refines through the fit seam", () => {
+  const fit = { ram: 8 * G, disk: 20 * G };
+  const caps = fromFit(fit, { chat: [{ source: "calibration", sizeBytes: 6 * G, confidence: "high", at: "2026-12-23" }] });
+  const chat = caps.find((c) => c.scope === "chat");
+  assert.equal(chat.sizeBytes, 6 * G);
+  assert.equal(chat.sizeConfidence, "high");
 });

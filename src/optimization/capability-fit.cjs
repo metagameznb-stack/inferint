@@ -96,4 +96,20 @@ function capabilities(hardware, evidenceByScope = {}) {
   return out;
 }
 
-module.exports = { SCOPES, SPEED_CLASSES, BASELINES, refine, capabilities };
+// Wire the adaptive capability map onto an already-computed hardware fit
+// summary (the setup-fit inspectFit shape: {ram, disk, ...}). `ram`/`disk` are
+// the usable budgets the planner already derived; null/absent yields an honest
+// unknown rather than a guess. `evidenceByScope` is optional and defaults to
+// empty (general-knowledge baselines) — the item-3/13 currency pipeline will
+// supply live online-benchmark evidence through this same seam.
+function fromFit(fit, evidenceByScope = {}) {
+  return capabilities(
+    {
+      ramTotalBytes: fit && typeof fit.ram === "number" ? fit.ram : null,
+      diskBytes: fit && typeof fit.disk === "number" ? fit.disk : null,
+    },
+    evidenceByScope,
+  );
+}
+
+module.exports = { SCOPES, SPEED_CLASSES, BASELINES, refine, capabilities, fromFit };

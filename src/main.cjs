@@ -4882,7 +4882,8 @@ async function main() {
   });
   handle('setup-hardware-fit', async () => {
     if(RemoteContext.context.getStore())throw Error('Check local hardware from the desktop.');
-    return require('./optimization/setup-fit.cjs').inspectFit(resourcePlanner.platform,store.root);
+    const fit=await require('./optimization/setup-fit.cjs').inspectFit(resourcePlanner.platform,store.root);
+    return {...fit,capabilities:require('./optimization/capability-fit.cjs').fromFit(fit)};
   });
   const modelFit=()=>require('./optimization/setup-fit.cjs').inspectFit(resourcePlanner.platform,store.root);
   handle('setup-model-list',async()=>{
