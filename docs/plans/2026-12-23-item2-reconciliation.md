@@ -34,3 +34,4 @@ Before this slice, boot-time restoration only considered the *approved endpoint*
 - Adjacent: `runner-services` + `service-registry` + `settings-runtime` + `lifecycle*` suites pass, 0 fail.
 - Live: `scripts/qualify-runner-recovery-live.cjs --run` → `QUALIFY_RUNNER_RECOVERY_OK` (run root `.cache/qual-runner-recovery/2026-12-23T13-57-29-084Z`); phase-2 boot journal shows the new pass firing on the real app: `runner.reconciliation {drifted: [{id: runner-recovery-qual, verdict: tampered, action: review}]}`.
 - Full pinned gate (node v24.14.0, pinned SDK 10.0.404, TMPDIR=/tmp): **2054 pass / 0 fail / 18 skip, exit 0** — exactly +14/+14 over the 2040-pass baseline at `493b216`; no other delta.
+- Commit: `cfae2b7`. CI run `51350995575`: success linux + windows.
