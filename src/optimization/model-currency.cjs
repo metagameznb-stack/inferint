@@ -205,4 +205,31 @@ async function research({ scope, hardware, request, limit = 12, signal, withSize
   };
 }
 
-module.exports = { SCOPE_TAGS, WEIGHT_EXT, discover, estimateSizeBytes, describeModel, inferFit, shortlist, research };
+// Bridge currency research output into the capability-fit `evidenceByScope`
+// map (master-doc item 1 step 3 / item 3). For each scope, the TOP-RANKED
+// candidate with a MEASURED on-disk size becomes one size observation that
+// refines the capability map's general-knowledge size baseline. Source and
+// timestamp are carried so the refinement is auditable; a scope whose candidates
+// all have unknown size contributes nothing, so the baseline stays and unknown
+// stays unknown. This is DATA feeding an advisory estimate — never a fit verdict
+// and never an adoption decision.
+function evidenceFromResearch(researchResults) {
+  const out = {};
+  for (const r of Array.isArray(researchResults) ? researchResults : []) {
+    if (!r || typeof r !== "object" || typeof r.scope !== "string" || !SCOPE_TAGS[r.scope]) continue;
+    const list = Array.isArray(r.shortlist) ? r.shortlist : [];
+    const top = list.find((e) => e && Number.isSafeInteger(e.sizeBytes) && e.sizeBytes > 0);
+    if (!top) continue;
+    out[r.scope] = [
+      {
+        source: "huggingface-currency",
+        sizeBytes: top.sizeBytes,
+        confidence: "high",
+        at: typeof r.generatedAt === "string" ? r.generatedAt : "",
+      },
+    ];
+  }
+  return out;
+}
+
+module.exports = { SCOPE_TAGS, WEIGHT_EXT, discover, estimateSizeBytes, describeModel, inferFit, shortlist, research, evidenceFromResearch };

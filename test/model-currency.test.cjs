@@ -1,7 +1,8 @@
 "use strict";
 const test = require("node:test"),
   assert = require("node:assert/strict");
-const { SCOPE_TAGS, discover, estimateSizeBytes, describeModel, inferFit, shortlist, research } = require("../src/optimization/model-currency.cjs");
+const { SCOPE_TAGS, discover, estimateSizeBytes, describeModel, inferFit, shortlist, research, evidenceFromResearch } = require("../src/optimization/model-currency.cjs");
+const { fromFit, BASELINES } = require("../src/optimization/capability-fit.cjs");
 const G = 1024 ** 3;
 
 // Mock fetch authority matching web/network.cjs request(value, opts) -> {status, bytes}.
@@ -191,4 +192,40 @@ test("research: withEvidence=false leaves evidence null (opt-out, honest unknown
   });
   const r = await research({ scope: "chat", hardware: { ram: 8 * G, disk: 16 * G }, request, withEvidence: false });
   assert.equal(r.shortlist[0].evidence, null);
+});
+
+test("evidenceFromResearch: top measured candidate becomes a sourced, dated size observation per scope", () => {
+  const researchResults = [
+    { scope: "chat", generatedAt: "2026-12-23T00:00:00.000Z", shortlist: [
+      { repoId: "org/best", sizeBytes: 3 * G },
+      { repoId: "org/second", sizeBytes: 5 * G },
+    ] },
+    { scope: "vision", generatedAt: "2026-12-23T00:00:00.000Z", shortlist: [
+      { repoId: "org/nosize", sizeBytes: null },
+    ] },
+    { scope: "not-a-scope", shortlist: [{ repoId: "x/y", sizeBytes: 1 }] },
+  ];
+  const ev = evidenceFromResearch(researchResults);
+  assert.deepEqual(ev.chat, [{ source: "huggingface-currency", sizeBytes: 3 * G, confidence: "high", at: "2026-12-23T00:00:00.000Z" }]);
+  assert.equal(ev.vision, undefined); // all-unknown size -> scope contributes nothing
+  assert.equal(ev["not-a-scope"], undefined); // unknown scope ignored
+});
+
+test("evidenceFromResearch: feeding currency evidence refines the capability map (integration with item-1 consumer)", () => {
+  const fit = { ram: 8 * G, disk: 16 * G };
+  const researchResults = [
+    { scope: "chat", generatedAt: "2026-12-23T00:00:00.000Z", shortlist: [{ repoId: "org/best", sizeBytes: 3 * G }] },
+  ];
+  const before = fromFit(fit);
+  const after = fromFit(fit, evidenceFromResearch(researchResults));
+  const chatBefore = before.find((c) => c.scope === "chat");
+  const chatAfter = after.find((c) => c.scope === "chat");
+  // Baseline is the general-knowledge estimate; currency evidence supersedes it.
+  assert.equal(chatBefore.sizeBytes, BASELINES.chat.sizeBytes);
+  assert.equal(chatBefore.sizeConfidence, "low");
+  assert.equal(chatAfter.sizeBytes, 3 * G);
+  assert.equal(chatAfter.sizeConfidence, "high");
+  assert.equal(chatAfter.sizeSource, "huggingface-currency");
+  // Fit verdict still reflects the refined size against the budget.
+  assert.equal(chatAfter.fits, 3 * G <= Math.min(8 * G, 16 * G));
 });
