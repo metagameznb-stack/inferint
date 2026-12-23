@@ -108,11 +108,13 @@ test('receipts never carry profile secrets', (t) => {
 
 test('a receipts failure never blocks a lifecycle operation', (t) => {
   const { directory, profile } = fixture(t);
-  // Replace the receipts file with a symlink: the store refuses to load and
-  // the adapter degrades to receipts=null without touching adoption.
+  // Put a directory where the receipts file belongs: the store refuses to
+  // load (read fails on both platforms) and the adapter degrades to
+  // receipts=null without touching adoption. (A symlink would need target
+  // existence/privileges that differ across platforms; a directory is
+  // universal.)
   const root2 = path.join(directory, 'lifecycle2');
-  fs.mkdirSync(root2, { recursive: true });
-  fs.symlinkSync('/etc/hostname', path.join(root2, 'receipts.json'));
+  fs.mkdirSync(path.join(root2, 'receipts.json'), { recursive: true });
   const broken = new RunnerServiceRegistry({ root: root2, now: () => 1000000 });
   assert.equal(broken.receipts, null, 'receipts degrade to null');
   const result = broken.adopt(profile);
