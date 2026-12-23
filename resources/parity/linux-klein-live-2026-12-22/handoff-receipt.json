@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "1dec72a5-6c0f-463d-b53a-2bf6b9d3e8ae",
+  "stage": "restored",
+  "profile": {
+    "schema": "inferint.sprite-generator/1",
+    "adapter": "klein-local",
+    "backend": "ROCm0"
+  },
+  "released": [],
+  "created": "2026-12-23T00:39:23.457Z",
+  "updated": "2026-12-23T00:39:48.990Z",
+  "error": "Avatar generation cancelled",
+  "context": "Compatible native cache restored where available; other context rebuilds from saved history. No tool actions were replayed."
+}

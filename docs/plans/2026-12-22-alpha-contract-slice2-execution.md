@@ -45,10 +45,13 @@ receipt log. It is not a roadmap: every work item maps to an existing ledger tic
 |---|---|---|---|
 | 2.1 | UA-I01 ( prerequisite) | Linux production asset install path: SONAME symlink entries recorded and materialized as verified copies of their chain-resolved target (bare-name-only targets, cycle detection, COPYFILE_EXCL, copies counted against the extract budget, pins describe the copies in both inspection and install modes so `verifyRuntimes` name/digest exactness holds); owner exec bit preserved from the archive unix mode (`0o600 \| mode&0o100`); 2 regression tests (materialization chain + escaping/dangling/cyclic rejection) | live-verified (install path) |
 | 2.2 | UA-I01 (§5 hardware measurement) | Honest unified-memory measurement: the runtime's own VRAM report (ggml `Device N: … VRAM: X MiB`, rides stderr — `exec` gained an opt-in `mergeStderr`) decides which driver memory domain the device allocates from (`pickDeviceMemory`: closest-domain match, free side from live driver counters; no report → unknown, never guessed); `linuxVram()` now returns both domains (visible carve-out + GTT pool). Fixes the APU mis-measurement that marked ROCm0 unavailable behind the 5 GiB gate; 2 regression tests (pure domain match + devices wiring) | live-verified (measurement) |
+| 2.3 | UA-I01 (§5 vertical slice, generation half) | Live acceptance of the real production path: `LocalAssets` → honest hardware measurement → `Handoff` admission (quiesce → fits → work → cleanupConfirmed → restore) → `SpriteService.generate` → `KleinGenerator` → forked `generation-worker` → `sd-cli` ROCm0 ×12 frames → pack → `importBytes`. Driver `scripts/qualify-sprite-live.cjs` (headless Electron, real nativeImage) against a disposable root seeded from the verified install; production state untouched. Success path 12/12 frames in 86.6 s (handoff `completed`, released `[]`, worker `cleaned:true`, sheet 1024×768 + valid manifest, vision-inspected); cancellation probe at 30 s rejected, worker `cancelled`+`cleaned:true`, handoff `restored`, receipt `cancelled`, library unchanged. Evidence `resources/parity/linux-klein-live-2026-12-22/` | live-verified (generation half) |
 
 Statuses follow contract §3. The install/verify/device-probe path is **live-verified**
-against the real pinned archive on real ROCm hardware (receipts below). The chat-to-image
-capability as a whole is **implementing** — stage 2.3 continues the slice.
+against the real pinned archive on real ROCm hardware (receipts below). The generation
+half of the chat-to-image slice is **live-verified** through real product code on the
+installed production assets (stage 2.3 receipts below); the chat delivery half
+(chat tool → artifact → inline render) remains the next increment.
 
 ## Receipts (stage 2.1)
 
@@ -106,9 +109,44 @@ capability as a whole is **implementing** — stage 2.3 continues the slice.
 The stage-2.2 finding (carve-out vs unified pool mis-measurement) is **fixed and
 live-verified** above; the receipts stand as its evidence.
 
+## Receipts (stage 2.3 — live production-path generation)
+
+- Driver: `scripts/qualify-sprite-live.cjs` — headless Electron (real `nativeImage`),
+  disposable qualification root (`INFERINT_SPRITE_LIVE_DIR`, seeded with hard links
+  from the verified production install; production state never written). The host
+  stub records this box's truth: no app-managed inference runners exist (loom-serve
+  :8084 is a system service, untouched), so a shortfall must refuse honestly.
+- Live run (receipt `resources/parity/linux-klein-live-2026-12-22/live-receipt.json`):
+  - Setup: assets installed (5,460,438,518 B; 41 runtime pins); `ROCm0` available,
+    `totalBytes 85899345920` (80 GiB GTT), `freeBytes 24504840192` (~22.8 GiB free
+    **with the 53 GB chat model resident** — residency honestly counts against GTT).
+  - Handoff preview: RAM 8 GiB / VRAM 5 GiB requirement cleared by measurement →
+    `needsRelease:false`, `targets:[]` (no eviction needed on this box).
+  - Success path: **12/12 frames, 86,604 ms** through the real product code
+    (verify → normalize → quiesce → fits → forked supervisor → sd-cli ROCm0 →
+    pack → import). Handoff `completed`, `released:[]`, worker `cleaned:true`,
+    host calls `quiesce → finished` exactly once. Artifact: `sheet.png` 1024×768,
+    valid `inferint.sprite-sheet/1` manifest, library 1 → 2, vision-inspected
+    (consistent character, no blank/corrupt frames, full expression coverage).
+  - Cancellation probe (30 s): rejected (`Avatar generation cancelled`), worker
+    `cancelled` + `cleaned:true` (supervisor confirmed native exit before marker),
+    handoff `restored` with error recorded, generation receipt `cancelled`, library
+    unchanged — cancellation checked before dispatch and after return; no partial
+    artifact imported.
+- Native log confirms the **installed production runtime** ran the job:
+  `load_backend: loaded ROCm backend from …/runtime-gpu/libggml-hip.so`,
+  `ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB)` (exact match to the
+  stage-2.2 measured domain), gfx1151, flash-attn/conv-direct auto-on, weights
+  2346.40/2375.91/160.43 MiB, euler/4-step/seed-271828 sampling 4.0–6.1 s per frame.
+- Driver bugs found and fixed during qualification (receipts kept honest): Electron
+  `require.main !== module` (entry guard never fired) and Electron argv pollution
+  (`argv[2]` = `--disable-gpu` became a bogus qual root); root now comes from
+  `INFERINT_SPRITE_LIVE_DIR`.
+- Platform gate re-run on the touched tree: see CI receipt below.
+
 ## Next
 
-Stage 2.3: the chat-to-image vertical slice proper — in-app options → prepare →
-generate → artifact → chat against the now-installed production assets, with the
-handoff/eviction path exercised honestly on unified memory (chat model residency
-counts against GTT free; cancellation and provider-failure paths tested).
+Stage 2.4: the chat delivery half of the vertical slice — a chat-exposed image
+generation action wired through the existing actions contract and artifact registry,
+with inline result presentation in chat, against the now-live-verified generation
+path (no new provider abstractions; the sprite service is the authority).

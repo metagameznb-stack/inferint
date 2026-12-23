@@ -1,0 +1,126 @@
+{
+  "root": "/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual",
+  "phases": [
+    {
+      "phase": "setup.assets",
+      "at": "2026-12-23T00:37:44.489Z",
+      "supported": true,
+      "installed": true,
+      "installing": false,
+      "bytes": 5460438518,
+      "model": "FLUX.2 Klein 4B Q4_0",
+      "runtime": "master-1163-0915ceb",
+      "reason": null
+    },
+    {
+      "phase": "setup.hardware",
+      "at": "2026-12-23T00:37:50.168Z",
+      "ramAvailableBytes": 33128468480,
+      "ramTotalBytes": 98750296064,
+      "devices": [
+        {
+          "id": "ROCm0",
+          "name": "AMD Radeon Graphics",
+          "freeBytes": 24504840192,
+          "totalBytes": 85899345920,
+          "source": "sd-cli --list-devices"
+        }
+      ]
+    },
+    {
+      "phase": "setup.options",
+      "at": "2026-12-23T00:37:51.239Z",
+      "installed": true,
+      "warning": null,
+      "chosen": {
+        "id": "ROCm0",
+        "freeBytes": 24504840192,
+        "totalBytes": 85899345920
+      },
+      "all": [
+        {
+          "id": "CPU",
+          "available": true,
+          "reason": null
+        },
+        {
+          "id": "ROCm0",
+          "available": true,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "phase": "handoff.preview",
+      "at": "2026-12-23T00:37:52.317Z",
+      "requirement": {
+        "ramBytes": 8589934592,
+        "vramBytes": 5368709120,
+        "device": "ROCm0"
+      },
+      "ramAvailableBytes": 31116476416,
+      "devices": [
+        {
+          "id": "ROCm0",
+          "name": "AMD Radeon Graphics",
+          "freeBytes": 24504840192,
+          "totalBytes": 85899345920,
+          "source": "sd-cli --list-devices"
+        }
+      ],
+      "needsRelease": false,
+      "targets": []
+    },
+    {
+      "phase": "service.reference",
+      "at": "2026-12-23T00:37:52.322Z",
+      "name": "m3-anchor",
+      "bytes": 278968
+    },
+    {
+      "phase": "generate.success",
+      "at": "2026-12-23T00:39:18.932Z",
+      "avatarId": "3858613a-64c8-444a-98c2-635ca8b70904",
+      "ms": 86604,
+      "sheetExists": true,
+      "sheetSize": {
+        "width": 1024,
+        "height": 768
+      },
+      "manifestName": "Generated avatar",
+      "avatarsBefore": 1,
+      "avatarsAfter": 2,
+      "handoffStage": "completed",
+      "handoffReleased": 0,
+      "generationStatus": "completed",
+      "hostCalls": [
+        "quiesce",
+        "finished"
+      ]
+    },
+    {
+      "phase": "cancel.probe",
+      "at": "2026-12-23T00:39:48.993Z",
+      "rejected": true,
+      "error": "Avatar generation cancelled",
+      "workerCleaned": true,
+      "workerStatus": "cancelled",
+      "handoffStage": "restored",
+      "handoffError": "Avatar generation cancelled",
+      "generationStatus": "cancelled",
+      "avatarsUnchanged": true,
+      "hostCalls": [
+        "quiesce",
+        "finished",
+        "quiesce",
+        "finished"
+      ]
+    },
+    {
+      "phase": "done",
+      "at": "2026-12-23T00:39:48.993Z",
+      "ok": true,
+      "receipt": "/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/live-receipt.json"
+    }
+  ]
+}

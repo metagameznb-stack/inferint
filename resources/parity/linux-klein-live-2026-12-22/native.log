@@ -1,0 +1,396 @@
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |#######                                           |  13/108 -   9.40MB/s[K  |##################################################| 108/108 - 326.68MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/298 -   0.00MB/s[K  |##################################################| 298/298 -   8.94GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.07s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 487 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |##                                                |   3/149 -   0.00MB/s[K  |##################################################| 149/149 -  11.40GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.08s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.98s/it[K  |=========================>                        | 2/4 -   1.37s/it[K  |=====================================>            | 3/4 -   1.36s/it[K  |==================================================| 4/4 -   1.37s/it[K
+[I] sampling completed, taking 6.08s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |#######                                           |  17/140 -   0.00MB/s[K  |##################################################| 140/140 - 470.86MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.64s --- vae.hpp:372
+[I] save result image 0 to '/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/jobs/a18c3dae-3f09-475a-89d7-1a12156c14f5/0.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |##                                                |   3/108 -   0.00MB/s[K  |##################################################| 108/108 - 326.68MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |#                                                 |   1/298 -   0.00MB/s[K  |##################################################| 298/298 -   8.99GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.06s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 508 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/149 -   0.00MB/s[K  |##################################################| 149/149 -  11.46GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.08s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.27s/it[K  |=========================>                        | 2/4 -   1.07it/s[K  |=====================================>            | 3/4 -   1.09it/s[K  |==================================================| 4/4 -   1.08it/s[K
+[I] sampling completed, taking 4.05s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |######                                            |  16/140 -   0.00MB/s[K  |##################################################| 140/140 - 470.86MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.63s --- vae.hpp:372
+[I] save result image 0 to '/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/jobs/a18c3dae-3f09-475a-89d7-1a12156c14f5/1.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |#########                                         |  19/108 -   0.00MB/s[K  |##################################################| 108/108 - 326.68MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/298 -   0.00MB/s[K  |##################################################| 298/298 -   8.99GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.06s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 488 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/149 -   0.00MB/s[K  |##################################################| 149/149 -  11.40GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.06s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.27s/it[K  |=========================>                        | 2/4 -   1.08it/s[K  |=====================================>            | 3/4 -   1.08it/s[K  |==================================================| 4/4 -   1.08it/s[K
+[I] sampling completed, taking 4.05s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |#                                                 |   2/140 -   0.00MB/s[K  |##################################################| 140/140 - 470.86MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.63s --- vae.hpp:372
+[I] save result image 0 to '/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/jobs/a18c3dae-3f09-475a-89d7-1a12156c14f5/2.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |##                                                |   3/108 -   0.00MB/s[K  |##################################################| 108/108 - 326.68MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |#                                                 |   5/298 -   0.00MB/s[K  |##################################################| 298/298 -   8.99GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.06s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 490 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |##                                                |   3/149 -   0.00MB/s[K  |##################################################| 149/149 -  11.40GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.08s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.28s/it[K  |=========================>                        | 2/4 -   1.07it/s[K  |=====================================>            | 3/4 -   1.08it/s[K  |==================================================| 4/4 -   1.08it/s[K
+[I] sampling completed, taking 4.07s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |#####                                             |  12/140 -   0.00MB/s[K  |##################################################| 140/140 - 473.22MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.63s --- vae.hpp:372
+[I] save result image 0 to '/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/jobs/a18c3dae-3f09-475a-89d7-1a12156c14f5/3.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |#                                                 |   2/108 -   0.00MB/s[K  |##################################################| 108/108 - 326.68MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/298 -   0.00MB/s[K  |##################################################| 298/298 -   8.94GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.06s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 488 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |###                                               |   6/149 -   0.00MB/s[K  |##################################################| 149/149 -  11.40GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.08s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.28s/it[K  |=========================>                        | 2/4 -   1.08it/s[K  |=====================================>            | 3/4 -   1.08it/s[K  |==================================================| 4/4 -   1.08it/s[K
+[I] sampling completed, taking 4.05s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |####                                              |  11/140 -   0.00MB/s[K  |##################################################| 140/140 - 473.22MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.63s --- vae.hpp:372
+[I] save result image 0 to '/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/jobs/a18c3dae-3f09-475a-89d7-1a12156c14f5/4.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |###                                               |   6/108 -   0.00MB/s[K  |##################################################| 108/108 - 326.68MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/298 -   0.00MB/s[K  |##################################################| 298/298 -   8.94GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.06s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 490 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/149 -   0.00MB/s[K  |##################################################| 149/149 -  11.40GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.08s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.28s/it[K  |=========================>                        | 2/4 -   1.07it/s[K  |=====================================>            | 3/4 -   1.08it/s[K  |==================================================| 4/4 -   1.08it/s[K
+[I] sampling completed, taking 4.07s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |###                                               |   7/140 -   0.00MB/s[K  |##################################################| 140/140 - 473.22MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.63s --- vae.hpp:372
+[I] save result image 0 to '/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/jobs/a18c3dae-3f09-475a-89d7-1a12156c14f5/5.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |#####                                             |   9/108 -   9.16MB/s[K  |##################################################| 108/108 - 326.68MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |##                                                |   9/298 -  10.74MB/s[K  |##################################################| 298/298 -   8.94GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.06s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 489 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |#                                                 |   1/149 -   0.00MB/s[K  |##################################################| 149/149 -  11.46GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.08s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.28s/it[K  |=========================>                        | 2/4 -   1.07it/s[K  |=====================================>            | 3/4 -   1.08it/s[K  |==================================================| 4/4 -   1.08it/s[K
+[I] sampling completed, taking 4.07s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |###                                               |   7/140 -   0.00MB/s[K  |##################################################| 140/140 - 473.22MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.63s --- vae.hpp:372
+[I] save result image 0 to '/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/jobs/a18c3dae-3f09-475a-89d7-1a12156c14f5/6.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |####                                              |   8/108 -   0.00MB/s[K  |##################################################| 108/108 - 328.31MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/298 -   0.00MB/s[K  |##################################################| 298/298 -   8.94GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.04s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 489 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/149 -   0.00MB/s[K  |##################################################| 149/149 -  11.46GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.08s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.28s/it[K  |=========================>                        | 2/4 -   1.07it/s[K  |=====================================>            | 3/4 -   1.08it/s[K  |==================================================| 4/4 -   1.08it/s[K
+[I] sampling completed, taking 4.07s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |####                                              |  10/140 -   0.00MB/s[K  |##################################################| 140/140 - 473.22MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.63s --- vae.hpp:372
+[I] save result image 0 to '/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/jobs/a18c3dae-3f09-475a-89d7-1a12156c14f5/7.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |#########                                         |  19/108 -  10.86MB/s[K  |##################################################| 108/108 - 326.68MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |#                                                 |   5/298 -  10.25MB/s[K  |##################################################| 298/298 -   8.94GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.04s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 490 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |##                                                |   3/149 -   0.00MB/s[K  |##################################################| 149/149 -  11.46GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.08s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.28s/it[K  |=========================>                        | 2/4 -   1.07it/s[K  |=====================================>            | 3/4 -   1.08it/s[K  |==================================================| 4/4 -   1.08it/s[K
+[I] sampling completed, taking 4.06s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |######                                            |  14/140 - 512.95MB/s[K  |##################################################| 140/140 - 470.86MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.63s --- vae.hpp:372
+[I] save result image 0 to '/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/jobs/a18c3dae-3f09-475a-89d7-1a12156c14f5/8.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |#                                                 |   2/108 -   0.00MB/s[K  |##################################################| 108/108 - 326.68MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/298 -   0.00MB/s[K  |##################################################| 298/298 -   8.94GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.05s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 491 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/149 -   0.00MB/s[K  |##################################################| 149/149 -  11.40GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.08s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.27s/it[K  |=========================>                        | 2/4 -   1.07it/s[K  |=====================================>            | 3/4 -   1.07it/s[K  |==================================================| 4/4 -   1.08it/s[K
+[I] sampling completed, taking 4.07s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |######                                            |  14/140 -   0.00MB/s[K  |##################################################| 140/140 - 470.86MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.63s --- vae.hpp:372
+[I] save result image 0 to '/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/jobs/a18c3dae-3f09-475a-89d7-1a12156c14f5/9.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |#                                                 |   1/108 -   0.00MB/s[K  |##################################################| 108/108 - 326.68MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/298 -   0.00MB/s[K  |##################################################| 298/298 -   8.94GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.05s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 489 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |##                                                |   3/149 -   0.00MB/s[K  |##################################################| 149/149 -  11.40GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.09s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.28s/it[K  |=========================>                        | 2/4 -   1.07it/s[K  |=====================================>            | 3/4 -   1.08it/s[K  |==================================================| 4/4 -   1.08it/s[K
+[I] sampling completed, taking 4.06s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |####                                              |  11/140 -   0.00MB/s[K  |##################################################| 140/140 - 473.22MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.63s --- vae.hpp:372
+[I] save result image 0 to '/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/jobs/a18c3dae-3f09-475a-89d7-1a12156c14f5/10.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 81920 MiB):
+  Device 0: AMD Radeon Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 81920 MiB
+load_backend: loaded ROCm backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-hip.so
+load_backend: loaded CPU backend from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/runtime-gpu/libggml-cpu-zen4.so
+[I] Detected model family: Flux.2 klein (flux-2-klein-4b-Q4_0.gguf) --- generation.cpp:126
+[I] flash attention auto: ROCm0 -> on (HIP MMA) --- flash_attn.cpp:78
+[I] conv2d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] conv3d direct auto: ROCm0 -> on (implicit GEMM) --- conv_direct.cpp:87
+[I] Diffusion model weights: 2346.40 MiB --- model_runtime.cpp:485
+[I] Conditioner model weights: 2375.91 MiB --- model_runtime.cpp:485
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:485
+[I] loading 108/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |####                                              |   8/108 -   0.00MB/s[K  |##################################################| 108/108 - 328.31MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] loading 298/398 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/Qwen3-4B-Q4_K_M.gguf --- model_loader.cpp:1188
+  |#                                                 |   5/298 -  10.25MB/s[K  |##################################################| 298/298 -   8.94GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.06s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing condition graph completed, taking 493 ms --- llm_conditioner.cpp:1513
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1189
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:60
+[I] loading 149/149 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux-2-klein-4b-Q4_0.gguf --- model_loader.cpp:1188
+  |#                                                 |   2/149 -   0.00MB/s[K  |##################################################| 149/149 -  11.40GB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.06s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+  |============>                                     | 1/4 -   1.27s/it[K  |=========================>                        | 2/4 -   1.07it/s[K  |=====================================>            | 3/4 -   1.08it/s[K  |==================================================| 4/4 -   1.09it/s[K
+[I] sampling completed, taking 4.05s --- sampling.cpp:99
+[I] loading 140/251 tensors from /home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors --- model_loader.cpp:1188
+  |####                                              |  11/140 -  10.99MB/s[K  |##################################################| 140/140 - 470.86MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.00s) --- model_loader.cpp:1458
+[I] computing vae decode graph completed, taking 0.63s --- vae.hpp:372
+[I] save result image 0 to '/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/jobs/a18c3dae-3f09-475a-89d7-1a12156c14f5/11.png' (success) --- main.cpp:451
+[I] 1/1 images saved --- main.cpp:527

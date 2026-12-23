@@ -1,0 +1,8 @@
+{
+  "workerPid": 3657503,
+  "nativePid": null,
+  "at": "2026-12-23T00:39:48.983Z",
+  "status": "cancelled",
+  "cleaned": true,
+  "error": "Avatar generation cancelled"
+}
