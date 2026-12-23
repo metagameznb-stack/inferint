@@ -59,3 +59,6 @@ to a Hugging Face scan.
   evidence with sources (the `evidenceByScope` seam is ready — feeds the capability-fit map);
   (c) adoption handoff into the existing `setup-model` install path; (d) wrapping this as an
   item-13 "model research" preset once the deep-research engine lands.
+
+## CI receipt
+CI run `51408066920` (`d4d351f`): success — linux + windows.

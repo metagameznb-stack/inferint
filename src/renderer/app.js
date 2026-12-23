@@ -226,9 +226,39 @@ function renderRunnerDashboard(){
 
 }
 
+function renderModelCurrency(){
+ const panel=$('model-currency-panel');
+ if(!panel||panel.dataset.built)return;
+ panel.dataset.built='1';
+ panel.append(el('h3',null,'Model currency'));
+ panel.append(el('p','muted','What is current on Hugging Face for each capability, ranked by hardware fit and popularity. Research only — nothing is downloaded or adopted without your choice.'));
+ const row=el('div','form-row');
+ const lab=el('label');
+ const sel=el('select');sel.id='model-currency-scope';
+ for(const s of ['chat','vision','speech','embeddings','image']){const o=el('option');o.value=s;o.textContent=s;sel.append(o);}
+ lab.append(el('span',null,'Capability'),sel);
+ const btn=el('button',null,'Research current models');
+ const out=el('div');out.id='model-currency-results';
+ btn.onclick=async()=>{btn.disabled=true;notice('Researching current models…');try{const r=await api.call('model-currency-research',{scope:sel.value});renderCurrencyResults(out,r);notice('');}catch(e){notice('Model research unavailable: '+e.message);}finally{btn.disabled=false;}};
+ row.append(lab,btn,out);
+ panel.append(row);
+}
+function renderCurrencyResults(out,r){
+ const gib=n=>n==null?'unknown':(n/1024**3).toFixed(1)+' GiB';
+ out.replaceChildren();
+ out.append(el('p','muted','Scope '+r.scope+' · '+r.pipelineTag+' · budget '+gib(r.budgetBytes)+' · generated '+r.generatedAt));
+ if(!Array.isArray(r.shortlist)||!r.shortlist.length){out.append(el('p','muted','No current models found for this capability.'));return;}
+ for(const m of r.shortlist){
+  const verdict=m.fit&&m.fit.fits===true?'fits':m.fit&&m.fit.fits===false?'too large':'unknown fit';
+  const row=el('div','evidence-row');
+  row.append(el('strong',null,m.repoId),el('div','evidence-value',gib(m.sizeBytes)+' · '+verdict+' · '+(m.downloads==null?'downloads unknown':m.downloads.toLocaleString()+' downloads')+' · '+(m.license||'license unknown')),el('small',null,m.url));
+  out.append(row);
+ }
+}
+
 async function renderHealth(){
 
- renderControlPanel();renderRunnerDashboard();contextPanel.refresh();InferintBackendPanel.render($('backend-compatibility-panel'),state.environment?.backendCompatibility);
+ renderControlPanel();renderRunnerDashboard();renderModelCurrency();contextPanel.refresh();InferintBackendPanel.render($('backend-compatibility-panel'),state.environment?.backendCompatibility);
 
  const env=state.environment,obs=env?.observation||env?.approved,t=env?.telemetry,gpu=t?.gpus?.[0],hardware=obs?.hardware;
 
