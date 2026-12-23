@@ -254,6 +254,13 @@ function renderCurrencyResults(out,r){
   const verdict=m.fit&&m.fit.fits===true?'fits':m.fit&&m.fit.fits===false?'too large':'unknown fit';
   const row=el('div','evidence-row');
   row.append(el('strong',null,m.repoId),el('div','evidence-value',gib(m.sizeBytes)+' · '+verdict+' · '+(m.downloads==null?'downloads unknown':m.downloads.toLocaleString()+' downloads')+' · '+(m.license||'license unknown')),el('small',null,m.url));
+  if(Array.isArray(m.adoption)&&m.adoption.length){
+   const sel=el('select');
+   m.adoption.forEach((a,i)=>{const o=el('option');o.value=String(i);o.textContent=(a.quantization||a.file)+' · '+gib(a.sizeBytes);sel.append(o);});
+   const ab=el('button',null,'Adopt');
+   ab.onclick=async()=>{const a=m.adoption[Number(sel.value)];if(!a)return;ab.disabled=true;notice('Adopting '+(a.quantization||a.file)+'…');try{const res=await api.call('model-currency-adopt',{descriptor:a});notice(res&&res.cancelled?'Adoption cancelled.':res&&res.file?'Adopted → '+res.file:'Adoption complete.');}catch(e){notice('Adoption failed: '+e.message);}finally{ab.disabled=false;}};
+   row.append(sel,ab);
+  }
   out.append(row);
  }
 }

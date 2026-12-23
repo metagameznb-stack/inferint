@@ -4921,6 +4921,31 @@ async function main() {
       throw error;
     }finally{runtimeInstall=null;}
   });
+  handle('model-currency-adopt',async p=>{
+    if(RemoteContext.context.getStore()||HEADLESS)throw Error('Adopt a model from the desktop app.');
+    if(runtimeInstall)throw Error('An installation is already in progress.');
+    const d=p&&p.descriptor;
+    if(!d||typeof d.repoId!=='string'||typeof d.revision!=='string'||typeof d.file!=='string'||typeof d.sha256!=='string'||!Number.isSafeInteger(d.sizeBytes)||typeof d.url!=='string')throw Error('Invalid adoption descriptor.');
+    const svc=require('./deployment/setup-model.cjs');
+    const controller=runtimeInstall=new AbortController();
+    try{
+      return await svc.install({
+        model:svc.fromAdoption(d),root:store.root,profiles:store.state.profiles,inspectFit:modelFit,signal:controller.signal,
+        progress:percent=>push('setup-model-progress',percent),
+        confirm:async m=>{
+          const choice=await dialog.showMessageBox(win,{
+            type:'question',title:'Download GGUF model',message:'Download '+(m.quantization||'model')+' from '+(m.repo||'Hugging Face')+'?',
+            detail:[m.repo+' @ '+m.revision,m.downloadBytes+' bytes · '+m.fit,m.url,m.file,'SHA-256: '+m.sha256,'License: not stated by this source — review the repository before use.'].join('\n\n'),
+            buttons:['Cancel','Download model'],defaultId:0,cancelId:0
+          });
+          return choice.response===1;
+        }
+      });
+    }catch(error){
+      if(controller.signal.aborted)return {cancelled:true};
+      throw error;
+    }finally{runtimeInstall=null;}
+  });
   handle('setup-install-runtime', async () => {
     if(RemoteContext.context.getStore() || HEADLESS)throw Error('Install from the desktop app.');
     if(runtimeInstall)throw Error('A runtime installation is already in progress.');
