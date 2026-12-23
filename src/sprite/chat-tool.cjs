@@ -84,7 +84,8 @@ class SpriteChatTool {
     const service = desktop.service;
     const onAbort = () => {
       try {
-        service.cancel();
+        // An abort during device selection must not cancel a different job.
+        if (context.chatId && service.job?.chatId === context.chatId) service.cancel();
       } catch {}
     };
     if (signal) signal.addEventListener('abort', onAbort, { once: true });

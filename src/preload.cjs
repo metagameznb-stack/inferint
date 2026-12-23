@@ -104,6 +104,7 @@ const allowed = new Set([
   'project-task',
   'sprite-status',
   'sprite-window-sequence',
+  'sprite-sheet-preview',
   'sprite-active',
   'sprite-settings',
   'sprite-import',

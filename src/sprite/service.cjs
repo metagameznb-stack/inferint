@@ -202,7 +202,10 @@ class SpriteService {
             configured: true,
           }
         : null,
-      job: this.job ? { id: this.job.id, phase: this.job.phase } : null,
+      job: this.job ? {
+        id: this.job.id, phase: this.job.phase, backend: this.job.backend,
+        chatId: this.job.chatId, cancelling: this.job.controller.signal.aborted,
+      } : null,
       builtins: this.builtins.map(({ id, name }) => ({ id, name })),
       handoff: this.handoff?.status() || null,
       reference: (() => {
@@ -374,7 +377,9 @@ class SpriteService {
         "Avatar library is full; archive an older sheet before generating",
       );
     const controller = new AbortController(),
-      job = { id: crypto.randomUUID(), phase: "preparing", controller };
+      job = { id: crypto.randomUUID(), phase: "preparing", controller,
+        chatId: requestingChatId || null,
+        backend: profile.backend || profile.budget?.compute?.toUpperCase() };
     atomic(path.join(this.root, "generation.json"), {
       id: job.id,
       status: "running",
@@ -463,11 +468,13 @@ class SpriteService {
     }
   }
   cancel() {
-    this.job?.controller.abort(
+    if (!this.job || this.job.controller.signal.aborted) return this.status();
+    this.job.controller.abort(
       Error(
         "Avatar creation cancelled. Waiting for owned work to stop and model restoration. External custom workflows may still finish running work.",
       ),
     );
+    this.changed(this.status());
     return this.status();
   }
   close() {

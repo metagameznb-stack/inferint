@@ -26,9 +26,9 @@ test("desktop CPU choice is per image and cancellation launches nothing",async t
   const root=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"inferint-compute-"));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   let response=2;
-  const runs=[];
+  const runs=[], handlers={};
   const desktop=registerSpriteDesktop({
-    root, handle:()=>{}, window:()=>null,push:()=>{},builtinRoot:path.join(root,"empty"),
+    root, handle:(name,fn)=>{handlers[name]=fn;}, window:()=>null,push:()=>{},builtinRoot:path.join(root,"empty"),
     dialog:{showMessageBox:async(_,opts)=>{
       assert.match(opts.buttons[0],/CPU for image/);
       return {response};
@@ -49,5 +49,24 @@ test("desktop CPU choice is per image and cancellation launches nothing",async t
   response=1;
   assert.equal((await desktop.generateFromChat("ink","chat")).backend,gpu);
   assert.deepEqual(runs,["CPU",gpu]);
+  const id=desktop.service.config.activeId;
+  assert.match(handlers["sprite-sheet-preview"](id).imageData,/^data:image\/png;base64,/);
+  assert.throws(()=>handlers["sprite-sheet-preview"]("../sheet.png"),/Unknown avatar/);
+  const pending=Promise.withResolvers();
+  desktop.local.generate=async(_, {signal})=>{
+    pending.resolve();
+    return new Promise((_,reject)=>signal.addEventListener("abort",()=>reject(signal.reason),{once:true}));
+  };
+  const generating=desktop.generateFromChat("ink","chat","cpu");
+  await pending.promise;
+  const job=desktop.status().job;
+  assert.equal(job.chatId,"chat");
+  assert.equal(job.backend,"CPU");
+  assert.throws(()=>handlers["sprite-cancel"]({jobId:"old"}),/no longer active/);
+  assert.equal(desktop.status().job.cancelling,false);
+  handlers["sprite-cancel"]({jobId:job.id});
+  await assert.rejects(generating,/cancelled/);
+  assert.equal(desktop.status().job,null);
+  assert.equal(desktop.service.config.activeId,id);
   await desktop.close();
 });

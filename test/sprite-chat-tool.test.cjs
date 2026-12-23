@@ -148,12 +148,13 @@ test('cancellation reaches the sprite service and rejects the call', async () =>
     root,
     avatarId,
     generate: async () => {
+      service.job = {chatId: "owner"};
       controller.abort();
       return { avatarId };
     },
   });
   await assert.rejects(
-    () => tool.call(TOOL_NAME, { style: 'x' }, { signal: controller.signal }),
+    () => tool.call(TOOL_NAME, { style: 'x' }, { signal: controller.signal, context: {chatId:'owner'} }),
     /aborted/i,
   );
   assert.equal(service.cancelled, 1, 'abort must cancel the sprite service job');
@@ -230,4 +231,17 @@ test('desktop chat offers image generation as a write and dispatches only for lo
   chat.remotePortal = { access: 'full-chat' };
   assert.equal((await resolve()).tools.length, 0);
   await assert.rejects(invoke(), /no longer enabled/);
+});
+
+test('aborting device selection cannot cancel an unrelated image job', async t => {
+  const root=makeRoot();
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const controller=new AbortController();
+  const {tool,service}=makeTool({root,generate:async()=>{
+    service.job={chatId:'another'};
+    controller.abort();
+    controller.signal.throwIfAborted();
+  }});
+  await assert.rejects(tool.call(TOOL_NAME,{style:'ink'},{signal:controller.signal,context:{chatId:'owner'}}),/aborted/i);
+  assert.equal(service.cancelled,0);
 });

@@ -105,6 +105,7 @@ const rows = [
   ["project-task", "desktop portal", "effect", "coding"],
   ["sprite-status", "desktop portal", "read", "context"],
   ["sprite-window-sequence", "desktop portal", "effect", "context"],
+  ["sprite-sheet-preview", "desktop", "read", "context"],
   ["sprite-active", "desktop portal", "effect", "context"],
   ["sprite-settings", "desktop portal", "effect", "context"],
   ["sprite-import", "desktop portal", "effect", "context"],

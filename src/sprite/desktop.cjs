@@ -192,6 +192,10 @@ function registerSpriteDesktop({
     });
   }
   handle("sprite-status", status);
+  handle("sprite-sheet-preview", id => {
+    const { image } = service.load(id);
+    return { imageData: "data:image/png;base64," + image.toString("base64") };
+  });
   handle("sprite-active", () => service.active());
   handle("sprite-settings", (p) => service.save(p));
   handle("sprite-starter", (id) => service.selectBuiltin(id));
@@ -361,7 +365,12 @@ function registerSpriteDesktop({
       await refreshOptions().catch(() => {});
     }
   });
-  handle("sprite-cancel", () => {
+  handle("sprite-cancel", (request) => {
+    if (request != null) {
+      if (!service.job || request.jobId !== service.job.id)
+        throw Error("That image job is no longer active");
+      return service.cancel();
+    }
     setupController?.abort(Error("Generator setup cancelled"));
     service.cancel();
     return status();

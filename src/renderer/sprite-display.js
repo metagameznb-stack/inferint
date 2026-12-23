@@ -118,8 +118,27 @@
     player.set_visible(visible());
     reconcile();
   }
+  function showChatProgress() {
+    const box = $("image-job-status");
+    if (!box || !state || api.remote) return;
+    const { job, handoff } = state;
+    const restoring = handoff?.stage === "restoring";
+    const recovery = handoff?.needsRecovery;
+    const visible = recovery || (job?.chatId && job.chatId === selection().chatId);
+    box.hidden = !visible;
+    if (!visible) { box.replaceChildren(); return; }
+    const text = recovery ? "Model recovery required. " + (handoff.error || "Check the previous image job.")
+      : restoring ? "Restoring inference models and chat context…"
+      : job.cancelling ? "Stopping image generation and checking cleanup…"
+      : "Image generation" + (job.backend ? " · " + job.backend : "") + " · " + job.phase;
+    if (box.dataset.message === text && box.childNodes.length) return;
+    box.dataset.message = text;
+    box.replaceChildren(node("span", text));
+    if (recovery) box.append(button("Review recovery", () => optionsDialog()));
+  }
   function render() {
     if (!state) return;
+    showChatProgress();
     const s = state.settings || {};
     host.hidden = !s.enabled || !s.activeId || s.position === "window";
     const parent =
@@ -560,7 +579,8 @@
       await refresh();
     });
     controls.cancel = button("Cancel creation", async () => {
-      await call("sprite-cancel");
+      if (!state?.job) return;
+      await call("sprite-cancel", { jobId: state.job.id });
       statusLine.textContent =
         "Cancelled waiting. An already-running local job may still finish; its result will not replace this avatar.";
     });
@@ -691,6 +711,7 @@
     init,
     selectionChanged() {
       if (!initialized) return;
+      showChatProgress();
       reconcile();
       const s = snapshot();
       replyEvent(s);

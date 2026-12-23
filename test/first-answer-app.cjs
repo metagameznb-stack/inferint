@@ -393,6 +393,10 @@ app
               "chat()?.messages.filter(m=>m.role==='user').length===" +
               (i + 1) +
               " && chat().messages.at(-1)?.role==='assistant'";
+            if (imageRoot && i === 3) {
+              await wait("!$('image-job-status').hidden && $('image-job-status').textContent.includes('Generating 1/')");
+              console.log("Chat progress",await js("$('image-job-status').textContent"));
+            }
             if (i === 1) {
               await wait(
                 current +
@@ -431,7 +435,13 @@ app
           const selector = "#messages .sprite-result img";
           await wait("document.querySelector('" + selector + "')?.naturalWidth===1024");
           assert.equal(await js("document.querySelector('" + selector + "').naturalHeight"), 768);
-          console.log(phase, "decoded inline sprite", descriptor.artifactId);
+          assert(await js("$('image-job-status').hidden"));
+          await js("setView('studio')");
+          await wait("document.querySelector('#image-studio-panel .studio-preview')?.naturalWidth===1024");
+          await wait("$('studio-plan')?.textContent.includes('RAM needed')");
+          assert.equal(await js("$('studio-backend').value"),descriptor.imageBackend);
+          await js("setView('chat')");
+          console.log(phase, "verified studio plan, preview and inline sprite", descriptor.artifactId);
         }
         if(r02&&live){
           assert(await js("!$('chat-activity').hidden&&!$('chat-activity').open"));
