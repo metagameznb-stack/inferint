@@ -6546,6 +6546,39 @@ async function main() {
           audit('runner.recovery.failed', { id: p.id, error: e.message });
         }
       }
+  // Master doc item 2, step 2: desired/observed reconciliation at boot.
+  // Compares persisted intent against the owned-service registry and what
+  // is actually tracked; drift is audited for the journal. Reconciliation
+  // never acts here — acting stays with the existing gated paths (the
+  // recovery gate, preflight admission, user-initiated control).
+  try {
+    if (runnerServices) {
+      const { reconcile } = require('./lifecycle/reconcile.cjs');
+      const reconciliation = reconcile({
+        profiles: store.state.profiles || [],
+        runnerServices,
+        observed: { isRunning: (id) => running.has(id) },
+      });
+      const drifted = reconciliation.services.filter(
+        (s) =>
+          s.verdict !== 'in-sync' &&
+          s.verdict !== 'stopped' &&
+          s.verdict !== 'not-adopted',
+      );
+      if (drifted.length)
+        audit('runner.reconciliation', {
+          drifted: drifted.map((s) => ({
+            id: s.profileId,
+            verdict: s.verdict,
+            action: s.action,
+          })),
+        });
+    }
+  } catch (e) {
+    audit('runner.reconciliation.failed', {
+      reason: String(e.message).slice(0, 200),
+    });
+  }
 }
 // 12. Single-instance ownership and orderly shutdown protect one data profile.
 async function acquireProfile(){
