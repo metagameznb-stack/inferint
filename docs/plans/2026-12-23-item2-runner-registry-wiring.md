@@ -51,3 +51,21 @@ Why a thin adapter rather than wiring `registry.cjs` directly into main.cjs: mai
 - Adjacent: `service-registry` + `settings-runtime` + `lifecycle*` suites 35/35 pass, 0 fail.
 - Full pinned gate (node v24.14.0, pinned SDK 10.0.404, TMPDIR=/tmp): **2058/2040/0/18 exit 0** — exactly +8/+8 over the baseline 2050/2032/0/18 measured at `33a079f` on the clean tree; no other delta.
 - Commit: `3294e1b` (slice) on top of `e860bde` (plan). CI run `51273697247`: success linux + windows (~12 min).
+
+## Live crash-recovery acceptance (added 2026-12-23)
+
+Harness: `test/runner-recovery-app.cjs` (Electron fixture, real composition root, disposable data root, real owned runner process) driven by `scripts/qualify-runner-recovery-live.cjs` (two phases, receipt to `.cache/qual-runner-recovery/<ts>/result.json`).
+
+**Phase 1 — fresh instance:**
+- User start through the production `runner` IPC → adoption recorded in `services.json`: `owned: true`, grant bound, executable hash bound, `credentialRef: null`, budget `{max: 2, windowMs: 600000}`.
+- SIGKILL crash → `runner.recovery.scheduled` → registry gate consulted → **no refusal** (bytes intact, budget holds) → recovery proceeds into the pre-existing startup admission, which holds this synthetic fixture honestly: "Automatic runner recovery paused: resource feasibility is unknown. Review resources and start manually." That admission policy predates the registry wiring and is recorded as-is, not worked around.
+- User restart after the hold: never blocked (interactive behaviour preserved).
+- Tamper the bound executable (append bytes), crash → registry gate **refuses** before any restart: `runner.recovery.refused` reason `executable-changed`, audited; no process respawned.
+
+**Phase 2 — fresh instance, same data root:**
+- Registry record survives the app restart (`owned: true`, grant intact).
+- User start re-adopts (rebinds the grant to the current bytes by design — user start is the review event), so the crash passes the reloaded gate (no refusal) and reaches the pre-existing admission, recorded as-is.
+
+**Honest scope note:** a full crash→respawn cycle is not exercised on this box because the pre-existing resource-feasibility admission requires real model facts the synthetic fixture lacks; the budget-persistence semantics are unit-proven (`test/runner-services.test.cjs`, `test/service-registry.test.cjs`). A complete crash-to-restart acceptance rides with item 2's guided-install/upgrade surface, where runners carry real observed model facts.
+
+Receipt: `QUALIFY_RUNNER_RECOVERY_OK`, run root `.cache/qual-runner-recovery/2026-12-23T13-35-41-607Z` (2026-12-23T13:36:01Z).
