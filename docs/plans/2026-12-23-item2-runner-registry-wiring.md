@@ -1,0 +1,50 @@
+# Item 2 — owned-service registry wired into the production runner lifecycle
+
+Date: 2026-12-23. Governing document: `docs/MASTER_DOCUMENT.md` v1.0, item 2 (full source lifecycle), step 5: "Wire the existing service-registry seam into production (it currently has zero consumers) so lifecycle operations go through one authority."
+
+## User outcome
+
+Inferint's automatic crash recovery for owned runners becomes budgeted and tamper-checked across app restarts: a runner whose executable changed since it was reviewed, or one that already burned its persisted restart budget in the current window, is not silently restarted. The owned-service registry (`src/lifecycle/registry.cjs`, built by S01 stage 1 with zero production consumers) gains its first named consumer.
+
+## Concrete failing use case
+
+Crash recovery in `src/main.cjs` `spawnRunner` is gated by an in-memory attempts counter (`entry.attempts < 2`, seeded from `profile._attempts`). Nothing durably records which executables Inferint owns: a crash-looping runner can draw a fresh restart budget on every app restart, and an executable swapped after review is never noticed by the recovery path. The registry already solves the durable half (restart policy + counters persist atomically in `services.json`; grants bind descriptor fingerprint + executable bytes) but had no production wiring.
+
+## Existing seams examined
+
+- `src/lifecycle/registry.cjs` (S01 stage 1): `ServiceRegistry` — owned registration vs visibility-only discovery, grant binding, `verify()` tamper check, windowed `restartAllowed`/`recordRestart`. Test-only consumer.
+- `src/lifecycle/service.cjs` `approvedRunner()`: grant check for the boot-runner path only; does not cover ordinary runner recovery.
+- `src/main.cjs` `spawnRunner`/`stopRunner` + the `child.on('exit')` recovery block: the production path; ownership facts already live in the `running` Map and the OS (managed-runner-process.cjs).
+- `src/lifecycle/desktop.cjs`: Electron join; no registry usage.
+
+Why a thin adapter rather than wiring `registry.cjs` directly into main.cjs: main.cjs is the Electron composition root (not headlessly unit-testable); profile→descriptor mapping and the recovery decision need a named, testable home. The adapter is immediately wired into the production path — no speculative API surface.
+
+## Smallest change
+
+1. **New** `src/lifecycle/runner-services.cjs` (additive):
+   - `descriptorForProfile(profile)` — profile → validated registry descriptor. `serviceId` = `runner:<id>`, provider from `runnerKind` (fallback `inference`), args as bounded string array (shell strings never accepted), `credentialRef` always `null` (registry stores references, never secrets; profile environment/keys are never copied), http probe from `base` (process probe fallback), `launchMode: 'manual'`, restart budget `{max: 2, windowMs: 10min}` — mirrors the existing in-memory `attempts < 2` gate but persists across restarts.
+   - `RunnerServiceRegistry.adopt(profile)` — owned registration at spawn; grant binds current descriptor + current executable bytes.
+   - `RunnerServiceRegistry.recoveryVerdict(profile)` — the recovery gate: not adopted (or registry unavailable) → legacy behaviour preserved (`allowed: true, reason: 'not-adopted'`); adopted → requires owned, valid grant, executable still matching reviewed bytes (`verify()`), and budget remaining.
+   - `recordRecovery(profile)` — persists the restart timestamp.
+2. **Wired** `src/main.cjs` (3 points):
+   - Composition root: construct `RunnerServiceRegistry` at `store.root/lifecycle` (services.json beside the lifecycle config; `atomic()` mkdirs). Registry failures never block startup — recovery falls back to the legacy gate (audited).
+   - `spawnRunner`: best-effort `adopt(profile)` after spawn; failures audited, never block a user-initiated start.
+   - Recovery path: `recoveryVerdict` gate before the restart attempt (refusals audited `runner.recovery.refused` with a reason); `recordRecovery` after a successful recovery spawn.
+3. **New** `test/runner-services.test.cjs` — 8 tests: descriptor mapping (safe args, probes, never secrets, provider fallback), invalid profile refusal, adoption persistence across restart, allowed recovery while intact, legacy fallback when unadopted, tampered executable refusal, persisted budget exhaustion surviving restart + window re-opening, discovered service conferring no authority.
+
+## Deliberate non-changes
+
+- `stopRunner` untouched: user-initiated stop of a tracked owned process already rests on an OS-level ownership fact (the tracked child); registry stop/uninstall authority is reserved for the future guided-install/upgrade surface (item 2 steps 1, 6).
+- User-initiated spawns are never blocked by registry failures (interactive behaviour preserved); only automatic recovery is gated.
+- No new IPC, no renderer changes, no new store tables.
+
+## Verification plan
+
+- Focused: `node --test test/runner-services.test.cjs` 8/8.
+- Adjacent: `test/service-registry.test.cjs`, lifecycle suites, `test/settings-runtime.test.cjs`.
+- Full pinned gate (node v24.14.0, pinned SDK, TMPDIR=/tmp): baseline at `33a079f` = 2050/2032/0/18 exit 0; expected after slice 2058/2040/0/18 (+8/+8, no other delta).
+- Push, CI watcher, receipt committed.
+
+## Receipts
+
+(to be filled: focused/adjacent counts, full gate delta, commit, CI run)
