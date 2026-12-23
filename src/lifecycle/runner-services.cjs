@@ -146,6 +146,32 @@ class RunnerServiceRegistry {
     this.receipt('restart', profile, 'recorded', 'Gated recovery restart recorded.');
     return { recorded: true, serviceId };
   }
+
+  // Runtime install receipt: records a verified runtime installation (or a
+  // reuse of an existing verified install) into the same durable history.
+  // Best-effort; a receipts failure never blocks or alters the install.
+  // Cancellation is not a state change and is not recorded.
+  recordInstall(plan, result) {
+    if (!this.receipts) return;
+    if (!result || result.cancelled) return;
+    try {
+      this.receipts.record({
+        operation: 'install-runtime',
+        serviceId: 'runtime:llama.cpp',
+        provider: 'llama.cpp',
+        executableHash: plan && plan.sha256,
+        descriptorHash: null,
+        outcome: result.reused ? 'reused' : 'installed',
+        reason:
+          'llama.cpp ' +
+          ((plan && plan.version) || '?') +
+          (result.reused ? ' (reused verified install)' : '') +
+          ((plan && plan.location) ? ' at ' + plan.location : ''),
+      });
+    } catch {
+      // Receipts are history, never a gate.
+    }
+  }
 }
 
 module.exports = { RunnerServiceRegistry, descriptorForProfile, RECOVERY_BUDGET };

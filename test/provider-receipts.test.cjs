@@ -128,3 +128,40 @@ test('receipt records refuse invalid identities', (t) => {
   assert.throws(() => store.record({ operation: 'adopt', serviceId: '' }), /Invalid receipt service id/);
   assert.throws(() => store.record({ operation: 'x'.repeat(65), serviceId: 'runner:p1' }), /Invalid receipt operation/);
 });
+
+test('a verified runtime install is receipted bound to the reviewed digest', (t) => {
+  const { services } = fixture(t);
+  const plan = { version: 'b11960', sha256: 'c'.repeat(64), location: '/tmp/runtimes/llama.cpp-b11960' };
+  services.recordInstall(plan, { executable: '/tmp/x/llama-server', reused: false });
+  const rows = services.receipts.list('runtime:llama.cpp');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].operation, 'install-runtime');
+  assert.equal(rows[0].outcome, 'installed');
+  assert.equal(rows[0].executableHash, plan.sha256, 'bound to the reviewed download digest');
+  assert.ok(rows[0].reason.includes('b11960'));
+});
+
+test('a reused verified install is receipted as reused', (t) => {
+  const { services } = fixture(t);
+  const plan = { version: 'b11960', sha256: 'c'.repeat(64), location: '/tmp/runtimes/x' };
+  services.recordInstall(plan, { executable: '/tmp/x/llama-server', reused: true });
+  const rows = services.receipts.list('runtime:llama.cpp');
+  assert.equal(rows[0].outcome, 'reused');
+  assert.ok(rows[0].reason.includes('reused'));
+});
+
+test('a cancelled install is not a state change and is not receipted', (t) => {
+  const { services } = fixture(t);
+  services.recordInstall({ version: 'b11960', sha256: 'c'.repeat(64) }, { cancelled: true });
+  assert.equal(services.receipts.list('runtime:llama.cpp').length, 0);
+});
+
+test('a receipts failure never blocks an install receipt', (t) => {
+  const { directory } = fixture(t);
+  const root2 = path.join(directory, 'lifecycle2');
+  fs.mkdirSync(path.join(root2, 'receipts.json'), { recursive: true });
+  const broken = new RunnerServiceRegistry({ root: root2, now: () => 1000000 });
+  assert.equal(broken.receipts, null);
+  // Must not throw even though receipts is unavailable.
+  broken.recordInstall({ version: 'b11960', sha256: 'c'.repeat(64) }, { reused: false });
+});

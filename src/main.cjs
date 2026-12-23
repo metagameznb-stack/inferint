@@ -4918,7 +4918,7 @@ async function main() {
     if(runtimeInstall)throw Error('A runtime installation is already in progress.');
     const controller=runtimeInstall=new AbortController();
     try{
-      return await require('./deployment/setup-runtime.cjs').install({
+      const result=await require('./deployment/setup-runtime.cjs').install({
         root:store.root,signal:controller.signal,
         confirm:async plan=>{
           const choice=await dialog.showMessageBox(win,{
@@ -4936,6 +4936,10 @@ async function main() {
           return choice.response===1;
         }
       });
+      // Master doc item 2: record the verified install (or reuse) in the
+      // durable provider-receipt history. Best-effort; never alters the result.
+      runnerServices?.recordInstall(require('./deployment/setup-runtime.cjs').plan(store.root),result);
+      return result;
     }catch(error){
       if(controller.signal.aborted)return {cancelled:true};
       throw error;
