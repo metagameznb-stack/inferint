@@ -53,7 +53,9 @@ animation frames. Switching conversations does not change their text or settings
 
 The recommended built-in path is documented in [Avatar generation](AVATAR_GENERATION.md).
 The following setup, resource and cancellation behavior applies to custom ComfyUI
-profiles, which do not use the native Klein resource handoff.
+profiles. Choose **Save and allow handoff** at import to permit temporary
+release of authorized models when the workflow needs more memory. **Save only**
+leaves automatic release off. See [model recovery](AVATAR_GENERATION.md#custom-workflows-and-storage).
 
 For a ready workflow, follow [Small local sprite workflow](TINY_SPRITE_WORKFLOW.md).
 It uses pinned BK-SDM-Tiny weights to stylize one reference anchor and an offline

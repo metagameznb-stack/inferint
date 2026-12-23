@@ -374,7 +374,6 @@ async function executionHost({ chatId, taskId, config, method, args, signal }) {
       []),
     ...(memoryBridge?.tools() || []),
     ...(recall?.tools() || []),
-    ...(spriteChatTool?.tools() || []),
   ];
   const catalogTools=ToolCatalog.expose(tools,chat.toolDiscovery===true);
   if (method === 'projectChecks') {
@@ -495,10 +494,12 @@ function credentialIdentity(c) {
 
 let inputController=null,skills=null,recall=null,workflowDesktop=null,automations=null,automationHost=null;
 const { modelProfile } = require('./inference/model-profile.cjs');
+const { handoffAccess } = require('./control/handoff-access.cjs');
 function publicConnection(c) {
   const { secret, ...rest } = c;
   if (Array.isArray(c.models)) rest.models = c.models.map(m => {
-    const entry = {...m, profile: modelProfile(c, m.id, runnerControl)};
+    const entry = {...m, profile: modelProfile(c, m.id, runnerControl),
+      handoffAccess: handoffAccess(c, m.id, runnerControl, running)};
     if (c.kind === 'ollama' && runnerControl) {
       const binding = runnerControl.binding(c.base, m.id);
       const observation = binding && runnerControl.observations.get(binding.id);
@@ -752,8 +753,9 @@ function codingTools(chat) {
     ...(recall?.tools() || []),
   ];
 }
-function tools() {
+function tools(chat) {
   const builtIn = [
+    ...(!chat?.remotePortal ? spriteChatTool?.tools() || [] : []),
     ...(skills?.tools()||[]),
     ...(nativeWeb?.tools() || []),
     ...(memoryBridge?.tools() || []),
@@ -1015,7 +1017,7 @@ async function chatHost({ chatId, config, method, args, signal }, draftChat=null
   const scheduled=config.automation?await automations.guard(config.automation,chatId):null;
   if(scheduled)await automationHost.guardScopes(chatId,scheduled.binding);
   const { original, c } = chatConnection(chat, config),
-    available = c.modelTools === false ? [] : scheduled?automationHost.readTools().filter(t=>scheduled.binding.value.tools.some(a=>a.name===t.function.name)):config.observationOnly || (chat.remotePortal && chat.remotePortal.access !== 'full-chat') ? [] : tools();
+    available = c.modelTools === false ? [] : scheduled?automationHost.readTools().filter(t=>scheduled.binding.value.tools.some(a=>a.name===t.function.name)):config.observationOnly || (chat.remotePortal && chat.remotePortal.access !== 'full-chat') ? [] : tools(chat);
   if (method === 'resolve') {
     if(!draftChat)await capabilityControls.client.call('modelResourcesNeed', {
       owner: 'chat',
@@ -1042,7 +1044,7 @@ async function chatHost({ chatId, config, method, args, signal }, draftChat=null
       effects: Object.fromEntries(
         ToolCatalog.expose(available,chat.toolDiscovery===true).map((t) => [
           t.function.name,
-          ToolCatalog.handles(t.function.name)?(t.function.name==='cap_tool_call'?'write':'read'):t.function.name === 'create_file'
+          ToolCatalog.handles(t.function.name)?(t.function.name==='cap_tool_call'?'write':'read'):t.function.name === 'create_file' || spriteChatTool?.has(t.function.name)
             ? 'write'
             : nativeTool(t.function.name)
               ? 'read'
@@ -2352,7 +2354,7 @@ async function main() {
         policyIdentity: basePrompt(store.state.masterPrompt),
         history: apiHistory(chat),
         tools:
-          chat.lastExecutionMode === 'autonomous' ? codingTools(chat) : tools(),
+          chat.lastExecutionMode === 'autonomous' ? codingTools(chat) : tools(chat),
         generation: generation(c.base, chat.model),
         runnerSettings: (() => {
           const o = runnerControl.view(c.base, chat.model).observation;
@@ -2536,7 +2538,7 @@ async function main() {
           definitions =
             chat?.lastExecutionMode === 'autonomous'
               ? codingTools(chat)
-              : tools();
+              : tools(chat);
         histories.push({ chatId: chat?.id, messages, tools: definitions });
         if (
           messages.some((m) => Array.isArray(m.content)) ||
@@ -2834,7 +2836,8 @@ async function main() {
       pauseBackground:async()=>{
         projectMemory?.defer();
         reviewScheduler?.cancel();await voiceDesktop?.stop();
-        await capabilityControls.client.call('memoryEmbeddingPauseBackground',{});
+        if (memoryRuntime?.profileId && capabilityControls.feature('memory')?.effective)
+          await capabilityControls.client.call('memoryEmbeddingPauseBackground', {profileId: memoryRuntime.profileId});
         await capabilityControls.client.call('modelResourcesNeed',{owner:'sprite'});
       },emit,
     }),
@@ -5231,18 +5234,15 @@ async function main() {
   handle('artifact-bytes', (p) => {
     require('./projects/spec.cjs').exact(p, ['id']);
     const entry = artifactRegistry.get(p.id);
+    if (entry.kind !== 'output' || !/^sprite-display\/avatars\/[a-f0-9-]{36}\/sheet\.png$/.test(entry.relative))
+      throw Error('Only generated sprite sheets can be displayed inline');
     const file = artifactRegistry.resolve(p.id);
     const stat = fs.statSync(file);
     if (!stat.isFile()) throw Error('Artifact is not a regular file');
     if (stat.size > 32 * 1024 * 1024)
       throw Error('Artifact is too large to display inline');
     const bytes = fs.readFileSync(file);
-    const mime = /\.png$/i.test(entry.relative)
-      ? 'image/png'
-      : /\.jpe?g$/i.test(entry.relative)
-        ? 'image/jpeg'
-        : 'application/octet-stream';
-    return { mime, bytes: new Uint8Array(bytes) };
+    return { mime: 'image/png', bytes: new Uint8Array(bytes) };
   });
   handle('artifacts-folder', () => {
     const root = path.join(store.root, 'outputs');

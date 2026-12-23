@@ -122,7 +122,29 @@ function mountBudget(){
 }
 const scheduleBudget=mountBudget();
 
+function handoffWarning(model) {
+  switch(model?.handoffAccess) {
+    case 'unauthorized': return 'Automatic unload is off. Enable scoped runner controls in Health to let Inferint free memory and reload this model.';
+    case 'unsupported': return 'This server has no automatic unload and reload controls. You may need to free memory manually for larger models.';
+    case 'remote': return 'This server is external. Inferint cannot unload its models or reclaim their memory.';
+    case 'recovery': return 'Model recovery is pending. Finish recovery before switching workloads.';
+    case 'unverified': return 'Automatic unload is unavailable. Verify the current runner in Health.';
+    default: return '';
+  }
+}
 function renderSelectors(){const c=connection();if(c)connectionId=c.id;$('connection').replaceChildren(...availableConnections().map(c=>{const n=el('option',null,c.kind+' · '+new URL(c.base).host);n.value=c.id;return n;}));if(c)$('connection').value=c.id;const previous=api.remote?state.primarySelection?.model:chat()?.model||state.primarySelection?.model||$('model').value;$('model').replaceChildren(...(c?.models||[]).map(m=>{const n=el('option',null,m.id+(m.ollama?' — '+ollamaStatus(m):m.lmstudio?' — '+lmStatus(m):''));n.value=m.id;return n;}));if(c?.models?.some(m=>m.id===previous))$('model').value=previous;$('connection').disabled=!!api.remote||modelSwitching||working;$('model').disabled=!!api.remote||modelSwitching||working;const selected=c?.models?.find(m=>m.id===$('model').value);
+const warning=$('handoff-warning'),reason=api.remote?'':handoffWarning(selected);
+if(warning && warning.dataset.reason!==reason){
+  warning.dataset.reason=reason;
+  warning.hidden=!reason;
+  warning.textContent=reason;
+  if(selected?.handoffAccess==='unauthorized'||selected?.handoffAccess==='unverified'){
+    const review=el('button',null,'Review controls');
+    review.type='button';
+    review.onclick=()=>{setView('health');$('runner-control-panel').scrollIntoView({block:'start'});};
+    warning.append(review);
+  }
+}
 const profile=selected?.profile??{context:selected?.context??c?.context};
 const size=selected?.ollama?selected.context:profile.context;
 $('context-label').textContent=(size?(size%1024===0?size/1024+'K':size.toLocaleString())+' context':'Context not reported')+
@@ -167,7 +189,17 @@ function renderServers(){
  const scrollTop=$('view-servers').scrollTop;
  const credTag=c=>c.credentialState==='protected'?'Key protected by OS vault':c.credentialState==='locked'?'Keystore locked — key unavailable':c.authenticated?'Key held for this session':'No key stored';
  const list=$('server-list');const existing=new Map([...list.querySelectorAll('.compatibility-panel')].map(n=>[n.dataset.connectionId,n]));
- list.replaceChildren(...state.connections.map(c=>{const card=el('article','card'),head=el('div','server-head'),title=el('div');title.append(el('h3',null,c.kind),el('small',null,c.base+' · '+(c.protocol||'openai')));const update=el('button',null,'Refresh');update.onclick=()=>action('refresh',c.id).catch(()=>{});head.append(title,update);card.append(head,el('div','server-models',(c.models||[]).map(m=>m.id).join(' · ')||'No model listed'),el('span','tag',credTag(c)));const details=el('details');details.append(el('summary',null,'Runner-reported flags, properties, and capabilities'),el('pre',null,JSON.stringify({capabilities:c.capabilities,properties:c.props,status:c.status,slots:c.slots},null,2)));card.append(details);if(window.InferintServerCompatibility){const panel=existing.get(c.id)||el('section');card.append(panel);if(existing.has(c.id))panel.compatibilityController?.update(c);else panel.compatibilityController=InferintServerCompatibility.mount(panel,{connection:c,connections:state.connections,call:action,openWeb:()=>setView('web'),refresh:async()=>{state=await action('bootstrap');render();}});}return card;}));
+ list.replaceChildren(...state.connections.map(c=>{const card=el('article','card'),head=el('div','server-head'),title=el('div');title.append(el('h3',null,c.kind),el('small',null,c.base+' · '+(c.protocol||'openai')));const update=el('button',null,'Refresh');update.onclick=()=>action('refresh',c.id).catch(()=>{});head.append(title,update);card.append(head,el('div','server-models',(c.models||[]).map(m=>m.id).join(' · ')||'No model listed'),el('span','tag',credTag(c)));
+ if(!api.remote){
+   const warnings=new Map();
+   for(const model of c.models||[]){
+     const reason=handoffWarning(model);
+     if(reason)warnings.set(reason,[...(warnings.get(reason)||[]),model.id]);
+   }
+   for(const [reason,models] of warnings)card.append(el('p','advice warning',
+     (models.length===c.models.length?'':models.join(', ')+' — ')+reason));
+ }
+ const details=el('details');details.append(el('summary',null,'Runner-reported flags, properties, and capabilities'),el('pre',null,JSON.stringify({capabilities:c.capabilities,properties:c.props,status:c.status,slots:c.slots},null,2)));card.append(details);if(window.InferintServerCompatibility){const panel=existing.get(c.id)||el('section');card.append(panel);if(existing.has(c.id))panel.compatibilityController?.update(c);else panel.compatibilityController=InferintServerCompatibility.mount(panel,{connection:c,connections:state.connections,call:action,openWeb:()=>setView('web'),refresh:async()=>{state=await action('bootstrap');render();}});}return card;}));
  // Keep the user's place while background observations rebuild the server cards.
  $('view-servers').scrollTop=scrollTop;
 }

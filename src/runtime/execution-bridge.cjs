@@ -80,6 +80,9 @@ class ExecutionBridge {
   owns(id) {
     return this.owners.has(id);
   }
+  runningExcept(chatId) {
+    return this.entries.size > (this.entries.has(chatId) ? 1 : 0);
+  }
   running() {
     return this.entries.size > 0;
   }
@@ -298,7 +301,7 @@ class ExecutionBridge {
       ].includes(message.method)
     )
       throw Error('Unsupported execution broker request');
-    return this.host({
+    const dispatch = () => this.host({
       chatId: message.chatId,
       taskId: entry.taskId,
       config: entry.config,
@@ -306,6 +309,34 @@ class ExecutionBridge {
       args: message.args,
       signal: AbortSignal.any([signal, entry.signal]),
     });
+    if (message.method !== 'chatTool' || !chatMode(entry.config) ||
+        message.args?.name !== 'cap_image_generate') return dispatch();
+    // The provider stream has ended and the runtime has persisted the tool
+    // request. Only this broker call may lend its model to another workload.
+    if (entry.waitingTool) throw Error('A model handoff is already pending');
+    entry.waitingTool = message.args.callId;
+    try {
+      return await dispatch();
+    } finally {
+      delete entry.waitingTool;
+    }
+  }
+  async handoffCheckpoint(chatId) {
+    const entry = this.entries.get(chatId);
+    if (!entry?.waitingTool) throw Error('Conversation is not waiting for generation');
+    await this.pull(entry);
+    const owner = this.owners.get(chatId);
+    const chat = owner?.view?.chat;
+    const last = chat?.messages.findLast(m => m.role === 'assistant');
+    if (this.entries.get(chatId) !== entry || entry.signal.aborted ||
+        this.conflicts.has(chatId) || !owner?.meta?.epoch ||
+        owner.meta.epoch !== entry.epoch || chat.model !== entry.config.model ||
+        chat.connectionId !== entry.config.connectionId || last?.status !== 'complete' ||
+        !last.tool_calls?.some(c => c.id === entry.waitingTool && c.function.name === 'cap_image_generate') ||
+        chat.messages.some(m => m.role === 'tool' && m.tool_call_id === entry.waitingTool))
+      throw Error('Cannot verify the waiting tool checkpoint');
+    return { epoch: owner.meta.epoch, revision: owner.meta.revision,
+      digest: owner.meta.digest, callId: entry.waitingTool };
   }
   event(message) {
     const entry = this.entries.get(message.chatId);

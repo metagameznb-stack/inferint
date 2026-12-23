@@ -91,6 +91,7 @@ const rows = [
   ["artifacts-list", "desktop", "read", "host"],
   ["artifact-associate", "desktop", "effect", "host"],
   ["artifact-reveal", "desktop", "effect", "host"],
+  ["artifact-bytes", "desktop", "read", "host"],
   ["artifacts-folder", "desktop", "effect", "host"],
   ["workspace-reveal", "desktop", "effect", "host"],
   ["project-start", "desktop portal", "effect", "coding"],

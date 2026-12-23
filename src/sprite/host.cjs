@@ -1,6 +1,7 @@
 "use strict";
 // Bridge to existing ownership/control/session boundaries. No server is made
 // controllable just because discovery found it, and no unfinished tool is replayed.
+const { supportsRelease } = require("../control/handoff-access.cjs");
 const crypto = require("node:crypto"),
   { setTimeout: delay } = require("node:timers/promises");
 const clone = (x) => JSON.parse(JSON.stringify(x)),
@@ -28,15 +29,21 @@ function createHost({
     );
   const binding = (e) => {
     const b = store.state.runnerControls?.[e.bindingId];
-    if (!b || b.base !== e.base || b.model !== e.model || b.kind !== e.kind)
+    if (!b || b.requestOnly || b.base !== e.base || b.model !== e.model || b.kind !== e.kind)
       throw Error("Runner authorization changed");
     return b;
   };
   const api = {
-    async quiesce(signal) {
+    async quiesce(signal, requestingChatId) {
       await pauseBackground();
       const deadline = Date.now() + 5 * 60 * 1000;
-      while (controllers.size || bridge()?.running()) {
+      // A chat awaiting its own tool is idle for inference. It still owns its
+      // checkpoint, so capture/release must retain their normal busy checks.
+      const active = () => requestingChatId
+        ? controllers.size > (controllers.has(requestingChatId) ? 1 : 0) ||
+          bridge()?.runningExcept(requestingChatId)
+        : controllers.size || bridge()?.running();
+      while (active()) {
         signal.throwIfAborted();
         if (Date.now() > deadline)
           throw Error(
@@ -62,7 +69,7 @@ function createHost({
         );
       store.save();
     },
-    async targets() {
+    async targets(requestingChatId, shortage = {}) {
       const output = [],
         ownedTargets = [],
         bases = new Set();
@@ -97,14 +104,17 @@ function createHost({
           !["127.0.0.1", "localhost", "[::1]"].includes(
             new URL(b.base).hostname,
           ) ||
-          b.status === "recovery-required"
+          b.requestOnly || b.status === "recovery-required"
         )
           continue;
         const d = control.drivers[b.kind];
-        if (!d || (!d.actions?.includes("unload") && !d.temporaryUnload))
+        if (!supportsRelease(d))
           continue;
         const obs = await control.sync(b);
-        if (!obs?.online || obs.captured.loaded !== true) continue;
+        if (!obs?.online || obs.captured.loaded !== true || obs.captured.busy > 0) continue;
+        // A known CPU-only model cannot cover a device-only shortfall.
+        if (shortage.vramBytes > 0 && !shortage.ramBytes && obs.captured.vramBytes === 0)
+          continue;
         output.push({
           id: "native:" + b.id,
           name: b.model + " · " + b.kind,
@@ -116,9 +126,14 @@ function createHost({
         });
         bases.add(b.base);
       }
-      return [...output, ...ownedTargets.filter((t) => !bases.has(t.base))];
+      const targets = [...output, ...ownedTargets.filter((t) => !bases.has(t.base))];
+      // Preserve the requesting model if another idle model can make room.
+      const requesting = t => chats(t.base).some(c => c.id === requestingChatId &&
+        (t.mode === "managed" || c.model === t.model ||
+          control.binding?.(t.base, c.model)?.id === t.bindingId));
+      return targets.sort((a,b) => Number(requesting(a)) - Number(requesting(b)));
     },
-    async capture(target) {
+    async capture(target, requestingChatId) {
       const e = {
         ...target,
         checkpoints: [],
@@ -128,6 +143,13 @@ function createHost({
         })),
       };
       for (const c of chats(target.base)) {
+        if (c.id === requestingChatId) {
+          // The execution checkpoint contains the in-flight tool call. Saving
+          // or restoring an ordinary session here would fork the conversation.
+          const runtime = await bridge().handoffCheckpoint(c.id);
+          e.checkpoints.push({ chatId: c.id, runtime });
+          continue;
+        }
         if (controllers.has(c.id) || bridge()?.owns(c.id))
           throw Error("Conversation became active before checkpointing");
         const saved = await sessions.save({
@@ -177,10 +199,17 @@ function createHost({
       return e;
     },
     async release(e) {
-      if (
-        chats(e.base).some((c) => controllers.has(c.id) || bridge()?.owns(c.id))
-      )
-        throw Error("Conversation became busy before release");
+      for (const c of chats(e.base)) {
+        const checkpoint = e.checkpoints.find(cp => cp.chatId === c.id);
+        if (!checkpoint) throw Error("Conversation changed before release");
+        if (checkpoint.runtime) {
+          const current = await bridge().handoffCheckpoint(c.id);
+          if (hash(current) !== hash(checkpoint.runtime))
+            throw Error("Waiting conversation changed before release");
+        } else if (controllers.has(c.id) || bridge()?.owns(c.id)) {
+          throw Error("Conversation became busy before release");
+        }
+      }
       if (e.mode === "managed") {
         const p = store.state.profiles.find((p) => p.id === e.profileId),
           entry = managed().get(e.profileId);
@@ -234,7 +263,7 @@ function createHost({
       store.save();
       emit();
     },
-    async restore(e) {
+    async restore(e, checkMemory = async () => {}) {
       if (e.mode === "managed") {
         const p = store.state.profiles.find((p) => p.id === e.profileId);
         if (!p) throw Error("Managed launch profile was removed");
@@ -267,6 +296,7 @@ function createHost({
             ))
           )
             throw Error("Another process occupies the saved endpoint");
+          await checkMemory();
           await startManaged(p);
         }
         const deadline = Date.now() + 180000;
@@ -315,6 +345,7 @@ function createHost({
         } else {
           if (hash(b.authority) !== e.authorityHash)
             throw Error("Authorized model identity changed");
+          await checkMemory();
           await d.restore(b, e.before);
           await d.verify(
             await control.inspect(e.base),
@@ -324,6 +355,13 @@ function createHost({
             "load",
           );
         }
+        // Some servers choose placement automatically when reloading.
+        // Do not resume a GPU-backed conversation on a confirmed CPU fallback.
+        if (e.before.vramBytes > 0) {
+          const restored = await d.read(await control.inspect(e.base), b);
+          if (restored.vramBytes === 0)
+            throw Error("The chat model reloaded on CPU. Free GPU memory and restore GPU placement before resuming.");
+        }
         b.status = e.beforeStatus === "unloaded" ? "unloaded" : "ready";
         control.locks.delete(e.base);
         await control.sync(b);
@@ -331,6 +369,16 @@ function createHost({
       }
       for (const c of e.checkpoints) {
         if (!store.state.chats.some((chat) => chat.id === c.chatId)) continue;
+        if (c.runtime) {
+          const chat = store.state.chats.find(row => row.id === c.chatId);
+          sessions.routes.delete(c.chatId);
+          chat.lastSessionRestore = {
+            at: new Date().toISOString(), mode: "rebuild",
+            message: "Model restored. Continuing from saved chat history without repeating tools.",
+          };
+          store.save();
+          continue;
+        }
         await sessions.restore({
           chatId: c.chatId,
           useCache: c.native?.status === "saved",

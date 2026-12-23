@@ -167,14 +167,15 @@
       )
         choices.push({
           id: "custom",
-          name: "Custom local ComfyUI workflow",
+          name: "Custom local ComfyUI workflow" + (state.customCompute ? " · " + state.customCompute.toUpperCase() : ""),
           available: true,
         });
       if (!choices.some((o) => o.id === selectedBackend && o.available))
         selectedBackend =
+          (state.generator?.adapter === "comfyui" && "custom") ||
           choices.find((o) => o.available && o.id === state.generator?.backend)
             ?.id ||
-          choices.find((o) => o.available && o.id.startsWith("Vulkan"))?.id ||
+          choices.find((o) => o.available && /^(Vulkan|ROCm)/.test(o.id))?.id ||
           choices.find((o) => o.available)?.id ||
           "";
       controls.backend.replaceChildren(
@@ -252,15 +253,19 @@
   async function refreshPlan() {
     const ticket = ++planEpoch;
     if (!controls.plan) return;
+    const cpu = state?.generationChoices?.find(o => o.id === "CPU" && o.available);
+    controls.cpu.hidden = !cpu || !selectedBackend || selectedBackend === "CPU" || selectedBackend === "custom";
+    controls.cpu.disabled = !!state?.job;
+    controls.cpu.textContent = "Use CPU for images (slower)";
     if (!selectedBackend) {
       controls.plan.textContent =
         state?.localGenerator?.reason ||
         "Generation setup is optional. No model is required for saved avatars or static images.";
       return;
     }
-    if (selectedBackend === "custom") {
+    if (selectedBackend === "custom" && !state.customHandoff) {
       controls.plan.textContent =
-        "Custom ComfyUI workflows use their existing server and memory checks. Automatic inference-model handoff is available for the built-in Klein workflow.";
+        "This workflow keeps inference models loaded. Import it again and choose Save and allow handoff to free memory when needed.";
       return;
     }
     controls.plan.textContent = "Checking current resources…";
@@ -269,6 +274,8 @@
         backend: selectedBackend,
       });
       if (ticket !== planEpoch) return;
+      if (!controls.cpu.hidden && p.hardware?.ramAvailableBytes >= cpu.ramBytes && p.needsRelease)
+        controls.cpu.textContent = "Use CPU for images without unloading models";
       const gib = (n) => (n / 1024 ** 3).toFixed(1) + " GiB";
       controls.plan.textContent =
         "Needs " +
@@ -277,7 +284,8 @@
         (p.requirement.vramBytes
           ? " and " + gib(p.requirement.vramBytes) + " free GPU memory"
           : "") +
-        ". Current turns finish first; affected conversations are saved before models are released. " +
+        ". " + (!p.requirement.vramBytes ? "Only the image runs on CPU. Chat keeps its configured backend. " : "") +
+        "Affected conversations are saved before models are released. " +
         (p.needsRelease
           ? p.targets.length
             ? "May temporarily release: " +
@@ -463,8 +471,11 @@
       await refresh();
     });
     controls.setup = button("Import advanced ComfyUI workflow…", async () => {
-      await call("sprite-generator-import");
+      const imported = await call("sprite-generator-import");
+      if (imported?.cancelled) return;
+      selectedBackend = "custom";
       await refresh();
+      await refreshPlan();
     });
     imports.append(
       controls.import,
@@ -526,7 +537,13 @@
     );
     controls.plan = node("p");
     controls.plan.className = "sprite-note";
-    dialog.append(controls.plan);
+    controls.cpu = button("Use CPU for images (slower)", async () => {
+      selectedBackend = "CPU";
+      render();
+      await refreshPlan();
+    });
+    controls.cpu.hidden = true;
+    dialog.append(controls.plan, controls.cpu);
     const style = node("textarea");
     style.rows = 2;
     style.maxLength = 500;

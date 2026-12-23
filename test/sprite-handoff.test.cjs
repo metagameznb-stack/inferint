@@ -29,7 +29,8 @@ function fixture(t, overrides = {}) {
       calls.push("release:" + entry.id);
       free += 4;
     },
-    restore: async (entry) => {
+    restore: async (entry, checkMemory) => {
+      await checkMemory?.();
       calls.push("restore:" + entry.id);
       free -= 4;
     },
@@ -161,4 +162,30 @@ test("unmanageable conflicts fail without attempting a model operation", async (
     /No more authorized models/,
   );
   assert.deepEqual(f.calls, ["idle", "finished"]);
+});
+
+test("unknown or impossible budgets refuse before evicting a model", async t => {
+  for (const hardware of [
+    {ramAvailableBytes:null}, {ramAvailableBytes:2,ramTotalBytes:8},
+    {ramAvailableBytes:10,devices:[{id:"gpu",freeBytes:null}]},
+    {ramAvailableBytes:10,devices:[{id:"gpu",freeBytes:4,totalBytes:5}]},
+  ]) {
+    const f=fixture(t);
+    const h=new Handoff({...f.options,resources:async()=>hardware,
+      budget:()=>({ramBytes:9,vramBytes:6,device:"gpu"})});
+    await assert.rejects(h.run({jobId:"test",profile:{},signal:f.signal},async()=>assert.fail()),/unknown|capacity/);
+    assert.deepEqual(f.calls,["idle","finished"]);
+  }
+});
+test("retained specialist memory pauses restoration until capacity returns", async t => {
+  const f=fixture(t);
+  let retained=0;
+  const options={...f.options,resources:async()=>({ramAvailableBytes:f.free-retained})};
+  const h=new Handoff(options);
+  await assert.rejects(h.run({jobId:"test",profile:{},signal:f.signal},async()=>{retained=8;}),/Free memory/);
+  assert.equal(h.status().needsRecovery,true);
+  assert.equal(f.free,10);
+  retained=0;
+  await new Handoff(options).recover();
+  assert.equal(f.free,2);
 });

@@ -44,9 +44,31 @@ function registerSpriteDesktop({
     root,
     styleFile: path.join(builtinRoot, "style.png"),
   });
+  // Only the import dialog can approve lending models to an external
+  // workflow. An imported file cannot opt itself in or change the grant.
+  const grantFile = path.join(root, "sprite-display", "custom-handoff.json");
+  const identity = p => crypto.createHash("sha256").update(JSON.stringify(p)).digest("hex");
+  function approved(p) {
+    try {
+      return JSON.parse(read(grantFile, 1024)).workflow === identity(p);
+    } catch { return false; }
+  }
+  const adapters = {
+    comfyui: require("./generators/comfyui.cjs").create(),
+    "klein-local": local,
+    ...generators,
+  };
+  function provider(profile) {
+    const adapter = service.adapter(profile);
+    if (profile.adapter === "comfyui" && !approved(profile))
+      throw Error("Reapprove this local workflow before using model handoff");
+    return adapter;
+  }
   const status = () => ({
     ...service.status(),
     customGeneratorConfigured: !!customProfile,
+    customCompute: customProfile?.budget?.compute,
+    customHandoff: !!customProfile && approved(customProfile),
     localGenerator: assets.status(),
     generationChoices: choices.options || [],
     generationWarning: choices.warning || null,
@@ -62,23 +84,26 @@ function registerSpriteDesktop({
     ? new Handoff({
         root,
         host,
-        resources: () => assets.hardware(),
-        budget: (p) => local.budget(p),
-        cleanupConfirmed: (r) => local.cleanupConfirmed(r),
+        resources: p => provider(p).resources(p),
+        budget: p => provider(p).budget(p),
+        cleanupConfirmed: (recover, record) => {
+          if (record.profile?.adapter === "comfyui" && !record.released.length) return true;
+          return provider(record.profile).cleanupConfirmed(recover, record);
+        },
         onChange: changed,
       })
     : null;
-  if (handoff) handoff.supports = (p) => p.adapter === "klein-local";
+  if (handoff) handoff.supports = p => {
+    if (p.adapter === "comfyui" && !approved(p)) return false;
+    const adapter = service.adapter(p);
+    return ["budget", "resources", "cleanupConfirmed"].every(k => typeof adapter[k] === "function");
+  };
   try {
     service = new SpriteService({
       root,
       builtins,
       handoff,
-      generators: {
-        comfyui: require("./generators/comfyui.cjs").create(),
-        "klein-local": local,
-        ...generators,
-      },
+      generators: adapters,
       decode: (bytes, info) => {
         const image = nativeImage.createFromBuffer(bytes);
         if (image.isEmpty()) return false;
@@ -159,7 +184,7 @@ function registerSpriteDesktop({
   async function nativeProfile(backend) {
     await refreshOptions();
     if (!choices.options.some((o) => o.id === backend && o.available))
-      throw Error("Choose an available CPU or Vulkan backend");
+      throw Error("Choose an available CPU or GPU backend");
     return local.validate({
       schema: "inferint.sprite-generator/1",
       adapter: "klein-local",
@@ -203,7 +228,8 @@ function registerSpriteDesktop({
   }));
   handle("sprite-generation-options", refreshOptions);
   handle("sprite-generation-plan", async (p) => {
-    const profile = await nativeProfile(p?.backend);
+    const profile = p?.backend === "custom" && customProfile && approved(customProfile)
+      ? customProfile : await nativeProfile(p?.backend);
     return handoff
       ? handoff.preview(profile)
       : {
@@ -269,6 +295,7 @@ function registerSpriteDesktop({
     }
   });
   handle("sprite-generator-import", async () => {
+    if (handoff?.pending() || service.running) throw Error("Finish generation or recovery first");
     const pick = await dialog.showOpenDialog(window(), {
       title: "Choose a local sprite-generation workflow profile",
       properties: ["openFile"],
@@ -289,13 +316,15 @@ function registerSpriteDesktop({
         detail:
           (adapter.describe?.(validated) ||
             "Local workflow adapter: " + profile.adapter) +
-          "\n\nCustom ComfyUI workflows need their local server running. They retain their own cancellation/queue policy and do not temporarily unload inference models.",
-        buttons: ["Cancel", "Save local workflow"],
+          "\n\nSave only keeps existing models loaded. Allow handoff lets this workflow use the saved reference in chat and temporarily unload authorized local models when memory is tight. Inferint restores them after the queue clears. If ComfyUI retains weights, free them there and retry recovery.",
+        buttons: ["Cancel", "Save only", "Save and allow handoff"],
         defaultId: 0,
         cancelId: 0,
         noLink: true,
       });
-    if (answer.response !== 1) return { cancelled: true };
+    if (![1, 2].includes(answer.response)) return { cancelled: true };
+    if (handoff?.pending() || service.running) throw Error("Finish generation or recovery first");
+    require("../core.cjs").atomic(grantFile, {workflow: answer.response === 2 ? identity(validated) : null});
     const configured = service.configure(validated);
     customProfile = validated;
     require("../core.cjs").atomic(
@@ -349,7 +378,7 @@ function registerSpriteDesktop({
   // available backend — minus the desktop pickers. Returns the produced
   // avatar id so the chat tool can index the sheet in the artifact registry.
   // Every refusal is honest and actionable; no silent substitution ever.
-  async function generateFromChat(style) {
+  async function generateFromChat(style, chatId, compute, signal) {
     if (typeof style !== "string" || !style.trim() || style.length > 500)
       throw Error("Use 1-500 style characters");
     if (service.job || service.running)
@@ -362,25 +391,46 @@ function registerSpriteDesktop({
         "No avatar reference image is set. Choose one in Image Studio before generating from chat.",
       );
     }
-    await refreshOptions();
-    const opts = choices.options || [];
-    const option =
-      opts.find((o) => o.available && o.id !== "CPU") ||
-      opts.find((o) => o.available) ||
-      null;
-    if (!option)
-      throw Error(
-        "No image generation backend is available" +
-          (choices.warning ? ": " + choices.warning : ""),
-      );
     const current = service.generationProfile;
-    if (current?.adapter !== "klein-local" || current?.backend !== option.id)
-      service.configure(await nativeProfile(option.id));
-    const result = await service.generate([{ bytes: ref.bytes }], style);
+    if (current?.adapter === "comfyui") {
+      if (!approved(current)) throw Error("Import the workflow in Image Studio and allow handoff to use it in chat.");
+      if (current.referenceNodes.length !== 1) throw Error("This workflow needs multiple references. Run it in Image Studio.");
+      if (compute && compute !== current.budget.compute)
+        throw Error("This ComfyUI workflow uses " + current.budget.compute.toUpperCase() +
+          ". Select a matching workflow and server in Image Studio.");
+      signal?.throwIfAborted();
+      return generateSheet(ref, style, chatId, current);
+    }
+    await refreshOptions();
+    signal?.throwIfAborted();
+    const plan = require("./image-compute.cjs").planImage(choices, current?.backend, compute);
+    let backend = plan.backend;
+    if (plan.offerCpu) {
+      const gpu = backend !== "CPU";
+      const answer = await dialog.showMessageBox(window(), {
+        type: "question", title: "Image generation",
+        message: gpu ? "Use CPU for this image to save GPU memory?" :
+          "Only CPU image generation is available. Continue?",
+        detail: (gpu ? "GPU generation may need to unload and restore models. " : "") +
+          (plan.cpuFits ? "The image fits in available system RAM. " : "Freeing system RAM may require unloading models. ") +
+          "A CPU sheet can take tens of minutes. This choice applies to this image only and leaves chat settings unchanged.",
+        buttons: gpu ? ["Use CPU for image", "Use GPU for image", "Cancel"] : ["Use CPU for image", "Cancel"],
+        defaultId: 0, cancelId: gpu ? 2 : 1, noLink: true,
+      });
+      signal?.throwIfAborted();
+      if (answer.response === 0) backend = "CPU";
+      else if (!gpu || answer.response !== 1) throw Error("Image generation cancelled");
+    }
+    if (current !== service.generationProfile) throw Error("Image workflow changed. Try again.");
+    const profile = local.validate({ schema: "inferint.sprite-generator/1", adapter: "klein-local", backend });
+    return generateSheet(ref, style, chatId, profile);
+  }
+  async function generateSheet(ref, style, chatId, profile) {
+    const result = await service.generate([{ bytes: ref.bytes }], style, chatId, profile);
     const avatarId = result?.settings?.activeId;
     if (!avatarId)
       throw Error("Generation finished but produced no avatar sheet");
-    return { status: result, avatarId };
+    return { status: result, avatarId, backend: profile.backend || profile.budget.compute.toUpperCase() };
   }
   return {
     service,

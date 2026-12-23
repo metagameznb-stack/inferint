@@ -72,3 +72,41 @@ test('error results render the provider refusal, never an image', () => {
   assert.equal(n.querySelector('img'), null);
   assert.match(n.textContent, /No image generation backend is available/);
 });
+test('a chat redraw during a pending read shares the eventual image', async () => {
+  const doc = makeDoc();
+  const m = { id: 'redraw', content: JSON.stringify({ artifactId: crypto.randomUUID() }) };
+  let reads = 0;
+  const pending = Promise.withResolvers();
+  const call = () => { reads++; return pending.promise; };
+  const first = sr.card(m, { doc, call });
+  await tick();
+  const second = sr.card(m, { doc, call });
+  await tick();
+  pending.resolve({ mime: 'image/png', bytes: [1] });
+  await tick();
+  assert.equal(reads, 1);
+  for (const card of [first, second]) {
+    assert.ok(card.classList.contains('sprite-result'));
+    assert.equal(card.querySelector('img').src, 'data:image/png;base64,AQ==');
+  }
+});
+
+test('message history shows image cards while hiding internal calls and unrelated tool results', async () => {
+  const doc = makeDoc();
+  const container = doc.createElement('div');
+  const list = require('../src/renderer/message-list.js')({
+    container, welcome: doc.createElement('p'),
+    build: m => sr.card(m, { doc, call: async () => ({ mime: 'image/png', bytes: [1] }) }),
+  });
+  const image = { id: 'image', role: 'tool', toolName: sr.IMAGE_TOOL,
+    content: JSON.stringify({ artifactId: crypto.randomUUID() }) };
+  list.render({ id: 'chat', messages: [
+    { id: 'request', role: 'assistant', tool_calls: [{ id: 'call' }] },
+    { ...image, id: 'internal', toolName: 'cap_image_generate_other' },
+    image,
+  ] });
+  await tick();
+  assert.equal(container.children.length, 1);
+  assert.equal(container.firstElementChild.dataset.messageId, image.id);
+  assert.equal(container.querySelector('.sprite-result img').src, 'data:image/png;base64,AQ==');
+});

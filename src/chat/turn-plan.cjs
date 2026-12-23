@@ -7,6 +7,10 @@ function focusedTools(text, tools) {
   const names = [];
   const rules = [
     [
+      /\b(draw|paint|illustrate|render|generate|make|create|design)\b.{0,100}\b(images?|pictures?|sprites?|sprite sheets?|avatars?|illustrations?|portraits?)\b/i,
+      /^cap_image_generate$/,
+    ],
+    [
       /\b(web|online|research|browse|search|look up|news|internet|url|website|https?)\b/i,
       /^(cap_web_|web_)/,
     ],

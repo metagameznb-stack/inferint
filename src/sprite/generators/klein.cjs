@@ -140,8 +140,9 @@ function create({ assets, nativeImage, root, styleFile, spawnWorker = fork }) {
         options: [
           {
             id: "CPU",
-            name: "CPU · no GPU required",
+            name: "CPU · image only, slower",
             available: h.ramTotalBytes >= RAM,
+            reason: h.ramTotalBytes >= RAM ? null : "Insufficient system RAM for CPU image generation",
             ramBytes: RAM,
             vramBytes: 0,
           },

@@ -21,6 +21,9 @@ if((r02||process.env.INFERINT_R01_DESKTOP==="1") && process.env.INFERINT_O2_LIVE
   prompts[0]="Output only the single word ORANGE. /no_think";
   prompts[2]="Output only the single word PURPLE. /no_think";
 }
+// Opt-in GPU acceptance. Only the model response is scripted.
+const imageRoot = process.env.INFERINT_TEST_IMAGE_ROOT;
+if (imageRoot) prompts.push("Generate a sprite sheet in ink");
 const manual = process.env.INFERINT_TEST_MANUAL_API === "1";
 const remote = process.argv[2] === "--https" || !!process.env.INFERINT_O8_CERT;
 function certificate(root, name) {
@@ -72,6 +75,13 @@ async function run() {
   let bad;
   let fixture;
   try {
+    if (imageRoot) {
+      assert(!live && !remote);
+      for (const file of ["sprite-generator/klein-q4-0915ceb", "sprite-display/generator.json",
+        "sprite-display/reference.json", "sprite-display/reference.png"]) {
+        fs.cpSync(path.join(imageRoot, file), path.join(root, "data", file), { recursive: true });
+      }
+    }
     if (live) assert(/^http:\/\/127\.0\.0\.1:\d+$/.test(live));
     else {
       if (remote)
@@ -87,7 +97,7 @@ async function run() {
               anthropic: manual,
               omitList: manual,
             }
-          : {},
+          : { requestSprite: !!imageRoot },
       );
       fixture.next();
       fixture.next({ mode: "stall" });
@@ -115,7 +125,7 @@ async function run() {
           INFERINT_O2_PHASE: phase,
           INFERINT_O2_LIVE: live ? "yes" : "no",
         },
-        timeout: 145000,
+        timeout: imageRoot ? 420000 : 145000,
       });
       let output = "";
       if (remote)
@@ -145,7 +155,8 @@ async function run() {
         );
       }
       const calls = fixture.requests.filter((r) => r.method === "POST");
-      assert.equal(calls.length, 3);
+      assert.equal(calls.length, imageRoot ? 5 : 3);
+      if (imageRoot) assert.equal(calls[3].spriteOffered, true);
       assert(calls.every((r) => r.stream && r.model === models[1]));
       assert.equal(calls[1].closedEarly, true);
     }
@@ -210,13 +221,15 @@ core.inspect = async (url, ...args) => {
 };
 require("../src/platform.cjs").PlatformAdapter.prototype.listeningEndpoints =
   async () => [{ host: "127.0.0.1", port: Number(new URL(base).port) }];
+const verifyHandoff = imageRoot && phase === "chat" && process.env.INFERINT_TEST_HANDOFF === "1"
+  ? require("./fixtures/chat-handoff.cjs")(base, models[1]) : null;
 function fail(e) {
   console.error(e);
   app.exit(1);
 }
 process.on("unhandledRejection", fail);
 process.on("uncaughtException", fail);
-setTimeout(() => fail(Error("O2 timed out")), 135000).unref();
+setTimeout(() => fail(Error("O2 timed out")), imageRoot ? 410000 : 135000).unref();
 app
   .whenReady()
   .then(() => {
@@ -232,7 +245,7 @@ app
             "({id:chatId,model:chat()?.model,selected:$('model').value,total:state.chats.length,messages:chat()?.messages.map(({id,role,content,status,groundingDraft,tool_calls})=>({id,role,content,status,groundingDraft:!!groundingDraft,tool_calls:tool_calls?.length?[true]:[]}))})",
           );
         async function wait(expr) {
-          for (let i = 0; i < 1150; i++) {
+          for (let i = 0; i < (imageRoot ? 7800 : 1150); i++) {
             if (await js(expr)) return;
             await delay(45);
           }
@@ -319,6 +332,7 @@ app
               JSON.stringify(target) +
               " && !$('send').disabled",
           );
+          if (imageRoot) assert.match(await js("$('handoff-warning').innerText"), /unload/i);
           if(live&&r02)await require("./fixtures/ollama-desktop.cjs")({js,target});
           if (live && process.env.INFERINT_R01_DESKTOP==="1") {
             await js("setView('health')");
@@ -407,7 +421,18 @@ app
         const result = await snapshot();
         assert.equal(result.total, 1);
         assert.equal(result.selected, result.model);
-        if (!live) assert.equal(result.messages.length, 6);
+        if (!live) assert.equal(result.messages.length, imageRoot ? 10 : 6);
+        if (imageRoot) {
+          const tool = result.messages.find(m => m.role === "tool");
+          assert.ok(tool, JSON.stringify(result));
+          const descriptor = JSON.parse(tool.content);
+          assert.equal(descriptor.ok, true, tool.content);
+          verifyHandoff?.();
+          const selector = "#messages .sprite-result img";
+          await wait("document.querySelector('" + selector + "')?.naturalWidth===1024");
+          assert.equal(await js("document.querySelector('" + selector + "').naturalHeight"), 768);
+          console.log(phase, "decoded inline sprite", descriptor.artifactId);
+        }
         if(r02&&live){
           assert(await js("!$('chat-activity').hidden&&!$('chat-activity').open"));
           await js("$('chat-activity').querySelector('summary').click()");
@@ -434,13 +459,13 @@ app
         );
         assert.deepEqual(
           replies.map((m) => m.status),
-          ["complete", "interrupted", "complete"],
+          prompts.map((_, i) => i === 1 ? "interrupted" : "complete"),
         );
         if (!live) {
           assert.equal(result.model, models[1]);
           assert.deepEqual(
             replies.map((m) => m.content),
-            [answer, "Inferint ", answer],
+            prompts.map((_, i) => i === 1 ? "Inferint " : answer),
           );
         } else {
           console.log(
@@ -452,7 +477,7 @@ app
           assert.match(replies[2].content.trim(), /^PURPLE$/i);
         }
         await wait(
-          "document.querySelectorAll('#messages .message.user').length===3 && document.querySelectorAll('#messages .message.assistant').length===3",
+          "document.querySelectorAll('#messages .message.user').length===" + prompts.length + " && document.querySelectorAll('#messages .message.assistant').length===" + prompts.length,
         );
         if (phase === "reopen")
           assert.deepEqual(

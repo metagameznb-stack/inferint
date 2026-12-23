@@ -220,10 +220,10 @@ function validate(p) {
     !["cpu", "gpu"].includes(b.compute) ||
     !Number.isInteger(b.ramMiB) ||
     b.ramMiB < 1024 ||
-    b.ramMiB > 65536 ||
+    !Number.isSafeInteger((b.ramMiB + 1024) * 1024 ** 2) ||
     !Number.isInteger(b.vramMiB) ||
     b.vramMiB < 0 ||
-    b.vramMiB > 49152 ||
+    !Number.isSafeInteger((b.vramMiB + 512) * 1024 ** 2) ||
     (b.compute === "cpu" && b.vramMiB !== 0) ||
     (b.compute === "gpu" && b.vramMiB < 1024)
   )
@@ -263,6 +263,41 @@ function create({
   pollMs = 750,
   maxMs = 600000,
 } = {}) {
+  const MiB = 1024 ** 2;
+  function budget(input) {
+    const { budget: b } = validate(input);
+    return { ramBytes: (b.ramMiB + 1024) * MiB,
+      vramBytes: b.compute === "gpu" ? (b.vramMiB + 512) * MiB : 0,
+      device: "comfy-primary" };
+  }
+  async function inspect(input, route) {
+    const p = validate(input);
+    const response = await fetchImpl(p.endpoint + route, {
+      signal: AbortSignal.timeout(10000), redirect: "error",
+    });
+    return JSON.parse((await body(response, 8 * MiB)).toString("utf8"));
+  }
+  async function resources(input) {
+    const stats = await inspect(input, "/system_stats");
+    const device = stats.devices?.[0];
+    if (input.budget.compute === "cpu" && device?.type !== "cpu")
+      throw Error("A CPU budget requires a CPU-configured ComfyUI server");
+    if (input.budget.compute === "gpu" && (device?.type === "cpu" || !Number.isFinite(device?.vram_total)))
+      throw Error("Cannot verify ComfyUI GPU capacity");
+    return { ramAvailableBytes: freeMemory(), ramTotalBytes: os.totalmem(),
+      devices: [{ id: "comfy-primary", totalBytes: device?.vram_total, freeBytes: device?.vram_free }] };
+  }
+  async function idle(input) {
+    const queue = await inspect(input, "/queue");
+    return Array.isArray(queue.queue_running) && !queue.queue_running.length &&
+      Array.isArray(queue.queue_pending) && !queue.queue_pending.length;
+  }
+  async function prepare(input, {references, handoff}) {
+    const p = validate(input);
+    if (references.length !== p.referenceNodes.length)
+      throw Error("This workflow expects exactly " + p.referenceNodes.length + " reference image(s)");
+    if (handoff && !await idle(p)) throw Error("Wait for the local ComfyUI queue to become idle");
+  }
   async function generate(
     input,
     { references, style, prompt, signal, progress = () => {} },
@@ -447,6 +482,8 @@ function create({
   }
   return {
     validate,
+    budget, resources, prepare,
+    cleanupConfirmed: (_recover, record) => idle(record.profile),
     generate,
     describe: (p) =>
       "Server: " +

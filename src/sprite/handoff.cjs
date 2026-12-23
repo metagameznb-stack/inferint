@@ -4,6 +4,32 @@ const fs = require("node:fs"),
   path = require("node:path"),
   { atomic } = require("../core.cjs");
 const clone = (x) => JSON.parse(JSON.stringify(x));
+function checkCapacity(h, b) {
+  if (!Number.isSafeInteger(b?.ramBytes) || b.ramBytes < 0 ||
+      !Number.isSafeInteger(b.vramBytes) || b.vramBytes < 0 ||
+      !(b.ramBytes || b.vramBytes))
+    throw Error("Model memory budget is missing or invalid");
+  if (!Number.isFinite(h?.ramAvailableBytes) || h.ramAvailableBytes < 0)
+    throw Error("Available RAM is unknown. No model will be released.");
+  if (Number.isFinite(h.ramTotalBytes) && b.ramBytes > h.ramTotalBytes)
+    throw Error("Model RAM requirement exceeds system capacity");
+  if (b.vramBytes) {
+    const d = h.devices?.find(d => d.id === b.device);
+    if (!Number.isFinite(d?.freeBytes) || d.freeBytes < 0)
+      throw Error("Available GPU memory is unknown. No model will be released.");
+    if (Number.isFinite(d.totalBytes) && b.vramBytes > d.totalBytes)
+      throw Error("Model VRAM requirement exceeds the selected GPU capacity");
+  }
+}
+function free(h, b) {
+  return { ramBytes: h.ramAvailableBytes, device: b.device,
+    vramBytes: b.vramBytes ? h.devices.find(d => d.id === b.device).freeBytes : 0 };
+}
+function shortage(h, b) {
+  const available = free(h, b);
+  return { ramBytes: Math.max(0, b.ramBytes - available.ramBytes),
+    vramBytes: Math.max(0, b.vramBytes - available.vramBytes) };
+}
 function fits(h, b) {
   return (
     Number.isFinite(h.ramAvailableBytes) &&
@@ -89,19 +115,20 @@ class Handoff {
   }
   async preview(profile) {
     const requirement = this.budget(profile),
-      hardware = await this.resources(),
-      enough = fits(hardware, requirement);
+      hardware = await this.resources(profile);
+    checkCapacity(hardware, requirement);
+    const enough = fits(hardware, requirement);
     return {
       requirement,
       hardware,
       needsRelease: !enough,
       targets: enough
         ? []
-        : (await this.host.targets()).map((t) => ({ id: t.id, name: t.name })),
+        : (await this.host.targets(null, shortage(hardware, requirement))).map((t) => ({ id: t.id, name: t.name })),
       waitingForIdle: true,
     };
   }
-  async run({ jobId, profile, signal, progress = () => {} }, work) {
+  async run({ jobId, profile, signal, requestingChatId, progress = () => {} }, work) {
     if (this.active || this.pending())
       throw Error(
         "Recover the previous avatar resource handoff before generating again",
@@ -119,14 +146,17 @@ class Handoff {
     try {
       this.save("waiting");
       progress("Waiting for current inference to finish safely");
-      await this.host.quiesce(signal);
+      await this.host.quiesce(signal, requestingChatId);
       signal.throwIfAborted();
       const requirement = this.budget(profile);
-      let h = await this.resources();
+      let h = await this.resources(profile);
+      checkCapacity(h, requirement);
+      this.record.requirement = requirement;
+      this.record.initialFree = free(h, requirement);
       const attempted = new Set();
       while (!fits(h, requirement)) {
         signal.throwIfAborted();
-        const target = (await this.host.targets()).find(
+        const target = (await this.host.targets(requestingChatId, shortage(h, requirement))).find(
           (t) => !attempted.has(t.id),
         );
         if (!target)
@@ -135,7 +165,14 @@ class Handoff {
           );
         attempted.add(target.id);
         progress("Saving conversations before releasing " + target.name);
-        const entry = await this.host.capture(target);
+        const entry = await this.host.capture(target, requestingChatId);
+        signal.throwIfAborted();
+        // Check again after checkpoint I/O. Pressure may have subsided.
+        h = await this.resources(profile);
+        checkCapacity(h, requirement);
+        if (fits(h, requirement)) break;
+        signal.throwIfAborted();
+        entry.freeBefore = free(h, requirement);
         entry.state = "release-pending";
         this.record.released.push(entry);
         this.save("releasing");
@@ -143,9 +180,13 @@ class Handoff {
         entry.state = "released";
         this.save("releasing");
         progress("Checking memory after releasing " + target.name);
-        h = await this.resources();
+        h = await this.resources(profile);
+        checkCapacity(h, requirement);
+        entry.freeAfter = free(h, requirement);
+        this.save("releasing");
       }
-      this.save("generating");
+      signal.throwIfAborted();
+      this.save("generating", { admittedFree: free(h, requirement) });
       progress("Memory ready · generating avatar");
       result = await work();
       this.save("generated");
@@ -154,7 +195,7 @@ class Handoff {
       this.record.error = String(e.message).slice(0, 1500);
     } finally {
       try {
-        if (!(await this.cleanupConfirmed()))
+        if (!(await this.cleanupConfirmed(false, this.record)))
           throw Error(
             "Generation-process cleanup is unconfirmed. Restore is paused until recovery verifies it has exited.",
           );
@@ -189,7 +230,18 @@ class Handoff {
       try {
         entry.state = "restore-pending";
         this.save("restoring");
-        await this.host.restore(entry);
+        // A shared external generator can retain weights after its queue
+        // drains. Recheck the observed footprint before reloading each model.
+        const checkMemory = async () => {
+          if (!entry.freeBefore || !entry.freeAfter || !this.record.admittedFree) return;
+          const before = entry.freeBefore, after = entry.freeAfter;
+          const needed = { device: after.device,
+            ramBytes: Math.max(0, after.ramBytes - before.ramBytes),
+            vramBytes: Math.max(0, after.vramBytes - before.vramBytes) };
+          if (!fits(await this.resources(this.record.profile), needed))
+            throw Error("Free memory has not recovered. Release retained generator weights and retry recovery.");
+        };
+        await this.host.restore(entry, checkMemory);
         entry.state = "restored";
         this.save("restoring");
       } catch (e) {
@@ -213,7 +265,7 @@ class Handoff {
       );
     this.active = true;
     try {
-      if (!(await this.cleanupConfirmed(true)))
+      if (!(await this.cleanupConfirmed(true, this.record)))
         throw Error(
           "The recorded generation process has not been confirmed stopped",
         );

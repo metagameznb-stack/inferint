@@ -28,8 +28,13 @@ const tool = (name, description, properties, required) => ({
 const TOOLS = [
   tool(
     TOOL_NAME,
-    'Generate a sprite sheet image with the installed local image provider from the avatar reference image saved in Image Studio plus a style prompt. Produces a persistent 12-frame 1024x768 PNG sheet indexed as a chat artifact and shown inline in this conversation. Takes about a minute on GPU. Never substitutes another provider; if generation is unavailable it reports why. Use only when the user explicitly asks for an image.',
+    'Generate a sprite sheet image with the installed local image provider from the avatar reference image saved in Image Studio plus a style prompt. Produces a persistent PNG sheet indexed as a chat artifact and shown inline in this conversation. Runtime and output size depend on the configured workflow. Never substitutes another provider; if generation is unavailable it reports why. Use only when the user explicitly asks for an image.',
     {
+      compute: {
+        type: 'string',
+        enum: ['cpu', 'gpu'],
+        description: 'Only set when the user explicitly requests CPU or GPU for this image. Omit for automatic selection. Never changes chat placement.',
+      },
       style: {
         type: 'string',
         maxLength: 500,
@@ -73,6 +78,9 @@ class SpriteChatTool {
     const style = args?.style;
     if (typeof style !== 'string' || !style.trim() || style.length > 500)
       throw Error('Style must be 1-500 characters');
+    if (args.compute !== undefined && !['cpu', 'gpu'].includes(args.compute))
+      throw Error('Image compute must be cpu or gpu');
+    signal?.throwIfAborted();
     const service = desktop.service;
     const onAbort = () => {
       try {
@@ -82,7 +90,7 @@ class SpriteChatTool {
     if (signal) signal.addEventListener('abort', onAbort, { once: true });
     let generated;
     try {
-      generated = await desktop.generateFromChat(style);
+      generated = await desktop.generateFromChat(style, context.chatId, args.compute, signal);
     } finally {
       if (signal) signal.removeEventListener('abort', onAbort);
     }
@@ -95,11 +103,13 @@ class SpriteChatTool {
     const bytes = fs.readFileSync(absolute);
     const size = pngSize(bytes);
     if (!size) throw Error('Generated sheet is not a valid PNG');
-    let title = 'Generated sprite sheet';
+    let title = 'Generated sprite sheet', frames = 12;
     try {
       const manifest = JSON.parse(
         fs.readFileSync(path.join(path.dirname(absolute), 'manifest.json'), 'utf8'),
       );
+      const count = manifest.columns * manifest.rows;
+      if (Number.isInteger(count) && count > 0 && count <= 128) frames = count;
       if (typeof manifest.name === 'string' && manifest.name.trim())
         title = manifest.name.trim().slice(0, 100);
     } catch {}
@@ -119,7 +129,8 @@ class SpriteChatTool {
       format: 'image/png',
       width: size.width,
       height: size.height,
-      frames: 12,
+      frames,
+      ...(generated.backend ? { imageBackend: generated.backend } : {}),
       message:
         'Sprite sheet generated and saved to the artifact registry. It is displayed inline in this conversation.',
     };

@@ -263,3 +263,59 @@ refusal and record the swap as unverified.
 Save handoff receipts, worker logs, memory readings at each transition,
 timings, artifact IDs and follow-up results for each run. Count the live swap
 as passed only with evidence of actual eviction, generation and restoration.
+
+## Desktop chat acceptance follow-up (2026-12-23 UTC, base 445201d)
+
+The earlier desktop composition test called the tool directly. It missed the chat
+catalog, the renderer's message filter, the preload allowlist, and the real host's
+background pause and idle checks. The first full Electron run refused generation
+with `disabled_by_user` because the memory pause required an enabled profile.
+The host now pauses the configured embedding profile when applicable and excludes
+only the chat waiting for its tool from the idle check. Capture and release still
+refuse an active conversation. Other chats and checkpoint conflicts remain blockers.
+
+Run `INFERINT_TEST_IMAGE_ROOT=/path/to/qualification-root node test/first-answer-app.cjs`
+with the existing Linux desktop test environment and a trusted local Klein
+qualification root. The opt-in test copies the pinned generator, backend selection
+and reference into a disposable profile. It requires several GB of temporary
+space and a compatible GPU. The loopback fixture scripts the tool request, so
+this checks delivery independently of a language model's tool selection.
+
+The Linux Wayland run passed streaming, stop, resend, and a fourth turn requesting
+an ink sprite sheet. Real Klein generation on ROCm0 required no runner release.
+Electron decoded the 1024×768 inline PNG for artifact
+`f189937a-0443-4337-b683-beced1c407f8` both before and after relaunch. The parent
+removed the disposable profile. Forced model swaps, installed builds and Windows
+remain unverified by this test.
+
+## Memory-aware chat handoff (2026-12-23 UTC)
+
+The requesting chat can now release its own authorized model at a verified,
+durable tool checkpoint. Other active conversations still block release.
+The host checks the checkpoint again before unloading and rebuilds the turn
+from history after model verification. A request-only tuning grant cannot
+authorize lifecycle operations. Desktop chat and Servers flag missing access.
+The waiting chat is considered after other idle models. Unknown measurements
+and impossible budgets fail before release. For each released model the
+receipt records free memory on both sides of release. Before a cold reload
+the host checks the observed difference against fresh available memory.
+This is an estimate, since system memory can change for unrelated reasons.
+
+- Electron on Linux Wayland with INFERINT_TEST_HANDOFF=1 and
+  INFERINT_TEST_IMAGE_ROOT set ran the first-answer desktop fixture. The
+  initial warning appeared. The real runtime checkpoint recorded revision 4
+  and the pending tool call. Synthetic RAM pressure triggered one simulated
+  native unload and reload. Klein ran on ROCm0. The same inline artifact
+  (2e0f2f10-fa02-4dab-9684-2d2a3ca1fc68) decoded before and after relaunch.
+- A separate test ran a real disposable llama.cpp CPU server with the local
+  Qwen3VL 2B Q4 GGUF. The host verified OS ownership, stopped the process,
+  restarted it with a new PID, and the model recalled the word orange from
+  the resubmitted history. Run with node test/qualify-chat-runner-reload.cjs
+  followed by absolute paths to the executable and model. This test supplies
+  its own checkpoint and launch callbacks.
+- The ComfyUI adapter and desktop import path used a local protocol fixture.
+  The 96 GiB RAM and 80 GiB VRAM budget test used synthetic hardware.
+  These tests do not establish a combined large-model swap under real
+  system memory exhaustion, or installed Windows qualification.
+- Linux gate passed 2023 with 18 platform skips and zero failures. The
+  subsequent focused suite passed 68 including the CPU-only exclusion.

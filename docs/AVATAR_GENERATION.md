@@ -63,7 +63,20 @@ are shipped in `src/sprite/assets.json`. Model components are Apache-2.0; runtim
 and bundled dependency notices are retained in the prepared runtime directories.
 No model weights are included in the ordinary display pack.
 
-The backend selector offers CPU and each discovered Vulkan device that has
+**Image compute is separate from chat.** Choose **Use CPU for images** in
+Image Studio or ask chat to generate the image on CPU. This can take tens of
+minutes for a full sheet. A chat override applies to one job. Image Studio
+saves the selected backend when generation starts. If the GPU is short on
+memory and the same image model fits in system RAM, chat offers CPU, GPU
+with possible model handoff, or cancellation. CPU-only ComfyUI profiles are
+labeled in the selector. Inferint never substitutes a different workflow for
+an unsupported compute request.
+
+Chat keeps its configured runner. When a runner previously reported GPU use
+and confirms a CPU-only reload, recovery pauses for GPU placement review.
+Runners that do not report placement cannot provide this check.
+
+The backend selector offers CPU and each discovered Vulkan or ROCm device that has
 adequate observed capacity. It does not require CUDA. The pinned runtime's own
 GGML device-memory API supplies Vulkan observations, instead of guessing free
 memory from a graphics-card name or Windows AdapterRAM. If probing is denied,
@@ -71,7 +84,7 @@ the GPU stays unavailable and CPU remains an option. AMD/Intel Vulkan device
 support is implemented through that runtime but has not been hardware-qualified
 by this project's current NVIDIA test machine.
 
-Admission requires **8 GiB free system RAM**. Vulkan additionally requires
+Admission requires **8 GiB free system RAM**. GPU generation additionally requires
 **5 GiB free device memory**, with a **4 GiB managed generation budget**; driver
 and some scratch allocations are outside that managed budget. These conservative
 limits are not proof that every device/driver can avoid allocation failures.
@@ -102,6 +115,18 @@ Inferint checkpoints affected conversations and releases one approved target at
 a time, checking actual free memory after each release. It does not assume that
 a model's file size equals freed VRAM. Idle auxiliary models can also be released
 through the existing runtime idle-resource manager; they reload when needed.
+
+Chat and Servers flag missing unload permission as soon as a model is selected
+or listed. For an eligible local server, open **Health** and enable scoped
+controls. Request tuning alone grants no unload authority.
+
+When an image tool needs more memory, Inferint considers other idle models first.
+The requesting chat can release its own model only after the response stream ends
+and the saved runtime checkpoint matches the pending tool call. Inferint checks
+the checkpoint again before unload. After model restoration the next request uses
+the existing conversation and tool result. The application does not restart or
+fork the chat. An active stream, conflicting checkpoint or changed grant blocks
+that release.
 
 Native selected-model controls cover authorized Ollama, LM Studio and Strata
 instances. An explicitly authorized direct llama.cpp process can use its verified
@@ -155,9 +180,18 @@ checkpoint files remain available. There is no blind duplicate process launch.
 ## Custom workflows and storage
 
 Advanced users may still import a local ComfyUI profile. Its own loopback-only
-validation and memory checks remain. It requires its server to be running and
-does not use the native Klein inference-model handoff, because cancellation of
-an external ComfyUI job cannot guarantee that its GPU work has stopped.
+validation and memory checks remain. The server must be running. **Save only**
+keeps model unloading disabled. **Save and allow handoff** enables the same
+memory checks and temporary release policy for this specific workflow. Importing
+a changed workflow requires a new decision. Single-reference workflows can run
+from chat with the saved reference. Use Image Studio for multiple references.
+
+The workflow budget should cover peak usage. Inferint adds 1 GiB of RAM and,
+for GPU workflows, 512 MiB of VRAM. It checks the server's primary device and
+host RAM and rejects an impossible budget before unloading. It cannot force a
+shared ComfyUI server to stop or empty its cache. If the queue stays busy or
+weights remain resident and block reload, finish the jobs or free the retained
+weights in ComfyUI, then select **Restore models from interrupted generation**.
 
 Display data: `<data home>/sprite-display`. Optional model/runtime files:
 `<data home>/sprite-generator/<asset version>`. Generated intermediate jobs:

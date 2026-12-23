@@ -55,6 +55,8 @@ async function server(t, { pending = false, outputNode = "9" } = {}) {
       res.setHeader("Content-Type", "image/png");
       return res.end(kit.png());
     }
+    if (req.url === "/queue" && req.method === "GET")
+      return res.end(JSON.stringify({queue_running:[],queue_pending:[]}));
     if (req.url === "/queue") {
       posted.push(JSON.parse(b));
       return res.end("{}");
@@ -130,4 +132,55 @@ test("insufficient RAM fails before uploading/submitting, and cancellation delet
   );
   assert.deepEqual(s.posted.at(-1), { delete: ["owned-job"] });
   assert.ok(!s.calls.includes("/interrupt"));
+});
+
+test("large attached workflows use declared headroom and verify external queue cleanup", async () => {
+  const profile = kit.profile();
+  profile.budget = {compute:"gpu",ramMiB:98304,vramMiB:81920};
+  let running = true;
+  const adapter = C.create({fetchImpl:async url => Response.json(url.endsWith("/queue")
+    ? {queue_pending:[],queue_running:running?[["job"]]:[]}
+    : {devices:[{type:"cuda",vram_free:8*1024**3,vram_total:96*1024**3}]})});
+  assert.deepEqual(adapter.budget(profile),{ramBytes:99328*1024**2,vramBytes:82432*1024**2,device:"comfy-primary"});
+  assert.equal((await adapter.resources(profile)).devices[0].freeBytes,8*1024**3);
+  assert.equal(await adapter.cleanupConfirmed(false,{profile}),false);
+  await assert.rejects(adapter.prepare(profile,{references:[{}],handoff:true}),/queue/);
+  running=false;
+  assert.equal(await adapter.cleanupConfirmed(true,{profile}),true);
+});
+
+test("an imported workflow requires a matching desktop grant before lending chat memory", async t => {
+  const fs = require("node:fs"), path = require("node:path");
+  const root = fs.mkdtempSync(path.join(require("node:os").tmpdir(),"inferint-workflow-"));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const s=await server(t), profile=kit.profile(s.base), file=path.join(root,"workflow.json");
+  fs.writeFileSync(file, JSON.stringify(profile));
+  const handlers={}, events=[];
+  let response=1, loaded=true;
+  const adapter=C.create({freeMemory:()=>(loaded?1:4)*1024**3, pollMs:1});
+  const desktop=require("../src/sprite/desktop.cjs").registerSpriteDesktop({
+    root,handle:(name,fn)=>{handlers[name]=fn;},window:()=>null,push:()=>{},
+    builtinRoot:path.join(root,"empty"),generators:{comfyui:adapter},
+    nativeImage:{createFromBuffer:bytes=>({isEmpty:()=>false,getSize:()=>({width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20)})})},
+    dialog:{showOpenDialog:async()=>({filePaths:[file]}),showMessageBox:async()=>({response})},
+    host:{quiesce:async()=>{},targets:async()=>[{id:"chat",name:"Chat"}],
+      capture:async target=>({...target}),release:async()=>{loaded=false;events.push("release");},
+      restore:async(e,check)=>{await check();loaded=true;events.push("restore");}},
+  });
+  desktop.service.setReference(kit.png(128,128));
+  await handlers["sprite-generator-import"]();
+  await assert.rejects(desktop.generateFromChat("ink","chat"),/allow handoff/);
+  assert.deepEqual(s.calls,[]);
+  response=2;
+  await handlers["sprite-generator-import"]();
+  assert.equal((await handlers["sprite-generation-plan"]({backend:"custom"})).needsRelease,true);
+  await assert.rejects(desktop.generateFromChat("ink","chat","gpu"), /workflow uses CPU/);
+  assert.equal(desktop.status().customCompute, "cpu");
+  const result=await desktop.generateFromChat("ink","chat","cpu");
+  assert.equal(result.backend,"CPU");
+  assert.ok(result.avatarId);
+  assert.deepEqual(events,["release","restore"]);
+  assert.equal(s.posted.length,1);
+  assert.equal(desktop.handoff.supports({...profile,endpoint:"http://127.0.0.1:12345"}),false);
+  await desktop.close();
 });

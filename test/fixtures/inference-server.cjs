@@ -15,6 +15,7 @@ async function startInferenceServer({
   omitList = false,
   rejectTools = false,
   captureSampling = false,
+  requestSprite = false,
 } = {}) {
   const expected = key ? digest("Bearer " + key) : null;
   key = "";
@@ -184,6 +185,14 @@ async function startInferenceServer({
           event("message_stop");
           res.end();
         }, 10);
+        return;
+      }
+      if (requestSprite && body.messages.at(-1)?.content === "Generate a sprite sheet in ink") {
+        record.spriteOffered = body.tools?.some(t => t.function.name === "cap_image_generate");
+        const call = { index: 0, id: "sprite1", type: "function",
+          function: { name: "cap_image_generate", arguments: JSON.stringify({ style: "ink" }) } };
+        const delta = { role: "assistant", tool_calls: [call] };
+        res.end("data: " + JSON.stringify({ model, choices: [{ index: 0, delta, finish_reason: "tool_calls" }] }) + "\n\ndata: [DONE]\n\n");
         return;
       }
       function send(content, finish_reason = null) {

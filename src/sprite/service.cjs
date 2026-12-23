@@ -344,18 +344,18 @@ class SpriteService {
     this.changed(this.status());
     return this.status();
   }
-  generate(references, style = "") {
+  generate(references, style = "", requestingChatId, profile = this.generationProfile) {
     if (this.job || this.running)
       return Promise.reject(Error("Avatar creation is already running"));
-    const running = this.performGeneration(references, style);
+    const running = this.performGeneration(references, style, requestingChatId, profile);
     this.running = running;
     return running.finally(() => {
       if (this.running === running) this.running = null;
     });
   }
-  async performGeneration(references, style = "") {
+  async performGeneration(references, style = "", requestingChatId, profile) {
     if (this.job) throw Error("Avatar creation is already running");
-    if (!this.generationProfile)
+    if (!profile)
       throw Error("Configure a local reference-image workflow first");
     if (
       !Array.isArray(references) ||
@@ -378,7 +378,7 @@ class SpriteService {
     atomic(path.join(this.root, "generation.json"), {
       id: job.id,
       status: "running",
-      adapter: this.generationProfile.adapter,
+      adapter: profile.adapter,
       started: new Date().toISOString(),
     });
     let outcome = "failed";
@@ -386,9 +386,11 @@ class SpriteService {
     this.job = job;
     this.changed(this.status());
     try {
-      const adapter = this.adapter(this.generationProfile);
+      const adapter = this.adapter(profile);
+      const handoff = this.handoff && (this.handoff.supports?.(profile) ?? true);
       if (adapter.prepare)
-        await adapter.prepare(this.generationProfile, {
+        await adapter.prepare(profile, {
+          handoff: !!handoff,
           references,
           signal: controller.signal,
           progress: (phase) => {
@@ -398,7 +400,7 @@ class SpriteService {
         });
       controller.signal.throwIfAborted();
       const perform = async () => {
-        const result = await adapter.generate(this.generationProfile, {
+        const result = await adapter.generate(profile, {
           references,
           style,
           prompt: M.GENERATION_PROMPT,
@@ -422,12 +424,12 @@ class SpriteService {
         return imported;
       };
       const result =
-        this.handoff &&
-        (this.handoff.supports?.(this.generationProfile) ?? true)
+        handoff
           ? await this.handoff.run(
               {
                 jobId: job.id,
-                profile: this.generationProfile,
+                requestingChatId,
+                profile,
                 signal: controller.signal,
                 progress: (phase) => {
                   job.phase = phase;

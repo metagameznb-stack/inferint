@@ -89,6 +89,7 @@ const allowed = new Set([
   'artifacts-list',
   'artifact-associate',
   'artifact-reveal',
+  'artifact-bytes',
   'artifacts-folder',
   'workspace-reveal',
   'project-references-folder',

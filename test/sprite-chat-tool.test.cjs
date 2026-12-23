@@ -164,3 +164,70 @@ test('pngSize only accepts real PNG headers', () => {
   assert.equal(pngSize(Buffer.alloc(10)), null);
   assert.equal(pngSize(Buffer.from('GIF89a........')), null);
 });
+test('cancelled requests never start a generation or cancel another job', async t => {
+  const root = makeRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  let starts = 0;
+  const { tool, service } = makeTool({ root, generate: async () => { starts++; } });
+  await assert.rejects(tool.call(TOOL_NAME, { style: 'ink' }, { signal: AbortSignal.abort() }), /aborted/i);
+  assert.equal(starts, 0);
+  assert.equal(service.cancelled, 0);
+});
+
+test('desktop chat offers image generation as a write and dispatches only for local chat', async t => {
+  // Run the actual host functions without booting Electron or loading a model.
+  const source = fs.readFileSync(require.resolve('../src/main.cjs'), 'utf8');
+  const section = (start, end) => source.slice(source.indexOf(start), source.indexOf(end, source.indexOf(start)));
+  const root = makeRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const avatarId = crypto.randomUUID();
+  seedAvatar(root, avatarId);
+  const chat = { id: crypto.randomUUID() };
+  const { tool, registry } = makeTool({ root, avatarId, chat });
+  const state = { chats: [chat], advancedMode: false, extensions: {} };
+  const empty = () => '';
+  const host = require('node:vm').runInNewContext([
+    section('const nativeTool =', 'let capabilityControls'),
+    section('function tools(chat)', 'async function configureCapability'),
+    section('async function callTool(', 'function apiHistory'),
+    section('async function chatHost(', 'async function runtimeChat('),
+    'chatHost',
+  ].join('\n'), {
+    store: { state }, spriteChatTool: tool, skills: null, nativeWeb: null,
+    memoryBridge: null, recall: null, web: null, capabilityBridge: null,
+    ToolCatalog: require('../src/skills/tool-catalog.cjs'),
+    chatConnection: () => ({ c: {}, original: {} }),
+    capabilityControls: { client: { call: empty } }, resourcePlanner: { identityFor: empty },
+    keyFor: empty, systemPrompt: empty, core: {}, promptForTurn: empty,
+    generation: empty, policyFor: empty, ensureRecovery: empty, audit: empty,
+  });
+  const resolve = (config = {}) => host({ chatId: chat.id, method: 'resolve', config });
+  const invoke = () => host({ chatId: chat.id, method: 'chatTool', config: {},
+    args: { name: TOOL_NAME, args: { style: 'ink' }, callId: 'call' } });
+  for (const advancedMode of [false, true]) {
+    state.advancedMode = advancedMode;
+    const result = await resolve();
+    assert.equal(result.effects[TOOL_NAME], 'write');
+    const focused = require('../src/chat/turn-plan.cjs').focusedTools('Generate a sprite sheet', result.tools);
+    assert.equal(focused[0].function.name, TOOL_NAME);
+  }
+  const result = JSON.parse((await invoke()).content);
+  assert.equal(registry.get(result.artifactId).chatId, chat.id);
+  const action = 'artifact-bytes';
+  assert.ok(require('../src/contracts/actions.cjs').desktopNames.includes(action));
+  assert.equal(require('../src/remote/actions.cjs').permits(action), false);
+  let read;
+  require('node:vm').runInNewContext(section("handle('artifact-bytes'", "handle('artifacts-folder'"), {
+    handle: (name, fn) => { assert.equal(name, action); read = fn; },
+    artifactRegistry: registry, fs, require: require('node:module').createRequire(require.resolve('../src/main.cjs')),
+  });
+  const image = read({ id: result.artifactId });
+  assert.equal(image.mime, 'image/png');
+  assert.deepEqual(Buffer.from(image.bytes), fakePng(1024, 768));
+  const other = registry.record({ kind: 'output', name: 'other.png', relative: 'outputs/other.png' });
+  assert.throws(() => read({ id: other.id }), /Only generated/);
+  assert.equal((await resolve({ observationOnly: true })).tools.length, 0);
+  chat.remotePortal = { access: 'full-chat' };
+  assert.equal((await resolve()).tools.length, 0);
+  await assert.rejects(invoke(), /no longer enabled/);
+});
