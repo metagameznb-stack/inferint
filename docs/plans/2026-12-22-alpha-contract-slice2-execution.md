@@ -151,12 +151,47 @@ live-verified** above; the receipts stand as its evidence.
   `<sha> … completed` while `gh run list` emits `<id> <status> <conclusion> <sha>`);
   the run itself completed green and was confirmed directly.
 
+## Stage 2.4 receipt — chat-exposed image generation (live, 2026-12-23)
+
+The chat delivery half is implemented and live-verified through real product
+code. Design note: `docs/plans/2026-12-23-stage24-chat-image-design.md`
+(sprite service stays the authority; no new provider abstractions).
+
+What shipped:
+
+- `src/sprite/desktop.cjs`: `generateFromChat(style)` — the chat entry on the
+  real desktop composition (saved reference + available backend, honest
+  actionable refusals, no silent substitution).
+- `src/sprite/chat-tool.cjs`: `cap_image_generate` tool — validation, abort →
+  `service.cancel()` wiring, artifact registry record (kind `output`,
+  chat-associated), bounded result descriptor.
+- `src/main.cjs`: tool wiring (`nativeTool` chain, `tools()` assembly,
+  late-bound instantiation) + `artifact-bytes` handler (registry-confined
+  bounded byte read for inline presentation).
+- `src/chat/executor.cjs`: `toolName` persisted for `cap_image_generate`
+  tool results (same mechanism as `cap_web_*`).
+- Renderer: `src/renderer/sprite-result.js` inline image card (UMD,
+  textContent-only, data-URL from registry bytes), wired into `buildMessage`.
+- Tests: `test/sprite-chat-tool.test.cjs` (7), `test/sprite-result.test.cjs`
+  (5) — validation, honest refusals, registry indexing, cancellation wiring,
+  DOM rendering. Platform gate after: 2029 tests, 2011 pass, 0 fail, 18 skip.
+
+Live acceptance (`scripts/qualify-chat-image.cjs`, real `registerSpriteDesktop`
+composition, disposable seeded root — production state never written):
+
+- Oversize style refused with `Style must be 1-500 characters`, zero work.
+- Generation: 98.2 s, avatar `90fbae7a`, sheet 1024×768 (743,905 bytes),
+  handoff `completed` (released `[]`, quiesce → finished), artifact registry
+  entry resolves to the real sheet; served bytes decode for inline display.
+- Cancellation at 30 s: tool rejected, worker `cleaned: true`, handoff
+  `restored`, generation receipt `cancelled`, library unchanged.
+- Evidence: `resources/parity/linux-chat-image-live-2026-12-23/`
+  (REPORT.md, receipt, sheet sha256 `9e019384…adabd`, cancelled worker state).
+- Vision inspection: coherent 12-frame character sheet, no artifacts.
+
 ## Next
 
-Stage 2.4: the chat delivery half of the vertical slice — a chat-exposed image
-generation action wired through the existing actions contract and artifact registry,
-with inline result presentation in chat, against the now-live-verified generation
-path (no new provider abstractions; the sprite service is the authority).
+Stage 2.5: the live forced model handoff below.
 
 ### Stage 2.5 — Live forced model handoff (UA-I01, planned after 2.4)
 

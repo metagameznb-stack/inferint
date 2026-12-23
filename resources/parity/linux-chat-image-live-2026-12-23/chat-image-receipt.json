@@ -1,0 +1,106 @@
+{
+  "root": "/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual",
+  "phases": [
+    {
+      "phase": "setup.tool",
+      "at": "2026-12-23T01:28:39.598Z",
+      "toolName": "cap_image_generate",
+      "exposed": true,
+      "handlersRegistered": [
+        "sprite-active",
+        "sprite-cancel",
+        "sprite-format",
+        "sprite-generate",
+        "sprite-generation-options",
+        "sprite-generation-plan",
+        "sprite-generator-import",
+        "sprite-generator-setup",
+        "sprite-import",
+        "sprite-recover",
+        "sprite-reference",
+        "sprite-reference-preview",
+        "sprite-settings",
+        "sprite-starter",
+        "sprite-status",
+        "sprite-use-static",
+        "sprite-window-sequence"
+      ]
+    },
+    {
+      "phase": "setup.reference",
+      "at": "2026-12-23T01:28:39.604Z",
+      "name": "m3-anchor",
+      "bytes": 278968
+    },
+    {
+      "phase": "refuse.oversizeStyle",
+      "at": "2026-12-23T01:28:39.604Z",
+      "rejected": true,
+      "message": "Style must be 1-500 characters",
+      "avatarsUnchanged": true
+    },
+    {
+      "phase": "generate.success",
+      "at": "2026-12-23T01:30:17.805Z",
+      "toolResult": {
+        "ok": true,
+        "artifactId": "0e9b90d9-97a3-4b05-ad13-6f891d9d9b55",
+        "name": "Generated avatar.png",
+        "format": "image/png",
+        "width": 1024,
+        "height": 768,
+        "frames": 12
+      },
+      "ms": 98195,
+      "avatarId": "90fbae7a-b151-4c7e-aed1-d91c9f8d38ff",
+      "sheetSize": {
+        "width": 1024,
+        "height": 768
+      },
+      "artifact": {
+        "kind": "output",
+        "chatId": "6ba1ff8e-cc29-444f-9b8d-20178d073d5c",
+        "relative": "sprite-display/avatars/90fbae7a-b151-4c7e-aed1-d91c9f8d38ff/sheet.png",
+        "bytes": 743905,
+        "resolvesToSheet": true
+      },
+      "handoffStage": "completed",
+      "handoffReleased": 0,
+      "generationStatus": "completed",
+      "hostCalls": [
+        "quiesce",
+        "finished"
+      ],
+      "avatarsBefore": 2,
+      "avatarsAfter": 3
+    },
+    {
+      "phase": "present.bytes",
+      "at": "2026-12-23T01:30:17.811Z",
+      "bytes": 743905,
+      "pngHeader": true,
+      "decodedSize": {
+        "width": 1024,
+        "height": 768
+      }
+    },
+    {
+      "phase": "cancel.probe",
+      "at": "2026-12-23T01:30:47.873Z",
+      "rejected": true,
+      "error": "Avatar generation cancelled",
+      "workerCleaned": true,
+      "workerStatus": "cancelled",
+      "handoffStage": "restored",
+      "handoffError": "Avatar generation cancelled",
+      "generationStatus": "cancelled",
+      "avatarsUnchanged": true
+    },
+    {
+      "phase": "done",
+      "at": "2026-12-23T01:30:47.873Z",
+      "ok": true,
+      "receipt": "/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/chat-image-receipt.json"
+    }
+  ]
+}

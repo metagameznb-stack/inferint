@@ -152,6 +152,9 @@ button.link{background:none;border:0;color:var(--accent);text-align:left;padding
 .web-research .web-ref button{margin:2px 8px 2px 0;text-align:left}
 .web-research .web-ref small{display:inline;margin:0}
 .web-research .web-handoff{margin:12px 0 4px}
+.sprite-result{background:var(--t34);border:1px solid var(--edge);padding:14px 18px;border-radius:10px}
+.sprite-result img{max-width:320px;image-rendering:pixelated;border-radius:6px;margin:8px 0;display:block}
+.sprite-result small{display:inline;margin:0}
 body.drag-drop #composer{outline:3px dashed var(--accent);outline-offset:6px}
 .vision-activation{display:grid;gap:10px;justify-items:start}
 .vision-activation p{margin:0}

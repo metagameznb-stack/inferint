@@ -70,7 +70,7 @@ const {
 } = require('./web/continuation.cjs');
 let webContinuation;
 const { RecoveryService } = require('./execution/recovery-service.cjs');
-let recoveryService, lifecycleDesktop, availabilityDesktop, spriteDesktop, projectSpecs, projectDesktop, projectCoordinator, projectCode, projectMemory, projectChecks, artifactRegistry;
+let recoveryService, lifecycleDesktop, availabilityDesktop, spriteDesktop, spriteChatTool, projectSpecs, projectDesktop, projectCoordinator, projectCode, projectMemory, projectChecks, artifactRegistry;
 // 2. Refresh authoritative tool outcomes before accepting a new conversation action.
 async function ensureRecovery(chatId) {
   if (capabilityControls?.snapshot.available)
@@ -94,7 +94,9 @@ const nativeTool = (name) =>
     ? memoryBridge
     : nativeWeb?.has(name)
       ? nativeWeb
-      : null;
+      : spriteChatTool?.has(name)
+        ? spriteChatTool
+        : null;
 let capabilityControls,
   capabilityBridge,
   executionBridge,
@@ -372,6 +374,7 @@ async function executionHost({ chatId, taskId, config, method, args, signal }) {
       []),
     ...(memoryBridge?.tools() || []),
     ...(recall?.tools() || []),
+    ...(spriteChatTool?.tools() || []),
   ];
   const catalogTools=ToolCatalog.expose(tools,chat.toolDiscovery===true);
   if (method === 'projectChecks') {
@@ -2837,6 +2840,15 @@ async function main() {
     }),
   });
   runnerControl.inferenceHold=()=>spriteDesktop?.inferenceHeld()?'Avatar generation is holding inference resources; finish, cancel or recover it first':null;
+  // UA-I01 stage 2.4: chat-exposed image generation over the sprite desktop
+  // authority (no new provider). Late-bound: the tool exists once the desktop
+  // exists and refuses honestly when generation prerequisites are missing.
+  spriteChatTool = new (require('./sprite/chat-tool.cjs').SpriteChatTool)({
+    desktop: () => spriteDesktop,
+    registry: () => artifactRegistry,
+    store,
+    chat: (id) => store.state.chats.find((c) => c.id === id) || null,
+  });
   speechDesktop = require('./speech/desktop.cjs').registerSpeechDesktop({
     handle,
     controls: capabilityControls,
@@ -5212,6 +5224,25 @@ async function main() {
     require('./projects/spec.cjs').exact(p, ['id']);
     shell.showItemInFolder(artifactRegistry.resolve(p.id));
     return { revealed: true };
+  });
+  // Inline presentation of indexed artifacts (chat image cards): a bounded
+  // byte read of a registry entry. Confinement is the registry's job
+  // (resolve() rejects traversal, absolute paths and links).
+  handle('artifact-bytes', (p) => {
+    require('./projects/spec.cjs').exact(p, ['id']);
+    const entry = artifactRegistry.get(p.id);
+    const file = artifactRegistry.resolve(p.id);
+    const stat = fs.statSync(file);
+    if (!stat.isFile()) throw Error('Artifact is not a regular file');
+    if (stat.size > 32 * 1024 * 1024)
+      throw Error('Artifact is too large to display inline');
+    const bytes = fs.readFileSync(file);
+    const mime = /\.png$/i.test(entry.relative)
+      ? 'image/png'
+      : /\.jpe?g$/i.test(entry.relative)
+        ? 'image/jpeg'
+        : 'application/octet-stream';
+    return { mime, bytes: new Uint8Array(bytes) };
   });
   handle('artifacts-folder', () => {
     const root = path.join(store.root, 'outputs');

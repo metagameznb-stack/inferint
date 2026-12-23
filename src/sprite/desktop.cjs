@@ -344,6 +344,44 @@ function registerSpriteDesktop({
     changed();
     return status();
   });
+  // UA-I01 stage 2.4: the chat-exposed generation entry. Same authority as
+  // the sprite-generate portal action — the saved avatar reference plus an
+  // available backend — minus the desktop pickers. Returns the produced
+  // avatar id so the chat tool can index the sheet in the artifact registry.
+  // Every refusal is honest and actionable; no silent substitution ever.
+  async function generateFromChat(style) {
+    if (typeof style !== "string" || !style.trim() || style.length > 500)
+      throw Error("Use 1-500 style characters");
+    if (service.job || service.running)
+      throw Error("Avatar creation is already running");
+    let ref;
+    try {
+      ref = service.reference();
+    } catch {
+      throw Error(
+        "No avatar reference image is set. Choose one in Image Studio before generating from chat.",
+      );
+    }
+    await refreshOptions();
+    const opts = choices.options || [];
+    const option =
+      opts.find((o) => o.available && o.id !== "CPU") ||
+      opts.find((o) => o.available) ||
+      null;
+    if (!option)
+      throw Error(
+        "No image generation backend is available" +
+          (choices.warning ? ": " + choices.warning : ""),
+      );
+    const current = service.generationProfile;
+    if (current?.adapter !== "klein-local" || current?.backend !== option.id)
+      service.configure(await nativeProfile(option.id));
+    const result = await service.generate([{ bytes: ref.bytes }], style);
+    const avatarId = result?.settings?.activeId;
+    if (!avatarId)
+      throw Error("Generation finished but produced no avatar sheet");
+    return { status: result, avatarId };
+  }
   return {
     service,
     assets,
@@ -351,6 +389,7 @@ function registerSpriteDesktop({
     handoff,
     status,
     display,
+    generateFromChat,
     busy: () => !!handoff?.active || !!handoff?.pending(),
     inferenceHeld: () =>
       !!handoff?.pending() && handoff.record?.stage !== "waiting",

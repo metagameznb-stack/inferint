@@ -59,7 +59,7 @@ class ChatExecutor {
       if (grounding.active && user && !user.groundingQuestion) user.groundingQuestion = grounding.question.slice(0, 500);
       let parsed; try {parsed = JSON.parse(response.content);} catch {}
       const runtimeDelivery = response.delivery ? this.deliveryMarker(response.delivery, response.content) : null;
-      chat.messages.push({id: crypto.randomUUID(), role: 'tool', content: response.content, tool_call_id: call.id, status: 'complete', toolTrace:{elapsedMs:Date.now()-toolStarted,automatic,failed:!!parsed?.error||!!parsed?.permissionDenied}, ...(runtimeDelivery ? {runtimeDelivery} : {}), ...(call.function.name.startsWith('cap_web_') ? {toolName: call.function.name, ...(args && typeof args.query === 'string' && args.query ? {webQuery: args.query.slice(0, 300)} : {})} : {})});
+      chat.messages.push({id: crypto.randomUUID(), role: 'tool', content: response.content, tool_call_id: call.id, status: 'complete', toolTrace:{elapsedMs:Date.now()-toolStarted,automatic,failed:!!parsed?.error||!!parsed?.permissionDenied}, ...(runtimeDelivery ? {runtimeDelivery} : {}), ...(call.function.name.startsWith('cap_web_') ? {toolName: call.function.name, ...(args && typeof args.query === 'string' && args.query ? {webQuery: args.query.slice(0, 300)} : {})} : {}), ...(call.function.name === 'cap_image_generate' ? {toolName: call.function.name} : {})});
       this.store.save();
       if (response.delivery) await this.ask('capabilityAck', response.delivery);
       if (runId) journal.settled(runId, operationId, {error: !!parsed?.error});
