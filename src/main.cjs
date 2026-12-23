@@ -6551,10 +6551,13 @@ async function main() {
         }
       }
   // Master doc item 2, step 2: desired/observed reconciliation at boot.
-  // Compares persisted intent against the owned-service registry and what
-  // is actually tracked; drift is audited for the journal. Reconciliation
-  // never acts here — acting stays with the existing gated paths (the
-  // recovery gate, preflight admission, user-initiated control).
+  // Compares persisted intent against the owned-service registry and what is
+  // actually tracked. Per the owner ruling (2026-12-23) reconciliation acts on
+  // drift on its own, within the existing safety nets: recovery runs only
+  // through the registry grant gate + preflight resource admission (the same
+  // authorities as crash recovery), and stop only for owned tracked runners.
+  // Tamper / budget-exhausted / unhealthy / stale-grant stay for review;
+  // discovered services are never touched.
   try {
     if (runnerServices) {
       const { reconcile } = require('./lifecycle/reconcile.cjs');
@@ -6577,6 +6580,67 @@ async function main() {
             action: s.action,
           })),
         });
+      for (const s of reconciliation.services) {
+        const p = (store.state.profiles || []).find(
+          (row) => row.id === s.profileId,
+        );
+        if (!p) continue;
+        if (s.action === 'recover') {
+          if (
+            quitting ||
+            restarting.has(p.id) ||
+            running.has(p.id) ||
+            !p.desiredRunning
+          )
+            continue;
+          const verdict = runnerServices.recoveryVerdict(p);
+          if (!verdict.allowed) {
+            audit('runner.reconciliation.hold', {
+              id: p.id,
+              reason: verdict.reason,
+            });
+            continue;
+          }
+          try {
+            await preflightAutomaticRunner(p);
+            if (
+              !quitting &&
+              p.desiredRunning &&
+              !restarting.has(p.id) &&
+              (store.state.profiles || []).find((row) => row.id === p.id) ===
+                p &&
+              !running.has(p.id)
+            ) {
+              spawnRunner(p);
+              try {
+                runnerServices.recordRecovery(p);
+              } catch (e) {
+                audit('runner.registry.failed', {
+                  id: p.id,
+                  error: e.message,
+                });
+              }
+              audit('runner.reconciliation.recovered', { id: p.id });
+            }
+          } catch (e) {
+            audit('runner.reconciliation.recover-failed', {
+              id: p.id,
+              error: e.message,
+            });
+          }
+        } else if (s.action === 'stop') {
+          if (quitting || !running.has(p.id)) continue;
+          try {
+            await stopRunner(p.id);
+            audit('runner.reconciliation.stopped', { id: p.id });
+          } catch (e) {
+            audit('runner.reconciliation.stop-failed', {
+              id: p.id,
+              error: e.message,
+            });
+          }
+        }
+      }
     }
   } catch (e) {
     audit('runner.reconciliation.failed', {
