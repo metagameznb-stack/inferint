@@ -144,9 +144,44 @@ live-verified** above; the receipts stand as its evidence.
   `INFERINT_SPRITE_LIVE_DIR`.
 - Platform gate re-run on the touched tree: see CI receipt below.
 
+## CI receipt (stage 2.3 tree)
+
+- Run `51211106155` on `2479b50`: **success** (linux + windows jobs).
+- Note: the local watcher loop timed out on a pattern-order bug (it matched
+  `<sha> … completed` while `gh run list` emits `<id> <status> <conclusion> <sha>`);
+  the run itself completed green and was confirmed directly.
+
 ## Next
 
 Stage 2.4: the chat delivery half of the vertical slice — a chat-exposed image
 generation action wired through the existing actions contract and artifact registry,
 with inline result presentation in chat, against the now-live-verified generation
 path (no new provider abstractions; the sprite service is the authority).
+
+### Stage 2.5 — Live forced model handoff (UA-I01, planned after 2.4)
+
+Stage 2.3 had enough free memory to keep the chat model resident. The six
+handoff tests cover simulated releases and recovery. A live swap remains unverified.
+
+On the Evo X2, integrate and verify a larger image model through SpriteService.
+Choose one whose measured memory requirement exceeds available ROCm0 memory
+with the representative 53 GB chat model resident and fits after release.
+Use an authorized, Inferint-managed chat runner. Leave the external loom-serve
+service untouched. If no eligible runner can free enough memory, verify safe
+refusal and record the swap as unverified.
+
+1. Establish a distinctive fact in a normal chat and request generation there.
+   Capture the model identities, memory readings and a real needsRelease=true decision.
+2. Verify durable release intent, actual chat runner unload and sufficient
+   remeasured memory before the larger generator starts.
+3. Confirm one persisted image appears inline. Verify worker exit and GPU
+   memory release before reloading the original chat model. Ask a follow-up
+   that requires the earlier fact and check that no tool actions replayed.
+4. Repeat with cancellation during generation and a controlled generation
+   failure. Verify cleanup, restoration and chat continuity in both cases,
+   with no partial artifact. If worker exit is uncertain, verify restoration
+   pauses until recovery confirms cleanup.
+
+Save handoff receipts, worker logs, memory readings at each transition,
+timings, artifact IDs and follow-up results for each run. Count the live swap
+as passed only with evidence of actual eviction, generation and restoration.
