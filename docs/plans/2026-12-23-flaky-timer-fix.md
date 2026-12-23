@@ -42,3 +42,6 @@ regression comment so they are not re-unref'd. No logic change.
 This was confirmed pre-existing (not caused by the item-1 capability-fit slice):
 a clean-state gate run with that slice's files removed reproduced the identical
 failure pattern.
+
+## CI receipt
+CI run `51393650795` (`088ab8c`): success — linux + windows.
