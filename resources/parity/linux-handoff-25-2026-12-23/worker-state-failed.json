@@ -1,0 +1,8 @@
+{
+  "workerPid": 3754798,
+  "nativePid": null,
+  "at": "2026-12-23T01:54:43.528Z",
+  "status": "failed",
+  "cleaned": true,
+  "error": "Local generation exited with SIGTERM; inspect its log"
+}

@@ -1,0 +1,163 @@
+{
+  "at": "2026-12-23T01:46:29.793Z",
+  "host": "Tessera",
+  "budget": {
+    "ramBytes": 8589934592,
+    "vramBytes": 5368709120,
+    "note": "Recipe constants in src/sprite/generators/klein.cjs (single pinned image recipe)."
+  },
+  "memory": {
+    "memTotalBytes": 98750296064,
+    "memAvailableBytes": 29707919360,
+    "gttTotalBytes": 85899345920,
+    "gttUsedBytes": 63810383872,
+    "gttFreeBytes": 22088962048
+  },
+  "inventory": {
+    "installedRecipe": {
+      "dir": "/home/zaibatsu/.local/share/inferint/sprite-generator/klein-q4-0915ceb",
+      "files": [
+        {
+          "file": "Qwen3-4B-Q4_K_M.gguf",
+          "bytes": 2497281312
+        },
+        {
+          "file": "flux-2-klein-4b-Q4_0.gguf",
+          "bytes": 2460378560
+        },
+        {
+          "file": "flux2-vae.safetensors",
+          "bytes": 168120878
+        },
+        {
+          "file": "ready.json",
+          "bytes": 6860
+        },
+        {
+          "file": "runtime-gpu",
+          "bytes": 4096
+        },
+        {
+          "file": "sd-master-0915ceb-bin-Linux-Ubuntu-24.04-x86_64-rocm-10.1.0.zip",
+          "bytes": 334657768
+        }
+      ]
+    },
+    "installedGeneratorRecipes": [
+      "klein-q4-0915ceb"
+    ],
+    "largeModelFilesOnBox": [
+      {
+        "path": "/home/zaibatsu/.cache/local-models/Qwen3-14B-Q4_K_M.gguf",
+        "bytes": 9001753376
+      },
+      {
+        "path": "/home/zaibatsu/.cache/local-models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+        "bytes": 2497281120
+      },
+      {
+        "path": "/home/zaibatsu/.cache/local-models/flux2-klein/Qwen3-4B-Q4_K_M.gguf",
+        "bytes": 2497281312
+      },
+      {
+        "path": "/home/zaibatsu/.cache/local-models/flux2-klein/flux-2-klein-4b-Q4_0.gguf",
+        "bytes": 2460378560
+      },
+      {
+        "path": "/home/zaibatsu/.cache/local-models/qwen2.5-3b-instruct-q4_k_m.gguf",
+        "bytes": 2104932768
+      },
+      {
+        "path": "/home/zaibatsu/models/ciru-masterclass/parameter/ple-00002-of-00002.gguf",
+        "bytes": 21760487520
+      },
+      {
+        "path": "/home/zaibatsu/models/ciru-masterclass/parameter/winner-v5e-core-00001-of-00002.gguf",
+        "bytes": 18883861088
+      },
+      {
+        "path": "/home/zaibatsu/models/minicpm-v4.5/MiniCPM-V-4_5-Q4_K_M.gguf",
+        "bytes": 5026714304
+      },
+      {
+        "path": "/home/zaibatsu/models/minicpm-v4.5/mmproj-model-f16.gguf",
+        "bytes": 1095113184
+      },
+      {
+        "path": "/home/zaibatsu/models/moss-4step-lora/lora.safetensors",
+        "bytes": 1189176752
+      },
+      {
+        "path": "/home/zaibatsu/models/moss-image-sft/text_encoder/model-00001-of-00004.safetensors",
+        "bytes": 4973910744
+      },
+      {
+        "path": "/home/zaibatsu/models/moss-image-sft/text_encoder/model-00002-of-00004.safetensors",
+        "bytes": 4988364288
+      },
+      {
+        "path": "/home/zaibatsu/models/moss-image-sft/text_encoder/model-00003-of-00004.safetensors",
+        "bytes": 4954202112
+      },
+      {
+        "path": "/home/zaibatsu/models/moss-image-sft/text_encoder/model-00004-of-00004.safetensors",
+        "bytes": 1869001848
+      },
+      {
+        "path": "/home/zaibatsu/models/moss-image-sft/transformer/diffusion_pytorch_model-00001-of-00003.safetensors",
+        "bytes": 4991978016
+      },
+      {
+        "path": "/home/zaibatsu/models/moss-image-sft/transformer/diffusion_pytorch_model-00002-of-00003.safetensors",
+        "bytes": 4983137016
+      },
+      {
+        "path": "/home/zaibatsu/models/parakeet-asr/tdt-0.6b-v2-f16.gguf",
+        "bytes": 1404218656
+      },
+      {
+        "path": "/home/zaibatsu/models/qwen4/Qwen4-35B-A3B-Q6_K.gguf",
+        "bytes": 53339214112
+      },
+      {
+        "path": "/home/zaibatsu/models/sana-1024px-local/text_encoder/model-00001-of-00002.safetensors",
+        "bytes": 4988024144
+      },
+      {
+        "path": "/home/zaibatsu/models/sana-1024px-local/transformer/diffusion_pytorch_model-00001-of-00002.safetensors",
+        "bytes": 4999769624
+      },
+      {
+        "path": "/home/zaibatsu/models/sana-1024px-local/transformer/diffusion_pytorch_model-00002-of-00002.safetensors",
+        "bytes": 1418127024
+      },
+      {
+        "path": "/home/zaibatsu/models/sana-1024px-local/vae/diffusion_pytorch_model.safetensors",
+        "bytes": 1249044836
+      }
+    ],
+    "largerImageCandidates": [],
+    "note": "largeModelFilesOnBox is an inventory for transparency; product image generation only consumes pinned generator recipes."
+  },
+  "runners": {
+    "profiles": [],
+    "runnerControls": [],
+    "connections": [
+      "http://127.0.0.1:1244",
+      "http://127.0.0.1:8084"
+    ],
+    "note": "loom-serve (:8084) is a system service outside app authority and is never touched. targets() only accepts app-managed launch profiles or authorized runner-control bindings."
+  },
+  "verdict": {
+    "needsReleaseNow": false,
+    "eligibleRunnerExists": false,
+    "largerImageModelAvailable": false,
+    "forcedSwapExecutable": false,
+    "reasons": [
+      "Admission currently clears without eviction: MemAvailable 28 GiB >= RAM budget 8 GiB and GTT free 21 GiB >= VRAM budget 5 GiB (53 GB chat model resident via loom-serve).",
+      "The pinned Klein Q4 recipe is the only installed image generator recipe; no larger pinned image archive exists on this box (other large model files are chat/vision LLMs or diffusers-format media models, and the HF FLUX.1-schnell cache is an empty placeholder). Integrating any of them would require a new pinned archive + generator support — a scope expansion the contract forbids.",
+      "No app-managed launch profiles and no runner-control bindings exist (profiles: [], runnerControls: {}); loom-serve is a system service outside app authority.",
+      "Forcing eviction artificially would require loading ~16 GiB of additional GPU workloads, risking starvation of the lifeline 53 GB chat model (loom-serve :8084). Operationally unsafe; refused."
+    ]
+  }
+}

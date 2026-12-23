@@ -1,0 +1,111 @@
+{
+  "root": "/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual",
+  "phases": [
+    {
+      "phase": "phase0.baseline",
+      "at": "2026-12-23T01:46:31.933Z",
+      "memory": {
+        "memAvailableBytes": 29604868096,
+        "gttTotalBytes": 85899345920,
+        "gttFreeBytes": 22088962048
+      },
+      "avatars": 3,
+      "handoffStage": "restored"
+    },
+    {
+      "phase": "phaseA.unlink",
+      "at": "2026-12-23T01:46:31.933Z",
+      "removed": "/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/sprite-generator/klein-q4-0915ceb/flux2-vae.safetensors",
+      "productionIntact": true
+    },
+    {
+      "phase": "phaseA.failure",
+      "at": "2026-12-23T01:46:31.939Z",
+      "rejected": true,
+      "error": "Set up the optional local generator first",
+      "handoffStage": "restored",
+      "handoffError": "Avatar generation cancelled",
+      "generationStatus": "failed",
+      "avatarsUnchanged": true,
+      "memory": {
+        "memAvailableBytes": 29587845120,
+        "gttTotalBytes": 85899345920,
+        "gttFreeBytes": 22088962048
+      }
+    },
+    {
+      "phase": "phaseA.relink",
+      "at": "2026-12-23T01:46:31.939Z",
+      "bytes": 168120878,
+      "ok": true
+    },
+    {
+      "phase": "phaseB.crash",
+      "at": "2026-12-23T01:46:49.963Z",
+      "workerPid": 3751130,
+      "jobDir": "c8a6feaa-5224-4003-9495-07e70f336287",
+      "memoryBeforeKill": {
+        "memAvailableBytes": 27456045056,
+        "gttTotalBytes": 85899345920,
+        "gttFreeBytes": 21457408000
+      },
+      "childLog": "[child] reference seeded; starting generation\n[child] generation started; idling until killed by parent\n[3750850:1222/214632.150080:ERROR:gpu/command_buffer/service/gpu_persistent_cache.cc:137] Persistent cache error: 1\n"
+    },
+    {
+      "phase": "phaseB.pendingReceipt",
+      "at": "2026-12-23T01:46:50.982Z",
+      "handoffStage": "recovery-required",
+      "workerDead": true,
+      "orphanedNativePids": [
+        3751142
+      ],
+      "childLog": "/service/gpu_persistent_cache.cc:137] Persistent cache error: 1\n[child] generation ended: Generator exit is unconfirmed; model restoration requires recovery review. Model restoration needs attention: Generation-process cleanup is unconfirmed. Restore is paused until recovery verifies it has exited.\n",
+      "memoryAfterKill": {
+        "memAvailableBytes": 25906393088,
+        "gttTotalBytes": 85899345920,
+        "gttFreeBytes": 21812326400
+      }
+    },
+    {
+      "phase": "phaseB.gate",
+      "at": "2026-12-23T01:47:09.895Z",
+      "stage": "recovery-required",
+      "needsRecovery": true,
+      "generateRejected": "Recover the previous avatar resource handoff before generating again"
+    },
+    {
+      "phase": "phaseB.recoverBlocked",
+      "at": "2026-12-23T01:47:09.996Z",
+      "blocked": false,
+      "error": null,
+      "nativeStillAlive": []
+    },
+    {
+      "phase": "phaseB.recovered",
+      "at": "2026-12-23T01:47:09.996Z",
+      "stage": "restored",
+      "error": null,
+      "pending": false,
+      "workerState": {
+        "status": "interrupted",
+        "cleaned": true,
+        "recoveredAt": "2026-12-23T01:47:09.983Z",
+        "evidence": "No supervisor PID or native process with this unique job directory"
+      },
+      "handoffStage": "restored",
+      "avatarsUnchanged": true,
+      "memory": {
+        "memAvailableBytes": 29245001728,
+        "gttTotalBytes": 85899345920,
+        "gttFreeBytes": 22088962048
+      }
+    },
+    {
+      "phase": "done",
+      "at": "2026-12-23T01:47:09.996Z",
+      "ok": true,
+      "forcedSwap": "unverified — see qualify-handoff-25-scan.cjs receipt",
+      "receipt": "/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/handoff-25-receipt.json"
+    }
+  ]
+}

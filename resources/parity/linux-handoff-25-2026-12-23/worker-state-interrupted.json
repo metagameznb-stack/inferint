@@ -1,0 +1,6 @@
+{
+  "status": "interrupted",
+  "cleaned": true,
+  "recoveredAt": "2026-12-23T01:47:09.983Z",
+  "evidence": "No supervisor PID or native process with this unique job directory"
+}

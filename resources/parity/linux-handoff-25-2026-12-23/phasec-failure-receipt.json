@@ -1,0 +1,37 @@
+{
+  "root": "/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual",
+  "phases": [
+    {
+      "phase": "phaseC.setup",
+      "at": "2026-12-23T01:54:43.490Z",
+      "workerPid": 3754798,
+      "jobDir": "38d7eb46-524a-41e7-9b89-a44f88f05c83",
+      "nativePids": [
+        3754810
+      ],
+      "childLog": "[child] reference seeded; starting generation\n[child] generation started; idling until killed by parent\n[3754705:1222/215427.666416:ERROR:gpu/command_buffer/service/gpu_persistent_cache.cc:137] Persistent cache error: 1\n"
+    },
+    {
+      "phase": "phaseC.sigterm",
+      "at": "2026-12-23T01:54:43.493Z",
+      "pid": 3754810
+    },
+    {
+      "phase": "phaseC.result",
+      "at": "2026-12-23T01:54:45.496Z",
+      "stage": "restored",
+      "error": "Local generation exited with SIGTERM; inspect its log",
+      "generationStatus": "failed",
+      "workerStatus": "failed",
+      "workerCleaned": true,
+      "avatarsUnchanged": true,
+      "childLog": "[child] reference seeded; starting generation\n[child] generation started; idling until killed by parent\n[3754705:1222/215427.666416:ERROR:gpu/command_buffer/service/gpu_persistent_cache.cc:137] Persistent cache error: 1\n[child] generation ended: Local generation exited with SIGTERM; inspect its log\n"
+    },
+    {
+      "phase": "done",
+      "at": "2026-12-23T01:54:45.516Z",
+      "ok": true,
+      "receipt": "/home/zaibatsu/.hermes/cache/scratch/sprite-live-qual/handoff-25-phasec-receipt.json"
+    }
+  ]
+}

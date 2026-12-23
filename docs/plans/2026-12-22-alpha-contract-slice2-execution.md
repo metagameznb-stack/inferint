@@ -188,10 +188,53 @@ composition, disposable seeded root — production state never written):
 - Evidence: `resources/parity/linux-chat-image-live-2026-12-23/`
   (REPORT.md, receipt, sheet sha256 `9e019384…adabd`, cancelled worker state).
 - Vision inspection: coherent 12-frame character sheet, no artifacts.
+- CI run `51219216146` on `9bf55b7`: **success**.
+
+## Stage 2.5 receipt — handoff durability (live, 2026-12-23)
+
+The live forced model swap is recorded **unverified** — deliberately. The evidence scan
+(`scripts/qualify-handoff-25-scan.cjs` → `resources/parity/linux-handoff-25-2026-12-23/forced-swap-scan.json`)
+shows the box cannot produce the scenario honestly within frozen scope: no larger pinned image
+recipe exists (Klein Q4 is the only installed recipe; integrating another model would be a
+contract-forbidden scope expansion); no eligible app-managed runner exists (`profiles: []`,
+`runnerControls: {}`; loom-serve is a system service, never touched); and forcing eviction
+artificially would risk starving the lifeline 53 GB chat model. Admission currently clears
+without eviction (MemAvailable 28 GiB ≥ 8 GiB; GTT free ~21 GiB ≥ 5 GiB). Per the plan's
+fallback, the swap is unverified and the durability contract was verified live instead.
+
+Verified live (real `registerSpriteDesktop` composition, disposable seeded root, production
+untouched):
+
+- **Phase A** (pre-admission integrity failure): removing a pinned file's qual directory entry
+  (hard link; production intact) → honest refusal `Set up the optional local generator first`
+  before admission; generation receipt `failed`; no handoff state; no artifact; pin relinked
+  and verified. (Honesty note: the phase log's handoff receipt was stale from stage 2.4 —
+  phase A proves pre-admission refusal, not handoff restore.)
+- **Phase B** (crash, uncertain exit): SIGKILL of the worker supervisor mid-generation → the
+  product's own spawner + handoff paused restoration (`recovery-required`, "Restore is paused
+  until recovery verifies it has exited"); a fresh instance honored the durable pending receipt
+  (generation blocked: "Recover the previous avatar resource handoff"); the orphaned native
+  process exited on its own before the alive-probe (recorded as-is; the refuse-while-alive
+  gate is unit-covered); recovery then confirmed cleanup with real evidence ("No supervisor PID
+  or native process with this unique job directory"), restored, unblocked; library unchanged.
+- **Phase C** (failure, cleanup confirmed): caught the live per-frame sd-cli (tight-loop scan +
+  SIGTERM; an earlier attempt raced and the driver's own assertions caught it) → worker
+  `failed`+`cleaned:true` → admitted handoff run restored and recorded the failure ("Local
+  generation exited with SIGTERM; inspect its log"); generation receipt `failed`; no partial
+  artifact.
+- Evidence: `resources/parity/linux-handoff-25-2026-12-23/` (REPORT.md with the durability
+  matrix, scan + phase receipts, interrupted/failed worker states, memory samples).
+
+Remaining for a true live forced swap (future, out of current scope): a larger pinned image
+model whose requirement exceeds ROCm0 free memory with a representative chat model resident,
+plus an authorized Inferint-managed chat runner to release — then verify durable release
+intent, actual unload, remeasured memory, generation, restoration and follow-up continuity.
 
 ## Next
 
-Stage 2.5: the live forced model handoff below.
+UA-I01 stage 2 is complete as far as this box honestly allows. Candidate directions: stage 2.5
+forced swap once an eligible larger recipe + managed runner exist; or move to the next ledger
+ticket.
 
 ### Stage 2.5 — Live forced model handoff (UA-I01, planned after 2.4)
 
