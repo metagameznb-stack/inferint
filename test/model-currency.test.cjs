@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test"),
   assert = require("node:assert/strict");
-const { SCOPE_TAGS, discover, estimateSizeBytes, listQuantizations, describeModel, inferFit, shortlist, research, evidenceFromResearch, researchWithCapabilities } = require("../src/optimization/model-currency.cjs");
+const { SCOPE_TAGS, discover, estimateSizeBytes, listQuantizations, describeModel, inferFit, shortlist, research, evidenceFromResearch, researchWithCapabilities, adoptionPlans } = require("../src/optimization/model-currency.cjs");
 const { fromFit, BASELINES } = require("../src/optimization/capability-fit.cjs");
 const G = 1024 ** 3;
 
@@ -255,8 +255,8 @@ test("listQuantizations: per-quantization inventory — GGUF labels parsed, shar
     assert.match(url, /tree\/main$/);
     return json([
       { path: "README.md", size: 10 },
-      { path: "model-Q8_0.gguf", size: 800 },
-      { path: "model-Q4_K_M.gguf", size: 500 },
+      { path: "model-Q8_0.gguf", size: 800, lfs: { oid: "b".repeat(64) } },
+      { path: "model-Q4_K_M.gguf", size: 500, lfs: { oid: "a".repeat(64) } },
       { path: "model-00001-of-00002.safetensors", size: 300 },
       { path: "model-00002-of-00002.safetensors", size: 150 },
       { path: "plain.gguf", size: 123 },
@@ -264,10 +264,10 @@ test("listQuantizations: per-quantization inventory — GGUF labels parsed, shar
   });
   const q = await listQuantizations({ repoId: "org/m", request });
   assert.deepEqual(q, [
-    { file: "model-Q4_K_M.gguf", quantization: "Q4_K_M", sizeBytes: 500 },
-    { file: "model-Q8_0.gguf", quantization: "Q8_0", sizeBytes: 800 },
-    { file: "model.safetensors (sharded)", quantization: "sharded", sizeBytes: 450, parts: 2 },
-    { file: "plain.gguf", quantization: null, sizeBytes: 123 },
+    { file: "model-Q4_K_M.gguf", quantization: "Q4_K_M", sizeBytes: 500, sha256: "a".repeat(64) },
+    { file: "model-Q8_0.gguf", quantization: "Q8_0", sizeBytes: 800, sha256: "b".repeat(64) },
+    { file: "model.safetensors (sharded)", quantization: "sharded", sizeBytes: 450, parts: 2, sha256: null },
+    { file: "plain.gguf", quantization: null, sizeBytes: 123, sha256: null },
   ]);
 });
 
@@ -326,4 +326,35 @@ test("research: deterministic — identical inputs yield identical shortlists wi
   // Identical popularity + age -> stable total order by repoId (aaa before zzz).
   assert.equal(a.shortlist[0].repoId, "org/aaa");
   assert.equal(a.shortlist[1].repoId, "org/zzz");
+});
+
+test("adoptionPlans: resolves a shortlist entry into revision-pinned, hash-verified descriptors", () => {
+  const entry = {
+    repoId: "org/model",
+    evidence: { revision: "rev123", architecture: "qwen3" },
+    quantizations: [
+      { file: "m-Q4_K_M.gguf", quantization: "Q4_K_M", sizeBytes: 500, sha256: "a".repeat(64) },
+      { file: "m-nohash.gguf", quantization: null, sizeBytes: 300, sha256: null },
+    ],
+  };
+  const plans = adoptionPlans({ entry });
+  assert.equal(plans.length, 1); // only the hash-verifiable quantization
+  assert.deepEqual(plans[0], {
+    repoId: "org/model",
+    revision: "rev123",
+    file: "m-Q4_K_M.gguf",
+    quantization: "Q4_K_M",
+    sizeBytes: 500,
+    sha256: "a".repeat(64),
+    architecture: "qwen3",
+    url: "https://huggingface.co/org/model/resolve/rev123/m-Q4_K_M.gguf",
+  });
+});
+
+test("adoptionPlans: no revision or no file digest -> no descriptor (never adopt unverifiable)", () => {
+  const noRev = { repoId: "org/m", evidence: { revision: null }, quantizations: [{ file: "m.gguf", sizeBytes: 1, sha256: "a".repeat(64) }] };
+  assert.deepEqual(adoptionPlans({ entry: noRev }), []);
+  const noHash = { repoId: "org/m", evidence: { revision: "r" }, quantizations: [{ file: "m.gguf", sizeBytes: 1, sha256: null }] };
+  assert.deepEqual(adoptionPlans({ entry: noHash }), []);
+  assert.deepEqual(adoptionPlans({}), []);
 });

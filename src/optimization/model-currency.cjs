@@ -77,7 +77,11 @@ async function readWeightFiles({ repoId, request, signal } = {}) {
       if (!WEIGHT_EXT.some((e) => f.path.toLowerCase().endsWith(e))) continue;
       const s = bytes(f.size);
       if (s === null) continue;
-      files.push({ path: f.path, size: s });
+      // LFS files carry their content sha256 in lfs.oid — the same digest the
+      // bundled installer verifies against. Captured here so a currency model
+      // can be adoption-verified identically to a bundled one.
+      const sha256 = f.lfs && typeof f.lfs.oid === "string" && /^[0-9a-f]{64}$/i.test(f.lfs.oid) ? f.lfs.oid : null;
+      files.push({ path: f.path, size: s, sha256 });
     }
     return files;
   } catch { return null; }
@@ -117,11 +121,13 @@ function inventoryFromFiles(files) {
       shards.set(base, g);
     } else {
       const m = QUANT_RE.exec(f.path);
-      out.push({ file: f.path, quantization: m ? m[1].toUpperCase() : null, sizeBytes: f.size });
+      out.push({ file: f.path, quantization: m ? m[1].toUpperCase() : null, sizeBytes: f.size, sha256: f.sha256 ?? null });
     }
   }
   for (const [base, g] of shards) {
-    out.push({ file: base + " (sharded)", quantization: "sharded", sizeBytes: g.size, parts: g.parts });
+    // A shard group is several files; there is no single content digest for the
+    // group, so sha256 stays null (unknown) rather than inventing one.
+    out.push({ file: base + " (sharded)", quantization: "sharded", sizeBytes: g.size, parts: g.parts, sha256: null });
   }
   out.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
   return out;
@@ -327,4 +333,34 @@ async function researchWithCapabilities({ scope, hardware, request, limit = 12, 
   return { ...result, capabilities };
 }
 
-module.exports = { SCOPE_TAGS, WEIGHT_EXT, discover, estimateSizeBytes, listQuantizations, describeModel, inferFit, shortlist, research, evidenceFromResearch, researchWithCapabilities };
+// Resolve a dynamic shortlist entry into install-ready adoption descriptors —
+// the handoff to the setup-model install path (master-doc item 3 step 5). Each
+// descriptor pins the repo revision (sha) and the file's LFS sha256, so a
+// currency model is adopted with the SAME download -> hash-verify -> register
+// discipline as a bundled model. Descriptors are only produced when the revision
+// AND the file digest are known; anything unverifiable yields no descriptor
+// (unknown stays unknown — never adopt a model we cannot verify).
+function adoptionPlans({ entry } = {}) {
+  if (!entry || typeof entry !== "object") return [];
+  const revision = entry.evidence && entry.evidence.revision;
+  if (typeof revision !== "string" || !revision) return [];
+  const architecture = entry.evidence && typeof entry.evidence.architecture === "string" ? entry.evidence.architecture : null;
+  const plans = [];
+  for (const q of Array.isArray(entry.quantizations) ? entry.quantizations : []) {
+    if (!q || typeof q.sha256 !== "string" || !q.sha256) continue;
+    if (!Number.isSafeInteger(q.sizeBytes) || q.sizeBytes <= 0) continue;
+    plans.push({
+      repoId: entry.repoId,
+      revision,
+      file: q.file,
+      quantization: q.quantization ?? null,
+      sizeBytes: q.sizeBytes,
+      sha256: q.sha256,
+      architecture,
+      url: "https://huggingface.co/" + entry.repoId + "/resolve/" + revision + "/" + q.file,
+    });
+  }
+  return plans;
+}
+
+module.exports = { SCOPE_TAGS, WEIGHT_EXT, discover, estimateSizeBytes, listQuantizations, describeModel, inferFit, shortlist, research, evidenceFromResearch, researchWithCapabilities, adoptionPlans };
