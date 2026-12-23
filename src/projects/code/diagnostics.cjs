@@ -94,8 +94,10 @@ async function withBoundedWait(provider, request, {timeoutMs = 30000} = {}) {
     const result = await Promise.race([
       provider.analyze(request),
       new Promise((resolve) => {
+        // Deliberately ref'd: unref'ing the timeout would let the event loop drain
+        // before it fires when analyze() is the only pending work, so a bounded wait
+        // could hang instead of reporting incomplete coverage. The finally clears it.
         timer = setTimeout(() => resolve({timedOut: true}), timeoutMs);
-        timer.unref?.();
       }),
     ]);
     if (result && result.timedOut)

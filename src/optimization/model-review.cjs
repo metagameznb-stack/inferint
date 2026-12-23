@@ -41,7 +41,8 @@ class ModelReview {
   }
   async assess(r,{policy,signal,assertCurrent=()=>{}}) {
     const controller=new AbortController(),combined=AbortSignal.any([signal,controller.signal]),check=()=>{combined.throwIfAborted();assertCurrent();if(this.isBusy()){controller.abort(Error('Foreground model activity'));combined.throwIfAborted();}};
-    const watch=setInterval(()=>{if(this.isBusy())controller.abort(Error('Foreground model activity'));},250);watch.unref?.();
+    // Deliberately ref'd: an unref'd timer does not hold the event loop open, so a caller awaiting assess() could let the loop drain before this watch fires (and the foreground-abort never lands). The finally below always clears it.
+    const watch=setInterval(()=>{if(this.isBusy())controller.abort(Error('Foreground model activity'));},250);
     const m={schema:'inferint.model-corroboration/1',id:crypto.randomUUID(),recommendationId:r.id,signature:signature(r),createdAt:Date.now(),expiresAt:Date.now()+3600000,status:'unavailable',assessment:'insufficient',hold:true,reasonCodes:['source_gap'],checkCodes:[],supportingSourceIds:[],challengingSourceIds:[],sources:[],coverage:[],scope:null,reviewer:null,summary:'Local model corroboration is unavailable; measured validation is unchanged.'};
     try {
       check();const resolved=await this.resolve(r);check();const c=resolved.connection,u=new URL(c.base);if(!['127.0.0.1','localhost','[::1]'].includes(u.hostname))throw Error('A local loaded model is required');
