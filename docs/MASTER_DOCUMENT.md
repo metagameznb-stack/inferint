@@ -122,7 +122,7 @@ Each of the 22 numbered features has:
 - All installs reversible; all state changes journaled (RunJournal).
 - Swap policy is data (declarative rules), executed by the one scheduler — no parallel orchestrator.
 
-**Where we are today:** `lifecycle/`, `managed-runner-process.cjs`, sprite handoff exist and are exercised; S01 stage-1 registry exists with **zero production consumers** (verified). Wiring it is the immediate next step. Status: implementing.
+**Where we are today:** `lifecycle/`, `managed-runner-process.cjs`, sprite handoff exist and are exercised; the owned-service registry is now wired into the production runner lifecycle (2026-12-23): owned-runner adoption at spawn and automatic crash recovery gated by the persisted restart budget and executable-binding grants (`src/lifecycle/runner-services.cjs`, wired into `src/main.cjs`; unadopted profiles keep the legacy in-memory gate, user-initiated starts are never blocked). Remaining: desired/observed reconciliation, provider receipts, guided install/upgrade surface (steps 1, 6), live crash-recovery acceptance. Status: integrated.
 
 ---
 

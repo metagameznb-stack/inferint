@@ -243,7 +243,7 @@ function protectedAssetKey() {
   catch { secrets.failed(); storageNeedsReopen=true; return null; } // Preserve the existing key; protected actions stay locked.
 }
 let storageNeedsReopen = false;
-let runtimeInstall;
+let runtimeInstall, runnerServices = null;
 // 3. Start protected execution storage before exposing any tool/control IPC.
 async function initializeExecutionRuntime() {
   legacyWebEnabled = store.state.extensions.web;
@@ -1784,6 +1784,15 @@ function spawnRunner(profile, {avatarRestore=false} = {}) {
   running.set(profile.id, entry);
   profile.desiredRunning = true;
   store.save();
+  // Owned-service registry adoption: records the executable Inferint just
+  // started and binds the grant to its current bytes. Best-effort — a
+  // registry failure never blocks a user-initiated start.
+  if (runnerServices)
+    try {
+      runnerServices.adopt(profile);
+    } catch (e) {
+      audit('runner.registry.adopt-failed', { id: profile.id, error: e.message });
+    }
   if (store.state.deployment)
     require('./deployment/providers.cjs')
       .afterSpawn(profile, {
@@ -1841,6 +1850,16 @@ function spawnRunner(profile, {avatarRestore=false} = {}) {
           !restarting.has(profile.id) &&
           !running.has(profile.id)
         ) {
+          // Master doc item 2: automatic recovery goes through the owned-service
+          // registry — a changed executable or an exhausted persisted restart
+          // budget refuses the restart with an honest, audited reason.
+          if (runnerServices) {
+            const verdict = runnerServices.recoveryVerdict(profile);
+            if (!verdict.allowed) {
+              audit('runner.recovery.refused', { id: profile.id, reason: verdict.reason });
+              return;
+            }
+          }
           profile._attempts = entry.attempts + 1;
           try {
             const grant = lifecycleDesktop?.service.approvedRunner();
@@ -1857,6 +1876,12 @@ function spawnRunner(profile, {avatarRestore=false} = {}) {
               !running.has(profile.id)
             ) {
               spawnRunner(profile);
+              if (runnerServices)
+                try {
+                  runnerServices.recordRecovery(profile);
+                } catch (e) {
+                  audit('runner.registry.failed', { id: profile.id, error: e.message });
+                }
             }
           } catch (e) {
             audit('runner.recovery.failed', { error: e.message });
@@ -1912,6 +1937,17 @@ async function stopRunner(id) {
 // 9. Composition root: recover storage first, then connect services and desktop UI.
 async function main() {
   store = new core.Store(app.getPath('userData'), { recoverWriting: false });
+  // Master doc item 2: the owned-service registry is the lifecycle authority
+  // for owned runner services — adoption at spawn, persisted restart budget
+  // and executable-binding checks on automatic recovery. Registry failures
+  // never block startup; recovery falls back to the legacy in-memory gate.
+  try {
+    const { RunnerServiceRegistry } = require('./lifecycle/runner-services.cjs');
+    runnerServices = new RunnerServiceRegistry({ root: path.join(store.root, 'lifecycle') });
+  } catch (e) {
+    runnerServices = null;
+    store.audit('runner.registry.unavailable', { reason: String(e.message).slice(0, 200) });
+  }
   // Central artifact index: one metadata registry for files produced or received
   // across all conversations, with explicit project association. Bytes stay where
   // their subsystem put them; the registry only indexes relative paths.

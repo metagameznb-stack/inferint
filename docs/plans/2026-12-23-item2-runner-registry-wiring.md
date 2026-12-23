@@ -47,4 +47,7 @@ Why a thin adapter rather than wiring `registry.cjs` directly into main.cjs: mai
 
 ## Receipts
 
-(to be filled: focused/adjacent counts, full gate delta, commit, CI run)
+- Focused: `test/runner-services.test.cjs` 8/8 pass.
+- Adjacent: `service-registry` + `settings-runtime` + `lifecycle*` suites 35/35 pass, 0 fail.
+- Full pinned gate (node v24.14.0, pinned SDK 10.0.404, TMPDIR=/tmp): **2058/2040/0/18 exit 0** — exactly +8/+8 over the baseline 2050/2032/0/18 measured at `33a079f` on the clean tree; no other delta.
+- Commit: (this commit; CI receipt follows in the receipt commit)
