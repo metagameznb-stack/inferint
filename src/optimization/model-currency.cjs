@@ -63,49 +63,109 @@ async function discover({ scope, request, limit = 12, signal } = {}) {
     });
 }
 
-// Best-effort on-disk footprint from the model's file tree (weight files only).
-// A repo's weight files are either ONE model split into shards
-// ("…-00001-of-00004…", summed) or several ALTERNATIVE quantizations of the
-// same model (a user downloads exactly one — never summed; estimated at the
-// smallest variant so a model that fits at some quantization is not wrongly
-// rejected). Returns null when no weight file is visible or the read fails —
-// unknown stays unknown, never a guess.
-async function estimateSizeBytes({ repoId, request, signal } = {}) {
+// Raw weight-file listing from the repo tree (path + exact bytes). Empty
+// array when the repo has no weight files; null when the read fails — unknown
+// stays unknown, never a guess.
+async function readWeightFiles({ repoId, request, signal } = {}) {
   if (typeof repoId !== "string" || !repoId.includes("/")) return null;
   try {
     const body = await readJson(request, HF_TREE + repoId + "/tree/main", { signal });
     if (!Array.isArray(body)) return null;
-    const shards = [], alternatives = [];
-    let found = false;
+    const files = [];
     for (const f of body) {
       if (!f || typeof f.path !== "string") continue;
       if (!WEIGHT_EXT.some((e) => f.path.toLowerCase().endsWith(e))) continue;
       const s = bytes(f.size);
       if (s === null) continue;
-      found = true;
-      (SHARD_RE.test(f.path) ? shards : alternatives).push(s);
+      files.push({ path: f.path, size: s });
     }
-    if (!found) return null;
-    let total = 0;
-    for (const s of shards) total += s; // one model, sharded
-    if (alternatives.length) total += Math.min(...alternatives); // smallest quantization
-    return total;
+    return files;
   } catch { return null; }
 }
 
+// Realistic download size: shard groups summed (one model split up) plus the
+// SMALLEST alternative quantization (a user downloads exactly one — never all
+// of them, so a model that fits at some quantization is not wrongly rejected).
+function sizeFromFiles(files) {
+  if (!files.length) return null;
+  const shards = [], alternatives = [];
+  for (const f of files) (SHARD_RE.test(f.path) ? shards : alternatives).push(f.size);
+  let total = 0;
+  for (const s of shards) total += s; // one model, sharded
+  if (alternatives.length) total += Math.min(...alternatives);
+  return total;
+}
+
+// Quantization label from a GGUF file name: the token immediately before
+// ".gguf" when it looks like a quantization (Q/IQ/TQ + digits, F16/F32/BF16,
+// UD, MXFP4). Anything else yields null — labels are never invented.
+const QUANT_RE = /(?:^|[-_.])((?:IQ|TQ|Q)[0-9]\w*|F16|F32|BF16|UD|MXFP4)\.gguf$/i;
+
+// Per-quantization weight inventory: one entry per weight file (shard groups
+// summed and labelled "sharded"), sorted by file name so the order is
+// deterministic. This is the quantization/weight-size evidence the currency
+// search ranks and presents against a hardware budget.
+function inventoryFromFiles(files) {
+  const shards = new Map();
+  const out = [];
+  for (const f of files) {
+    if (SHARD_RE.test(f.path)) {
+      const base = f.path.replace(/-\d+-of-\d+/, "");
+      const g = shards.get(base) || { size: 0, parts: 0 };
+      g.size += f.size;
+      g.parts += 1;
+      shards.set(base, g);
+    } else {
+      const m = QUANT_RE.exec(f.path);
+      out.push({ file: f.path, quantization: m ? m[1].toUpperCase() : null, sizeBytes: f.size });
+    }
+  }
+  for (const [base, g] of shards) {
+    out.push({ file: base + " (sharded)", quantization: "sharded", sizeBytes: g.size, parts: g.parts });
+  }
+  out.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
+  return out;
+}
+
+// One tree walk producing both the realistic download size and the full
+// per-quantization inventory — the search's weight-size evidence, gathered
+// once per candidate. Null when the repo is unreadable or weightless.
+async function weightProfile({ repoId, request, signal } = {}) {
+  const files = await readWeightFiles({ repoId, request, signal });
+  if (files === null) return null;
+  return { sizeBytes: sizeFromFiles(files), quantizations: inventoryFromFiles(files) };
+}
+
+// Best-effort on-disk footprint from the model's file tree (weight files only).
+// Kept as the public single-purpose API; research() uses weightProfile() so
+// one tree walk serves both size and the quantization inventory.
+async function estimateSizeBytes({ repoId, request, signal } = {}) {
+  const files = await readWeightFiles({ repoId, request, signal });
+  return files === null ? null : sizeFromFiles(files);
+}
+
+// Per-quantization weight inventory for a repo (public API over weightProfile).
+async function listQuantizations({ repoId, request, signal } = {}) {
+  const profile = await weightProfile({ repoId, request, signal });
+  return profile ? profile.quantizations : null;
+}
+
 // Per-model evidence from the HF model-detail endpoint (the list endpoint used
-// by discover() carries no safetensors block). Extracts honest, sourced facts:
-// exact parameter scale (safetensors.parameters), the repo's total weight-file
-// bytes (safetensors.totalFileSize — an upper bound; a user downloads one
-// quantization, so estimateSizeBytes stays the realistic download figure), and
-// arxiv provenance tags. Best-effort: returns nulls for fields the repo does
-// not expose (gated/missing model, no safetensors) — unknown stays unknown.
+// by discover() carries no safetensors/gguf block). Extracts honest, sourced
+// facts: parameter scale (safetensors.parameters OR the gguf block's total —
+// GGUF repos carry no safetensors), the repo's total weight-file bytes (an
+// upper bound; a user downloads one quantization, so weightProfile stays the
+// realistic download figure), GGUF architecture/context metadata, the repo
+// revision (sha — the deterministic pin an adoption would bind to), and arxiv
+// provenance tags. Best-effort: returns nulls for fields the repo does not
+// expose (gated/missing model) — unknown stays unknown.
 async function describeModel({ repoId, request, signal } = {}) {
   if (typeof repoId !== "string" || !repoId.includes("/")) return null;
   try {
     const body = await readJson(request, HF_TREE + repoId, { signal });
     if (!body || typeof body !== "object") return null;
     const st = body.safetensors && typeof body.safetensors === "object" ? body.safetensors : null;
+    const gg = body.gguf && typeof body.gguf === "object" ? body.gguf : null;
     let parameters = null;
     if (st) {
       if (Number.isSafeInteger(st.total) && st.total > 0) parameters = st.total;
@@ -115,7 +175,9 @@ async function describeModel({ repoId, request, signal } = {}) {
         if (ok) parameters = sum;
       }
     }
-    const totalFileSizeBytes = st && Number.isSafeInteger(st.totalFileSize) && st.totalFileSize > 0 ? st.totalFileSize : null;
+    if (parameters === null && gg && Number.isSafeInteger(gg.total) && gg.total > 0) parameters = gg.total;
+    let totalFileSizeBytes = st && Number.isSafeInteger(st.totalFileSize) && st.totalFileSize > 0 ? st.totalFileSize : null;
+    if (totalFileSizeBytes === null && gg && Number.isSafeInteger(gg.totalFileSize) && gg.totalFileSize > 0) totalFileSizeBytes = gg.totalFileSize;
     const arxiv = (Array.isArray(body.tags) ? body.tags : [])
       .filter((t) => typeof t === "string" && t.startsWith("arxiv:"))
       .map((t) => t.slice("arxiv:".length));
@@ -123,6 +185,9 @@ async function describeModel({ repoId, request, signal } = {}) {
       repoId,
       parameters,
       totalFileSizeBytes,
+      architecture: gg && typeof gg.architecture === "string" && gg.architecture ? gg.architecture : null,
+      contextLength: gg && Number.isSafeInteger(gg.context_length) && gg.context_length > 0 ? gg.context_length : null,
+      revision: typeof body.sha === "string" && body.sha ? body.sha : null,
       arxiv: arxiv.length ? arxiv : null,
       source: "huggingface",
     };
@@ -145,8 +210,10 @@ function inferFit({ candidate, budgetBytes } = {}) {
   };
 }
 
-// Rank: fitting models first, then by downloads, likes, and recency. Popularity
-// and recency are the currency signals; fit is the hardware gate (advisory).
+// Rank: fitting models first, then by downloads, likes, recency, and finally
+// repoId. Popularity and recency are the currency signals; fit is the hardware
+// gate (advisory). repoId is unique, so the comparison is a TOTAL order — the
+// same inputs always produce the same shortlist order (deterministic).
 function rankEntries(a, b) {
   const fa = a.fit.fits === true ? 0 : 1, fb = b.fit.fits === true ? 0 : 1;
   if (fa !== fb) return fa - fb;
@@ -154,10 +221,15 @@ function rankEntries(a, b) {
   if (da !== db) return db - da;
   const la = a.candidate.likes ?? -1, lb = b.candidate.likes ?? -1;
   if (la !== lb) return lb - la;
-  return String(b.candidate.createdAt || "").localeCompare(String(a.candidate.createdAt || ""));
+  const ca = String(b.candidate.createdAt || "").localeCompare(String(a.candidate.createdAt || ""));
+  if (ca !== 0) return ca;
+  return String(a.candidate.repoId || "").localeCompare(String(b.candidate.repoId || ""));
 }
 
-// Build the ranked, cited shortlist from candidates + observed hardware.
+// Build the ranked, cited shortlist from candidates + observed hardware. Each
+// entry carries its per-quantization weight inventory with the fit arithmetic
+// made explicit (quantization size vs the hardware budget); unknown budget or
+// size yields fits:null rather than a guess.
 function shortlist({ candidates, hardware } = {}) {
   const ram = hardware ? bytes(hardware.ram) : null;
   const disk = hardware ? bytes(hardware.disk) : null;
@@ -173,6 +245,12 @@ function shortlist({ candidates, hardware } = {}) {
       license: candidate.license ?? null,
       createdAt: candidate.createdAt ?? null,
       sizeBytes: bytes(candidate.sizeBytes),
+      quantizations: Array.isArray(candidate.quantizations)
+        ? candidate.quantizations.map((q) => ({
+            ...q,
+            fits: budgetBytes !== null && Number.isSafeInteger(q.sizeBytes) ? q.sizeBytes <= budgetBytes : null,
+          }))
+        : null,
       speedClass: candidate.speedClass ?? null,
       evidence: candidate.evidence ?? null,
       fit,
@@ -190,7 +268,11 @@ async function research({ scope, hardware, request, limit = 12, signal, withSize
   const sized = [];
   for (const c of candidates) {
     const entry = { ...c };
-    if (withSizes) entry.sizeBytes = await estimateSizeBytes({ repoId: c.repoId, request, signal });
+    if (withSizes) {
+      const profile = await weightProfile({ repoId: c.repoId, request, signal });
+      entry.sizeBytes = profile ? profile.sizeBytes : null;
+      entry.quantizations = profile ? profile.quantizations : null;
+    }
     if (withEvidence) entry.evidence = await describeModel({ repoId: c.repoId, request, signal });
     sized.push(entry);
   }
@@ -245,4 +327,4 @@ async function researchWithCapabilities({ scope, hardware, request, limit = 12, 
   return { ...result, capabilities };
 }
 
-module.exports = { SCOPE_TAGS, WEIGHT_EXT, discover, estimateSizeBytes, describeModel, inferFit, shortlist, research, evidenceFromResearch, researchWithCapabilities };
+module.exports = { SCOPE_TAGS, WEIGHT_EXT, discover, estimateSizeBytes, listQuantizations, describeModel, inferFit, shortlist, research, evidenceFromResearch, researchWithCapabilities };

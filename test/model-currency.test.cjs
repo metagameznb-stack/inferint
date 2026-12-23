@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test"),
   assert = require("node:assert/strict");
-const { SCOPE_TAGS, discover, estimateSizeBytes, describeModel, inferFit, shortlist, research, evidenceFromResearch, researchWithCapabilities } = require("../src/optimization/model-currency.cjs");
+const { SCOPE_TAGS, discover, estimateSizeBytes, listQuantizations, describeModel, inferFit, shortlist, research, evidenceFromResearch, researchWithCapabilities } = require("../src/optimization/model-currency.cjs");
 const { fromFit, BASELINES } = require("../src/optimization/capability-fit.cjs");
 const G = 1024 ** 3;
 
@@ -248,4 +248,82 @@ test("researchWithCapabilities: researches one scope and returns a capability ma
   const vision = r.capabilities.find((c) => c.scope === "vision");
   assert.equal(vision.sizeConfidence, "low");
   assert.equal(vision.sizeBytes, BASELINES.vision.sizeBytes);
+});
+
+test("listQuantizations: per-quantization inventory — GGUF labels parsed, shards summed, sorted by file", async () => {
+  const request = mock((url) => {
+    assert.match(url, /tree\/main$/);
+    return json([
+      { path: "README.md", size: 10 },
+      { path: "model-Q8_0.gguf", size: 800 },
+      { path: "model-Q4_K_M.gguf", size: 500 },
+      { path: "model-00001-of-00002.safetensors", size: 300 },
+      { path: "model-00002-of-00002.safetensors", size: 150 },
+      { path: "plain.gguf", size: 123 },
+    ]);
+  });
+  const q = await listQuantizations({ repoId: "org/m", request });
+  assert.deepEqual(q, [
+    { file: "model-Q4_K_M.gguf", quantization: "Q4_K_M", sizeBytes: 500 },
+    { file: "model-Q8_0.gguf", quantization: "Q8_0", sizeBytes: 800 },
+    { file: "model.safetensors (sharded)", quantization: "sharded", sizeBytes: 450, parts: 2 },
+    { file: "plain.gguf", quantization: null, sizeBytes: 123 },
+  ]);
+});
+
+test("describeModel: GGUF repos yield parameters/architecture/context from the gguf block and revision from sha", async () => {
+  const request = mock((url) => {
+    assert.match(url, /api\/models\/org\/gguf-model$/);
+    return json({
+      id: "org/gguf-model",
+      sha: "a06e946bb6b655725eafa393f4a9745d460374c9",
+      gguf: { total: 4_022_468_096, architecture: "qwen3", context_length: 262144, totalFileSize: 8_051_285_344 },
+      tags: ["gguf"],
+    });
+  });
+  const ev = await describeModel({ repoId: "org/gguf-model", request });
+  assert.equal(ev.parameters, 4_022_468_096);
+  assert.equal(ev.totalFileSizeBytes, 8_051_285_344);
+  assert.equal(ev.architecture, "qwen3");
+  assert.equal(ev.contextLength, 262144);
+  assert.equal(ev.revision, "a06e946bb6b655725eafa393f4a9745d460374c9");
+  assert.equal(ev.arxiv, null);
+});
+
+test("research: shortlist entries carry the quantization inventory with per-quantization fit arithmetic", async () => {
+  const request = mock((url) => {
+    if (url.includes("/tree/main")) return json([
+      { path: "m-Q4_K_M.gguf", size: 3 * G },
+      { path: "m-Q8_0.gguf", size: 6 * G },
+    ]);
+    if (url.includes("?")) return json([{ id: "org/chat", downloads: 10, likes: 1, pipeline_tag: "text-generation", createdAt: "2026-01-01T00:00:00.000Z", tags: [] }]);
+    return json({ id: "org/chat", gguf: { total: 4_000_000_000 }, tags: [] });
+  });
+  const r = await research({ scope: "chat", hardware: { ram: 4 * G, disk: 8 * G }, request, limit: 3 });
+  const q = r.shortlist[0].quantizations;
+  assert.equal(q.length, 2);
+  assert.equal(q[0].quantization, "Q4_K_M");
+  assert.equal(q[0].fits, true); // 3 GiB <= min(4,8) GiB budget
+  assert.equal(q[1].quantization, "Q8_0");
+  assert.equal(q[1].fits, false); // 6 GiB > 4 GiB budget
+  // Overall fit still uses the smallest quantization (3 GiB) -> fits.
+  assert.equal(r.shortlist[0].fit.fits, true);
+});
+
+test("research: deterministic — identical inputs yield identical shortlists with a total order", async () => {
+  const makeRequest = () => mock((url) => {
+    if (url.includes("/tree/main")) return json([{ path: "m.gguf", size: 2 * G }]);
+    if (url.includes("?")) return json([
+      { id: "org/zzz", downloads: 100, likes: 5, pipeline_tag: "text-generation", createdAt: "2026-01-01T00:00:00.000Z", tags: [] },
+      { id: "org/aaa", downloads: 100, likes: 5, pipeline_tag: "text-generation", createdAt: "2026-01-01T00:00:00.000Z", tags: [] },
+    ]);
+    return json({ id: "x", tags: [] });
+  });
+  const opts = { scope: "chat", hardware: { ram: 8 * G, disk: 16 * G }, limit: 5 };
+  const a = await research({ ...opts, request: makeRequest() });
+  const b = await research({ ...opts, request: makeRequest() });
+  assert.deepEqual(a.shortlist, b.shortlist);
+  // Identical popularity + age -> stable total order by repoId (aaa before zzz).
+  assert.equal(a.shortlist[0].repoId, "org/aaa");
+  assert.equal(a.shortlist[1].repoId, "org/zzz");
 });
