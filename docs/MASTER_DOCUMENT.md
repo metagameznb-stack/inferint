@@ -133,8 +133,8 @@ Each of the 22 numbered features has:
 **What "done" looks like:** First run on a detected machine offers appropriate models with one-click adoption; the currency pipeline produces a cited, hardware-fit shortlist; adoption is a user decision, always.
 
 **Steps to build it:**
-1. Bundle small/best-fit defaults per capability (chat, vision, speech, embeddings, image) sized for modest hardware.
-2. First-run fetch: heavier best-fit models selected from the detected hardware profile (item 1).
+1. Bundle only genuinely-small best-fit defaults per capability (chat, vision, speech, embeddings, image) sized for modest hardware for instant start; multi-GB weights are never bundled — they are fetched on demand with user consent (item 22 re-fetch).
+2. First-run PRESENT (not a silent fetch): select the best-fit models from the detected hardware profile (item 1) and present them; download/adoption happens only with the user's one-click approval (owner ruling 2026-12-23 — "automatic" = automatic selection + presentation, never a silent download).
 3. Currency pipeline (a deep-research preset, item 13): scan Hugging Face for new models in relevant classes → gather benchmarks with sources → infer fit for this hardware → rank.
 4. Present the shortlist in plain English: size, expected speed, quality evidence, license. User approves adoption.
 5. Adoption = download → verify hash → register → optionally set active.
@@ -144,7 +144,7 @@ Each of the 22 numbered features has:
 - License checked before adoption (no copyleft surprises, no unclear terms shipped).
 - Autonomy stops at presentation — adoption is the user's choice, always (owner ruling).
 
-**Where we are today:** generation contract + registry exist (I01 stage 1); Klein is the live image provider on this box. The currency-pipeline foundation landed 2026-12-23 (`src/optimization/model-currency.cjs` + the `model-currency-research` IPC action): scan Hugging Face by capability scope → infer hardware fit with the arithmetic shown → ranked, cited shortlist; advisory only (no model-family/parameter gates), using the product's hardened web authority, never installing or swapping anything. Remaining for item 3: a renderer surface to trigger/surface the shortlist, quality/benchmark evidence with sources (via the capability-fit `evidenceByScope` seam), adoption handoff into the `setup-model` install path, and wrapping this as an item-13 "model research" preset. Status: implementing (foundation built + IPC-wired; source-verified).
+**Where we are today:** generation contract + registry exist (I01 stage 1); Klein is the live image provider on this box. The currency-pipeline foundation landed 2026-12-23 (`src/optimization/model-currency.cjs` + the `model-currency-research` IPC action): scan Hugging Face by capability scope → infer hardware fit with the arithmetic shown → ranked, cited shortlist; advisory only (no model-family/parameter gates), using the product's hardened web authority, never installing or swapping anything. Remaining for item 3: a renderer surface to trigger/surface the shortlist, quality/benchmark evidence with sources (via the capability-fit `evidenceByScope` seam), adoption handoff into the `setup-model` install path, and wrapping this as an item-13 "model research" preset. Build steps 1–2 were reconciled 2026-12-23 to the owner's consent-gated adoption ruling (automatic = selection + presentation, never a silent download; multi-GB weights never bundled). Status: implementing (foundation built + IPC-wired; source-verified).
 
 ---
 
