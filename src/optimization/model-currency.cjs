@@ -20,8 +20,12 @@ const SCOPE_TAGS = Object.freeze({
   image: "text-to-image",
 });
 
-// Weight-file suffixes summed to estimate a model's on-disk footprint.
+// Weight-file suffixes used to estimate a model's on-disk footprint.
 const WEIGHT_EXT = Object.freeze([".gguf", ".safetensors"]);
+// Sharded-repo naming: model-00001-of-00004.safetensors. Files matching this
+// are ONE model split across parts and must be added together; other weight
+// files are alternative quantizations of the same model and must NOT be summed.
+const SHARD_RE = /\d+-of-\d+/;
 
 const bytes = (n) => (Number.isSafeInteger(n) && n >= 0 ? n : null);
 
@@ -60,22 +64,32 @@ async function discover({ scope, request, limit = 12, signal } = {}) {
 }
 
 // Best-effort on-disk footprint from the model's file tree (weight files only).
-// Returns null when no weight file is visible or the read fails — unknown
-// stays unknown, never a guess.
+// A repo's weight files are either ONE model split into shards
+// ("…-00001-of-00004…", summed) or several ALTERNATIVE quantizations of the
+// same model (a user downloads exactly one — never summed; estimated at the
+// smallest variant so a model that fits at some quantization is not wrongly
+// rejected). Returns null when no weight file is visible or the read fails —
+// unknown stays unknown, never a guess.
 async function estimateSizeBytes({ repoId, request, signal } = {}) {
   if (typeof repoId !== "string" || !repoId.includes("/")) return null;
   try {
     const body = await readJson(request, HF_TREE + repoId + "/tree/main", { signal });
     if (!Array.isArray(body)) return null;
-    let total = 0, found = false;
+    const shards = [], alternatives = [];
+    let found = false;
     for (const f of body) {
       if (!f || typeof f.path !== "string") continue;
-      if (WEIGHT_EXT.some((e) => f.path.toLowerCase().endsWith(e))) {
-        const s = bytes(f.size);
-        if (s !== null) { total += s; found = true; }
-      }
+      if (!WEIGHT_EXT.some((e) => f.path.toLowerCase().endsWith(e))) continue;
+      const s = bytes(f.size);
+      if (s === null) continue;
+      found = true;
+      (SHARD_RE.test(f.path) ? shards : alternatives).push(s);
     }
-    return found ? total : null;
+    if (!found) return null;
+    let total = 0;
+    for (const s of shards) total += s; // one model, sharded
+    if (alternatives.length) total += Math.min(...alternatives); // smallest quantization
+    return total;
   } catch { return null; }
 }
 

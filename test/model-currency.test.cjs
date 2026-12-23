@@ -44,7 +44,7 @@ test("discover: unknown scope and bad shape fail honestly", async () => {
   await assert.rejects(() => discover({ scope: "chat", request: badShape }), /hf_unexpected_shape/);
 });
 
-test("estimateSizeBytes: sums weight files, ignores others, unknown stays unknown", async () => {
+test("estimateSizeBytes: sums SHARD files (one model split up), ignores others, unknown stays unknown", async () => {
   const tree = [
     { path: "model-00001-of-00002.gguf", size: 4 * G },
     { path: "model-00002-of-00002.gguf", size: 4 * G },
@@ -57,6 +57,34 @@ test("estimateSizeBytes: sums weight files, ignores others, unknown stays unknow
   assert.equal(none, null);
   const fail = await estimateSizeBytes({ repoId: "org/model", request: mock(() => { throw Error("net down"); }) });
   assert.equal(fail, null);
+});
+
+test("estimateSizeBytes: ALTERNATIVE quantizations are not summed (auditor repro)", async () => {
+  // A repo offering Q4 (3 GiB) and Q8 (6 GiB) as alternatives: the old code
+  // summed them to 9 GiB and wrongly rejected the model on an 8 GiB budget.
+  const tree = [
+    { path: "model-Q4_K_M.gguf", size: 3 * G },
+    { path: "model-Q8_0.gguf", size: 6 * G },
+    { path: "README.md", size: 1000 },
+  ];
+  const size = await estimateSizeBytes({ repoId: "org/model", request: mock(() => json(tree)) });
+  assert.equal(size, 3 * G); // smallest quantization, NOT 9 GiB
+});
+
+test("research: a model whose quantizations individually fit is not rejected", async () => {
+  // End-to-end auditor repro: Q4 3 GiB + Q8 6 GiB alternatives, 8 GiB budget.
+  const request = mock((url) =>
+    url.includes("/tree/main")
+      ? json([
+          { path: "model-Q4_K_M.gguf", size: 3 * G },
+          { path: "model-Q8_0.gguf", size: 6 * G },
+        ])
+      : json([{ id: "org/chat", downloads: 100, likes: 5, pipeline_tag: "text-generation", createdAt: "2026-01-01T00:00:00.000Z", tags: ["license:mit"] }]),
+  );
+  const r = await research({ scope: "chat", hardware: { ram: 8 * G, disk: 8 * G }, request, limit: 3 });
+  assert.equal(r.budgetBytes, 8 * G);
+  assert.equal(r.shortlist[0].sizeBytes, 3 * G);
+  assert.equal(r.shortlist[0].fit.fits, true); // was wrongly "too-large" at 9 GiB
 });
 
 test("inferFit: shows arithmetic; unknown size/hardware never guesses", () => {
