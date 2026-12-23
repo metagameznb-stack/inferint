@@ -1,0 +1,100 @@
+"use strict";
+const test = require("node:test"),
+  assert = require("node:assert/strict");
+const { SCOPES, BASELINES, refine, capabilities } = require("../src/optimization/capability-fit.cjs");
+const G = 1024 ** 3;
+
+test("one representative model per capability scope", () => {
+  assert.deepEqual([...SCOPES], ["chat", "vision", "speech", "embeddings", "image"]);
+  for (const scope of SCOPES) {
+    const b = BASELINES[scope];
+    assert.ok(b, `${scope} has a baseline`);
+    assert.equal(typeof b.sizeBytes, "number");
+    assert.ok(b.sizeBytes > 0);
+    assert.equal(typeof b.speedClass, "string");
+    assert.equal(b.source, "general-knowledge");
+    assert.equal(b.confidence, "low");
+  }
+});
+
+test("no evidence yields the general-knowledge baseline at low confidence", () => {
+  const r = refine(BASELINES.chat, []);
+  assert.equal(r.sizeBytes, BASELINES.chat.sizeBytes);
+  assert.equal(r.sizeConfidence, "low");
+  assert.equal(r.speedClass, BASELINES.chat.speedClass);
+  assert.equal(r.speedConfidence, "low");
+  assert.deepEqual(r.contradictions, []);
+});
+
+test("adaptive: measured evidence supersedes the baseline and raises confidence", () => {
+  const measured = { source: "local-benchmark", sizeBytes: 3.2 * G, speedClass: "medium", confidence: "measured", at: "2026-12-23" };
+  const r = refine(BASELINES.chat, [measured]);
+  assert.equal(r.sizeBytes, 3.2 * G);
+  assert.equal(r.sizeConfidence, "measured");
+  assert.equal(r.sizeSource, "local-benchmark");
+  assert.equal(r.speedClass, "medium");
+  assert.equal(r.speedConfidence, "measured");
+});
+
+test("adaptive: higher-confidence evidence outranks lower-confidence", () => {
+  const low = { source: "guess", sizeBytes: 1 * G, confidence: "low", at: "2026-01-01" };
+  const high = { source: "calibration", sizeBytes: 4 * G, confidence: "high", at: "2026-06-01" };
+  const r = refine(BASELINES.chat, [low, high]);
+  assert.equal(r.sizeBytes, 4 * G);
+  assert.equal(r.sizeConfidence, "high");
+});
+
+test("adaptive: more recent evidence wins at equal confidence", () => {
+  const older = { source: "a", sizeBytes: 2 * G, confidence: "medium", at: "2026-01-01" };
+  const newer = { source: "b", sizeBytes: 5 * G, confidence: "medium", at: "2026-12-01" };
+  const r = refine(BASELINES.chat, [older, newer]);
+  assert.equal(r.sizeBytes, 5 * G);
+  assert.equal(r.sizeSource, "b");
+});
+
+test("conflicting equal-confidence observations are surfaced, not hidden", () => {
+  const a = { source: "a", speedClass: "fast", confidence: "high", at: "2026-01-01" };
+  const b = { source: "b", speedClass: "slow", confidence: "high", at: "2026-01-02" };
+  const r = refine(BASELINES.chat, [a, b]);
+  assert.ok(r.contradictions.some((c) => c.field === "speed" && c.values.includes("fast") && c.values.includes("slow")));
+});
+
+test("tokensPerSec evidence is carried through", () => {
+  const r = refine(BASELINES.chat, [{ source: "bench", tokensPerSec: 42, confidence: "measured", at: "2026-12-23" }]);
+  assert.equal(r.tokensPerSec, 42);
+});
+
+test("capabilities: one entry per scope; fits/too-large against min(ram,disk)", () => {
+  const hw = { ramTotalBytes: 8 * G, diskBytes: 20 * G };
+  const caps = capabilities(hw, {});
+  assert.equal(caps.length, SCOPES.length);
+  for (const c of caps) {
+    assert.ok(SCOPES.includes(c.scope));
+    assert.ok(["fits", "too-large", "unknown"].includes(c.status));
+  }
+  // embeddings (0.25G) fits in 8G; image (2.5G) fits; a 40G disk keeps min at 8G.
+  const emb = caps.find((c) => c.scope === "embeddings");
+  assert.equal(emb.status, "fits");
+});
+
+test("capabilities: too-large when the model exceeds the budget", () => {
+  const hw = { ramTotalBytes: 1 * G, diskBytes: 20 * G };
+  const caps = capabilities(hw, {});
+  const chat = caps.find((c) => c.scope === "chat"); // 2.5G > 1G
+  assert.equal(chat.status, "too-large");
+  assert.equal(chat.fits, false);
+});
+
+test("capabilities: unknown hardware yields unknown, not a guess", () => {
+  const caps = capabilities({}, {});
+  assert.ok(caps.every((c) => c.status === "unknown" && c.reason === "hardware-unknown"));
+});
+
+test("capabilities: evidence refines the per-scope estimate end to end", () => {
+  const hw = { ramTotalBytes: 8 * G, diskBytes: 20 * G };
+  const before = capabilities(hw, {}).find((c) => c.scope === "chat");
+  const after = capabilities(hw, { chat: [{ source: "calibration", sizeBytes: 6 * G, confidence: "high", at: "2026-12-23" }] }).find((c) => c.scope === "chat");
+  assert.equal(before.sizeBytes, BASELINES.chat.sizeBytes);
+  assert.equal(after.sizeBytes, 6 * G);
+  assert.equal(after.sizeConfidence, "high");
+});
