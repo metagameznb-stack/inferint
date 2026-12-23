@@ -4885,6 +4885,13 @@ async function main() {
     const fit=await require('./optimization/setup-fit.cjs').inspectFit(resourcePlanner.platform,store.root);
     return {...fit,capabilities:require('./optimization/capability-fit.cjs').fromFit(fit)};
   });
+  handle('model-currency-research', async (p) => {
+    if(RemoteContext.context.getStore()||HEADLESS)throw Error('Research models from the desktop.');
+    const scope=p&&p.scope;
+    if(!require('./optimization/model-currency.cjs').SCOPE_TAGS[scope])throw Error('Unknown capability scope.');
+    const fit=await require('./optimization/setup-fit.cjs').inspectFit(resourcePlanner.platform,store.root);
+    return require('./optimization/model-currency.cjs').research({scope,hardware:fit,request:require('./web/network.cjs').request,limit:p&&p.limit});
+  });
   const modelFit=()=>require('./optimization/setup-fit.cjs').inspectFit(resourcePlanner.platform,store.root);
   handle('setup-model-list',async()=>{
     if(RemoteContext.context.getStore()||HEADLESS)throw Error('Use the desktop to choose a model.');

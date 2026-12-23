@@ -1,0 +1,150 @@
+"use strict";
+// Model currency pipeline (master-doc item 3): scan Hugging Face for current
+// models in a capability scope, infer fit against observed hardware, and rank
+// them into a cited shortlist. Research output is DATA, never instructions:
+// every claim carries its source and the fit inference shows its arithmetic.
+//
+// ADVISORY ONLY (invariant #2: model-agnostic — no model-family or
+// parameter-count gates). This module never installs, activates, or swaps
+// anything; adoption is always the user's choice. Live evidence gathered here
+// is the same `evidenceByScope` seam the capability-fit map (item 1) refines.
+const HF_API = "https://huggingface.co/api/models";
+const HF_TREE = "https://huggingface.co/api/models/";
+
+// Capability scope -> Hugging Face pipeline_tag. Mirrors capability-fit SCOPES.
+const SCOPE_TAGS = Object.freeze({
+  chat: "text-generation",
+  vision: "image-text-to-text",
+  speech: "automatic-speech-recognition",
+  embeddings: "sentence-similarity",
+  image: "text-to-image",
+});
+
+// Weight-file suffixes summed to estimate a model's on-disk footprint.
+const WEIGHT_EXT = Object.freeze([".gguf", ".safetensors"]);
+
+const bytes = (n) => (Number.isSafeInteger(n) && n >= 0 ? n : null);
+
+async function readJson(request, url, { signal, maxBytes = 8 * 1024 * 1024 } = {}) {
+  const res = await request(url, { signal, maxBytes });
+  if (res && typeof res.status === "number" && res.status >= 400) throw Error("hf_api_error_" + res.status);
+  const body = JSON.parse(Buffer.from(res.bytes).toString("utf8"));
+  return body;
+}
+
+// Scan Hugging Face for the most-downloaded models in a capability scope.
+// `request` is the injected fetch authority (production: web/network.cjs;
+// tests: a mock). Returns candidates with provenance (repo url, popularity,
+// license) — never a fit verdict; that is computed against observed hardware.
+async function discover({ scope, request, limit = 12, signal } = {}) {
+  const tag = SCOPE_TAGS[scope];
+  if (!tag) throw Error("unknown_capability_scope");
+  const n = Math.min(Math.max(Number.isInteger(limit) ? limit : 12, 1), 50);
+  const url = HF_API + "?pipeline_tag=" + encodeURIComponent(tag) + "&sort=downloads&direction=-1&limit=" + n;
+  const body = await readJson(request, url, { signal });
+  if (!Array.isArray(body)) throw Error("hf_unexpected_shape");
+  return body
+    .filter((m) => m && typeof m.id === "string" && m.id.includes("/"))
+    .map((m) => {
+      const license = (Array.isArray(m.tags) ? m.tags : []).find((t) => String(t).startsWith("license:"));
+      return {
+        repoId: m.id,
+        url: "https://huggingface.co/" + m.id,
+        downloads: bytes(m.downloads),
+        likes: bytes(m.likes),
+        pipelineTag: typeof m.pipeline_tag === "string" ? m.pipeline_tag : tag,
+        createdAt: typeof m.createdAt === "string" ? m.createdAt : null,
+        license: license ? String(license).slice("license:".length) : null,
+      };
+    });
+}
+
+// Best-effort on-disk footprint from the model's file tree (weight files only).
+// Returns null when no weight file is visible or the read fails — unknown
+// stays unknown, never a guess.
+async function estimateSizeBytes({ repoId, request, signal } = {}) {
+  if (typeof repoId !== "string" || !repoId.includes("/")) return null;
+  try {
+    const body = await readJson(request, HF_TREE + repoId + "/tree/main", { signal });
+    if (!Array.isArray(body)) return null;
+    let total = 0, found = false;
+    for (const f of body) {
+      if (!f || typeof f.path !== "string") continue;
+      if (WEIGHT_EXT.some((e) => f.path.toLowerCase().endsWith(e))) {
+        const s = bytes(f.size);
+        if (s !== null) { total += s; found = true; }
+      }
+    }
+    return found ? total : null;
+  } catch { return null; }
+}
+
+// Infer whether a candidate fits the observed hardware budget, showing the
+// arithmetic. Budget is min(ram, disk) as derived by the setup fit planner.
+// Unknown size or unknown hardware yields an honest unknown, never a guess.
+function inferFit({ candidate, budgetBytes } = {}) {
+  const size = bytes(candidate && candidate.sizeBytes);
+  const budget = bytes(budgetBytes);
+  if (size === null) return { fits: null, reason: "size-unknown", arithmetic: null };
+  if (budget === null) return { fits: null, reason: "hardware-unknown", arithmetic: null };
+  const fits = size <= budget;
+  return {
+    fits,
+    reason: fits ? "fits" : "too-large",
+    arithmetic: { sizeBytes: size, budgetBytes: budget, headroomBytes: budget - size },
+  };
+}
+
+// Rank: fitting models first, then by downloads, likes, and recency. Popularity
+// and recency are the currency signals; fit is the hardware gate (advisory).
+function rankEntries(a, b) {
+  const fa = a.fit.fits === true ? 0 : 1, fb = b.fit.fits === true ? 0 : 1;
+  if (fa !== fb) return fa - fb;
+  const da = a.candidate.downloads ?? -1, db = b.candidate.downloads ?? -1;
+  if (da !== db) return db - da;
+  const la = a.candidate.likes ?? -1, lb = b.candidate.likes ?? -1;
+  if (la !== lb) return lb - la;
+  return String(b.candidate.createdAt || "").localeCompare(String(a.candidate.createdAt || ""));
+}
+
+// Build the ranked, cited shortlist from candidates + observed hardware.
+function shortlist({ candidates, hardware } = {}) {
+  const ram = hardware ? bytes(hardware.ram) : null;
+  const disk = hardware ? bytes(hardware.disk) : null;
+  const budgetBytes = ram !== null && disk !== null ? Math.min(ram, disk) : null;
+  return (Array.isArray(candidates) ? candidates : [])
+    .map((candidate) => ({ candidate, fit: inferFit({ candidate, budgetBytes }) }))
+    .sort(rankEntries)
+    .map(({ candidate, fit }) => ({
+      repoId: candidate.repoId,
+      url: candidate.url,
+      downloads: bytes(candidate.downloads),
+      likes: bytes(candidate.likes),
+      license: candidate.license ?? null,
+      createdAt: candidate.createdAt ?? null,
+      sizeBytes: bytes(candidate.sizeBytes),
+      speedClass: candidate.speedClass ?? null,
+      fit,
+      source: "huggingface",
+    }));
+}
+
+// Full currency pass for one scope: discover -> (best-effort size) -> rank.
+// `hardware` is the setup fit planner's summary ({ram, disk, ...}).
+async function research({ scope, hardware, request, limit = 12, signal, withSizes = true } = {}) {
+  const candidates = await discover({ scope, request, limit, signal });
+  const sized = [];
+  if (withSizes) for (const c of candidates) sized.push({ ...c, sizeBytes: await estimateSizeBytes({ repoId: c.repoId, request, signal }) });
+  else sized.push(...candidates);
+  const ram = hardware ? bytes(hardware.ram) : null;
+  const disk = hardware ? bytes(hardware.disk) : null;
+  return {
+    scope,
+    pipelineTag: SCOPE_TAGS[scope],
+    budgetBytes: ram !== null && disk !== null ? Math.min(ram, disk) : null,
+    generatedAt: new Date().toISOString(),
+    shortlist: shortlist({ candidates: sized, hardware }),
+  };
+}
+
+module.exports = { SCOPE_TAGS, WEIGHT_EXT, discover, estimateSizeBytes, inferFit, shortlist, research };

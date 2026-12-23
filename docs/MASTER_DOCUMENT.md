@@ -144,7 +144,7 @@ Each of the 22 numbered features has:
 - License checked before adoption (no copyleft surprises, no unclear terms shipped).
 - Autonomy stops at presentation — adoption is the user's choice, always (owner ruling).
 
-**Where we are today:** generation contract + registry exist (I01 stage 1); Klein is the live image provider on this box. The currency pipeline is not built. Status: pending.
+**Where we are today:** generation contract + registry exist (I01 stage 1); Klein is the live image provider on this box. The currency-pipeline foundation landed 2026-12-23 (`src/optimization/model-currency.cjs` + the `model-currency-research` IPC action): scan Hugging Face by capability scope → infer hardware fit with the arithmetic shown → ranked, cited shortlist; advisory only (no model-family/parameter gates), using the product's hardened web authority, never installing or swapping anything. Remaining for item 3: a renderer surface to trigger/surface the shortlist, quality/benchmark evidence with sources (via the capability-fit `evidenceByScope` seam), adoption handoff into the `setup-model` install path, and wrapping this as an item-13 "model research" preset. Status: implementing (foundation built + IPC-wired; source-verified).
 
 ---
 

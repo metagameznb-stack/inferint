@@ -350,6 +350,7 @@ const rows = [
   ["session-restore", "desktop portal", "effect", "chat"],
   ["setup-cancel", "desktop", "effect", "host"],
   ["setup-hardware-fit", "desktop", "read", "host"],
+  ["model-currency-research", "desktop", "read", "host"],
   ["setup-model-list", "desktop", "read", "host"],
   ["setup-install-model", "desktop", "effect", "host"],
   ["setup-install-runtime", "desktop", "effect", "host"],
