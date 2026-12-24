@@ -4,7 +4,7 @@ const test = require("node:test"),
   fs = require("node:fs"),
   path = require("node:path"),
   os = require("node:os");
-const { install, plan } = require("../src/deployment/setup-runtime.cjs");
+const { install, plan, listInstalled } = require("../src/deployment/setup-runtime.cjs");
 function temp(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "inferint runtime "));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -87,3 +87,78 @@ for (const platform of ["linux", "win32"]) {
     assert.equal(fs.readFileSync(p.executable, "utf8"), "existing");
   });
 }
+
+test(
+  "download progress is honest: per-percent reports, monotonic, never 100 before verification",
+  async (t) => {
+    const root = temp(t),
+      p = plan(root, "linux");
+    const events = [];
+    const ctrl = new AbortController();
+    const chunkBytes = Math.floor(p.bytes / 40);
+    const fetcher = async (url) => ({
+      ok: true,
+      url,
+      body: (async function* () {
+        for (let i = 0; i < 40; i++) {
+          yield Buffer.alloc(chunkBytes);
+          if (i === 3) ctrl.abort();
+        }
+      })(),
+    });
+    await assert.rejects(
+      install({
+        root,
+        platform: "linux",
+        signal: ctrl.signal,
+        confirm: () => true,
+        fetcher,
+        onProgress: (e) => events.push(e),
+      }),
+      /abort/i,
+    );
+    const downloads = events.filter((e) => e.phase === "download");
+    assert(downloads.length >= 1, "progress was reported at all");
+    const percents = downloads.map((e) => e.percent);
+    for (let i = 1; i < percents.length; i++)
+      assert(percents[i] >= percents[i - 1], "progress never goes backwards");
+    assert(Math.max(...percents) <= 99, "download never claims 100 (verification is separate)");
+    assert(!events.some((e) => e.phase === "extract" || e.phase === "verify"), "no phase claims after an aborted download");
+  },
+);
+
+test(
+  "listInstalled reports the truth: empty root, damaged target, rollback candidate, foreign folders ignored",
+  async (t) => {
+    const root = temp(t);
+    let inv = await listInstalled(root, "linux");
+    assert.deepEqual(inv.installed, [], "no runtimes installed yet");
+    assert.equal(inv.target.version, "b11960");
+    assert(inv.target.executable.startsWith(root + path.sep));
+
+    // A damaged target-version folder: verified false with a reason, never a fake pass.
+    const p = plan(root, "linux");
+    fs.mkdirSync(p.location, { recursive: true });
+    fs.writeFileSync(p.executable, "not-a-real-server");
+    inv = await listInstalled(root, "linux");
+    assert.equal(inv.installed.length, 1);
+    assert.equal(inv.installed[0].version, "b11960");
+    assert.equal(inv.installed[0].verified, false);
+    assert(inv.installed[0].reason, "a damaged install explains itself");
+
+    // An older version with a real ELF executable: structural check only.
+    const older = path.join(root, "runtimes", "llama.cpp-b11959-linux-x64");
+    fs.mkdirSync(older, { recursive: true });
+    fs.copyFileSync("/bin/true", path.join(older, "llama-server"));
+    // Foreign folders are not runtimes and must not appear.
+    fs.mkdirSync(path.join(root, "runtimes", "some-other-tool-linux-x64"), {
+      recursive: true,
+    });
+    inv = await listInstalled(root, "linux");
+    assert.equal(inv.installed.length, 2);
+    assert.equal(inv.installed[0].version, "b11959", "sorted by name");
+    assert.equal(inv.installed[0].verified, null, "older version is not re-verified against this build's pins");
+    assert.match(inv.installed[0].reason, /structural check only/);
+    assert.equal(inv.installed[1].version, "b11960");
+  },
+);

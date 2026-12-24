@@ -5013,6 +5013,10 @@ async function main() {
       throw error;
     }finally{runtimeInstall=null;}
   });
+  handle('setup-runtime-list', async () => {
+    if(RemoteContext.context.getStore() || HEADLESS)throw Error('Inspect runtimes from the desktop app.');
+    return require('./deployment/setup-runtime.cjs').listInstalled(store.root);
+  });
   handle('setup-install-runtime', async () => {
     if(RemoteContext.context.getStore() || HEADLESS)throw Error('Install from the desktop app.');
     if(runtimeInstall)throw Error('A runtime installation is already in progress.');
@@ -5020,6 +5024,7 @@ async function main() {
     try{
       const result=await require('./deployment/setup-runtime.cjs').install({
         root:store.root,signal:controller.signal,
+        onProgress:(p)=>push('setup-install-runtime-progress',p),
         confirm:async plan=>{
           const choice=await dialog.showMessageBox(win,{
             type:'question',title:'Install local inference server',

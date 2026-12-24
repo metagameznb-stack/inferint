@@ -364,6 +364,7 @@ const rows = [
   ["setup-hardware-fit", "desktop", "read", "host"],
   ["model-currency-research", "desktop", "read", "host"],
   ["setup-model-list", "desktop", "read", "host"],
+  ["setup-runtime-list", "desktop", "read", "host"],
   ["setup-install-model", "desktop", "effect", "host"],
   ["setup-install-runtime", "desktop", "effect", "host"],
   ["chat-fit", "desktop", "read", "context"],

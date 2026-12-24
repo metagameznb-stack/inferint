@@ -450,7 +450,20 @@ async function runProfile(profile,actionName){
 }
 // Reuse the same profile editor and Start operation from ordinary first-run setup.
 // Moving these nodes preserves one form and one source of launch authority.
-api.onEvent(event=>{if(event.type==='setup-model-progress'&&runnerSetupDialog)runnerSetupNotice('Downloading model… '+event.data+'%');});
+api.onEvent(event=>{
+ if(event.type==='setup-model-progress'&&runnerSetupDialog)runnerSetupNotice('Downloading model… '+event.data+'%');
+ // Guided runtime install (master doc item 2, step 1): surface real progress
+ // instead of a silent wait. Percent never leads the bytes actually written.
+ if(event.type==='setup-install-runtime-progress'&&setupPage==='local'&&!runnerSetupDialog){
+  const p=event.data||{};
+  const label=p.phase==='download'?('Downloading server… '+p.percent+'%')
+   :p.phase==='extract'?'Extracting server…'
+   :p.phase==='verify'?'Verifying server files…'
+   :p.phase==='install'?'Finishing install…'
+   :p.phase==='done'?'Server verified and ready.':'';
+  if(label)$('discovery-state').textContent=label;
+ }
+});
 async function setupRunner(installedCommand){
  if(runnerSetupBusy||runnerSetupDialog)return;runnerSetupBusy=true;
  try{
@@ -539,6 +552,13 @@ $('setup-install').onclick=async()=>{
   if(result.cancelled){$('discovery-state').textContent='Installation cancelled.';return;}
   $('setup-install').textContent='Use installed llama.cpp';
   $('discovery-state').textContent='Verified llama.cpp is ready. Choose a GGUF model to continue.';
+  // Guided upgrade/rollback (item 2): older verified runtimes are kept beside
+  // the new one; name them so the rollback path is visible, never hidden.
+  try{
+   const inv=await api.call('setup-runtime-list');
+   const kept=(inv.installed||[]).filter(r=>r.version!==inv.target.version);
+   if(kept.length)$('discovery-state').textContent+=' Older runtimes kept for rollback: '+kept.map(r=>r.version+(r.verified===true?' (verified)':r.verified===false?' (damaged: '+r.reason+')':' (structure OK)')).join(', ')+'.';
+  }catch{}
   await setupRunner(result.executable);
  }catch(e){
   if(revision===fitRevision){

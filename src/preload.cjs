@@ -387,6 +387,7 @@ const allowed = new Set([
   'setup-hardware-fit',
   'model-currency-research',
   'setup-model-list',
+  'setup-runtime-list',
   'setup-install-model',
   'setup-install-runtime',
   'connect',

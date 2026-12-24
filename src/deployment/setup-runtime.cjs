@@ -49,7 +49,7 @@ function plan(root, platform = process.platform) {
     executable: path.join(location, pin.exe),
   };
 }
-async function download(file, info, fetcher, signal) {
+async function download(file, info, fetcher, signal, onProgress = () => {}) {
   const response = await fetcher(info.url, { signal, credentials: "omit" });
   if (!response.ok || !response.body || !response.url?.startsWith("https://"))
     throw Error(
@@ -57,12 +57,20 @@ async function download(file, info, fetcher, signal) {
     );
   const hash = createHash("sha256");
   let size = 0;
+  let reported = -1;
   const meter = new Transform({
     transform(chunk, encoding, done) {
       size += chunk.length;
       if (size > info.bytes)
         return done(Error("Runtime archive exceeds the reviewed size."));
       hash.update(chunk);
+      // Honest progress: one report per whole percent, never ahead of the
+      // bytes actually written, capped below 100 (verification is separate).
+      const percent = Math.min(99, Math.floor((size * 100) / info.bytes));
+      if (percent !== reported) {
+        reported = percent;
+        onProgress({ phase: "download", percent });
+      }
       done(null, chunk);
     },
   });
@@ -142,6 +150,7 @@ async function install({
   platform = process.platform,
   confirm,
   fetcher = fetch,
+  onProgress = () => {},
   signal = new AbortController().signal,
 }) {
   const info = plan(root, platform);
@@ -153,6 +162,7 @@ async function install({
     throw Error("Choose a real runtime folder.");
   if (fs.existsSync(info.location)) {
     await verify(info.location, info);
+    onProgress({ phase: "done", percent: 100 });
     return { executable: info.executable, reused: true };
   }
   if (!(await confirm({ ...info }))) return { cancelled: true };
@@ -166,8 +176,9 @@ async function install({
     const file = path.join(temp, "archive"),
       folder = path.join(temp, "runtime");
     const bounded = AbortSignal.any([signal, AbortSignal.timeout(300000)]);
-    await download(file, info, fetcher, bounded);
+    await download(file, info, fetcher, bounded, onProgress);
     bounded.throwIfAborted();
+    onProgress({ phase: "extract", percent: null });
     await fsp.mkdir(folder, { mode: 0o700 });
     if (platform === "win32") await unzip(file, folder, bounded);
     else
@@ -176,12 +187,61 @@ async function install({
         ["-xzf", file, "--no-same-owner", "--strip-components=1", "-C", folder],
         { signal: bounded },
       );
+    bounded.throwIfAborted();
+    onProgress({ phase: "verify", percent: null });
     await verify(folder, info);
     bounded.throwIfAborted();
+    onProgress({ phase: "install", percent: null });
     await fsp.rename(folder, info.location);
+    onProgress({ phase: "done", percent: 100 });
     return { executable: info.executable, reused: false };
   } finally {
     await fsp.rm(temp, { recursive: true, force: true, maxRetries: 3 });
   }
 }
-module.exports = { install, plan };
+// Guided-surface inventory (master doc item 2, steps 1/6): what is actually
+// installed under root/runtimes, honestly. The TARGET version gets the full
+// reviewed-tree verification. Other versions (kept for rollback) get a
+// structural check only — their reviewed tree hashes are not in this build,
+// so `verified: null` means "structure looks sound, provenance not re-checked
+// here", never a fake pass.
+async function listInstalled(root, platform = process.platform) {
+  const info = plan(root, platform);
+  const parent = path.dirname(info.location);
+  const suffix = "-" + target(platform).rid;
+  let names = [];
+  try {
+    for (const entry of await fsp.readdir(parent, { withFileTypes: true }))
+      if (entry.isDirectory() && !entry.isSymbolicLink()) names.push(entry.name);
+  } catch (e) {
+    if (e.code !== "ENOENT") throw e;
+  }
+  const out = [];
+  for (const name of names.sort()) {
+    if (!name.startsWith("llama.cpp-") || !name.endsWith(suffix)) continue;
+    const version = name.slice("llama.cpp-".length, -suffix.length);
+    const folder = path.join(parent, name);
+    const executable = path.join(folder, info.exe);
+    const row = { name, version, executable, verified: null, reason: null };
+    try {
+      if (version === info.version) {
+        await verify(folder, info);
+        row.verified = true;
+      } else {
+        const stat = await fsp.lstat(executable);
+        if (!stat.isFile() || stat.isSymbolicLink())
+          throw Error("no executable for this platform");
+        if (binaryTarget(executable).platform !== info.platform)
+          throw Error("unexpected executable architecture");
+        row.verified = null;
+        row.reason = "older version kept for rollback; structural check only";
+      }
+    } catch (e) {
+      row.verified = false;
+      row.reason = e.message;
+    }
+    out.push(row);
+  }
+  return { target: info, installed: out };
+}
+module.exports = { install, plan, listInstalled };
