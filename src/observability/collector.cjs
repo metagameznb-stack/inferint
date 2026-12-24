@@ -42,17 +42,29 @@ class Collector {
   }
   controlLogs() {
     const dir=path.join(this.root,'runner-control');if(!fs.existsSync(dir)||fs.lstatSync(dir).isSymbolicLink())return;
+    const candidates=[];
     for(const name of fs.readdirSync(dir).filter(n=>/^process-[a-zA-Z0-9-]{1,100}\.log$/.test(n)).slice(0,32)) {
       const file=path.join(dir,name),s=fs.lstatSync(file);if(!s.isFile()||s.isSymbolicLink())continue;
-      const key='engine-file:'+hash({name,ino:s.ino,birth:s.birthtimeMs});
+      candidates.push({name,file,key:'engine-file:'+hash({name,ino:s.ino,birth:s.birthtimeMs}),s});
+    }
+    if(!candidates.length)return;
+    // Read every cursor in one pass so an unchanged log costs no per-file DB open,
+    // file read or hash. A file is skipped only when its size AND mtime match what
+    // was last consumed: an append, truncate or rewrite changes size or mtime, and a
+    // replacement changes ino/birth (a new cursor key), so real data is never skipped.
+    const cursors=this.journal.db(db=>{const map={};for(const c of candidates){const row=db.prepare('SELECT record FROM cursors WHERE id=?').get(c.key);if(row)map[c.key]=JSON.parse(row.record);}return map;});
+    if(!cursors)return;
+    for(const {name,file,key,s} of candidates){
+      const prior=cursors[key]||{};
+      if(prior.seenSize===s.size&&prior.seenMtime===s.mtimeMs)continue;
       this.journal.batch(({append,db})=>{
-        const old=db.prepare('SELECT record FROM cursors WHERE id=?').get(key),prior=old?JSON.parse(old.record):{};let offset=prior.offset || 0,generation=prior.generation || 0;
+        let offset=prior.offset || 0,generation=prior.generation || 0;
         let prefix=null;if(prior.prefixBytes){const b=Buffer.alloc(prior.prefixBytes),f=fs.openSync(file,'r');try{fs.readSync(f,b,0,b.length,0);}finally{fs.closeSync(f);}prefix=hash(b.toString('base64'));}
         if(s.size<offset||prior.prefixHash&&prefix!==prior.prefixHash){append('collector.engine.rotated',{code:'file_replaced_or_truncated'});offset=0;generation++;}
         if(s.size===offset)return;const bytes=Buffer.alloc(Math.min(256*1024,s.size-offset)),fd=fs.openSync(file,'r');let length;try{length=fs.readSync(fd,bytes,0,bytes.length,offset);}finally{fs.closeSync(fd);}
         let consumed=0;for(let i=0;i<length;i++)if(bytes[i]===10){const line=bytes.subarray(consumed,i).toString('utf8').replace(/\r$/,''),detail=allocation(line);append(detail?'engine.allocation.reported':'engine.output.observed',{...(detail||{bytes:i-consumed,code:'unclassified'}),lineOffset:offset+consumed,fileGeneration:generation},{id:hash(key+':'+generation+':'+offset+':'+consumed),context:{bindingId:name.slice(8,-4)},source:'engine-output',confidence:'reported'});consumed=i+1;}
         if(!consumed&&length===256*1024){append('collector.engine.line_omitted',{bytes:length,code:'oversized_engine_line'},{id:hash(key+':'+generation+':'+offset+':oversized')});consumed=length;}
-        if(consumed){const prefixBytes=Math.min(64,offset+consumed),prefixBuffer=Buffer.alloc(prefixBytes),f=fs.openSync(file,'r');try{fs.readSync(f,prefixBuffer,0,prefixBytes,0);}finally{fs.closeSync(f);}db.prepare('INSERT OR REPLACE INTO cursors VALUES (?,?)').run(key,JSON.stringify({offset:offset+consumed,generation,prefixBytes,prefixHash:hash(prefixBuffer.toString('base64'))}));}
+        if(consumed){const prefixBytes=Math.min(64,offset+consumed),prefixBuffer=Buffer.alloc(prefixBytes),f=fs.openSync(file,'r');try{fs.readSync(f,prefixBuffer,0,prefixBytes,0);}finally{fs.closeSync(f);}db.prepare('INSERT OR REPLACE INTO cursors VALUES (?,?)').run(key,JSON.stringify({offset:offset+consumed,generation,prefixBytes,prefixHash:hash(prefixBuffer.toString('base64')),seenSize:s.size,seenMtime:s.mtimeMs}));}
       });
     }
   }

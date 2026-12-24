@@ -48,6 +48,23 @@ test('detached engine log cursors resume after restart without duplicating compl
  fs.appendFileSync(file,' line\n');new Collector(dir).controlLogs();assert.equal(c.journal.events().length,2);
  fs.writeFileSync(file,'llama_kv_cache: CUDA0 KV buffer size = 32.00 MiB\n');new Collector(dir).controlLogs();assert.equal(c.journal.events({kind:'engine.allocation.reported'}).length,2);
 });
+test('an unchanged consumed engine log is skipped without re-reading, while appends still process',t=>{
+ const dir=root(t),folder=path.join(dir,'runner-control');fs.mkdirSync(folder);
+ const file=path.join(folder,'process-fixture.log');fs.writeFileSync(file,'llama_kv_cache: CUDA0 KV buffer size = 64.00 MiB\n');
+ const c=new Collector(dir);c.controlLogs();assert.equal(c.journal.events().length,1);
+ const cursor=c.journal.db(db=>{const row=db.prepare("SELECT record FROM cursors WHERE id LIKE 'engine-file:%'").get();return row&&row.record;});
+ assert.ok(cursor,'a consumed log must leave a cursor recording the seen state');
+ const seen=JSON.parse(cursor);assert.equal(seen.seenSize,fs.statSync(file).size);assert.equal(typeof seen.seenMtime,'number');
+ const realOpen=fs.openSync;let logOpens=0;fs.openSync=function(target,...rest){if(String(target)===file)logOpens++;return realOpen.call(fs,target,...rest);};
+ try{c.controlLogs();}finally{fs.openSync=realOpen;}
+ assert.equal(logOpens,0,'an unchanged fully-consumed log must not be re-opened');
+ assert.equal(c.journal.events().length,1,'a skipped file must not duplicate events');
+ fs.appendFileSync(file,'llama_kv_cache: CUDA0 KV buffer size = 32.00 MiB\n');
+ const realOpen2=fs.openSync;let reopened=0;fs.openSync=function(target,...rest){if(String(target)===file)reopened++;return realOpen2.call(fs,target,...rest);};
+ try{c.controlLogs();}finally{fs.openSync=realOpen2;}
+ assert.ok(reopened>0,'a changed log must be re-opened and processed');
+ assert.equal(c.journal.events().length,2);
+});
 test('Store audit and already committed runtime events enter the same durable activity ledger',t=>{
  const dir=root(t),{Store}=require('../src/core.cjs'),{RuntimeStore}=require('../src/runtime/store.cjs'),store=new Store(dir);store.audit('fixture.action',{tokens:10});
  const runtime=new RuntimeStore({root:path.join(dir,'runtime')});runtime.event(null,'fixture.committed',{count:3});const c=new Collector(dir);c.runtime();c.runtime();
