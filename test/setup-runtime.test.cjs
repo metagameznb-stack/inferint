@@ -146,10 +146,18 @@ test(
     assert.equal(inv.installed[0].verified, false);
     assert(inv.installed[0].reason, "a damaged install explains itself");
 
-    // An older version with a real ELF executable: structural check only.
+    // An older version with a Linux x64 ELF executable: structural check only.
+    // The header is synthesized (magic + ELFCLASS64 + little-endian + x86-64
+    // machine, >=64 bytes — exactly what binaryTarget inspects) so this test
+    // runs on any host platform instead of depending on /bin/true existing.
     const older = path.join(root, "runtimes", "llama.cpp-b11959-linux-x64");
     fs.mkdirSync(older, { recursive: true });
-    fs.copyFileSync("/bin/true", path.join(older, "llama-server"));
+    const elf = Buffer.alloc(128);
+    elf.write("\x7fELF", 0, "ascii");
+    elf[4] = 2;
+    elf[5] = 1;
+    elf.writeUInt16LE(62, 18);
+    fs.writeFileSync(path.join(older, "llama-server"), elf);
     // Foreign folders are not runtimes and must not appear.
     fs.mkdirSync(path.join(root, "runtimes", "some-other-tool-linux-x64"), {
       recursive: true,
