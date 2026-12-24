@@ -51,3 +51,16 @@ Two plausible contributors are under consideration. **Neither is confirmed:**
   are reported separately — never marked as passed.
 - Workspaces are disposable and non-sensitive; the run executes as a restricted standard user
   (`inferint-qa`), non-elevated.
+
+## Resolution (2026-12-24)
+Owner direction: "try 1 and fall back to 3." **Try 1 succeeded** — the AppContainer security
+qualification is verified on a stable Windows build (GitHub Actions `windows-2022`, Microsoft
+Windows Server 2022 `10.0.20348`, disposable non-elevated standard user). The native worker
+helper (`src/native/InferintWorker.exe`) is built before the gate, the gate probes it (which
+enforces its existence), and the dedicated AppContainer security tests in
+`test/native-worker.test.cjs` run and pass as part of the green Windows job (run `51490193342`,
+commit `253ef5a`). Full detail: `windows-appcontainer-stable-qualification-2026-12-24.md`.
+
+This block is **not** resolved by waiver and is **not** marked as passed: W3 (preview build
+`26300`) still fails every AppContainer launch with `0xC0000142`. It remains recorded here as a
+machine-specific environmental condition, with no conclusive root-cause claim.

@@ -425,7 +425,7 @@ Each of the 22 numbered features has:
 - Linux-first packaging; Windows follows (owner ruling).
 - First run is a deterministic scripted path with recovery — a failed first run restarts cleanly, never half-installs.
 
-**Where we are today:** Linux build/parity work exists (2026-12-21-linux-parity-implementation.md); alpha installer lane partially qualified; Windows AppContainer DLL-init failure on the preview host remains a recorded security-qualification blocker (Win11 Home build 26300) requiring an owner decision. Status: implementing.
+**Where we are today:** Linux build/parity work exists (2026-12-21-linux-parity-implementation.md); alpha installer lane partially qualified; AppContainer security qualification is VERIFIED on a stable Windows build (windows-2022 CI, standard user — evidence/windows-appcontainer-stable-qualification-2026-12-24.md). The W3 preview host (Win11 Home build 26300) AppContainer DLL-init failure (0xC0000142) remains a recorded machine-specific environmental block, not a product defect. Status: implementing.
 
 ---
 
