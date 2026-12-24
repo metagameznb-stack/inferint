@@ -19,7 +19,7 @@ const PLATFORMS = Object.freeze({
   discord: Object.freeze({
     label: 'Discord (Bot API)',
     inbound: true, outbound: true, files: true, approvals: true, edit: true, receipts: false,
-    notes: 'Gateway websocket inbound; message components (buttons) for approvals; attachments 8 MB default (25 MB on servers with Boost); per-route rate limits; no delivery receipts; interactions require an application.',
+    notes: 'Gateway websocket inbound; MESSAGE_CONTENT is a privileged intent — no verification below 10,000 users (yearly re-authorization), verification above; message components (buttons) for approvals; attachments 8 MB default (25 MB on servers with Boost); per-route rate limits; no delivery receipts; interactions require an application.',
   }),
   slack: Object.freeze({
     label: 'Slack (Events + Web API)',
@@ -29,17 +29,17 @@ const PLATFORMS = Object.freeze({
   email: Object.freeze({
     label: 'Email (IMAP/SMTP)',
     inbound: true, outbound: true, files: true, approvals: false, edit: false, receipts: false,
-    notes: 'IMAP polling/IDLE inbound, SMTP outbound, MIME attachments; no interactive approval controls — replies are plain text; MDN/read receipts are server-dependent and unreliable; OAuth2 is increasingly required by providers.',
+    notes: 'IMAP polling/IDLE inbound, SMTP outbound, MIME attachments; no interactive approval controls — replies are plain text; MDN/read receipts are server-dependent and unreliable; Google/Microsoft retired less-secure apps — Gmail/Office365 IMAP/SMTP require OAuth2 (XOAUTH2), app passwords only where 2FA + provider policy still allow.',
   }),
   teams: Object.freeze({
     label: 'Microsoft Teams (Bot Framework/Graph)',
     inbound: true, outbound: true, files: true, approvals: true, edit: true, receipts: false,
-    notes: 'Bot Framework inbound; adaptive cards for approvals; Graph drive uploads for files; Graph throttling applies; channel/team scoping differs; consumer accounts are limited.',
+    notes: 'Bot Framework inbound (the only bot-identity route — Graph chat/channel sends are delegated-permission only, app-only tokens cannot send live messages); adaptive cards for approvals; Graph drive uploads for files; Graph throttling applies; channel/team scoping differs; consumer accounts are limited.',
   }),
   whatsapp: Object.freeze({
     label: 'WhatsApp (Cloud API)',
     inbound: true, outbound: true, files: true, approvals: true, edit: false, receipts: true,
-    notes: 'Webhook inbound; a 24-hour customer service window governs free-form outbound; pre-approved message templates outside it; template buttons for limited approvals; media API for files; read receipts via flag; sent messages cannot be edited; business verification required.',
+    notes: 'Cloud API only (Meta-hosted; On-Premises is EOL); webhook inbound — no polling fallback, missed webhooks must be reconciled; a 24-hour customer service window governs free-form outbound; pre-approved message templates outside it; template buttons for limited approvals; media API for files; read receipts via flag; sent messages cannot be edited; business verification required; in-window replies paid beyond 1,000 free/month/number since 2026-10.',
   }),
 });
 
