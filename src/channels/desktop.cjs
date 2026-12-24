@@ -13,6 +13,7 @@ const { createDiscordAdapter } = require('./discord.cjs');
 const { createSlackAdapter } = require('./slack.cjs');
 const { createEmailAdapter } = require('./email.cjs');
 const { createMatrixAdapter } = require('./matrix.cjs');
+const { createIrcAdapter } = require('./irc.cjs');
 
 // Build the official-API adapter for a configured channel row. `transports`
 // lets tests inject mock connect/request; production uses the defaults.
@@ -25,6 +26,7 @@ function buildAdapter({ row, store, transports = {} }) {
     case 'slack': return createSlackAdapter(opts);
     case 'email': return createEmailAdapter({ ...opts, from: row.from || null });
     case 'matrix': return createMatrixAdapter({ ...opts, homeserverOverride: row.homeserver || null });
+    case 'irc': return createIrcAdapter(opts);
     default: throw Error('No official-API adapter for platform: ' + String(row.platform));
   }
 }

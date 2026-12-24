@@ -15,6 +15,7 @@
     { id: "slack", label: "Slack", hint: 'JSON {appToken, botToken}; target = channel id' },
     { id: "email", label: "Email", hint: 'JSON {host, user, pass|oauth2}; target = recipient address' },
     { id: "matrix", label: "Matrix", hint: 'JSON {homeserver, accessToken}; target = room id' },
+    { id: "irc", label: "IRC", hint: 'JSON {host, nick, password?}; target = #channel' },
   ];
   const element = (tag, text) => {
     const node = document.createElement(tag);

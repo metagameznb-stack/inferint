@@ -160,10 +160,19 @@ Self-hosted team chat. Bot account + token; inbound is the WebSocket
 integration URL, so approvals ride numbered-reply text instead (like the
 registry's Slack note). Live-verify needs: one Mattermost server + bot token.
 
-### IRC — cheap Tier 1 add
+### IRC — cheap Tier 1 add — BUILT 2026-12-24
 Outbound TCP, zero gatekeeping, no token bureaucracy. Niche for a human
 audience but trivial to add and useful for logs/bots. No approvals beyond
-text.
+text. Built as `src/channels/irc.cjs` (hand-rolled RFC 1459/2812 over an
+injectable socket, no deps): registration handshake (NICK/USER → 001 →
+NickServ IDENTIFY when a password is given → JOIN target → 366), PING/PONG
+keepalive, bounded nick-collision retries (433), bounded KICK rejoins (2 per
+connection generation — a 366 reset would loop forever), echo/CTCP/NOTICE
+guards, serialized flood-aware sends. Documented limits enforced via the
+registry (files/approvals/edit/receipts all false): IRC has no server-side
+mailbox, so messages sent while disconnected are LOST — no cursor can recover
+them; CTCP/DCC not implemented. `test/channels-irc.test.cjs` 11/11. Live
+verification pending one network account + channel.
 
 ### Google Chat — Tier 2
 Google API surface: OAuth client + push/HTTPS endpoint or long-poll; heavier

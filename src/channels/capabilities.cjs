@@ -46,6 +46,11 @@ const PLATFORMS = Object.freeze({
     inbound: true, outbound: true, files: true, approvals: false, edit: true, receipts: true,
     notes: 'Open standard, federated: a bot is a normal account on any homeserver (Synapse/Dendrite/Conduit/matrix.org); /sync long-poll inbound (outbound connection, no public endpoint, no gate); media upload API for files (size caps are the homeserver\'s to enforce); no interactive approval controls for a simple bot — replies are plain text; message editing via m.replace on own events; protocol-level read receipts; E2EE rooms need the full crypto stack — plaintext rooms only for a simple bot (m.room.encrypted events are skipped, never faked); rate limiting is homeserver-specific (M_LIMIT_EXCEEDED with retry_after_ms where implemented).',
   }),
+  irc: Object.freeze({
+    label: 'IRC (RFC 1459/2812)',
+    inbound: true, outbound: true, files: false, approvals: false, edit: false, receipts: false,
+    notes: 'Outbound TCP/TLS to any IRC network (Libera, OFTC, private servers) — no public endpoint, no corporate gate; NickServ IDENTIFY via PRIVMSG for protected nicks; PING/PONG keepalive; no server-side mailbox — messages sent while disconnected are LOST (no cursor can recover them); CTCP/DCC file transfer is not implemented (files unsupported); no interactive approval controls — replies are plain text; servers enforce their own flood limits, so sends are serialized with a minimum interval; nick collisions retry with a derived nick (bounded); KICK triggers a bounded rejoin.',
+  }),
 });
 
 function platform(id) {
