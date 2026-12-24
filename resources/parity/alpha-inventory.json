@@ -6829,6 +6829,20 @@
       }
     },
     {
+      "id": "desktop-mode-pin",
+      "group": "surface",
+      "source": "src/renderer/index.html",
+      "description": "desktop — Conversation mode",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
       "id": "desktop-budget-mode",
       "group": "surface",
       "source": "src/renderer/index.html",

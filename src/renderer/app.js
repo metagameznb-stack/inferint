@@ -149,7 +149,7 @@ const profile=selected?.profile??{context:selected?.context??c?.context};
 const size=selected?.ollama?selected.context:profile.context;
 $('context-label').textContent=(size?(size%1024===0?size/1024+'K':size.toLocaleString())+' context':'Context not reported')+
  (profile.tools===false?' · No tools':profile.tools===true?' · Tools supported':'');
-$('server-count').textContent=availableConnections().length;renderEnvironmentStatus();scheduleBudget();$('send').disabled=!c||modelSwitching||(!state.advancedMode&&state.environment?.connectionState!=='connected');}
+$('server-count').textContent=availableConnections().length;renderEnvironmentStatus();scheduleBudget();const modePinSelect=$('mode-pin');if(modePinSelect){modePinSelect.value=chat()?.modePin||'auto';modePinSelect.disabled=!chat()||modelSwitching;}$('send').disabled=!c||modelSwitching||(!state.advancedMode&&state.environment?.connectionState!=='connected');}
 
 const autoAssistOpened=new Set();
 async function webRefresh(){state=await action('bootstrap');render();}
@@ -323,6 +323,7 @@ async function switchModel(targetConnectionId,model){
 }
 $('connection').onchange=()=>{const id=$('connection').value,c=availableConnections().find(c=>c.id===id);if(c?.models[0])switchModel(id,c.models[0].id);else renderSelectors();};
 $('model').onchange=()=>{const c=connection();if(c)switchModel(c.id,$('model').value);};
+$('mode-pin').onchange=async()=>{if(!chatId)return;try{await action('chat-mode-pin',{chatId,modePin:$('mode-pin').value});state=await action('bootstrap');render();}catch(e){notice(e.message);render();}};
 
 $('new-chat').onclick=async()=>{if(modelSwitching)return;const c=connection();if(!c){setView('servers');notice('Discover a running server or add its URL first.');return;}try{chatId=await action('new-chat',{connectionId:c.id,model:$('model').value||c.models[0]?.id});setView('chat');state=await action('bootstrap');render();$('input').focus();}catch{}};
 
