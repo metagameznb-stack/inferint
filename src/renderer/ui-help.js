@@ -163,6 +163,7 @@ const panels={
  'view-studio':['Image studio','Create images and avatars with the built-in generation workflow. The same workspace doubles as avatar creation via its mode toggle.'],
  'view-speech':['Voice and audio','Choose recognition, speaking voices and devices. You can type by voice or have a spoken conversation.'],
  'view-web':['Web research','Research happens inside conversations; this page keeps web settings, saved evidence and manual research. A blocked page may need your help before research can continue.'],
+ 'view-channels':['Channels','Connect messaging platforms so messages reach your conversations. Credentials are stored in the OS-protected vault and never appear in config or logs.'],
  'view-extensions':['Tools and features','Choose which tools the model can use and review requests that need permission.'],
  'view-logs':['Activity','Review what Inferint tried, what finished and what needs attention. Technical details help diagnose problems.'],
  'context-panel':['Conversation space','Check how much text the model can work with and choose when to summarize earlier messages.'],

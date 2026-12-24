@@ -5961,6 +5961,20 @@
       }
     },
     {
+      "id": "panels-view-channels",
+      "group": "panels",
+      "source": "src/renderer/ui-help.js",
+      "description": "view-channels — Channels / Connect messaging platforms so messages reach your conversations. Credentials are stored in the OS-protected vault and never appear in config or logs.",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
       "id": "panels-view-extensions",
       "group": "panels",
       "source": "src/renderer/ui-help.js",

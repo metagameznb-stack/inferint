@@ -187,7 +187,10 @@ test('a dropped socket reconnects with a fresh Socket Mode URL; stop orphans pen
   const { adapter } = await started(t);
   assert.equal(t.sockets.length, 1);
   t.sockets[0].close();
-  await waitFor(() => t.sockets.length >= 2 && t.callsTo('apps.connections.open').length >= 2, 'reconnect');
+  // Wait for the ACTUAL reconnected state: the fresh socket's onopen lands a
+  // tick after connect() returns, so checking socket creation alone races the
+  // connected flag (observed flaky on Windows CI).
+  await waitFor(() => t.sockets.length >= 2 && t.callsTo('apps.connections.open').length >= 2 && adapter.status().connected, 'reconnect');
   assert.equal(adapter.status().connected, true);
   await adapter.stop();
   const opens = t.callsTo('apps.connections.open').length;

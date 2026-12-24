@@ -32,6 +32,7 @@ const allowed = new Set([
   'channels-list',
   'channels-status',
   'channels-configure',
+  'channels-credential-set',
   'channels-connect',
   'channels-disconnect',
   'channels-deliver',

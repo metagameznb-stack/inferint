@@ -7,6 +7,7 @@
 // chat-input-add seam), never arbitrary IPC.
 const path = require('node:path');
 const { ChannelService } = require('./service.cjs');
+const { SecretVault } = require('../storage/secret-vault.cjs');
 const { createTelegramAdapter } = require('./telegram.cjs');
 const { createDiscordAdapter } = require('./discord.cjs');
 const { createSlackAdapter } = require('./slack.cjs');
@@ -34,11 +35,20 @@ function register({ store, vault, handle, emit = () => {}, invoke, authorize = n
   service.adapterFor = (row) => buildAdapter({ row, store, transports });
 
   handle('channels-list', () => service.list());
+  handle('channels-status', (p) => (p && p.id ? service.view(p.id) : service.list()));
   handle('channels-configure', (p) => { const v = service.configure(p); emit(); return v; });
   handle('channels-connect', async (p) => { const v = await service.connect(p.id); emit(); return v; });
   handle('channels-disconnect', async (p) => { const v = await service.disconnect(p.id); emit(); return v; });
   handle('channels-deliver', async (p) => service.deliver(p.id, { kind: p.kind, payload: p.payload }));
-  handle('channels-status', (p) => (p && p.id ? service.view(p.id) : service.list()));
+  // Store a channel credential in the vault under channel:<id> and return the
+  // alias reference — the secret itself never travels in config or replies.
+  handle('channels-credential-set', (p) => {
+    if (!p || typeof p.id !== 'string' || !p.id || typeof p.secret !== 'string' || !p.secret)
+      throw Error('channels-credential-set needs {id, secret}');
+    const alias = SecretVault.alias('channel', p.id);
+    vault.put(alias, p.secret);
+    return { stored: true, alias };
+  });
 
   return {
     service,

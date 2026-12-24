@@ -49,6 +49,18 @@ test('desktop wiring registers the six channels handlers on the desktop surface'
     assert.ok(contract.portalNames.includes(name) === false, name + ' stays off the remote portal surface');
 });
 
+test('channels-credential-set stores the secret in the vault and returns only the alias', (t) => {
+  const h = harness(t);
+  const id = crypto.randomUUID();
+  const res = h.handlers.get('channels-credential-set')({ id, secret: 'tok-secret' });
+  assert.equal(res.stored, true);
+  assert.equal(res.alias, 'channel:' + id);
+  assert.equal(h.vault.has('channel:' + id), true);
+  assert.equal(h.vault.get('channel:' + id), 'tok-secret');
+  assert.doesNotMatch(JSON.stringify(res), /tok-secret/, 'the secret never travels in the reply');
+  assert.throws(() => h.handlers.get('channels-credential-set')({ id, secret: '' }), /needs/);
+});
+
 test('configure -> connect builds the official-API adapter for the platform and delivers', async (t) => {
   const h = harness(t);
   const calls = [];

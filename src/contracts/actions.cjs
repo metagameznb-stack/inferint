@@ -36,6 +36,7 @@ const rows = [
   ["channels-list", "desktop", "read", "channels"],
   ["channels-status", "desktop", "read", "channels"],
   ["channels-configure", "desktop", "effect", "channels"],
+  ["channels-credential-set", "desktop", "effect", "channels"],
   ["channels-connect", "desktop", "effect", "channels"],
   ["channels-disconnect", "desktop", "effect", "channels"],
   ["channels-deliver", "desktop", "effect", "channels"],
