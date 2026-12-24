@@ -382,7 +382,7 @@ Each of the 22 numbered features has:
 - Re-read authoritative state at boundaries; test revision conflicts; arbitrary file churn never counts as progress.
 - Diagnostics are advisory with provenance; stale-revision results are never presented as current.
 
-**Where we are today:** `projects/` exists; P01 diagnostics seam notes (2026-12-21) — stage 1 partial; full coordinator not built. (audit resolved 2026-12-23 — docs/plans/2026-12-23-implementing-items-audit.md) Status: implementing (stage 1).
+**Where we are today:** coordinator + diagnostics seams built and tested at source level (audit 2026-12-23 — docs/plans/2026-12-23-implementing-items-audit.md). 2026-12-24: long-running segmented execution **live-verified against a real dedicated runner** (bounded acceptance, `scripts/qualify-segmented-execution-live.cjs` → `QUALIFY_SEGMENTED_EXECUTION_OK`): real model-token consumption charged from the runner's reported usage (never invented), budgets carry cumulatively across segments, durable checkpoints accumulate verified artifact evidence, and a no-progress stall escalates to a `user_approval` wait — never a default resource label. The resident lifeline server was not touched (dedicated runner booted + torn down on an isolated scratch port). Remaining for "done": the full coding DoD — a real project modification (planned/coded/tested/diffed/surfaced in chat) with mid-run crash recovery and no duplicate effects. Status: implementing.
 
 ---
 
