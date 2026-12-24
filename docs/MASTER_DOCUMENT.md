@@ -468,7 +468,7 @@ Each of the 22 numbered features has:
 - YOLO is a **policy flag over the same authorities** — never a separate execution path.
 - The escalation gate is structurally outside the YOLO policy (it cannot be configured away).
 
-**Where we are today:** approval/automation machinery exists (A01 lane); the YOLO policy flag is **not built** (new scope). Status: pending.
+**Where we are today:** the YOLO policy core is built and wired: `src/execution/yolo.cjs` (`approvedScope` / `escalationsFor` / `authorizeUnderYolo`) is a policy flag over the same authorities, and the escalation gate is structurally outside the flag. `state.yolo` + the `yolo-set` IPC + a "Coding defaults" toggle are wired, and the gate is integrated into the workspace-approval flow: under YOLO an approval wholly inside the already-approved scope is auto-granted and journalled (`store.audit`), while any request that would widen scope (workspace, commands, identity, isolation, network) always prompts. Unit tests 6/6; full gate 2115 pass / 0 fail. Remaining: the automation/scheduled-run path, simple-layer surfacing, best-effort continue-on-failure semantics, and live user-path verification. Status: implementing.
 
 ---
 
