@@ -3397,6 +3397,7 @@ async function main() {
     return result;
   });
   handle('web-details', (p) => capabilityControls.client.call('webDetails', p));
+  handle('web-digest', (p) => capabilityControls.client.call('webDigest', p));
   handle('web-source', (p) => capabilityControls.client.call('webView', p));
   handle('web-open-handoff', async (p) => {
     const link = await capabilityControls.client.call('webHandoffLink', p);

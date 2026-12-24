@@ -116,3 +116,20 @@ test('a fallback-only document requests browser assistance instead of becoming a
 test('challenge detection remains a single-origin assistance path for queued pages',async t=>{const f=fixture(t,{headers:{'cf-mitigated':'challenge'}}),a=await f.call('open',{url:'https://example.org/one'});await f.call('open',{jobId:a.jobId,url:'https://example.org/two'});assert.equal(f.requests.filter(u=>!u.endsWith('/robots.txt')).length,1);});
 test('assisted search can continue reading its discovered pages under the original job budget',async t=>{const f=fixture(t),r=await f.call('research',{query:'fixture question',pages:3});await f.share(r.handoffId,r.url,{links:[{href:'https://example.org/source',text:'Source result'}]});const result=await f.service.continueResearch({jobId:r.jobId,requestId:crypto.randomUUID()});assert.equal(result.jobId,r.jobId);assert.equal(result.sources[0].sourceType,'page');assert.equal(f.service.load(r.jobId).reads,1);});
 test('local SearXNG binding does not permit local URLs in ordinary browsing',async t=>{let sent;const f=fixture(t,{fetchPage:async(url,options)=>{sent={url,options};return {url,status:200,headers:{},bytes:Buffer.from('{"results":[]}')};}});f.service.configure({expectedRevision:f.service.settings().revision,searchMode:'searxng',searxngUrl:'http://127.0.0.1:8080'});await f.call('search',{query:'fixture'});assert.equal(sent.options.loopbackSearch.origin,'http://127.0.0.1:8080');assert.equal(sent.options.loopbackSearch.pathname,'/search');await assert.rejects(f.call('open',{url:'http://127.0.0.1:8080/admin'}),/public HTTPS/);});
+test('the research digest is a bounded, citation-bound summary of saved evidence — never a synthesized report',async t=>{
+  const f=fixture(t),a=await f.call('open',{url:'https://example.org/page'});await f.call('open',{jobId:a.jobId,url:'https://example.org/next'});
+  const digest=f.service.digest(a.jobId),job=f.service.load(a.jobId);
+  assert.equal(digest.jobId,a.jobId);assert.equal(digest.sourceCount,2);
+  assert.match(digest.text,/Inferint research: Read and explain/);
+  for(const s of digest.sources){assert.equal(s.unavailable,undefined);assert.ok(job.sources.includes(s.id),'every listed source is a real saved source');}
+  assert.equal(digest.text.includes('ABC-42'),false,'the digest carries evidence pointers, never page body text');
+  assert.match(digest.text,/untrusted web evidence/,'the digest is honest that sources are unverified');
+  assert.ok(digest.text.length<=8000,'bounded');
+});
+test('the digest is honest about pending assistance and empty evidence',async t=>{
+  const f=fixture(t,{headers:{'cf-mitigated':'challenge'}}),a=await f.call('open',{url:'https://example.org/protected'});
+  const digest=f.service.digest(a.jobId);
+  assert.equal(digest.pending,1);assert.equal(digest.sourceCount,0);
+  assert.match(digest.text,/still need browser assistance and are NOT included/);
+  assert.match(digest.text,/No page text has been saved for this job yet/);
+});

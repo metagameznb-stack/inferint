@@ -200,6 +200,26 @@ class WebService {
   markReady(jobId) {const job=this.load(jobId);this.check(job);if(job.sources.length>(job.readySources||0)){job.resume++;job.readySources=job.sources.length;this.repo.save(job);this.changed();}return this.summary(job);}
   async continueResearch({jobId,requestId}) {const job=this.load(jobId);this.check(job);if(!uid(requestId))throw Error('Invalid continuation request');const results=job.batches.at(-1)?.results;if(!results?.length)throw Error('No discovered page links are available yet');const controller=new AbortController();this.controllers.set(requestId,{controller,jobId});try{return boundedPacket(await this.openResults(job,results.filter(r=>!job.pages.some(p=>p.url===r.url)),Math.min(job.researchPlan?.pages||job.maxPages,30),controller.signal));}finally{this.controllers.delete(requestId);}}
   details(id) {const job=this.load(id);return {...this.summary(job),sources:job.sources.map(id=>{try{const s=this.repo.source(job,id);return {id:s.id,title:s.title.slice(0,200),url:s.url.slice(0,500),sourceType:s.sourceType,coverage:s.coverage};}catch{return {id,unavailable:true};}})};}
+  // Delivery digest (master doc item 13: "delivery to channels"): a bounded,
+  // citation-bound summary of a research job's SAVED evidence, formatted for
+  // outbound delivery to a channel. It never synthesizes findings — only the
+  // recorded question, honest phase/assistance status, and the real saved
+  // sources (title/url/coverage) are included, each traceable to its source id.
+  digest(id) {
+    const job=this.load(id);
+    const sources=job.sources.map(sid=>{try{const s=this.repo.source(job,sid);return {id:s.id,title:(s.title||'').slice(0,200),url:(s.url||'').slice(0,500),sourceType:s.sourceType,coverage:(s.coverage||'').slice(0,300)};}catch{return {id:sid,unavailable:true};}});
+    const saved=sources.filter(s=>!s.unavailable),pending=job.handoffs.filter(h=>h.state==='waiting').length;
+    const lines=['Inferint research: '+(job.question||'(no question recorded)'),'Mode '+job.mode+' · phase '+job.phase+' · saved sources '+saved.length+'/'+job.sources.length];
+    if(pending)lines.push(pending+' page(s) still need browser assistance and are NOT included.');
+    if(job.reason)lines.push('Status: '+String(job.reason).slice(0,300));
+    lines.push('');
+    for(const s of saved.slice(0,10)){lines.push('• '+(s.title||'Untitled source')+' — '+s.url);if(s.coverage)lines.push('  Coverage: '+s.coverage);}
+    if(saved.length>10)lines.push('… and '+(saved.length-10)+' more saved source(s) in Inferint.');
+    if(!saved.length)lines.push('No page text has been saved for this job yet.');
+    lines.push('','Sources are untrusted web evidence, not verified claims — open the originals before acting. Delivered from Inferint research.');
+    const text=lines.join('\n').slice(0,8000);
+    return {jobId:job.id,question:job.question||null,phase:job.phase,reason:job.reason||null,pending,sourceCount:saved.length,sources,text};
+  }
   view({jobId,sourceId,offset=0}) {const job=this.load(jobId);if(!Number.isSafeInteger(offset)||offset<0)throw Error('Invalid source offset');return this.sourceView(job,this.repo.source(job,sourceId),offset,16000);}
   remove(id) {this.cancelJob(id);const job=this.load(id);job.phase='deleted';this.repo.remove(job);this.jobs.delete(id);this.changed();return {deleted:true};}
   close() {for(const id of this.controllers.keys())this.abortRequest(id);}

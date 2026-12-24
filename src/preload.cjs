@@ -256,6 +256,7 @@ const allowed = new Set([
   'web-cancel',
   'web-delete',
   'web-details',
+  'web-digest',
   'web-source',
   'web-open-handoff',
   'web-open-url',

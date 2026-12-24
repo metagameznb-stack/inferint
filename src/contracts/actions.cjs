@@ -260,6 +260,7 @@ const rows = [
   ["web-cancel", "desktop portal", "effect", "web"],
   ["web-delete", "desktop portal", "effect", "web"],
   ["web-details", "desktop portal", "read", "web"],
+  ["web-digest", "desktop portal", "read", "web"],
   ["web-source", "desktop portal", "effect", "web"],
   ["web-open-handoff", "desktop portal", "effect", "web"],
   ["web-open-url", "desktop portal", "effect", "web"],
