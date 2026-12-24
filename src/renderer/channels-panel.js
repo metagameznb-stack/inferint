@@ -25,6 +25,7 @@
   let call = null;
   let notice = null;
   let rows = [];
+  let chats = [];
 
   async function refresh() {
     if (!container) return;
@@ -93,10 +94,22 @@
       opt.value = p.id;
       platform.append(opt);
     }
-    const chatId = element("input");
-    chatId.type = "text";
-    chatId.placeholder = "Conversation id (chatId)";
-    chatId.setAttribute("aria-label", "Conversation id");
+    // A channel routes into an EXISTING conversation (service contract) —
+    // a free-text id would be unusable, so this is a picker over real chats.
+    const conversation = element("select");
+    conversation.setAttribute("aria-label", "Conversation");
+    if (!chats.length) {
+      const none = element("option", "No conversations yet — create one first");
+      none.value = "";
+      conversation.append(none);
+      conversation.disabled = true;
+    } else {
+      for (const c of chats) {
+        const opt = element("option", (c.title || "Conversation") + " (" + String(c.id).slice(0, 8) + "…)");
+        opt.value = c.id;
+        conversation.append(opt);
+      }
+    }
     const target = element("input");
     target.type = "text";
     target.placeholder = "Target (chat/room/channel/recipient)";
@@ -111,6 +124,7 @@
 
     const add = element("button", "Add channel");
     add.type = "button";
+    add.disabled = !chats.length;
     add.onclick = async () => {
       add.disabled = true;
       try {
@@ -121,7 +135,7 @@
           await api.call("channels-configure", {
             id,
             platform: platform.value,
-            chatId: chatId.value.trim(),
+            chatId: conversation.value,
             credentialAlias: stored.alias,
             target: target.value.trim() || null,
           });
@@ -129,7 +143,7 @@
           await api.call("channels-configure", {
             id,
             platform: platform.value,
-            chatId: chatId.value.trim(),
+            chatId: conversation.value,
             credentialAlias: "channel:" + id,
             target: target.value.trim() || null,
           });
@@ -142,7 +156,7 @@
         add.disabled = false;
       }
     };
-    form.append(platform, chatId, target, secret, add);
+    form.append(platform, conversation, target, secret, add);
     card.append(form, hint);
     return card;
   }
@@ -152,6 +166,7 @@
       container = host;
       call = deps.call;
       notice = deps.notice || (() => {});
+      chats = deps.chats || [];
       refresh().catch((e) => notice(e.message));
     },
     refresh: () => refresh().catch(() => {}),
