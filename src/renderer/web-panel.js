@@ -23,6 +23,16 @@
     const feedback=el('p');feedback.setAttribute('role','status');
     d.append(field('Channel',select),feedback,button('Deliver digest',async()=>{feedback.textContent='Delivering…';try{await call('channels-deliver',{id:select.value,kind:'text',payload:{text:digest.text}});feedback.textContent='Delivered to the selected channel.';}catch(error){feedback.textContent=error.message;}}));
   }
+  // Cross-source agreement check (master doc item 13: "verify (cross-source)").
+  // Shows which figures/quotes appear in 2+ saved sources, each with the source
+  // ids that contain it. The module's honesty note is shown verbatim: lexical
+  // agreement is a pointer to verify, never a verdict.
+  async function corroborateDialog(call,job){
+    const value=await call('web-corroborate',{jobId:job.id}),d=modal('Cross-source agreement');
+    d.append(el('p',value.note),el('p',value.scannedSources+' sources scanned · '+value.candidateFacts+' candidate facts · '+value.corroborated+' appear in 2+ sources · '+value.singleSource+' in a single source'+(value.truncated?' (long sources were scanned only up to the bounded budget)':''),'muted'));
+    if(!value.facts.length)d.append(el('p','No figure or quoted phrase appears in more than one saved source yet.','muted'));
+    for(const f of value.facts){const row=el('article');row.append(el('h3',(f.kind==='quote'?'Quote: ':'Figure: ')+f.text),el('p','Saved sources: '+f.sources.join(', '),'muted'));d.append(row);}
+  }
   function render(parent,{runtime,chatId,call,refresh,openChat}){
     if(!parent)return;
     if(!parent.dataset.initialized){
@@ -60,7 +70,7 @@
       for(const job of jobs){const card=el('article',undefined,'card web-job');card.append(el('h3',job.phase.replaceAll('_',' ')+' · '+job.sourceCount+(job.sourceCount===1?' source':' sources')),el('p',job.pages+'/'+job.maxPages+' pages · '+job.searches+'/3 searches','muted'));if(job.reason)card.append(el('p',job.reason));if(job.automatic)card.append(el('p','Browser assistance: '+job.automatic.state+(job.automatic.reason?' — '+job.automatic.reason:''),'muted'));
         for(const item of job.pending){const row=el('div',undefined,'web-handoff');if(window.inferint?.remote)row.append(button('Help from this device',()=>InferintWebAssistance.open({call,refresh,item,onStarted:openChat})));row.append(el('strong',item.reason.replaceAll('_',' ')),el('p',item.url),button('Open requested page',()=>call('web-open-handoff',{id:item.id})),button('Paste page text',()=>pasteDialog(call,refresh,item)));card.append(row);}
         if(job.resumeReady&&job.chatId)card.append(button('Resume research in original conversation',async()=>{const result=await call('web-resume',{jobId:job.id,expectedSequence:job.sequence});if(result.chatId)openChat(result.chatId);await refresh();}));
-        card.append(button('Read discovered pages',async()=>{const result=await call('web-continue',{jobId:job.id});if(result.status!=='ok')showError(result.message||result.status);await refresh();}),button('View saved evidence',()=>evidenceDialog(call,job)),...(!window.inferint?.remote?[button('Deliver to channels…',()=>deliverDialog(call,job))]:[]),button('Cancel research',async()=>{await call('web-cancel',{jobId:job.id});await refresh();}),button('Delete research evidence',async()=>{if(!confirm('Delete this research job and its cached sources? Excerpts already in your conversation remain there.'))return;await call('web-delete',{jobId:job.id});await refresh();}));jobsBox.append(card);
+        card.append(button('Read discovered pages',async()=>{const result=await call('web-continue',{jobId:job.id});if(result.status!=='ok')showError(result.message||result.status);await refresh();}),button('View saved evidence',()=>evidenceDialog(call,job)),...(!window.inferint?.remote?[button('Deliver to channels…',()=>deliverDialog(call,job)),button('Check cross-source agreement',()=>corroborateDialog(call,job))]:[]),button('Cancel research',async()=>{await call('web-cancel',{jobId:job.id});await refresh();}),button('Delete research evidence',async()=>{if(!confirm('Delete this research job and its cached sources? Excerpts already in your conversation remain there.'))return;await call('web-delete',{jobId:job.id});await refresh();}));jobsBox.append(card);
       }
     }
   }

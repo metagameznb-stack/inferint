@@ -220,6 +220,14 @@ class WebService {
     const text=lines.join('\n').slice(0,8000);
     return {jobId:job.id,question:job.question||null,phase:job.phase,reason:job.reason||null,pending,sourceCount:saved.length,sources,text};
   }
+  // Cross-source agreement check (master doc item 13: "verify (cross-source)").
+  // Deterministic, lexical, citation-bound — see src/web/corroboration.cjs for
+  // the honesty contract. Reads saved source text only; fetches nothing.
+  corroborate(id) {
+    const job=this.load(id);
+    const sources=job.sources.map(sid=>{try{const s=this.repo.source(job,sid);return {id:s.id,text:s.text||''};}catch{return {id:sid,text:''};}});
+    return {jobId:job.id,question:job.question||null,...require('./corroboration.cjs').corroborate(sources)};
+  }
   view({jobId,sourceId,offset=0}) {const job=this.load(jobId);if(!Number.isSafeInteger(offset)||offset<0)throw Error('Invalid source offset');return this.sourceView(job,this.repo.source(job,sourceId),offset,16000);}
   remove(id) {this.cancelJob(id);const job=this.load(id);job.phase='deleted';this.repo.remove(job);this.jobs.delete(id);this.changed();return {deleted:true};}
   close() {for(const id of this.controllers.keys())this.abortRequest(id);}

@@ -44,6 +44,7 @@ app.whenReady().then(async () => {
     capabilityRuntime: { web: { available: true, settings: { revision: 1, searchMode: 'assisted', assistance: true, country: 'ALL', language: 'en', browserSearch: 'bing', braveKey: '', braveConfigured: false, searxngUrl: '', quickPages: 10, researchPages: 30, cacheHours: 24 }, jobs: [JOB] } },
   }));
   handle('web-digest', () => ({ jobId: JOB.id, question: 'Read and explain https://example.org/page', phase: 'ready', reason: null, pending: 0, sourceCount: 2, sources: [], text: DIGEST_TEXT }));
+  handle('web-corroborate', () => ({ jobId: JOB.id, question: 'Read and explain https://example.org/page', scannedSources: 2, truncated: false, candidateFacts: 3, corroborated: 1, singleSource: 2, facts: [{ kind: 'figure', text: '42%', sources: ['src-a', 'src-b'] }], note: 'Figures and quoted phrases that appear in 2+ saved sources. Agreement here is lexical, not factual verification — open each source to confirm before relying on it.' }));
   handle('channels-list', () => [{ id: '22222222-2222-4222-8222-222222222222', platform: 'matrix', chatId: null, enabled: true, credentialAlias: 'channel:proof', phase: 'connected', reason: null }]);
   handle('channels-deliver', (p) => { delivered.push(p); return { delivered: true }; });
 
@@ -86,8 +87,21 @@ app.whenReady().then(async () => {
   assert.equal(delivered[0].payload.text, DIGEST_TEXT, 'the digest text is what gets delivered');
   assert.equal(delivered[0].id, '22222222-2222-4222-8222-222222222222');
 
+  // 4. Cross-source agreement check: honest lexical note + citation-bound facts.
+  await js(`document.querySelectorAll('dialog[open]').forEach(d => d.close())`);
+  await wait(`!document.querySelector('dialog[open]')`, 'deliver dialog closed');
+  await js(`[...document.querySelectorAll('#web-research-panel button')].find(b => b.textContent === 'Check cross-source agreement').click()`);
+  await wait(`!!document.querySelector('dialog[open]')`, 'corroborate dialog open');
+  const corrNote = await js(`document.querySelector('dialog[open] p')?.textContent || ''`);
+  assert.match(corrNote, /lexical, not factual verification/, 'honesty note shown verbatim');
+  const corrFact = await js(`document.querySelector('dialog[open] h3')?.textContent || ''`);
+  assert.match(corrFact, /42%/, 'corroborated figure shown');
+  const corrCite = await js(`[...document.querySelectorAll('dialog[open] p')].map(p => p.textContent).find(t => t.includes('Saved sources')) || ''`);
+  assert.match(corrCite, /src-a/, 'fact is citation-bound to its source ids');
+  console.log('STEP corroboration dialog honest + citation-bound');
+
   if (errors.length) throw Error('renderer errors: ' + errors.join('; '));
-  fs.writeFileSync(path.join(root, 'result.json'), JSON.stringify({ passed: true, steps: ['web-view', 'deliver-control', 'digest-preview', 'channel-picker', 'delivered-via-channels-seam'] }, null, 2));
+  fs.writeFileSync(path.join(root, 'result.json'), JSON.stringify({ passed: true, steps: ['web-view', 'deliver-control', 'digest-preview', 'channel-picker', 'delivered-via-channels-seam', 'corroboration-dialog'] }, null, 2));
   app.quit();
 }).catch((e) => {
   try { fs.writeFileSync(path.join(root, 'error.txt'), (e && e.stack) || String(e)); } catch { /* root may not exist yet */ }

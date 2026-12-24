@@ -133,3 +133,15 @@ test('the digest is honest about pending assistance and empty evidence',async t=
   assert.match(digest.text,/still need browser assistance and are NOT included/);
   assert.match(digest.text,/No page text has been saved for this job yet/);
 });
+test('cross-source agreement is computed over a job\'s saved sources and stays lexical',async t=>{
+  const shared='<html><head><title>Shared</title></head><body><nav>Navigation</nav><article><h1>Shared</h1><p>Accuracy reached 42% and cost $5 million. This source contains independently checkable evidence and an exact identifier ABC-42. '.repeat(20)+'</p><a href="/next">Next article</a></article></body></html>';
+  const f=fixture(t,{html:shared});
+  const a=await f.call('open',{url:'https://example.org/one'});
+  await f.call('open',{jobId:a.jobId,url:'https://example.org/two'});
+  const r=f.service.corroborate(a.jobId);
+  assert.equal(r.jobId,a.jobId);
+  assert.equal(r.scannedSources,2);
+  assert.ok(r.facts.some(x=>x.text.includes('42%')),'the shared figure is corroborated across both saved sources');
+  assert.ok(r.facts.every(x=>x.sources.length>=2),'only multi-source facts are reported');
+  assert.match(r.note,/lexical, not factual verification/,'the check never claims verification');
+});
