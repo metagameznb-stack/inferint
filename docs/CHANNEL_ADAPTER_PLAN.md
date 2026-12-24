@@ -85,6 +85,15 @@ Email has no "bot API"; it is IMAP/SMTP plus provider REST APIs where offered.
   endpoints.
 - **Live-verify needs**: one mailbox credential (app password where allowed,
   or an OAuth client + refresh token).
+- **STATUS (2026-12-24): BUILT** — `src/channels/email.cjs`: hand-rolled
+  minimal IMAP4rev1 + SMTP over injectable sockets (no new dependencies),
+  AUTH LOGIN + XOAUTH2, persistent inbound cursor (restart-safe, no
+  double-routing), MIME text/plain extraction, base64 multipart attachments,
+  approvals refused with the documented limit. `test/email.test.cjs` 9/9 with
+  fully scripted protocol conversations. Live verification pending one mailbox
+  credential. "Give inferint its own email" = provision a mailbox on a
+  provider that allows app passwords (Fastmail) or a dedicated Gmail/Office365
+  with an OAuth2 token in the vault — the adapter already speaks both.
 
 ### 5. Microsoft Teams (heaviest — do last of Tier 2)
 - **Reality check (verified 2026)**: Graph chat/channel **send** endpoints are
@@ -114,14 +123,51 @@ Email has no "bot API"; it is IMAP/SMTP plus provider REST APIs where offered.
 ## Build order (recommended)
 
 1. **Telegram** — single token, zero approval friction, proves the framework
-   end-to-end (inbound routing, outbound, approvals, rate limits).
-2. **Discord** — proves Gateway WebSocket + privileged-intent handling.
-3. **Slack** — proves Socket Mode + dual-token auth.
+   end-to-end (inbound routing, outbound, approvals, rate limits). ✅ built
+2. **Discord** — proves Gateway WebSocket + privileged-intent handling. ✅ built
+3. **Slack** — proves Socket Mode + dual-token auth. ✅ built
 4. **Email** — proves protocol-based integration + OAuth2 vault machinery
-   (the machinery also serves future provider-API integrations).
+   (the machinery also serves future provider-API integrations). ✅ built
 5. **Teams** — needs Azure tenant decisions from the owner; delegated vs bot
    identity is a product choice.
 6. **WhatsApp** — needs business verification + paid plan decisions from the owner.
+
+## Additional platforms researched (2026-12-24)
+
+Mike asked for other platforms that would make sense to connect. Researched
+against the same rules: official API only, outbound connection preferred (no
+public endpoint), no corporate gate for a small alpha.
+
+### Matrix — strongest next candidate (Tier 1)
+Open standard (spec.matrix.org), federated. A bot is a normal account on any
+homeserver (Synapse/Dendrite/Conduit, or matrix.org) talking the Client-Server
+API: inbound is `GET /_matrix/client/v3/sync` long-poll with a persisted
+`next_batch` cursor — same shape as Telegram polling, no public endpoint, no
+approval gate. Outbound is `PUT /rooms/{id}/send/m.room.message/{txnId}`.
+Proven guardrails from working deployments: drop first-sync history (never
+replay months of backlog), room-scope filter (only answer configured rooms),
+self-loop guard (filter `sender === self`). Documented limit: E2EE rooms need
+the full crypto stack — plaintext rooms only for a simple bot. Application
+services (push, no rate limits) are the self-hosted scale-up path.
+
+### Mattermost — Tier 1, only if a server exists
+Self-hosted team chat. Bot account + token; inbound is the WebSocket
+`/api/v4/websocket` (we connect OUT — no public endpoint), outbound is REST
+`POST /api/v4/posts`. Interactive buttons require the *server* to reach an
+integration URL, so approvals ride numbered-reply text instead (like the
+registry's Slack note). Live-verify needs: one Mattermost server + bot token.
+
+### IRC — cheap Tier 1 add
+Outbound TCP, zero gatekeeping, no token bureaucracy. Niche for a human
+audience but trivial to add and useful for logs/bots. No approvals beyond
+text.
+
+### Google Chat — Tier 2
+Google API surface: OAuth client + push/HTTPS endpoint or long-poll; heavier
+gate than Matrix/Mattermost for marginal alpha value. Defer.
+
+Not worth it for the alpha: Facebook/X/Threads/Instagram (paid tiers, business
+verification, page-scoped Graph — already documented in the registry as gated).
 
 Each adapter's "done" = framework integration + capability-honest errors +
 live verification against the real platform API with a real (test) credential,

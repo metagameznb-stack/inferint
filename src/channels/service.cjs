@@ -78,6 +78,8 @@ class ChannelService {
     if (row) Object.assign(row, next);
     else this.config.push(next);
     this.save();
+    // A reconfigured channel must not keep a stale adapter (old target/state).
+    delete this.adapters[id];
     return this.view(id);
   }
 
@@ -86,7 +88,13 @@ class ChannelService {
     if (!row.enabled) throw Error('Channel is disabled');
     const gate = this.authorize ? this.authorize({ feature: 'channels.' + row.platform }) : null;
     if (gate && !gate.effective) throw Error('Channel capability gate is off for ' + row.platform);
-    const adapter = this.adapters[id];
+    let adapter = this.adapters[id];
+    if (!adapter && typeof this.adapterFor === 'function') {
+      // Desktop wiring builds official-API adapters per configured platform;
+      // the cache is invalidated whenever the channel is reconfigured.
+      adapter = this.adapterFor(row);
+      if (adapter) this.adapters[id] = adapter;
+    }
     if (!adapter || typeof adapter.start !== 'function') throw Error('No adapter registered for channel ' + id);
     if (adapter.platform && adapter.platform !== row.platform)
       throw Error('Adapter platform mismatch: configured ' + row.platform + ', adapter is ' + adapter.platform);

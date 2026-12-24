@@ -492,7 +492,7 @@ function credentialIdentity(c) {
   return 'blob:' + require('node:crypto').createHash('sha256').update(c.secret).digest('hex').slice(0, 32);
 }
 
-let inputController=null,skills=null,recall=null,workflowDesktop=null,automations=null,automationHost=null;
+let inputController=null,skills=null,recall=null,workflowDesktop=null,automations=null,automationHost=null,channelsDesktop=null;
 const { modelProfile } = require('./inference/model-profile.cjs');
 const { handoffAccess } = require('./control/handoff-access.cjs');
 function publicConnection(c) {
@@ -3299,6 +3299,11 @@ async function main() {
     );
   recall=new(require('./memory/recall.cjs').Recall)({store,provider:projectMemoryProvider,authority:()=>{if(capabilityControls.snapshot.managed.disabled.includes('memory'))throw Error('Recall is disabled by environment policy');},busy:()=>controllers.size>0||executionBridge?.running()||!!spriteDesktop?.busy()});
   workflowDesktop=require('./skills/desktop.cjs').register({store,skills,recall,handle,dialog,window:()=>win,emit,generate:buildWorkflowWithPrimary,busy:()=>controllers.size>0||executionBridge?.running()||!!spriteDesktop?.busy()||!!runnerCompatibility?.jobs.size,canFetch:()=>capabilityControls.snapshot.available&&!capabilityControls.snapshot.managed.localOnly,route:workflowRoute});
+  // Channels (master doc item 6): official-API adapters over the real vault.
+  // Without a keystore the vault is unavailable and channels stay honestly
+  // unavailable — no silent degradation. Inbound routes through the reviewed
+  // chat-input-add seam via inputController.
+  if(credentialVault)channelsDesktop=require('./channels/desktop.cjs').register({store,vault:credentialVault,handle,emit,invoke:(name,payload)=>inputController.enqueue(payload)});
   projectMemory = new (require('./projects/memory/service.cjs').ProjectMemory)({
     root: store.root,
     code: projectCode,

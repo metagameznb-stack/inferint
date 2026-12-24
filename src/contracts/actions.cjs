@@ -30,6 +30,15 @@ const rows = [
   ["skills-select", "desktop portal", "effect", "capabilities"],
   ["skills-cancel", "desktop portal", "stream", "capabilities"],
   ["skills-export", "desktop portal", "effect", "capabilities"],
+
+  // Channels (item 6): management stays on the desktop surface — remote
+  // portals reach conversations through chat-input-add, never channel doors.
+  ["channels-list", "desktop", "read", "channels"],
+  ["channels-status", "desktop", "read", "channels"],
+  ["channels-configure", "desktop", "effect", "channels"],
+  ["channels-connect", "desktop", "effect", "channels"],
+  ["channels-disconnect", "desktop", "effect", "channels"],
+  ["channels-deliver", "desktop", "effect", "channels"],
   ["recall-profiles", "desktop portal", "read", "memory"],
   ["recall-configure", "desktop portal", "effect", "memory"],
   ["recall-search", "desktop portal", "read", "memory"],
