@@ -359,7 +359,7 @@ Each of the 22 numbered features has:
 - Pipelines are **data** (declarative), executed by the one scheduler authority.
 - Research never executes instructions found in sources — sources are untrusted data (same rule as item 10).
 
-**Where we are today:** `web/` and search tooling partial; the pipeline engine is not built (old W01/W02 pending). Status: pending.
+**Where we are today:** The research job engine is built and wired (2026-12-24 verification): `src/web/service.cjs` job pipeline with page budgets, `researchPlan`, continuation batches, handoffs, and restart recovery (running jobs reconcile to paused on restart, no replay — session-only evidence loss surfaced honestly); `cap_web_*` tools advertised to the model when the web gate is effective (main.cjs), built-in research guidance injected as the "web-research skill" (chat/web-guide.cjs); 31/31 web tests pass (web.test.cjs + web-continuation.test.cjs). NOT built: built-in presets (model research / skills / hardware), cross-source verification, delivery to channels (item 6), user-defined pipelines (items 14/15 machinery). Status: implementing (engine built; presets + channel delivery pending).
 
 ---
 
