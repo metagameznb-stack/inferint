@@ -62,16 +62,21 @@ class ChannelService {
     return this.config.map((c) => ({ id: c.id, platform: c.platform, chatId: c.chatId, enabled: c.enabled, credentialAlias: c.credentialAlias, ...this.view(c.id) }));
   }
 
-  configure({ id, platform: pid, chatId, enabled = true, credentialAlias }) {
+  configure({ id, platform: pid, chatId, enabled = true, credentialAlias, target = null }) {
     platform(pid); // throws for unknown platforms
     if (!uid(id)) throw Error('Invalid channel id');
     if (!uid(chatId) || !this.store.state.chats.some((c) => c.id === chatId))
       throw Error('Channel must bind to an existing conversation');
     if (typeof credentialAlias !== 'string' || !/^[A-Za-z][A-Za-z0-9_-]{0,63}:[A-Za-z0-9._-]{1,200}$/.test(credentialAlias))
       throw Error('Channel credential must be a vault alias reference (kind:id), never a token');
+    // The target is the platform-side destination (chat id / handle) — a
+    // routing fact, never a credential. Adapters that deliver need one.
+    if (target !== null && (typeof target !== 'string' || !target.trim() || target.length > 256))
+      throw Error('Channel target must be a short non-empty string (platform chat id or handle)');
     const row = this.config.find((c) => c.id === id);
-    if (row) Object.assign(row, { platform: pid, chatId, enabled, credentialAlias });
-    else this.config.push({ id, platform: pid, chatId, enabled, credentialAlias });
+    const next = { id, platform: pid, chatId, enabled, credentialAlias, ...(target !== null ? { target: target.trim() } : {}) };
+    if (row) Object.assign(row, next);
+    else this.config.push(next);
     this.save();
     return this.view(id);
   }
