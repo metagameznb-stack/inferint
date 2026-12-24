@@ -532,6 +532,7 @@ function snapshot() {
     recoveryReports: recoveryService?.summary() || {},
     recoveryCards: recoveryService?.cards() || {},
     executionBackground: !!store.state.executionBackground,
+    yolo: !!store.state.yolo,
     executionOwnership:
       executionBridge?.summary() ||
       (!capabilityControls?.snapshot.available
@@ -3203,6 +3204,18 @@ async function main() {
     emit();
     return { enabled };
   });
+  // Item 18 (YOLO): a policy flag over the SAME authorities the harness already
+  // enforces — never a separate execution path. Toggling YOLO never widens the
+  // approved scope; the escalation gate (execution/yolo.cjs) stays outside it.
+  handle('yolo-set', (enabled) => {
+    if (typeof enabled !== 'boolean')
+      throw Error('Choose whether routine approved work runs without asking');
+    store.state.yolo = enabled;
+    store.save();
+    audit('ui.yolo-mode', { enabled });
+    emit();
+    return { enabled };
+  });
   handle('execution-recover', async (p) => {
     if (!capabilityControls.snapshot.available)
       throw Error(
@@ -4103,7 +4116,41 @@ async function main() {
         throw Error('Unknown acceptance criterion');
       config.verificationPins = pinVerification(config);
       config.approval = require('./execution/policy.cjs').approvePolicy(config);
-      const approval = await dialog.showMessageBox(win, {
+      // Item 18 (YOLO): a policy flag over the SAME authorities — never a separate
+      // execution path. Under YOLO a workspace approval wholly inside this
+      // conversation's already-approved scope is auto-granted and journalled. Any
+      // request that would widen the scope (workspace, commands, identity,
+      // isolation, network) is a hard-floor escalation that always prompts; the
+      // gate is structurally outside the YOLO flag and can never be configured away.
+      let approval = null;
+      if (store.state.yolo) {
+        const prior = store.state.taskWorkspaces?.[task.id];
+        if (prior) {
+          const { approvedScope, authorizeUnderYolo } = require('./execution/yolo.cjs');
+          const decision = authorizeUnderYolo({
+            request: {
+              workspace: root,
+              commands: commands.map((c) => c.name),
+              identity: execution.identity,
+              isolation: execution.isolation,
+              network: execution.network,
+            },
+            scope: approvedScope(prior),
+            yolo: true,
+          });
+          if (decision.approved) {
+            approval = { response: 1 };
+            store.audit('yolo.workspace-auto-approved', {
+              chatId,
+              taskId: task.id,
+              revision: config.approval.revision,
+            });
+          }
+        }
+      }
+      approval =
+        approval ||
+        (await dialog.showMessageBox(win, {
         type: 'question',
         title: 'Approve coding workspace and commands',
         buttons: [
@@ -4129,7 +4176,7 @@ async function main() {
             null,
             2,
           ),
-      });
+        }));
       if (approval.response !== 1) return { cancelled: true };
       require('./execution/verification-integrity.cjs').assertVerification(
         config,

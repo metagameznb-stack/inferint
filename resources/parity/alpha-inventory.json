@@ -6899,6 +6899,20 @@
       }
     },
     {
+      "id": "desktop-yolo-mode",
+      "group": "surface",
+      "source": "src/renderer/index.html",
+      "description": "desktop — yolo-mode",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
       "id": "portal-password",
       "group": "surface",
       "source": "src/remote/web/index.html",
