@@ -230,7 +230,7 @@ Each of the 22 numbered features has:
 - Auto-routing is **advisory + overrideable, never silent** — the user can always see what was chosen and why.
 - One router authority feeding the single execution path; no per-mode parallel runtimes.
 
-**Where we are today:** chat + generation routing exist piecemeal (memory-aware image generation, independent CPU placement — commits `726af1a`/`643508d`); a unified router is not built. Status: pending.
+**Where we are today:** the unified router is built and wired into the single execution path (`src/tasks/prompt-router.cjs`, `submitPrompt` in `src/main.cjs`): `analyzeIntent`/`codingIntent` classify each request and `PromptRouter.stage` routes to chat / coding / route-choice. The user override is a per-conversation mode pin — `resolveModePin` + the `chat-mode-pin` IPC + the modelbar `#mode-pin` Auto/Chat/Coding selector — that the one router authority consults (never a parallel runtime; honors the Issue-2 ruling that the override lives in conversation settings, not the composer). Routing decisions surface as plain-English notices (`codingNote`; route-choice / coding-setup prompts). Source evidence: `test/prompt-router.test.cjs` 15/15 incl. the pin-precedence test; full local gate 2109 pass / 0 fail. Remaining: mode-aware budgets/tools/permissions (step 4), capability-registry reference (step 5), and live user-path verification of the pin. Status: integrated.
 
 ---
 
