@@ -42,6 +42,8 @@ const rows = [
   ["primary-select", "desktop", "effect", "host"],
   ["chat-page", "desktop portal", "read", "chat"],
   ["chat-sync", "desktop portal", "read", "chat"],
+  ["chat-mode-pin", "desktop", "effect", "chat"],
+  ["yolo-set", "desktop", "effect", "host"],
   ["availability-status", "desktop", "read", "host"],
   ["care-configure", "desktop", "effect", "host"],
   ["care-run", "desktop", "effect", "host"],

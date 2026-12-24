@@ -41,6 +41,8 @@ const allowed = new Set([
   'primary-select',
   'chat-page',
   'chat-sync',
+  'chat-mode-pin',
+  'yolo-set',
   'availability-status',
   'care-configure',
   'care-run',

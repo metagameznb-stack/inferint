@@ -81,3 +81,18 @@ test('init installs one keydown handler that dispatches to the supplied callback
  assert.equal(calls.filter(c=>c==='again').length,0,'init must not install a second handler');
  delete globalThis.document;
 });
+
+test('init refuses a wiring whose handler keys do not cover the registry runs',()=>{
+ globalThis.document={addEventListener:()=>{},removeEventListener:()=>{},getElementById:()=>null,createElement:()=>({style:{},append(){},addEventListener(){}}),body:{append(){}}};
+ // Fresh module instance: the earlier init test already set its installed flag.
+ const modulePath = require.resolve('../src/renderer/shortcuts.js');
+ delete require.cache[modulePath];
+ const S2 = require('../src/renderer/shortcuts.js');
+ // The historical bug: passing the view switcher under the wrong key ('setView'
+ // instead of the registry's run name 'view') silently disabled every view
+ // shortcut. init() must throw instead of installing a dead handler.
+ assert.throws(()=>S2.init({setView:()=>{},newChat:()=>{},toggleHelp:()=>{}}),/no handler for run "view"/);
+ // A complete wiring passes the same contract.
+ assert.doesNotThrow(()=>S2.init({view:()=>{},newChat:()=>{},toggleHelp:()=>{}}));
+ delete globalThis.document;
+});

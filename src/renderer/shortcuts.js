@@ -62,10 +62,17 @@ function list(){return REGISTRY.map(e=>({id:e.id,combo:e.combo,label:e.label}));
 let installed=false;
 // Install the single global handler. `handlers` maps run->callback:
 // { view(name), newChat(), toggleHelp() }. `help` is handled internally.
-function init(handlers){
- handlers=handlers||{};
- if(installed||typeof document==='undefined'||typeof document.addEventListener!=='function')return;
- installed=true;
+function init(handlers) {
+ handlers = handlers || {};
+ if (installed || typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
+ // Wiring contract: every registry run target (except the internally handled
+ // 'help') must be supplied as a function under its exact run name. A missing
+ // handler would silently no-op the shortcut — fail loudly at wiring time.
+ for (const e of REGISTRY) {
+  if (e.run === 'help') continue;
+  if (typeof handlers[e.run] !== 'function') throw Error('Shortcut wiring error: no handler for run "' + e.run + '" (action ' + e.id + ')');
+ }
+ installed = true;
  document.addEventListener('keydown',event=>{
   const entry=match(event);
   if(!entry)return;
