@@ -509,7 +509,7 @@ Each of the 22 numbered features has:
 - A tooltip must never promise an unconnected feature — help text is generated from the same typed contracts that drive the controls.
 - Help registry keyed by control ID so simple/advanced layers share one source.
 
-**Where we are today:** `theme/` + renderer work exists; a systematic tooltip/shortcut layer is not built. Status: pending.
+**Where we are today:** the help layer is built and wired. Tooltips on settings/buttons/options, a persisted global on/off toggle, and a per-panel help guide already existed — the 100%-coverage audit in `ui-help.test.cjs` asserts `covered === controls` and `uncovered: []`. The one missing piece, step 2 (keyboard shortcuts), is now built: `src/renderer/shortcuts.js` keeps a data registry (combo -> action) as the single source of truth plus a pure `match()` matcher and a single global keydown handler, wired in `app.js` (Alt+1..9 switch views, Ctrl+Shift+N new conversation, Ctrl+/ toggles tooltips, `?` opens the shortcut guide) and loaded before `app.js` via a script tag. Shortcuts never fire while the user is typing in an editable field and trigger the same actions the buttons do. Source evidence: `test/shortcuts.test.cjs` 6/6 (registry integrity, combo parsing, per-combo matching, typing/modifier suppression, single-handler init); full local gate 2121 pass / 0 fail. Remaining: live user-path verification of the shortcuts in the running GUI. Status: integrated.
 
 ---
 
