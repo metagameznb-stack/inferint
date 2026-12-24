@@ -209,7 +209,7 @@ Each of the 22 numbered features has:
 - Platform API constraints are first-class documented facts, not surprises.
 - Channel tokens are vault secrets with rotation awareness.
 
-**Where we are today:** `remote/` and `web/` exist for UI reach; channel adapters are **not built** — this is new scope relative to the old spec. Status: pending.
+**Where we are today:** Channel adapter framework built (2026-12-24): `src/channels/` — capability-honesty registry for all six platforms (telegram/discord/slack/email/teams/whatsapp; documented inbound/outbound/files/approvals/edit/receipts facts, unsupported operations refused with the documented limit), vault-aliased credentials (`channel:<id>` aliases resolved only at point of use, rotation-aware delivery, config never contains tokens), adapter contract + loopback test transport, inbound routed through the existing reviewed chat action catalog (`chat-input-add`, never arbitrary IPC), restart honesty (channels start disconnected, nothing replayed); 9/9 framework tests pass. `remote/` and `web/` already provide UI reach. NOT built: the real platform adapters (Discord/Telegram/Slack/email/Teams/WhatsApp) — each needs real credentials for live verification. Status: implementing (framework built; platform adapters pending credentials).
 
 ---
 
