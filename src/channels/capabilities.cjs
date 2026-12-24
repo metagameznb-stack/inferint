@@ -41,6 +41,11 @@ const PLATFORMS = Object.freeze({
     inbound: true, outbound: true, files: true, approvals: true, edit: false, receipts: true,
     notes: 'Cloud API only (Meta-hosted; On-Premises is EOL); webhook inbound — no polling fallback, missed webhooks must be reconciled; a 24-hour customer service window governs free-form outbound; pre-approved message templates outside it; template buttons for limited approvals; media API for files; read receipts via flag; sent messages cannot be edited; business verification required; in-window replies paid beyond 1,000 free/month/number since 2026-10.',
   }),
+  matrix: Object.freeze({
+    label: 'Matrix (Client-Server API)',
+    inbound: true, outbound: true, files: true, approvals: false, edit: true, receipts: true,
+    notes: 'Open standard, federated: a bot is a normal account on any homeserver (Synapse/Dendrite/Conduit/matrix.org); /sync long-poll inbound (outbound connection, no public endpoint, no gate); media upload API for files (size caps are the homeserver\'s to enforce); no interactive approval controls for a simple bot — replies are plain text; message editing via m.replace on own events; protocol-level read receipts; E2EE rooms need the full crypto stack — plaintext rooms only for a simple bot (m.room.encrypted events are skipped, never faked); rate limiting is homeserver-specific (M_LIMIT_EXCEEDED with retry_after_ms where implemented).',
+  }),
 });
 
 function platform(id) {

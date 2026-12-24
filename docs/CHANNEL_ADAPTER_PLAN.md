@@ -138,17 +138,20 @@ Mike asked for other platforms that would make sense to connect. Researched
 against the same rules: official API only, outbound connection preferred (no
 public endpoint), no corporate gate for a small alpha.
 
-### Matrix — strongest next candidate (Tier 1)
+### Matrix — BUILT 2026-12-24 (`src/channels/matrix.cjs`)
 Open standard (spec.matrix.org), federated. A bot is a normal account on any
 homeserver (Synapse/Dendrite/Conduit, or matrix.org) talking the Client-Server
 API: inbound is `GET /_matrix/client/v3/sync` long-poll with a persisted
 `next_batch` cursor — same shape as Telegram polling, no public endpoint, no
 approval gate. Outbound is `PUT /rooms/{id}/send/m.room.message/{txnId}`.
-Proven guardrails from working deployments: drop first-sync history (never
-replay months of backlog), room-scope filter (only answer configured rooms),
-self-loop guard (filter `sender === self`). Documented limit: E2EE rooms need
-the full crypto stack — plaintext rooms only for a simple bot. Application
-services (push, no rate limits) are the self-hosted scale-up path.
+Proven guardrails (all tested): drop first-sync history (never replay months
+of backlog), room-scope filter (only answer the configured room), self-loop
+guard (filter `sender === self`), txnId stable across 429 retries (spec
+idempotency — a landed first attempt cannot duplicate). Documented limit:
+E2EE rooms need the full crypto stack — plaintext rooms only; `m.room.encrypted`
+events are skipped, never faked. Application services (push, no rate limits)
+are the self-hosted scale-up path. Live-verify needs: one homeserver account
++ access token + a test room.
 
 ### Mattermost — Tier 1, only if a server exists
 Self-hosted team chat. Bot account + token; inbound is the WebSocket
