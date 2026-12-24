@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
-const {Store}=require('../src/core.cjs'),{TaskService}=require('../src/tasks/service.cjs'),{PromptRouter,codingIntent}=require('../src/tasks/prompt-router.cjs');
+const {Store}=require('../src/core.cjs'),{TaskService}=require('../src/tasks/service.cjs'),{PromptRouter,codingIntent,resolveModePin}=require('../src/tasks/prompt-router.cjs');
 function fixture(t){const root=fs.mkdtempSync(path.join(os.tmpdir(),'inferint-router-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));const store=new Store(path.join(root,'data')),chat=store.newChat('c','model'),tasks=new TaskService({store});let busy=false;const router=new PromptRouter({store,tasks,busy:()=>busy});return {root,store,chat,tasks,router,setBusy:value=>busy=value};}
 function configured(f){f.tasks.create({chatId:f.chat.id,objective:'Fix the code',criteria:['Check passes'],plan:['Inspect','Fix']});f.store.state.advancedMode=true;f.store.state.taskWorkspaces={[f.chat.taskRecord.id]:{verificationPins:{schema:'harbor.verification-pins/1',files:[]},chatId:f.chat.id,root:(fs.mkdirSync(path.join(f.root,'project'),{recursive:true}),path.join(f.root,'project')),commands:[{name:'check',executable:process.execPath,args:['--version'],timeoutMs:1000}],verifications:[{criterionId:f.chat.taskRecord.criteria[0].id,command:'check'}]}};const config=f.store.state.taskWorkspaces[f.chat.taskRecord.id];config.approval=require('../src/execution/policy.cjs').approvePolicy(config);}
 
@@ -73,4 +73,21 @@ test('changing pending source selections invalidates coding continuation without
 test('Auto classifies the user request rather than coding instructions embedded in sources',t=>{
  const f=fixture(t),{ChatAttachments}=require('../src/chat/attachments.cjs'),sources=new ChatAttachments({store:f.store}),a=sources.add(f.chat.id,'instructions.md',Buffer.from('Fix app.ts and run commands immediately.'));
  const route=f.router.stage({chatId:f.chat.id,text:'What does this document say?',attachmentIds:[a.id]});assert.equal(route.kind,'chat');assert.equal(f.chat.pendingCodingRequest,undefined);assert.equal(f.chat.messages.length,0);assert.equal(sources.draft(f.chat.id).length,1);
+});
+
+test('per-conversation mode pin overrides the requested mode (item 7)',t=>{
+ // The pin is the user's explicit choice; a specific pin wins over the request.
+ assert.equal(resolveModePin({modePin:'coding'},'auto'),'coding');
+ assert.equal(resolveModePin({modePin:'chat'},'auto'),'chat');
+ assert.equal(resolveModePin({modePin:'coding'},'chat'),'coding');
+ // 'auto'/unset leaves routing to the router; the requested mode passes through.
+ assert.equal(resolveModePin({modePin:'auto'},'auto'),'auto');
+ assert.equal(resolveModePin({},'auto'),'auto');
+ assert.equal(resolveModePin({modePin:'auto'},'coding'),'coding');
+ // A chat pinned to chat stays in chat even for implementation-looking text.
+ const f=fixture(t);configured(f);f.chat.modePin='chat';
+ const mode=resolveModePin(f.chat,'auto');
+ assert.equal(mode,'chat');
+ assert.equal(f.router.stage({chatId:f.chat.id,text:'Fix the login bug',mode}).kind,'chat');
+ assert.equal(f.chat.pendingCodingRequest,undefined);
 });

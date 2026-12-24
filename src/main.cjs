@@ -153,7 +153,7 @@ const {
 } = require('./tasks/attention.cjs');
 const { OutputGuard } = require('./tasks/output-guard.cjs');
 const { CODING_TOOLS } = require('./tasks/executor.cjs');
-const { PromptRouter } = require('./tasks/prompt-router.cjs');
+const { PromptRouter, resolveModePin } = require('./tasks/prompt-router.cjs');
 const { CheckpointService } = require('./execution/checkpoint-service.cjs');
 const { AccountManager } = require('./execution/account-manager.cjs');
 const { pinVerification } = require('./execution/verification-integrity.cjs');
@@ -1203,6 +1203,10 @@ async function submitPrompt(
   options.signal?.throwIfAborted();
   const chat = store.state.chats.find((c) => c.id === id);
   if (!chat) throw Error('Conversation not found');
+  // Item 7 (mode router): a per-conversation pin is the user's explicit choice;
+  // it overrides the requested mode so the single router authority is never
+  // bypassed by a parallel runtime. 'auto'/unset leaves routing to the router.
+  mode = resolveModePin(chat, mode);
   if (
     !(chat.composeAttachments || []).length &&
     require('./lifecycle/intent.cjs').startupIntent(text, mode, attachmentIds)
@@ -4269,6 +4273,17 @@ async function main() {
   });
   handle('chat-page', p => require('./chat/view.cjs').page(sessionService.chat(p.chatId),p));
   handle('chat-sync', p => require('./chat/view.cjs').sync(sessionService.chat(p.chatId),p));
+  // Item 7 (mode router): per-conversation mode override. The pin is the user's
+  // explicit choice; submitPrompt consults it so the single router authority is
+  // never bypassed by a parallel runtime. 'auto' = let the router decide.
+  handle('chat-mode-pin', (p) => {
+    const chat = sessionService.chat(p.chatId);
+    if (!['auto', 'chat', 'coding'].includes(p.modePin)) throw Error('Invalid conversation mode');
+    chat.modePin = p.modePin;
+    store.save();
+    emit();
+    return { chatId: chat.id, modePin: chat.modePin };
+  });
   handle('session-save', (payload) => sessionService.save(payload));
   handle('session-preview', (payload) => sessionService.preview(payload));
   handle('session-capability', (id) => sessionService.capability(id));

@@ -61,4 +61,10 @@ class PromptRouter {
   return request;
  }
 }
-module.exports={PromptRouter,codingIntent};
+// Item 7 (mode router): a per-conversation pin is the user's explicit choice.
+// A specific pin ('chat'/'coding') overrides the requested mode; 'auto'/unset
+// leaves routing to the single router authority — never a parallel runtime.
+function resolveModePin(chat, requested = 'auto') {
+  return chat.modePin === 'chat' || chat.modePin === 'coding' ? chat.modePin : requested;
+}
+module.exports={PromptRouter,codingIntent,resolveModePin};
