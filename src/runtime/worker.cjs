@@ -128,7 +128,12 @@ async function boot(value) {
   store = new RuntimeStore({root, policy, assetKey: value.assetKey});store.modelIdle=new (require('./model-idle.cjs').ModelIdle)({notify,memoryContext:()=>store.memoryBudget?.context()??null});store.motionResources=new (require('../cowork/motion-resources.cjs').MotionResources)({idle:store.modelIdle,host,onError:error=>console.error('Motion unload failed:',error.message)});
   // UA-A02 stage 3: host-owned event producers, registered once at boot. A
   // malformed or duplicate list throws here and fails the boot (fail-closed).
-  store.automations.registerEventProducers(value.eventProducers || []);
+  // UA-A02 stage 4: the three real producers (task completion, workspace file
+  // change, scheduler due) are created here against the live registry and held
+  // on the store for the in-worker detection sites; any host-supplied extras in
+  // value.eventProducers are registered alongside them.
+  store.eventProducers = require('../automations/producers.cjs').createEventProducers(store.automations.events);
+  store.automations.registerEventProducers([...store.eventProducers.list(), ...(value.eventProducers || [])]);
   const embedding=require('../memory/embedding-provider.cjs');embedding.LlamaEmbeddingProvider=require('../observability/embeddings.cjs').embeddingClass(embedding.LlamaEmbeddingProvider,path.basename(root)==='runtime'?path.dirname(root):root);
   store.web=new WebService({runtime:store,notify});
   store.speech=new (require('../speech/service.cjs').SpeechService)({runtime:store,notify,bundleFile:value.speechBundle,host});

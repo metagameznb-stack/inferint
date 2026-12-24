@@ -730,6 +730,27 @@ class ExecutionRepository {
       to: next.status,
       revision: next.revision,
     });
+    // UA-A02 stage 4: a task that really reached the terminal 'complete' state
+    // is reported to the event registry by the task-lifecycle producer. The
+    // registry's record() opens its own transaction, so the observation is
+    // deferred until this transition's transaction commits (nested BEGIN is
+    // illegal). Payload is data, never authorization; the host decides what
+    // fires. Inert when no producers are attached (eventProducers undefined).
+    if (next.status === 'complete' && row.status !== 'complete') {
+      const completedTaskId = row.task_id;
+      const completedObjective =
+        current && current.task && current.task.objective != null
+          ? current.task.objective
+          : null;
+      const completedAt = next.updated;
+      const completedRevision = next.revision;
+      this.runtime.afterCommit(() => {
+        this.runtime.eventProducers?.taskCompletion?.observe(
+          { id: completedTaskId, objective: completedObjective },
+          { time: completedAt, revision: completedRevision },
+        );
+      });
+    }
     return this.taskMeta(next);
   }
   transitionTask(taskId, input = {}) {

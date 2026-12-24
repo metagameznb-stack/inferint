@@ -2322,6 +2322,25 @@ async function main() {
     root: store.root,
     projects: projectSpecs,
     onUpdate: emit,
+    // UA-A02 stage 4: forward real workspace file changes to the runtime event
+    // registry (workspace-watch producer) over the host-owned RPC surface. The
+    // producer is host-built; the registry — never this payload — decides what
+    // fires. Fire-and-forget: a delivery failure never breaks the watcher.
+    onFileChanged: (signal) => {
+      try {
+        if (!capabilityControls?.client) return;
+        const {
+          fileChangeProducer,
+        } = require('./automations/producers.cjs');
+        const producer = fileChangeProducer({
+          record: (input) =>
+            capabilityControls.client.call('automationEventRecord', input),
+        });
+        const verdict = producer.observe(signal);
+        if (verdict && typeof verdict.catch === 'function')
+          verdict.catch(() => {});
+      } catch {}
+    },
     resolve: async (id, signal) => {
       projectSpecs.assertExecution(id);
       const chat = taskService.chat(id),

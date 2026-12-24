@@ -405,7 +405,7 @@ Each of the 22 numbered features has:
 - One execution authority (RuntimeStore / TaskService / ExecutionRepository / admission leases / RunJournal); fairness lives inside existing admission leases.
 - Automation records and ownership acquisition are existing seams — extend, never replace.
 
-**Where we are today:** Slice 1 of the old contract closed: T04/T05/T06 largely landed; admission fairness fixed (4c-2); durable automation (A01) staged; A02 event registry **inert by design** until a real producer is wired (honest, not fabricated). Soak: 665 tasks / ~4.5 h, zero false completions, literal 6 h **owner-waived**. Status: integrated (core) / pending (event producers).
+**Where we are today:** Slice 1 of the old contract closed: T04/T05/T06 largely landed; admission fairness fixed (4c-2); durable automation (A01) staged. The A02 event registry is no longer inert: the three host-owned producers — task completion, workspace file change, and scheduler due — are created at worker boot and registered against the live registry (bootstrap-only, fail-closed), then driven by real detection sites: the canonical task lifecycle (deferred until the transition commits), scheduler `due()` polling, and the workspace file watcher forwarded over the host RPC surface. Payloads stay data; the registry — never a producer — decides what fires. Integration tests pin each real detection site end to end. Soak: 665 tasks / ~4.5 h, zero false completions, literal 6 h **owner-waived**. Status: integrated (core + event producers wired); live verification of the event path pending.
 
 ---
 

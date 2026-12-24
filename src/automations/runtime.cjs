@@ -235,12 +235,30 @@ class AutomationRecords {
     });
   }
   due() {
-    return this.db
+    const rows = this.db
       .prepare(
         "SELECT id,revision,next_due,requested_at FROM automation_jobs WHERE state='enabled' AND (next_due<=? OR requested_at<=?) ORDER BY COALESCE(requested_at,next_due),created LIMIT 32",
       )
       .all(this.r.now(), this.r.now())
       .map((j) => ({ ...j, kind: this.job(j.id).definition.kind }));
+    // UA-A02 stage 4: the scheduler reports each real due occurrence to the
+    // event registry (automation-scheduler producer) so subscriptions can react.
+    // due() is a plain read (no open transaction), so record() runs inline. The
+    // registry dedupes per (producer,type,subject,revision), so repeated polls of
+    // the same occurrence degrade to a duplicate instead of re-firing. Inert when
+    // no producers are attached; a failing observation never breaks the read.
+    if (this.r.eventProducers?.reportDue) {
+      const now = this.r.now();
+      for (const j of rows) {
+        try {
+          this.r.eventProducers.reportDue.observe(
+            { id: j.id, nextDue: j.next_due, slot: null },
+            { time: now, revision: j.revision },
+          );
+        } catch {}
+      }
+    }
+    return rows;
   }
   prune() {
     // Retain unresolved/unread evidence. Only acknowledged old terminal records expire.

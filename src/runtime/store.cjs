@@ -108,8 +108,27 @@ class RuntimeStore {
   close() { this.memoryBudget?.stop();this.modelIdle?.close();this.vision?.close(); this.speech?.close(); this.web?.close(); this.memory?.dispose(); this.queue.close(); this.assets.close(); this.db.close(); }
   transaction(fn) {
     this.db.exec('BEGIN IMMEDIATE');
-    try { const result = fn(); this.db.exec('COMMIT'); return result; }
-    catch (e) { this.db.exec('ROLLBACK'); throw e; }
+    this.txDepth = (this.txDepth || 0) + 1;
+    try { const result = fn(); this.db.exec('COMMIT'); this.txDepth--;
+      // UA-A02 stage 4: deferred host event observations run only after the
+      // outermost transaction has durably committed — never nested in BEGIN.
+      if (this.txDepth <= 0) { this.txDepth = 0; this.flushPostCommit(); }
+      return result; }
+    catch (e) { this.db.exec('ROLLBACK'); this.txDepth = 0; this.postCommit = []; throw e; }
+  }
+  // UA-A02 stage 4: queue a host-owned event observation to run after commit.
+  // The event registry's record() opens its own transaction, so a detection
+  // site that runs inside one must defer instead of nesting a BEGIN. Outside a
+  // transaction the observation runs immediately. Best-effort: a failing
+  // observer never fails the operation that already committed.
+  afterCommit(fn) {
+    if (!this.txDepth) { try { fn(); } catch {} return; }
+    (this.postCommit ||= []).push(fn);
+  }
+  flushPostCommit() {
+    const pending = this.postCommit || [];
+    this.postCommit = [];
+    for (const fn of pending) { try { fn(); } catch {} }
   }
   event(job, kind, detail) { this.db.prepare('INSERT INTO events(job_id,kind,detail,time) VALUES (?,?,?,?)').run(job, kind, bounded(detail), this.now()); }
   preference(id) { featureId(id); return this.db.prepare('SELECT * FROM preferences WHERE feature=?').get(id); }

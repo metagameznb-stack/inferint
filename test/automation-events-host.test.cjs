@@ -107,7 +107,15 @@ test('worker surface keeps the event path: RPC + boot wiring drift guard', () =>
     'event-recording RPC must stay on the worker surface',
   );
   assert.ok(
-    source.includes('store.automations.registerEventProducers(value.eventProducers || [])'),
+    source.includes(
+      'store.eventProducers = require(\'../automations/producers.cjs\').createEventProducers(store.automations.events)',
+    ),
+    'the three real producers must be created against the live registry at boot',
+  );
+  assert.ok(
+    source.includes(
+      'store.automations.registerEventProducers([...store.eventProducers.list(), ...(value.eventProducers || [])])',
+    ),
     'bootstrap producer registration must stay wired',
   );
   assert.ok(

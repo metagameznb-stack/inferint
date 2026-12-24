@@ -164,6 +164,7 @@ class ProjectCode {
     onUpdate = () => {},
     parser = new Parser(),
     watch = true,
+    onFileChanged = () => {},
     memoryAvailable = () => require("node:os").freemem(),
   }) {
     Object.assign(this, {
@@ -172,6 +173,7 @@ class ProjectCode {
       onUpdate,
       parser,
       watch,
+      onFileChanged,
       memoryAvailable,
     });
     this.root = path.join(root, "project-code");
@@ -304,6 +306,17 @@ class ProjectCode {
       } catch {
         return;
       }
+      // UA-A02 stage 4: real detection site for file.changed. This watcher is
+      // the host-side source of truth for workspace edits; the producer and the
+      // registry coalesce bursts (debounce/dedupe/rate-limit), and the host —
+      // never this payload — decides what fires. Best-effort: a failing
+      // observation never breaks the watch or the refresh.
+      try {
+        this.onFileChanged({
+          root: s.c.workspace.root,
+          path: name ? normal(String(name)) : null,
+        });
+      } catch {}
       this.invalidate(s);
       clearTimeout(s.timer);
       s.timer = setTimeout(() => {
