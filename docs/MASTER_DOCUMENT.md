@@ -6,6 +6,8 @@
 
 **Platform policy:** **Linux first** (easier dev environment), **Windows eventually**. macOS is out of scope for now. This reverses the previous Windows-primary posture; every platform-specific decision below is Linux-first. Release qualification follows the same policy: `check-platform-parity.cjs --release LINUX_SHA256` qualifies Linux by default; Windows joins only through the explicit `--release-parity` evaluation when it is actually built and qualified — never by implication.
 
+**Release-candidate freeze (2026-12-25):** Per owner direction, the full 22-item audit walk is complete and this revision is frozen as the alpha release candidate (code baseline `1a831c3`; full local gate 2277 tests / 2259 pass / 0 fail / 18 skip; CI linux+windows success). The public-alpha release checklist (`docs/plans/2026-12-25-public-alpha-release-checklist.md`) governs release engineering from here; its one named defect — cross-channel answer fan-out — is fixed in this revision (a turn's answer returns only to the channel the question came from). **Honest known limitations at freeze:** items 13/16/19/21/22 remain partial ("implementing") with external dependencies outstanding — real platform credentials for live channel verification, clean-machine install qualification, the 8-hour endurance / 100-request soak, formalization of the two-layer split, and the full backup/restore + watchdog journey. Item 14 (coding) is live-verified (2026-12-25). No new features land on this candidate except owner-approved release-engineering fixes; the compression mid-run reconcile-and-resume improvement under discussion is an open future slice, not part of this freeze.
+
 ---
 
 ## The vision (owner's words, verbatim)
