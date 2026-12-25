@@ -121,7 +121,18 @@ class RuntimeExecutionService {
         tokens: tokens.value,
       };
     };
-    const result = await runSegmentedExecution({ runner, repo, taskId: chat.taskRecord.id, budget, task: chat.taskRecord, usage, body: () => executor.run({ chatId, signal: runSignal }) });
+    const result = await runSegmentedExecution({ runner, repo, taskId: chat.taskRecord.id, budget, task: chat.taskRecord, usage, body: () => executor.run({ chatId, signal: runSignal }), yolo: { enabled: config.yolo === true } });
+    // Item 18 step 5: best-effort failures are journaled — the audit trail
+    // shows what a YOLO run attempted without asking and what failed. Never
+    // a silent success: the failures stay visible in the durable ledger.
+    if (result.bestEffort)
+      require('../observability/journal.cjs').observe(
+        path.basename(this.runtime.root) === 'runtime'
+          ? path.dirname(this.runtime.root)
+          : this.runtime.root,
+        'execution.best-effort-failure',
+        { chatId, taskId: chat.taskRecord.id, failures: result.bestEffort },
+      );
     if (result.verdict === 'stalled') {
       this.notify({ type: 'execution-stalled', chatId, epoch, revision: entry.meta.revision, checkpointId: result.checkpointId, escalated: result.escalated, reason: result.reason });
       if (result.escalated) this.wait(chatId);

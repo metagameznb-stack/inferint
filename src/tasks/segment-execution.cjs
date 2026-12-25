@@ -66,6 +66,7 @@ async function runSegmentedExecution({
   task,
   usage = null,
   body,
+  yolo = null,
 }) {
   const checkpoints = repo.checkpoints(taskId);
   const latest = checkpoints.length
@@ -75,6 +76,12 @@ async function runSegmentedExecution({
   const before = snapshotOf(task);
   const current = repo.readTask(taskId);
   const usageBefore = usage ? usage() : null;
+  // Item 18 step 5 (best-effort, YOLO runs only): a failed step is recorded
+  // and the run moves on — the segment closes at its boundary with the last
+  // durable snapshot instead of killing the whole run. An escalation-marked
+  // failure (yoloEscalation) is NEVER swallowed: the hard floor always
+  // surfaces. Budget exhaustion keeps its existing typed-wait semantics.
+  const bestEffort = [];
   const result = await runner.runSegment({
     taskId,
     expectedRevision: current.row.revision,
@@ -82,7 +89,17 @@ async function runSegmentedExecution({
     used,
     progress: before,
     body: async (ctx) => {
-      await body(ctx);
+      try {
+        await body(ctx);
+      } catch (error) {
+        if (
+          !yolo ||
+          !yolo.enabled ||
+          (error && (error.yoloEscalation || error.budgetExhausted))
+        )
+          throw error;
+        bestEffort.push(String((error && error.message) || error));
+      }
       // Durable progress is recorded at the boundary FIRST, then the run's
       // actual consumption is charged, so a segment that both advanced and
       // spent records both facts. The counters come from the existing
@@ -117,7 +134,7 @@ async function runSegmentedExecution({
       escalated = true;
     }
   }
-  return {...result, escalated};
+  return {...result, escalated, bestEffort: bestEffort.length ? bestEffort : null};
 }
 
 module.exports = {runSegmentedExecution, snapshotOf, carryFrom, SegmentRunner};

@@ -58,4 +58,49 @@ function authorizeUnderYolo({ request, scope, yolo }) {
   return { approved: true, autoApproved: true, escalated: [] };
 }
 
-module.exports = { approvedScope, escalationsFor, authorizeUnderYolo };
+// The escalation marker: an error carrying this flag is an authority request
+// beyond the approved scope. Best-effort NEVER swallows it — the hard floor
+// (escalations always prompt) is structurally outside the YOLO policy, so an
+// escalation-marked failure always surfaces as the wait it is.
+function escalationError(message) {
+  const error = Error(String(message || 'Escalation required'));
+  error.yoloEscalation = true;
+  return error;
+}
+
+// Item 18 step 5: best-effort semantics — try, record failure, move on; never
+// silently escalate to succeed. Steps run in order; a failed step is recorded
+// and the run continues with the next step (the failure is never hidden, and
+// the run never retries a step with widened authority to make it succeed).
+// An escalation-class failure stops the run and surfaces unchanged.
+async function bestEffortSteps(
+  steps,
+  { isEscalation = (error) => !!(error && error.yoloEscalation) } = {},
+) {
+  if (!Array.isArray(steps)) throw Error('Best-effort run requires a step list');
+  const results = [];
+  for (let index = 0; index < steps.length; index++) {
+    const step = steps[index];
+    if (!step || typeof step.run !== 'function')
+      throw Error('Invalid best-effort step');
+    try {
+      const value = await step.run();
+      results.push({ index, ok: true, value });
+    } catch (error) {
+      if (isEscalation(error))
+        return {
+          results,
+          stopped: 'escalation',
+          error: String((error && error.message) || error),
+        };
+      results.push({
+        index,
+        ok: false,
+        error: String((error && error.message) || error),
+      });
+    }
+  }
+  return { results, stopped: null };
+}
+
+module.exports = { approvedScope, escalationsFor, authorizeUnderYolo, escalationError, bestEffortSteps };

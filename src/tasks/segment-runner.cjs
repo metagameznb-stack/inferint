@@ -86,10 +86,10 @@ class SegmentRunner {
         }
       }
       if (deadline !== null && this.now() >= deadline)
-        throw (budgetExhausted = Error('Segment minute budget exhausted'));
+        throw (budgetExhausted = Object.assign(Error('Segment minute budget exhausted'), {budgetExhausted: true}));
       for (const field of ['steps', 'tokens', 'rounds']) {
         if (limits[field] !== null && spent[field] >= limits[field])
-          throw (budgetExhausted = Error('Segment ' + field + ' budget exhausted'));
+          throw (budgetExhausted = Object.assign(Error('Segment ' + field + ' budget exhausted'), {budgetExhausted: true}));
       }
     };
     try {

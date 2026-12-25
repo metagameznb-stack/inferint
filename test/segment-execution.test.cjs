@@ -279,3 +279,60 @@ test('runObserved delegates to runSegmented and escalation releases leases (drif
   assert.match(source, /if \(result\.escalated\) this\.wait\(chatId\);/, 'a typed-wait escalation releases admission leases at the transition');
   assert.match(source, /require\('\.\.\/tasks\/segment-execution\.cjs'\)/, 'the wrapper module is wired');
 });
+// Item 18 step 5: best-effort semantics under YOLO — try, record failure,
+// move on; never silently escalate to succeed. Escalation-marked failures and
+// budget exhaustion are never swallowed: the hard floor and the typed waits
+// are structurally outside the best-effort policy.
+test('under YOLO a failed step is recorded and the run moves on (best-effort)', async t => {
+  const {store, runner, taskId} = fixture(t);
+  const task = store.executions.readTask(taskId).value.task;
+  const result = await runSegmentedExecution({
+    runner, repo: store.executions, taskId, budget: {steps: 5}, task,
+    yolo: {enabled: true},
+    body: async ({consume}) => {
+      task.criteria[0].verified = true; // durable progress first
+      task.criteria[0].evidence = 'verified by the run';
+      consume({steps: 1});
+      throw Error('step two failed');
+    },
+  });
+  assert.equal(result.verdict, 'progress', 'durable progress before the failure still counts');
+  assert.deepEqual(result.bestEffort, ['step two failed'], 'the failure is recorded, never hidden');
+  assert.equal(result.escalated, false);
+  assert.equal(store.executions.readTask(taskId).row.status, 'active', 'a recorded best-effort failure does not kill the run');
+});
+
+test('under YOLO an escalation-marked failure is never swallowed (hard floor)', async t => {
+  const {store, runner, taskId} = fixture(t);
+  const task = store.executions.readTask(taskId).value.task;
+  const {escalationError} = require('../src/execution/yolo.cjs');
+  await assert.rejects(runSegmentedExecution({
+    runner, repo: store.executions, taskId, budget: {steps: 5}, task,
+    yolo: {enabled: true},
+    body: async () => { throw escalationError('deploy needs new authority'); },
+  }), /deploy needs new authority/);
+  assert.equal(store.executions.readTask(taskId).row.status, 'active');
+});
+
+test('without YOLO a failed step still propagates (unchanged behavior)', async t => {
+  const {store, runner, taskId} = fixture(t);
+  const task = store.executions.readTask(taskId).value.task;
+  await assert.rejects(runSegmentedExecution({
+    runner, repo: store.executions, taskId, budget: {steps: 5}, task,
+    body: async () => { throw Error('plain failure'); },
+  }), /plain failure/);
+});
+
+test('under YOLO budget exhaustion keeps its typed-wait semantics (not best-effort)', async t => {
+  const {store, runner, taskId} = fixture(t);
+  const task = store.executions.readTask(taskId).value.task;
+  const result = await runSegmentedExecution({
+    runner, repo: store.executions, taskId, budget: {steps: 1}, task,
+    yolo: {enabled: true},
+    body: async ({consume}) => { consume({steps: 1}); },
+  });
+  assert.equal(result.verdict, 'stalled');
+  assert.equal(result.reason, 'budget_exhausted');
+  assert.equal(result.bestEffort, null, 'budget exhaustion is a user decision, never a best-effort swallow');
+  assert.equal(store.executions.readTask(taskId).row.wait_reason, 'user_approval');
+});

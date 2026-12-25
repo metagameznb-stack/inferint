@@ -410,6 +410,14 @@ class ExecutionBridge {
     const value = clone({ chat, config }),
       cancel = new AbortController(),
       combined = AbortSignal.any([signal, cancel.signal]);
+    // Item 18: YOLO is a policy flag over the same authorities, evaluated at
+    // execution time. The bridge (main process) stamps the owner's current
+    // flag onto the task execution config at admission; the worker applies
+    // best-effort semantics to that run only. Chat-mode configs keep their
+    // strict key whitelist — the flag rides only on coding (segmented) runs,
+    // which is where best-effort semantics apply.
+    if (chat.taskRecord && config.mode !== 'chat')
+      value.config = {...value.config, yolo: !!this.store.state.yolo};
     const entry = {
       chatId,
       taskId: chat.taskRecord?.id || chat.id,

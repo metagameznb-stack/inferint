@@ -61,3 +61,41 @@ test('HARD FLOOR: a scope-widening request is never auto-approved, even with YOL
  const off=authorizeUnderYolo({request:{network:'deny'},scope,yolo:false});
  assert.deepEqual(on.escalated,off.escalated);assert.equal(on.approved,off.approved);
 });
+// Item 18 step 5: best-effort semantics — try, record failure, move on; never
+// silently escalate to succeed.
+const {bestEffortSteps, escalationError} = require('../src/execution/yolo.cjs');
+
+test('bestEffortSteps records a failed step and moves on', async () => {
+  const ran = [];
+  const out = await bestEffortSteps([
+    {run: async () => { ran.push(1); return 'a'; }},
+    {run: async () => { throw Error('step two failed'); }},
+    {run: async () => { ran.push(3); return 'c'; }},
+  ]);
+  assert.deepEqual(ran, [1, 3], 'the run continues after a recorded failure');
+  assert.equal(out.stopped, null);
+  assert.equal(out.results.length, 3);
+  assert.deepEqual(out.results[1], {index: 1, ok: false, error: 'step two failed'});
+  assert.equal(out.results[0].ok, true);
+  assert.equal(out.results[2].ok, true);
+});
+
+test('an escalation-marked failure stops best-effort and surfaces (hard floor)', async () => {
+  const ran = [];
+  const out = await bestEffortSteps([
+    {run: async () => { ran.push(1); }},
+    {run: async () => { throw escalationError('deploy needs new authority'); }},
+    {run: async () => { ran.push(3); }},
+  ]);
+  assert.deepEqual(ran, [1], 'the run stops at the escalation');
+  assert.equal(out.stopped, 'escalation');
+  assert.equal(out.error, 'deploy needs new authority');
+  assert.equal(out.results.length, 1);
+  const err = escalationError('x');
+  assert.equal(err.yoloEscalation, true, 'the escalation marker is explicit');
+});
+
+test('bestEffortSteps validates its input', async () => {
+  await assert.rejects(bestEffortSteps(null), /step list/);
+  await assert.rejects(bestEffortSteps([{}]), /Invalid best-effort step/);
+});
