@@ -1,8 +1,8 @@
 'use strict';
 // Shared query layer over indexed items (vault notes, DB/CSV rows). Two modes
-// compose: keyword/text ranking and property/field filters. Lexical only by
-// design — vector/embedding retrieval can be layered on later via the memory
-// layer without changing this interface. Dependency-free.
+// compose: keyword/text ranking and property/field filters. Lexical search is
+// the default and needs no model; vector/embedding ranking is available when a
+// caller supplies precomputed embeddings. Dependency-free.
 
 function tokenize(text) {
   return String(text ?? '')
@@ -112,4 +112,58 @@ function query(items, { text = '', filters = null, limit = 10 } = {}) {
   return results.slice(0, Math.max(1, limit));
 }
 
-module.exports = { tokenize, scoreItem, matchesFilters, excerpt, query };
+// --- vector (embedding) ranking -------------------------------------------
+// Lexical search above is the default and needs no model. When a caller supplies
+// precomputed embeddings (e.g. from the memory layer's embedding provider), items
+// are ranked by cosine similarity instead. Computing and caching embeddings is
+// the CALLER's responsibility — this module stays stateless and dependency-free,
+// and never reaches for a model on its own. Items without a vector are skipped.
+function cosine(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length || !a.length)
+    return 0;
+  let dot = 0;
+  let na = 0;
+  let nb = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i];
+    na += a[i] * a[i];
+    nb += b[i] * b[i];
+  }
+  if (na <= 0 || nb <= 0) return 0;
+  return dot / (Math.sqrt(na) * Math.sqrt(nb));
+}
+
+// Rank items by cosine similarity to the query vector. `vectors` is a Map (or
+// plain object) keyed by item.ref -> embedding. `filters` narrow by properties
+// exactly as in query(). Items lacking a vector score 0 and are dropped.
+function rankByVector(items, { queryVector, vectors = null, filters = null, limit = 10 } = {}) {
+  const pool = Array.isArray(items) ? items : [];
+  const filtered = filters ? pool.filter((item) => matchesFilters(item.properties, filters)) : pool;
+  const get = (key) =>
+    vectors && vectors.get ? vectors.get(key) : vectors ? vectors[key] : undefined;
+  const scored = filtered.map((item) => {
+    const vec = get(item.ref);
+    return { item, score: vec ? cosine(queryVector, vec) : 0 };
+  });
+  scored.sort((a, b) => b.score - a.score);
+  return scored
+    .filter((entry) => entry.score > 0)
+    .slice(0, Math.max(1, limit))
+    .map(({ item, score }) => ({
+      ref: item.ref,
+      title: item.title,
+      score: Number(score.toFixed(4)),
+      excerpt: excerpt(item.text, [], 400),
+      properties: item.properties,
+    }));
+}
+
+module.exports = {
+  tokenize,
+  scoreItem,
+  matchesFilters,
+  excerpt,
+  query,
+  cosine,
+  rankByVector,
+};

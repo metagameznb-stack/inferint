@@ -90,7 +90,7 @@ let nativeWeb,
   pdfSandbox,
   audioAttachments;
 const nativeTool = (name) =>
-  recall?.has(name) ? recall : skills?.has(name) ? skills : memoryBridge?.has(name)
+  recall?.has(name) ? recall : sourcesSvc?.has(name) ? sourcesSvc : skills?.has(name) ? skills : memoryBridge?.has(name)
     ? memoryBridge
     : nativeWeb?.has(name)
       ? nativeWeb
@@ -374,6 +374,7 @@ async function executionHost({ chatId, taskId, config, method, args, signal }) {
       []),
     ...(memoryBridge?.tools() || []),
     ...(recall?.tools() || []),
+    ...(sourcesSvc?.tools() || []),
   ];
   const catalogTools=ToolCatalog.expose(tools,chat.toolDiscovery===true);
   if (method === 'projectChecks') {
@@ -492,7 +493,7 @@ function credentialIdentity(c) {
   return 'blob:' + require('node:crypto').createHash('sha256').update(c.secret).digest('hex').slice(0, 32);
 }
 
-let inputController=null,skills=null,recall=null,workflowDesktop=null,automations=null,automationHost=null,channelsDesktop=null,channelJourney=null;
+let inputController=null,skills=null,recall=null,sourcesSvc=null,workflowDesktop=null,automations=null,automationHost=null,channelsDesktop=null,channelJourney=null;
 const { modelProfile } = require('./inference/model-profile.cjs');
 const { handoffAccess } = require('./control/handoff-access.cjs');
 function publicConnection(c) {
@@ -752,6 +753,7 @@ function codingTools(chat) {
     ...(nativeWeb?.tools(options) || []),
     ...(memoryBridge?.tools() || []),
     ...(recall?.tools() || []),
+    ...(sourcesSvc?.tools() || []),
   ];
 }
 function tools(chat) {
@@ -761,6 +763,7 @@ function tools(chat) {
     ...(nativeWeb?.tools() || []),
     ...(memoryBridge?.tools() || []),
     ...(recall?.tools() || []),
+    ...(sourcesSvc?.tools() || []),
   ];
   if (!store.state.advancedMode) return builtIn;
   const all = [...new Map([...(capabilityBridge?.tools() || []), ...builtIn].map(t=>[t.function.name,t])).values()];
@@ -3380,6 +3383,10 @@ async function main() {
       memoryRuntime,
     );
   recall=new(require('./memory/recall.cjs').Recall)({store,provider:projectMemoryProvider,authority:()=>{if(capabilityControls.snapshot.managed.disabled.includes('memory'))throw Error('Recall is disabled by environment policy');},busy:()=>controllers.size>0||executionBridge?.running()||!!spriteDesktop?.busy()});
+  // External data sources (Obsidian vault, SQLite/CSV) exposed as cap_source_search.
+  // Config is <dataRoot>/sources.json: {"sources":[{"id","kind":"vault|sqlite|csv","path"}]}.
+  sourcesSvc=new(require('./sources/service.cjs').SourcesService)({busy:()=>controllers.size>0||executionBridge?.running()||!!spriteDesktop?.busy()});
+  try{const _sf=path.join(store.root,'sources.json');if(fs.existsSync(_sf)){const _cfg=JSON.parse(fs.readFileSync(_sf,'utf8'));if(_cfg&&Array.isArray(_cfg.sources))sourcesSvc.configure({sources:_cfg.sources});}}catch{/* absent/invalid source config: no sources configured */}
   workflowDesktop=require('./skills/desktop.cjs').register({store,skills,recall,handle,dialog,window:()=>win,emit,generate:buildWorkflowWithPrimary,busy:()=>controllers.size>0||executionBridge?.running()||!!spriteDesktop?.busy()||!!runnerCompatibility?.jobs.size,canFetch:()=>capabilityControls.snapshot.available&&!capabilityControls.snapshot.managed.localOnly,route:workflowRoute});
   // Channels (master doc item 6): official-API adapters over the real vault.
   // Without a keystore the vault is unavailable and channels stay honestly

@@ -195,7 +195,7 @@ test('desktop chat offers image generation as a write and dispatches only for lo
     'chatHost',
   ].join('\n'), {
     store: { state }, spriteChatTool: tool, skills: null, nativeWeb: null,
-    memoryBridge: null, recall: null, web: null, capabilityBridge: null,
+    memoryBridge: null, recall: null, sourcesSvc: null, web: null, capabilityBridge: null,
     ToolCatalog: require('../src/skills/tool-catalog.cjs'),
     chatConnection: () => ({ c: {}, original: {} }),
     capabilityControls: { client: { call: empty } }, resourcePlanner: { identityFor: empty },

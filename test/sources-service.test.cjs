@@ -1,0 +1,121 @@
+'use strict';
+// SourcesService: the cap_source_search tool surface over configured sources.
+// Covers the tool interface, authority/busy gating, lexical search, the
+// optional vector (embedding) path, and lexical fallback when embedding fails.
+const test = require('node:test'), assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
+const { SourcesService, TOOL } = require('../src/sources/service.cjs');
+
+function withTemp(t, fn) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'inferint-sources-svc-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  return fn(root);
+}
+
+function writeVault(root) {
+  fs.writeFileSync(
+    path.join(root, 'butterflies.md'),
+    '---\ntitle: Butterflies\ntags: [research, insects]\nstatus: open\n---\n' +
+      'Monarch butterflies migrate thousands of miles. These research notes describe their lifecycle.\n',
+  );
+  fs.writeFileSync(
+    path.join(root, 'moths.md'),
+    '---\ntitle: Moths\nstatus: draft\n---\n' +
+      'Moths are nocturnal. Comparative notes on wing structure and scale.\n',
+  );
+}
+
+// Deterministic keyword-indicator embedder: one dimension per keyword, set to 1
+// when the text contains it. Enough to prove cosine ranking without a model.
+const DIMS = ['monarch', 'butterflies', 'migrate', 'nocturnal', 'elytra'];
+function keywordEmbedder(texts) {
+  return texts.map((t) => {
+    const lower = String(t).toLowerCase();
+    return DIMS.map((d) => (lower.includes(d) ? 1 : 0));
+  });
+}
+
+test('sources service: tool advertised only when sources are configured and authority allows', () => {
+  const svc = new SourcesService();
+  assert.equal(svc.has('cap_source_search'), true);
+  assert.equal(svc.has('cap_other'), false);
+  assert.deepEqual(svc.tools(), [], 'no sources -> no tool');
+  // authority refusal hides the tool
+  const gated = new SourcesService({ authority: () => { throw Error('policy'); } });
+  gated.configure({ sources: [] });
+  assert.deepEqual(gated.tools(), []);
+});
+
+test('sources service: configure indexes vault/csv and exposes the tool', (t) => {
+  withTemp(t, (root) => {
+    writeVault(root);
+    const csv = path.join(root, 'data.csv');
+    fs.writeFileSync(csv, 'sku,name,bin\nSKU-1,Widget A,A1\n');
+    const svc = new SourcesService();
+    const ids = svc.configure({
+      sources: [
+        { id: 'notes', kind: 'vault', path: root },
+        { id: 'inv', kind: 'csv', path: csv },
+      ],
+    });
+    assert.deepEqual(ids.sort(), ['inv', 'notes']);
+    const tools = svc.tools();
+    assert.equal(tools.length, 1);
+    assert.equal(tools[0].function.name, TOOL.function.name);
+  });
+});
+
+test('sources service: lexical search through call() ranks and cites', async (t) => {
+  await withTemp(t, async (root) => {
+    writeVault(root);
+    const svc = new SourcesService();
+    svc.configure({ sources: [{ id: 'notes', kind: 'vault', path: root }] });
+    const out = await svc.call('cap_source_search', { query: 'butterfly migration', limit: 5 });
+    assert.equal(out.sources[0], 'notes');
+    assert.ok(out.results.length >= 1);
+    assert.equal(out.results[0].title, 'Butterflies');
+    assert.match(out.results[0].ref, /^vault:\/\//);
+    assert.equal(out.results[0].source, 'notes');
+  });
+});
+
+test('sources service: property filters compose with search', async (t) => {
+  await withTemp(t, async (root) => {
+    writeVault(root);
+    const svc = new SourcesService();
+    svc.configure({ sources: [{ id: 'notes', kind: 'vault', path: root }] });
+    const out = await svc.call('cap_source_search', { query: '', filters: { status: 'open' } });
+    assert.equal(out.results.length, 1);
+    assert.equal(out.results[0].title, 'Butterflies');
+  });
+});
+
+test('sources service: vector path ranks by cosine when an embedder is supplied', async (t) => {
+  await withTemp(t, async (root) => {
+    writeVault(root);
+    const svc = new SourcesService({ embedder: keywordEmbedder });
+    svc.configure({ sources: [{ id: 'notes', kind: 'vault', path: root }] });
+    const out = await svc.call('cap_source_search', { query: 'monarch', limit: 5 });
+    assert.ok(out.results.length >= 1);
+    assert.equal(out.results[0].title, 'Butterflies');
+    assert.ok(out.results[0].score > 0);
+  });
+});
+
+test('sources service: a failing embedder falls back to lexical, not an error', async (t) => {
+  await withTemp(t, async (root) => {
+    writeVault(root);
+    const svc = new SourcesService({
+      embedder: () => { throw Error('embedding server unavailable'); },
+    });
+    svc.configure({ sources: [{ id: 'notes', kind: 'vault', path: root }] });
+    const out = await svc.call('cap_source_search', { query: 'butterfly migration', limit: 5 });
+    assert.ok(out.results.length >= 1);
+    assert.equal(out.results[0].title, 'Butterflies');
+  });
+});
+
+test('sources service: configure refuses while inference is busy', () => {
+  const svc = new SourcesService({ busy: () => true });
+  assert.throws(() => svc.configure({ sources: [] }), /Wait for active inference/);
+});

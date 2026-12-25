@@ -1,0 +1,136 @@
+'use strict';
+// SourcesService exposes configured external data sources (an Obsidian vault,
+// a SQLite/CSV file) to the chat model as a single `cap_source_search` tool.
+// Modeled on the Recall service: has/tools/call, authority-gated, busy-aware.
+//
+// Vector (embedding) retrieval is OPTIONAL and injected: if an `embedder`
+// function is supplied (the memory layer's embedding provider, once a local
+// embedding profile is configured), queries are ranked by cosine similarity;
+// otherwise lexical keyword search is used. This service never starts a model
+// on its own — the embedder is the caller's responsibility, and a failing
+// embedder falls back to lexical search rather than erroring the turn.
+const { Sources, indexVault, indexSqlite, indexCsv } = require('./index.cjs');
+const { query, rankByVector } = require('./query.cjs');
+
+const TOOL = {
+  type: 'function',
+  function: {
+    name: 'cap_source_search',
+    description:
+      'Search configured external data sources (Obsidian vaults, SQLite/CSV databases) by keyword and/or property filters. Use when the user references their notes, research, or a database. Returns matching items with citations.',
+    parameters: {
+      type: 'object',
+      properties: {
+        query: {
+          type: 'string',
+          description: 'Keywords to search for. Empty string lists/filters all items.',
+        },
+        source: {
+          type: 'string',
+          description: 'Optional: restrict to one source id. Defaults to all configured sources.',
+        },
+        filters: {
+          type: 'object',
+          description:
+            'Optional property/field filters, e.g. {"status":"open"} or {"name":{"contains":"abc"}}.',
+        },
+        limit: { type: 'number', description: 'Max results (default 8).' },
+      },
+      required: ['query'],
+      additionalProperties: false,
+    },
+  },
+};
+
+class SourcesService {
+  constructor({ authority = () => {}, busy = () => false, embedder = null } = {}) {
+    this.authority = authority;
+    this.busy = busy;
+    this.embedder = typeof embedder === 'function' ? embedder : null;
+    this.sources = new Sources();
+    this.vectorCache = new Map(); // sourceId -> Map(item.ref -> vector)
+  }
+  has(name) {
+    return name === TOOL.function.name;
+  }
+  tools() {
+    try {
+      this.authority();
+    } catch {
+      return [];
+    }
+    return this.sources.ids().length ? [TOOL] : [];
+  }
+  // sources: [{ id, kind: 'vault'|'sqlite'|'csv', path }]. Replaces any prior
+  // configuration. Refuses while inference is active (like Recall).
+  configure({ sources } = {}) {
+    if (this.busy()) throw Error('Wait for active inference before changing sources');
+    if (!Array.isArray(sources)) throw Error('sources must be an array');
+    const registry = new Sources();
+    for (const s of sources) {
+      if (!s || typeof s.id !== 'string' || !s.id) throw Error('each source needs an id');
+      if (s.kind === 'vault') registry.add(s.id, indexVault(s.path));
+      else if (s.kind === 'sqlite') registry.add(s.id, indexSqlite(s.path));
+      else if (s.kind === 'csv') registry.add(s.id, indexCsv(s.path));
+      else throw Error('unknown source kind: ' + s.kind);
+    }
+    this.sources = registry;
+    this.vectorCache.clear();
+    return this.sources.ids();
+  }
+  async call(name, args, { signal, context } = {}) {
+    if (!this.has(name)) throw Error('Unknown source tool');
+    return this.search(args, { signal });
+  }
+  async search(args = {}, { signal } = {}) {
+    const q = args.query;
+    if (typeof q !== 'string') throw Error('A query string is required');
+    const filters =
+      args.filters && typeof args.filters === 'object' && !Array.isArray(args.filters)
+        ? args.filters
+        : null;
+    const limit = Number.isFinite(args.limit) && args.limit > 0 ? args.limit : 8;
+    const ids = args.source ? [args.source] : this.sources.ids();
+    const results = [];
+    for (const id of ids) {
+      const source = this.sources.get(id);
+      if (!source) continue;
+      results.push(...(await this.searchSource(id, source.items, { q, filters, limit, signal })));
+    }
+    results.sort((a, b) => b.score - a.score);
+    return { sources: ids, results: results.slice(0, limit) };
+  }
+  async searchSource(id, items, { q, filters, limit, signal }) {
+    if (this.embedder) {
+      try {
+        const vectors = await this.vectorsFor(id, items, signal);
+        const [queryVector] = await this.embedder([q], signal);
+        if (queryVector) {
+          return rankByVector(items, { queryVector, vectors, filters, limit }).map((r) => ({
+            ...r,
+            source: id,
+          }));
+        }
+      } catch {
+        // Embedding unavailable (server down, profile removed): fall back to lexical.
+      }
+    }
+    return query(items, { text: q, filters, limit }).map((r) => ({ ...r, source: id }));
+  }
+  // Embed every item in a source once, then cache. Item vectors are keyed by
+  // item.ref so rankByVector can look them up.
+  async vectorsFor(id, items, signal) {
+    if (this.vectorCache.has(id)) return this.vectorCache.get(id);
+    const vectors = new Map();
+    const embedded = await this.embedder(items.map((it) => it.text), signal);
+    if (Array.isArray(embedded)) {
+      items.forEach((it, i) => {
+        if (embedded[i]) vectors.set(it.ref, embedded[i]);
+      });
+    }
+    this.vectorCache.set(id, vectors);
+    return vectors;
+  }
+}
+
+module.exports = { SourcesService, TOOL };

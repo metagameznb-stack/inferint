@@ -5,7 +5,7 @@
 // the chat tool surface is a deliberate follow-up once the shape is validated.
 const { indexVault, walkVault, parseFrontmatter, parseProperties } = require('./vault.cjs');
 const { indexSqlite, indexCsv, parseCsv } = require('./sqldb.cjs');
-const { query, tokenize, scoreItem, matchesFilters } = require('./query.cjs');
+const { query, tokenize, scoreItem, matchesFilters, cosine, rankByVector } = require('./query.cjs');
 
 // A tiny named registry so callers can hold several sources and query each by id.
 class Sources {
@@ -45,4 +45,6 @@ module.exports = {
   tokenize,
   scoreItem,
   matchesFilters,
+  cosine,
+  rankByVector,
 };
