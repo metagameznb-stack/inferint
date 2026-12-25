@@ -5975,6 +5975,20 @@
       }
     },
     {
+      "id": "panels-view-sources",
+      "group": "panels",
+      "source": "src/renderer/ui-help.js",
+      "description": "view-sources — Data sources / Point the assistant at folders and files it may search on demand — Obsidian vaults, SQLite databases, CSV files. Nothing is uploaded; sources are read locally when you ask.",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
       "id": "panels-view-extensions",
       "group": "panels",
       "source": "src/renderer/ui-help.js",

@@ -493,7 +493,7 @@ function credentialIdentity(c) {
   return 'blob:' + require('node:crypto').createHash('sha256').update(c.secret).digest('hex').slice(0, 32);
 }
 
-let inputController=null,skills=null,recall=null,sourcesSvc=null,workflowDesktop=null,automations=null,automationHost=null,channelsDesktop=null,channelJourney=null;
+let inputController=null,skills=null,recall=null,sourcesSvc=null,sourcesDesktop=null,workflowDesktop=null,automations=null,automationHost=null,channelsDesktop=null,channelJourney=null;
 const { modelProfile } = require('./inference/model-profile.cjs');
 const { handoffAccess } = require('./control/handoff-access.cjs');
 function publicConnection(c) {
@@ -3389,6 +3389,8 @@ async function main() {
   // SourceConfig owns sources.json (list/add/remove + atomic persistence); applying changes re-indexes the live service.
   sourcesSvc.config=new(require('./sources/config.cjs').SourceConfig)({file:path.join(store.root,'sources.json'),apply:(sources)=>sourcesSvc.configure({sources})});
   sourcesSvc.config.load();
+  // Settings-screen surface for the same SourceConfig the chat tool uses.
+  sourcesDesktop=require('./sources/desktop.cjs').register({store,handle,config:sourcesSvc.config});
   workflowDesktop=require('./skills/desktop.cjs').register({store,skills,recall,handle,dialog,window:()=>win,emit,generate:buildWorkflowWithPrimary,busy:()=>controllers.size>0||executionBridge?.running()||!!spriteDesktop?.busy()||!!runnerCompatibility?.jobs.size,canFetch:()=>capabilityControls.snapshot.available&&!capabilityControls.snapshot.managed.localOnly,route:workflowRoute});
   // Channels (master doc item 6): official-API adapters over the real vault.
   // Without a keystore the vault is unavailable and channels stay honestly

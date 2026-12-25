@@ -41,6 +41,10 @@ const rows = [
   ["channels-connect", "desktop", "effect", "channels"],
   ["channels-disconnect", "desktop", "effect", "channels"],
   ["channels-deliver", "desktop", "effect", "channels"],
+  // Data sources (add-on): read-only connectors (Obsidian vault, SQLite, CSV)
+  // the assistant can search. Management stays on the desktop surface.
+  ["sources-list", "desktop", "read", "sources"],
+  ["sources-configure", "desktop", "effect", "sources"],
   ["recall-profiles", "desktop portal", "read", "memory"],
   ["recall-configure", "desktop portal", "effect", "memory"],
   ["recall-search", "desktop portal", "read", "memory"],

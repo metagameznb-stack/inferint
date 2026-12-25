@@ -37,6 +37,8 @@ const allowed = new Set([
   'channels-connect',
   'channels-disconnect',
   'channels-deliver',
+  'sources-list',
+  'sources-configure',
   'recall-profiles',
   'recall-configure',
   'recall-search',
