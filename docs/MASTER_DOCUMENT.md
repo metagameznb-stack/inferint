@@ -4,7 +4,7 @@
 
 **Authority:** This is the SOLE GOVERNING DOCUMENT for Inferint. It absorbs and supersedes the prior master engineering spec (2026-12-20), the Alpha Completion & Integration Contract v1.0 (2026-12-22), and the ticket ledger as governing authority. Those documents remain only as historical evidence records. Prior ticket systems (UA-*, alpha G/P/O/B/R/C/U/M/W/Q) are retired; a mapping table is in Appendix A. The corrupt `docs/reference/universal_local_ai_harness_6_stage_spec.docx` reference and the stale ARCHITECTURE.md governance pointer are to be cleaned up when this document lands in the repo.
 
-**Platform policy:** **Linux first** (easier dev environment), **Windows eventually**. macOS is out of scope for now. This reverses the previous Windows-primary posture; every platform-specific decision below is Linux-first.
+**Platform policy:** **Linux first** (easier dev environment), **Windows eventually**. macOS is out of scope for now. This reverses the previous Windows-primary posture; every platform-specific decision below is Linux-first. Release qualification follows the same policy: `check-platform-parity.cjs --release LINUX_SHA256` qualifies Linux by default; Windows joins only through the explicit `--release-parity` evaluation when it is actually built and qualified — never by implication.
 
 ---
 

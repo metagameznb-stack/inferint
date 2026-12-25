@@ -17,16 +17,27 @@ function main(args) {
     );
     return;
   }
-  if (args.length !== 3 || args[0] !== "--release")
-    throw Error(
-      "Usage: node scripts/check-platform-parity.cjs [--release WINDOWS_SHA256 LINUX_SHA256]",
-    );
-  const result = evaluateRelease(inventory, defs, {
-    windows: args[1],
-    linux: args[2],
-  });
-  console.log(JSON.stringify({ ...summary, ...result }, null, 2));
-  if (!result.parityComplete) process.exitCode = 1;
+  if (args[0] === "--release" && args.length === 2) {
+    // Linux-first qualification (master doc platform policy: Linux first,
+    // Windows eventually). Windows joins only via --release-parity when it
+    // is actually built and qualified.
+    const result = evaluateRelease(inventory, defs, { linux: args[1] });
+    console.log(JSON.stringify({ ...summary, ...result }, null, 2));
+    if (!result.parityComplete) process.exitCode = 1;
+    return;
+  }
+  if (args[0] === "--release-parity" && args.length === 3) {
+    const result = evaluateRelease(inventory, defs, {
+      windows: args[1],
+      linux: args[2],
+    }, { platforms: ["windows", "linux"] });
+    console.log(JSON.stringify({ ...summary, ...result }, null, 2));
+    if (!result.parityComplete) process.exitCode = 1;
+    return;
+  }
+  throw Error(
+    "Usage: node scripts/check-platform-parity.cjs [--release LINUX_SHA256 | --release-parity WINDOWS_SHA256 LINUX_SHA256]",
+  );
 }
 if (require.main === module) {
   try {

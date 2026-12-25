@@ -32,23 +32,33 @@ function fixture(t) {
   return {
     inventory,
     write,
-    run: (candidate = hashes) =>
-      evaluateRelease(inventory, defs, candidate, { root }),
+    run: (candidate = hashes, options = {}) =>
+      evaluateRelease(inventory, defs, candidate, { root, ...options }),
   };
 }
-test("complete candidate requires every result on both platforms", (t) => {
+test("Linux-first qualification requires every result on Linux", (t) => {
   const { run, inventory } = fixture(t);
   assert.deepEqual(run(), {
     inventoryValid: true,
     releaseEvaluated: true,
     parityComplete: true,
-    required: 4,
-    passed: 4,
+    required: 2,
+    passed: 2,
     blockers: [],
+    platforms: ["linux"],
+    deferred: ["windows"],
   });
-  assert.throws(() => run({ windows: "bad", linux: hashes.linux }), /SHA-256/);
+  assert.throws(() => run({ windows: hashes.windows, linux: "bad" }), /SHA-256/);
   inventory.rows.pop();
   assert.throws(() => run(), /out of date/);
+});
+test("explicit both-platform parity still evaluates Windows when it is qualified", (t) => {
+  const { run } = fixture(t);
+  const report = run(undefined, { platforms: ["windows", "linux"] });
+  assert.equal(report.required, 4);
+  assert.equal(report.parityComplete, true);
+  assert.deepEqual(report.platforms, ["windows", "linux"]);
+  assert.deepEqual(report.deferred, []);
 });
 for (const status of ["unknown", "skipped", "blocked", "fail"])
   test(status + " on either client blocks a valid inventory", (t) => {
@@ -63,9 +73,9 @@ for (const status of ["unknown", "skipped", "blocked", "fail"])
   });
 test("missing file or empty evidence fails closed", (t) => {
   const { run, inventory } = fixture(t);
-  inventory.rows[0].windows.evidence = [];
+  inventory.rows[0].linux.evidence = [];
   assert.throws(() => run(), /Missing evidence/);
-  inventory.rows[0].windows.evidence = ["absent.json"];
+  inventory.rows[0].linux.evidence = ["absent.json"];
   assert.throws(() => run(), /ENOENT/);
 });
 test("a pass must match the build, OS, row and recorded outcome", (t) => {
@@ -83,7 +93,7 @@ test("a pass must match the build, OS, row and recorded outcome", (t) => {
 });
 test("a current failure cannot hide behind an earlier pass", (t) => {
   const { run, write, inventory } = fixture(t);
-  write("windows", { results: { sample: "skipped" } }, "second.json");
-  inventory.rows[0].windows.evidence.push("second.json");
+  write("linux", { results: { sample: "skipped" } }, "second.json");
+  inventory.rows[0].linux.evidence.push("second.json");
   assert.equal(run().parityComplete, false);
 });

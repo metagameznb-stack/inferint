@@ -49,12 +49,16 @@ function validate(contract,{root=ROOT,guards=windowsOnlyChecks(root)}={}){
 function sourceDigest(bytes){const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes).replace(/\r\n/g,'\n');return require('node:crypto').createHash('sha256').update(text,'utf8').digest('hex');}
 // The caller supplies candidate hashes independently of the recorded results.
 // Coverage is checked before any individual pass can count.
-function evaluateRelease(inventory, definitions, hashes, {root=ROOT}={}) {
+function evaluateRelease(inventory, definitions, hashes, {root=ROOT, platforms=['linux']}={}) {
  const {check:checkInventory}=require('./alpha-inventory.cjs');
  checkInventory(inventory,definitions,root);
  check(definitions.length>0,'Empty inventory');
- const platforms=['windows','linux'];
- for(const os of platforms)check(typeof hashes?.[os]==='string' && /^[a-f0-9]{64}$/.test(hashes[os]),'Expected '+os+' package SHA-256');
+ // Master doc platform policy: Linux first, Windows eventually. Qualification
+ // evaluates Linux by default; Windows joins only through an explicit
+ // both-platform evaluation when it is actually built — never by implication.
+ const evaluated=[...new Set(platforms)];
+ for(const os of evaluated)check(os==='windows'||os==='linux','Unknown qualification platform: '+String(os));
+ for(const os of evaluated)check(typeof hashes?.[os]==='string' && /^[a-f0-9]{64}$/.test(hashes[os]),'Expected '+os+' package SHA-256');
  const blockers=[];
  const receipts=new Map();
  function read(file){
@@ -68,7 +72,7 @@ function evaluateRelease(inventory, definitions, hashes, {root=ROOT}={}) {
   }
   return receipts.get(file);
  }
- for(const row of inventory.rows)for(const os of platforms){
+ for(const row of inventory.rows)for(const os of evaluated){
   const cell=row[os];
   let reason=cell.result;
   if(cell.result==='pass'){
@@ -87,7 +91,7 @@ function evaluateRelease(inventory, definitions, hashes, {root=ROOT}={}) {
   }
   if(reason)blockers.push({id:row.id,platform:os,reason});
  }
- const required=inventory.rows.length*platforms.length;
- return {inventoryValid:true,releaseEvaluated:true,parityComplete:blockers.length===0,required,passed:required-blockers.length,blockers};
+ const required=inventory.rows.length*evaluated.length;
+ return {inventoryValid:true,releaseEvaluated:true,parityComplete:blockers.length===0,required,passed:required-blockers.length,blockers,platforms:evaluated,deferred:['windows','linux'].filter(p=>!evaluated.includes(p))};
 }
 module.exports={evaluateRelease,ROOT,MILESTONES,reference,windowsOnlyChecks,linuxOnlyChecks,validate,sourceDigest};
