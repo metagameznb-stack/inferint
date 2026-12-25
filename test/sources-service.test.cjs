@@ -5,6 +5,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
 const { SourcesService, TOOL } = require('../src/sources/service.cjs');
+const { SourceConfig } = require('../src/sources/config.cjs');
 
 function withTemp(t, fn) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'inferint-sources-svc-'));
@@ -141,4 +142,61 @@ test('sources service: an embedder that returns null (no profile) falls back to 
 test('sources service: configure refuses while inference is busy', () => {
   const svc = new SourcesService({ busy: () => true });
   assert.throws(() => svc.configure({ sources: [] }), /Wait for active inference/);
+});
+
+test('SourceConfig: add/remove/list persists to sources.json and applies changes', (t) => {
+  withTemp(t, (root) => {
+    const file = path.join(root, 'sources.json');
+    const applied = [];
+    const cfg = new SourceConfig({ file, apply: (sources) => applied.push(sources.map((s) => s.id)) });
+    assert.deepEqual(cfg.load(), [], 'empty at start');
+    cfg.add({ id: 'notes', kind: 'vault', path: root });
+    cfg.add({ id: 'inv', kind: 'csv', path: path.join(root, 'data.csv') });
+    assert.deepEqual(cfg.list().map((s) => s.id).sort(), ['inv', 'notes']);
+    const onDisk = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.equal(onDisk.sources.length, 2, 'persisted to disk');
+    cfg.remove('inv');
+    assert.deepEqual(cfg.list().map((s) => s.id), ['notes']);
+    assert.deepEqual(applied.at(-1), ['notes'], 'apply saw the latest list');
+  });
+});
+
+test('SourceConfig: rejects invalid sources, duplicate ids, and unknown removals', (t) => {
+  withTemp(t, (root) => {
+    const cfg = new SourceConfig({ file: path.join(root, 'sources.json') });
+    assert.throws(() => cfg.add({ id: 'x', kind: 'bogus', path: '/p' }), /invalid source/);
+    assert.throws(() => cfg.add({ id: '', kind: 'vault', path: '/p' }), /invalid source/);
+    assert.throws(() => cfg.add({ id: 'x', kind: 'vault', path: '' }), /invalid source/);
+    cfg.add({ id: 'x', kind: 'vault', path: '/p' });
+    assert.throws(() => cfg.add({ id: 'x', kind: 'vault', path: '/q' }), /already exists/);
+    assert.throws(() => cfg.remove('nope'), /no such source/);
+  });
+});
+
+test('sources service: cap_source_configure lists/adds/removes through the config manager', async (t) => {
+  await withTemp(t, async (root) => {
+    writeVault(root);
+    const svc = new SourcesService();
+    const cfg = new SourceConfig({ file: path.join(root, 'sources.json'), apply: (sources) => svc.configure({ sources }) });
+    svc.config = cfg;
+    cfg.load();
+    const names = svc.tools().map((tl) => tl.function.name);
+    assert.ok(names.includes('cap_source_configure'), 'configure tool advertised once config present');
+    const added = await svc.call('cap_source_configure', { action: 'add', id: 'notes', kind: 'vault', path: root });
+    assert.equal(added.sources.length, 1);
+    const listed = await svc.call('cap_source_configure', { action: 'list' });
+    assert.equal(listed.sources[0].id, 'notes');
+    const out = await svc.call('cap_source_search', { query: 'butterfly', limit: 3 });
+    assert.ok(out.results.length >= 1, 'added source is searchable immediately');
+    const removed = await svc.call('cap_source_configure', { action: 'remove', id: 'notes' });
+    assert.equal(removed.sources.length, 0);
+  });
+});
+
+test('sources service: configure refuses while inference is busy', async (t) => {
+  await withTemp(t, async (root) => {
+    const svc = new SourcesService({ busy: () => true });
+    svc.config = new SourceConfig({ file: path.join(root, 'sources.json') });
+    await assert.rejects(() => svc.call('cap_source_configure', { action: 'list' }), /Wait for active inference/);
+  });
 });

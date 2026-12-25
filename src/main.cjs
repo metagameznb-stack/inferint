@@ -3386,7 +3386,9 @@ async function main() {
   // External data sources (Obsidian vault, SQLite/CSV) exposed as cap_source_search.
   // Config is <dataRoot>/sources.json: {"sources":[{"id","kind":"vault|sqlite|csv","path"}]}.
   sourcesSvc=new(require('./sources/service.cjs').SourcesService)({busy:()=>controllers.size>0||executionBridge?.running()||!!spriteDesktop?.busy(),embedder:require('./sources/embedder.cjs').memoryEmbedder(projectMemoryProvider)});
-  try{const _sf=path.join(store.root,'sources.json');if(fs.existsSync(_sf)){const _cfg=JSON.parse(fs.readFileSync(_sf,'utf8'));if(_cfg&&Array.isArray(_cfg.sources))sourcesSvc.configure({sources:_cfg.sources});}}catch{/* absent/invalid source config: no sources configured */}
+  // SourceConfig owns sources.json (list/add/remove + atomic persistence); applying changes re-indexes the live service.
+  sourcesSvc.config=new(require('./sources/config.cjs').SourceConfig)({file:path.join(store.root,'sources.json'),apply:(sources)=>sourcesSvc.configure({sources})});
+  sourcesSvc.config.load();
   workflowDesktop=require('./skills/desktop.cjs').register({store,skills,recall,handle,dialog,window:()=>win,emit,generate:buildWorkflowWithPrimary,busy:()=>controllers.size>0||executionBridge?.running()||!!spriteDesktop?.busy()||!!runnerCompatibility?.jobs.size,canFetch:()=>capabilityControls.snapshot.available&&!capabilityControls.snapshot.managed.localOnly,route:workflowRoute});
   // Channels (master doc item 6): official-API adapters over the real vault.
   // Without a keystore the vault is unavailable and channels stay honestly

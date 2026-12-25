@@ -43,10 +43,30 @@ const TOOL = {
   },
 };
 
+const CONFIGURE_TOOL = {
+  type: 'function',
+  function: {
+    name: 'cap_source_configure',
+    description:
+      'Manage the configured data sources (Obsidian vaults, SQLite/CSV files). Actions: "list" shows them; "add" connects a new source (needs id, kind, path); "remove" disconnects one (needs id). Use when the user wants to connect, review, or disconnect their notes or a database.',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['list', 'add', 'remove'], description: 'What to do.' },
+        id: { type: 'string', description: 'Source id (required for remove).' },
+        kind: { type: 'string', enum: ['vault', 'sqlite', 'csv'], description: 'Source type (for add).' },
+        path: { type: 'string', description: 'Vault folder, or SQLite/CSV file path (for add).' },
+      },
+      required: ['action'],
+      additionalProperties: false,
+    },
+  },
+};
 class SourcesService {
-  constructor({ authority = () => {}, busy = () => false, embedder = null } = {}) {
+  constructor({ authority = () => {}, busy = () => false, embedder = null, config = null } = {}) {
     this.authority = authority;
     this.busy = busy;
+    this.config = config; // SourceConfig manager (owns sources.json); null disables the configure tool
     // Embedder is an object { query(text,signal)->vector|null, document(text,signal)->vector|null }.
     // A null return (no embedding profile configured) or a throw (server down)
     // both fall back to lexical search — see searchSource.
@@ -58,7 +78,7 @@ class SourcesService {
     this.vectorCache = new Map(); // sourceId -> Map(item.ref -> vector)
   }
   has(name) {
-    return name === TOOL.function.name;
+    return name === TOOL.function.name || name === CONFIGURE_TOOL.function.name;
   }
   tools() {
     try {
@@ -66,7 +86,10 @@ class SourcesService {
     } catch {
       return [];
     }
-    return this.sources.ids().length ? [TOOL] : [];
+    const tools = [];
+    if (this.sources.ids().length) tools.push(TOOL);
+    if (this.config) tools.push(CONFIGURE_TOOL);
+    return tools;
   }
   // sources: [{ id, kind: 'vault'|'sqlite'|'csv', path }]. Replaces any prior
   // configuration. Refuses while inference is active (like Recall).
@@ -86,8 +109,20 @@ class SourcesService {
     return this.sources.ids();
   }
   async call(name, args, { signal, context } = {}) {
+    if (name === CONFIGURE_TOOL.function.name) return this.handleConfigure(args, { signal });
     if (!this.has(name)) throw Error('Unknown source tool');
     return this.search(args, { signal });
+  }
+  // cap_source_configure: list/add/remove data sources via the SourceConfig manager.
+  async handleConfigure(args = {}, { signal } = {}) {
+    if (!this.config) throw Error('Source configuration is not available');
+    if (this.busy()) throw Error('Wait for active inference before changing sources');
+    const action = args && args.action;
+    if (action === 'list') return { sources: this.config.list() };
+    if (action === 'add')
+      return { sources: this.config.add({ id: args.id, kind: args.kind, path: args.path }) };
+    if (action === 'remove') return { sources: this.config.remove(args.id) };
+    throw Error('unknown action: ' + String(action));
   }
   async search(args = {}, { signal } = {}) {
     const q = args.query;
@@ -143,4 +178,4 @@ class SourcesService {
   }
 }
 
-module.exports = { SourcesService, TOOL };
+module.exports = { SourcesService, TOOL, CONFIGURE_TOOL };
