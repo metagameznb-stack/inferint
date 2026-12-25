@@ -4035,6 +4035,35 @@ async function main() {
   handle('bootstrap', () => snapshot());
   handle('clipboard-paste', () => {if(RemoteContext.context.getStore())throw Error('Paste from your browser on this device');return require('./storage/desktop-access.cjs').paste({dialog,window:win,clipboard:require('electron').clipboard});});
   handle('secure-storage-status', () => secrets.status());
+  // Item 17 step 4: honest first-run scoped-user status (read-only). The
+  // scoped account is created through an owner-approved privilege path — the
+  // status never creates anything and never claims enforcement it has not
+  // probed; creation is documented as the requirement until then.
+  handle('scoped-user-status', () => {
+    const { scopedUserSpec, ScopedUserService } = require('./security/scoped-user.cjs');
+    const { spawnSync } = require('node:child_process');
+    const spec = scopedUserSpec({
+      username: 'inferint',
+      home: path.join(store.root, 'scoped-user'),
+      folders: [store.root],
+    });
+    const service = new ScopedUserService({
+      spec,
+      platform: process.platform,
+      runner: {
+        run: (cmd, args) => {
+          const r = spawnSync(cmd, args, { encoding: 'utf8', timeout: 5000 });
+          return { status: r.status === null ? 1 : r.status, stdout: r.stdout || '', stderr: r.stderr || '' };
+        },
+      },
+    });
+    return {
+      ...service.status(),
+      plan: service.creationPlan(),
+      requirement:
+        'Linux first run creates the scoped user with access only to the declared folders; creation requires an owner-approved privilege path. Until then the limitation is documented and nothing is silently degraded.',
+    };
+  });
   handle('secure-storage-retry', async () => {
     if (RemoteContext.context.getStore()) throw Error('Reopen protected storage from the desktop app');
     if (reviewBusy() || optimizer?.active || capabilityJob || backupDestination?.snapshots?.active || availabilityDesktop?.care?.pending) throw Error('Finish or stop active work before reopening Inferint');

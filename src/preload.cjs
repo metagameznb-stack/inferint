@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 // validates the sender and the protected runtime independently enforces authority.
 const allowed = new Set([
   'secure-storage-status',
+  'scoped-user-status',
   'clipboard-paste',
   'secure-storage-retry',
   'automations-status',

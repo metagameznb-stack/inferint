@@ -3,6 +3,7 @@
 // Tuple: name, client surfaces, delivery classification, workflow group.
 const rows = [
   ["secure-storage-status","desktop","read","host"],
+  ["scoped-user-status","desktop","read","host"],
   ["clipboard-paste","desktop","effect","host"],
   ["secure-storage-retry","desktop","effect","host"],
   ["automations-status","desktop portal","read","automations"],
