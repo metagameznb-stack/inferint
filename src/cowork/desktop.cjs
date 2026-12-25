@@ -24,6 +24,27 @@ function registerCowork({handle,controls,window,push,dialog,BrowserWindow,sessio
  handle('cowork-status',()=>state());
  handle('cowork-enable',async enabled=>{if(typeof enabled!=='boolean')throw Error('Choose enabled or disabled');stopCamera();await co.stop();await stopVideo();for(const feature of ['vision.screen','vision.control','vision.video',...(enabled?['vision.image']:[])]){const row=controls.feature(feature);await controls.configure({feature,enabled,provider:PROVIDERS[feature],expectedRevision:row.revision});}if(!enabled&&controls.feature('vision.camera')?.enabled){const row=controls.feature('vision.camera');await controls.configure({feature:'vision.camera',enabled:false,provider:PROVIDERS['vision.camera'],expectedRevision:row.revision});}if(!enabled&&controls.feature('vision.browser')?.enabled){const row=controls.feature('vision.browser');await controls.configure({feature:'vision.browser',enabled:false,provider:PROVIDERS['vision.browser'],expectedRevision:row.revision});}return state();});
  handle('cowork-browser-open',async p=>{await authorize('vision.screen');const url=webUrl(p?.url,testOrigins),row=controls.feature('vision.browser');if(!row.effective)await controls.configure({feature:'vision.browser',enabled:true,provider:PROVIDERS['vision.browser'],expectedRevision:row.revision});await authorize('vision.browser');stopCamera();await co.stop();const browser=traced(new CoBrowser({BrowserWindow,session,testOrigins,onInterrupt:reason=>co.interrupt(reason)}),'cowork-browser');try{await browser.start(url);await co.start(browser,'browser');return state();}catch(error){await browser.close();throw error;}});
+ // Item 12 stage 2: a task-bound co-work browser. The session is admitted as a
+ // canonical cowork task (originKind 'cowork') so every dispatched action is a
+ // journalled task-step binding in the worker's durable ledger; an auth
+ // handoff pauses the task with a typed gui_session wait. Credentials stay in
+ // the vault — this layer never carries them (stage-1 key refusal still applies).
+ const taskBindings={bind:p=>client.call('coworkBrowserBind',p),observe:p=>client.call('coworkBrowserObserve',p),revalidate:p=>client.call('coworkBrowserRevalidate',p)};
+ handle('cowork-browser-task-open',async p=>{
+  const url=webUrl(p?.url,testOrigins),objective=text(p?.objective,2000);
+  if(p?.chatId!=null&&(typeof p.chatId!=='string'||!/^[a-f0-9-]{36}$/.test(p.chatId)))throw Error('Invalid task conversation link');
+  await authorize('vision.screen');
+  const row=controls.feature('vision.browser');
+  if(!row.effective)await controls.configure({feature:'vision.browser',enabled:true,provider:PROVIDERS['vision.browser'],expectedRevision:row.revision});
+  await authorize('vision.browser');
+  stopCamera();await co.stop();
+  const taskId=crypto.randomUUID(),{coWorkTaskRecord}=require('./task-actions.cjs');
+  await client.call('taskAdmit',{taskId,originKind:'cowork',originKey:'cowork:'+taskId+':'+crypto.randomUUID(),chatId:p?.chatId||null,task:coWorkTaskRecord({taskId,objective})});
+  const browser=traced(new CoBrowser({BrowserWindow,session,testOrigins,onInterrupt:reason=>co.interrupt(reason)}),'cowork-browser');
+  try{await browser.start(url);await co.start(browser,'browser');co.bindTask(taskId,taskBindings);}
+  catch(error){await browser.close();throw error;}
+  return {...state(),taskId};
+ });
  handle('cowork-pc-list',async()=>{await authorize('vision.screen');return pc.list();});
  handle('cowork-pc-select',async p=>{await authorize('vision.screen');stopCamera();await co.stop();await pc.select(text(p?.id,200));await co.start(pc,'pc');return state();});
  handle('cowork-observe',async()=>{await authorizeTarget();await co.observe();return state();});

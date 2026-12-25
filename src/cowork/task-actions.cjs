@@ -15,6 +15,34 @@ const SECRET_KEY = /(password|passwd|secret|credential|cookie|token|api[-_]?key|
 const SHA256 = /^[a-f0-9]{64}$/;
 const UUID = /^[a-f0-9-]{36}$/;
 
+// Item 12 stage 2: the canonical task record for a co-work browsing session.
+// A co-work browser that acts on the user's behalf is a running task step, so
+// its actions bind to an admitted task (originKind 'cowork') and an auth
+// handoff pauses that task with a typed gui_session wait. The record shape is
+// the same harbor.task/1 schema every other origin uses (validated by
+// tasks/service.cjs validateTask); defaults keep a browse task honest:
+// one review criterion, one observe-act plan step, standard budgets.
+function coWorkTaskRecord({ taskId, objective, now = new Date().toISOString() }) {
+  if (typeof taskId !== 'string' || !UUID.test(taskId)) throw Error('Invalid task identity');
+  if (typeof objective !== 'string' || !objective.trim() || objective.length > 2000 || objective.includes('\0'))
+    throw Error('Invalid co-work objective');
+  return Object.freeze({
+    schema: 'harbor.task/1',
+    id: taskId,
+    objective: objective.trim(),
+    status: 'active',
+    criteria: [{ id: 'R001', label: 'Objective completed and reviewed by the user', verified: false, evidence: null }],
+    plan: [{ id: 'P001', label: 'Observe the target, act within scope, re-observe before the next action' }],
+    constraints: ['Browser actions bind to the current observation; stale pages are refused', 'Credentials never travel through co-work actions'],
+    limits: { maxRounds: 120, maxActions: 300, maxRecoveries: 3, repeatLimit: 3, noProgressLimit: 8 },
+    usage: { rounds: 0, actions: 0, recoveries: 0 },
+    progress: { generation: 0, noProgress: 0, repeat: 0, failureRepeat: 0, lastFailure: null, seen: [], trail: [], evidence: [] },
+    events: [],
+    created: now,
+    updated: now,
+  });
+}
+
 const bounded = (value, max, label) => {
   if (typeof value !== 'string' || !value.trim() || value.length > max || value.includes('\0'))
     throw Error('Invalid ' + label);
@@ -82,17 +110,34 @@ class TaskBrowserBindings {
   constructor({repo, journal}) {
     Object.assign(this, {repo, journal});
   }
+  // journal.events({latest:true}) returns the newest WINDOW of events in
+  // chronological order (oldest first), so "last" means scanning from the end:
+  // the most recent binding/session for the task, never a stale early one.
   lastBinding(taskId) {
     const events = this.journal.events({kind: 'cowork.browser_action', limit: 200, latest: true});
-    for (const event of events)
-      if (event.detail && event.detail.taskId === taskId) return event.detail;
+    for (let i = events.length - 1; i >= 0; i--)
+      if (events[i].detail && events[i].detail.taskId === taskId) return events[i].detail;
     return null;
   }
   lastSession(taskId) {
     const events = this.journal.events({kind: 'cowork.session_metadata', limit: 200, latest: true});
-    for (const event of events)
-      if (event.detail && event.detail.taskId === taskId) return event.detail;
+    for (let i = events.length - 1; i >= 0; i--)
+      if (events[i].detail && events[i].detail.taskId === taskId) return events[i].detail;
     return null;
+  }
+  // Item 12 stage 2: record the page state the session is NOW looking at as
+  // the reference for the next action. Drift between actions is expected —
+  // the previous action changed the page — so a re-observation updates the
+  // reference; the stale rule then refuses to act on a REVIEWED state that
+  // no longer matches what is on screen. This is what makes the
+  // navigate → observe → act → re-observe → act journey possible.
+  observe({taskId, observation}) {
+    const obs = validateObservation(observation);
+    this.journal.append('cowork.session_metadata', {
+      taskId, sessionId: obs.sessionId, tabId: obs.tabId,
+      epoch: obs.epoch, fingerprint: obs.fingerprint,
+    });
+    return {observed: true};
   }
   bind({taskId, observation, action}) {
     const row = this.repo.readTask(taskId); // unknown task throws
@@ -100,10 +145,11 @@ class TaskBrowserBindings {
       throw Error('Browser actions bind to a running task step');
     const obs = validateObservation(observation);
     const act = validateAction(action);
-    // Stale rule: the action must reference the CURRENT observation. A
-    // drifted navigation revision or fingerprint means the reviewed page is
-    // gone — refuse and re-observe, never act on a stale element.
-    const last = this.lastBinding(taskId);
+    // Stale rule: the action must reference the CURRENT recorded observation
+    // (the reference observe() maintains). A drifted navigation revision or
+    // fingerprint means the reviewed page is gone — refuse and re-observe,
+    // never act on a stale element.
+    const last = this.lastSession(taskId);
     if (last && (last.epoch !== obs.epoch || last.fingerprint !== obs.fingerprint))
       throw Error('Stale observation; re-observe before acting');
     const binding = {
@@ -146,4 +192,4 @@ class TaskBrowserBindings {
   }
 }
 
-module.exports = {TaskBrowserBindings, validateObservation, validateAction, ACTION_TYPES};
+module.exports = {TaskBrowserBindings, coWorkTaskRecord, validateObservation, validateAction, ACTION_TYPES};

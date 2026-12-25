@@ -166,6 +166,7 @@ const allowed = new Set([
   'cowork-status',
   'cowork-enable',
   'cowork-browser-open',
+  'cowork-browser-task-open',
   'cowork-pc-list',
   'cowork-pc-select',
   'cowork-observe',

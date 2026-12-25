@@ -4,7 +4,7 @@ const {RuntimeStore, exact} = require('./store.cjs');
 const {RuntimeExecutionService} = require('./execution-service.cjs');
 const {WebService,boundedPacket}=require('../web/service.cjs');
 const MAX_FRAME = 131072;
-let initialized = false, store, server, execution, closing = false;
+let initialized = false, store, server, execution, closing = false, coworkBindings;
 let lastBroker = Date.now(), brokerWatch;
 const hostPending = new Map();
 const notify = data => process.parentPort ? process.parentPort.postMessage(data) : process.send?.(data);
@@ -93,6 +93,9 @@ async function boot(value) {
           executionMirrorAck: p => store.executions.mirrorAck(p), executionRelease: p => {if (execution.active.has(p.chatId)) throw Error('Runtime execution is still active'); return store.executions.release(p);},
           executionProjectionValid: p => store.executions.validProjection(p),
           taskAdmit: p => store.executions.admitTask(p),
+          coworkBrowserBind: p => coworkBindings.bind(p),
+          coworkBrowserObserve: p => coworkBindings.observe(p),
+          coworkBrowserRevalidate: p => coworkBindings.revalidate(p),
           taskRead: p => {const {row, value} = store.executions.readTask(p.taskId); return {...store.executions.taskMeta(row), task: value.task};},
           taskList: p => store.executions.listTasks(p),
           taskTransition: p => store.executions.transitionTask(p.taskId, p),
@@ -125,7 +128,12 @@ async function boot(value) {
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(address, resolve); });
   if (process.platform !== 'win32' && process.platform !== 'linux') fs.chmodSync(address, 0o600);
   require('../observability/journal.cjs').journal(path.basename(root)==='runtime'?path.dirname(root):root).keepOpen();
-  store = new RuntimeStore({root, policy, assetKey: value.assetKey});store.modelIdle=new (require('./model-idle.cjs').ModelIdle)({notify,memoryContext:()=>store.memoryBudget?.context()??null});store.motionResources=new (require('../cowork/motion-resources.cjs').MotionResources)({idle:store.modelIdle,host,onError:error=>console.error('Motion unload failed:',error.message)});
+  store = new RuntimeStore({root, policy, assetKey: value.assetKey});
+  // Item 12 stage 2: co-work browser actions bind to canonical task steps in
+  // the worker, where the task repository and the durable journal live. The
+  // desktop reaches these through the runtime RPC (coworkBrowser* methods).
+  coworkBindings = new (require('../cowork/task-actions.cjs').TaskBrowserBindings)({repo: store.executions, journal: require('../observability/journal.cjs').journal(path.basename(root) === 'runtime' ? path.dirname(root) : root)});
+  store.modelIdle=new (require('./model-idle.cjs').ModelIdle)({notify,memoryContext:()=>store.memoryBudget?.context()??null});store.motionResources=new (require('../cowork/motion-resources.cjs').MotionResources)({idle:store.modelIdle,host,onError:error=>console.error('Motion unload failed:',error.message)});
   // UA-A02 stage 3: host-owned event producers, registered once at boot. A
   // malformed or duplicate list throws here and fails the boot (fail-closed).
   // UA-A02 stage 4: the three real producers (task completion, workspace file

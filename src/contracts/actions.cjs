@@ -170,6 +170,7 @@ const rows = [
   ["cowork-status", "desktop portal", "read", "cowork"],
   ["cowork-enable", "desktop portal", "effect", "cowork"],
   ["cowork-browser-open", "desktop portal", "effect", "cowork"],
+  ["cowork-browser-task-open", "desktop portal", "effect", "cowork"],
   ["cowork-pc-list", "desktop portal", "read", "cowork"],
   ["cowork-pc-select", "desktop portal", "effect", "cowork"],
   ["cowork-observe", "desktop portal", "effect", "cowork"],
