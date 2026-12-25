@@ -27,13 +27,16 @@ function writeVault(root) {
 
 // Deterministic keyword-indicator embedder: one dimension per keyword, set to 1
 // when the text contains it. Enough to prove cosine ranking without a model.
+// Shaped as the {query, document} embedder object SourcesService expects.
 const DIMS = ['monarch', 'butterflies', 'migrate', 'nocturnal', 'elytra'];
-function keywordEmbedder(texts) {
-  return texts.map((t) => {
-    const lower = String(t).toLowerCase();
-    return DIMS.map((d) => (lower.includes(d) ? 1 : 0));
-  });
+function keywordVector(text) {
+  const lower = String(text).toLowerCase();
+  return DIMS.map((d) => (lower.includes(d) ? 1 : 0));
 }
+const keywordEmbedder = {
+  query: (text) => keywordVector(text),
+  document: (text) => keywordVector(text),
+};
 
 test('sources service: tool advertised only when sources are configured and authority allows', () => {
   const svc = new SourcesService();
@@ -106,7 +109,27 @@ test('sources service: a failing embedder falls back to lexical, not an error', 
   await withTemp(t, async (root) => {
     writeVault(root);
     const svc = new SourcesService({
-      embedder: () => { throw Error('embedding server unavailable'); },
+      embedder: {
+        query: () => {
+          throw Error('embedding server unavailable');
+        },
+        document: () => {
+          throw Error('embedding server unavailable');
+        },
+      },
+    });
+    svc.configure({ sources: [{ id: 'notes', kind: 'vault', path: root }] });
+    const out = await svc.call('cap_source_search', { query: 'butterfly migration', limit: 5 });
+    assert.ok(out.results.length >= 1);
+    assert.equal(out.results[0].title, 'Butterflies');
+  });
+});
+
+test('sources service: an embedder that returns null (no profile) falls back to lexical', async (t) => {
+  await withTemp(t, async (root) => {
+    writeVault(root);
+    const svc = new SourcesService({
+      embedder: { query: async () => null, document: async () => null },
     });
     svc.configure({ sources: [{ id: 'notes', kind: 'vault', path: root }] });
     const out = await svc.call('cap_source_search', { query: 'butterfly migration', limit: 5 });

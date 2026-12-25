@@ -4,11 +4,12 @@
 // Modeled on the Recall service: has/tools/call, authority-gated, busy-aware.
 //
 // Vector (embedding) retrieval is OPTIONAL and injected: if an `embedder`
-// function is supplied (the memory layer's embedding provider, once a local
-// embedding profile is configured), queries are ranked by cosine similarity;
-// otherwise lexical keyword search is used. This service never starts a model
-// on its own — the embedder is the caller's responsibility, and a failing
-// embedder falls back to lexical search rather than erroring the turn.
+// object ({query, document}) is supplied — typically the memory layer's
+// embedding provider via sources/embedder.cjs, once a local embedding profile
+// is configured — queries are ranked by cosine similarity; otherwise lexical
+// keyword search is used. This service never starts a model on its own — the
+// embedder is the caller's responsibility, and a null/failed embedder falls
+// back to lexical search rather than erroring the turn.
 const { Sources, indexVault, indexSqlite, indexCsv } = require('./index.cjs');
 const { query, rankByVector } = require('./query.cjs');
 
@@ -46,7 +47,13 @@ class SourcesService {
   constructor({ authority = () => {}, busy = () => false, embedder = null } = {}) {
     this.authority = authority;
     this.busy = busy;
-    this.embedder = typeof embedder === 'function' ? embedder : null;
+    // Embedder is an object { query(text,signal)->vector|null, document(text,signal)->vector|null }.
+    // A null return (no embedding profile configured) or a throw (server down)
+    // both fall back to lexical search — see searchSource.
+    this.embedder =
+      embedder && typeof embedder.query === 'function' && typeof embedder.document === 'function'
+        ? embedder
+        : null;
     this.sources = new Sources();
     this.vectorCache = new Map(); // sourceId -> Map(item.ref -> vector)
   }
@@ -103,9 +110,9 @@ class SourcesService {
   async searchSource(id, items, { q, filters, limit, signal }) {
     if (this.embedder) {
       try {
-        const vectors = await this.vectorsFor(id, items, signal);
-        const [queryVector] = await this.embedder([q], signal);
+        const queryVector = await this.embedder.query(q, signal);
         if (queryVector) {
+          const vectors = await this.vectorsFor(id, items, signal);
           return rankByVector(items, { queryVector, vectors, filters, limit }).map((r) => ({
             ...r,
             source: id,
@@ -118,15 +125,18 @@ class SourcesService {
     return query(items, { text: q, filters, limit }).map((r) => ({ ...r, source: id }));
   }
   // Embed every item in a source once, then cache. Item vectors are keyed by
-  // item.ref so rankByVector can look them up.
+  // item.ref so rankByVector can look them up. A per-item embedding failure is
+  // skipped (that item simply won't rank in the vector path).
   async vectorsFor(id, items, signal) {
     if (this.vectorCache.has(id)) return this.vectorCache.get(id);
     const vectors = new Map();
-    const embedded = await this.embedder(items.map((it) => it.text), signal);
-    if (Array.isArray(embedded)) {
-      items.forEach((it, i) => {
-        if (embedded[i]) vectors.set(it.ref, embedded[i]);
-      });
+    for (const it of items) {
+      try {
+        const vector = await this.embedder.document(it.text, signal);
+        if (vector) vectors.set(it.ref, vector);
+      } catch {
+        // skip this item's vector; lexical fallback covers the rest
+      }
     }
     this.vectorCache.set(id, vectors);
     return vectors;

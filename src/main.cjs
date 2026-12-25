@@ -3385,7 +3385,7 @@ async function main() {
   recall=new(require('./memory/recall.cjs').Recall)({store,provider:projectMemoryProvider,authority:()=>{if(capabilityControls.snapshot.managed.disabled.includes('memory'))throw Error('Recall is disabled by environment policy');},busy:()=>controllers.size>0||executionBridge?.running()||!!spriteDesktop?.busy()});
   // External data sources (Obsidian vault, SQLite/CSV) exposed as cap_source_search.
   // Config is <dataRoot>/sources.json: {"sources":[{"id","kind":"vault|sqlite|csv","path"}]}.
-  sourcesSvc=new(require('./sources/service.cjs').SourcesService)({busy:()=>controllers.size>0||executionBridge?.running()||!!spriteDesktop?.busy()});
+  sourcesSvc=new(require('./sources/service.cjs').SourcesService)({busy:()=>controllers.size>0||executionBridge?.running()||!!spriteDesktop?.busy(),embedder:require('./sources/embedder.cjs').memoryEmbedder(projectMemoryProvider)});
   try{const _sf=path.join(store.root,'sources.json');if(fs.existsSync(_sf)){const _cfg=JSON.parse(fs.readFileSync(_sf,'utf8'));if(_cfg&&Array.isArray(_cfg.sources))sourcesSvc.configure({sources:_cfg.sources});}}catch{/* absent/invalid source config: no sources configured */}
   workflowDesktop=require('./skills/desktop.cjs').register({store,skills,recall,handle,dialog,window:()=>win,emit,generate:buildWorkflowWithPrimary,busy:()=>controllers.size>0||executionBridge?.running()||!!spriteDesktop?.busy()||!!runnerCompatibility?.jobs.size,canFetch:()=>capabilityControls.snapshot.available&&!capabilityControls.snapshot.managed.localOnly,route:workflowRoute});
   // Channels (master doc item 6): official-API adapters over the real vault.
