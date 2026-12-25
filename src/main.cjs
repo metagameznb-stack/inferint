@@ -492,7 +492,7 @@ function credentialIdentity(c) {
   return 'blob:' + require('node:crypto').createHash('sha256').update(c.secret).digest('hex').slice(0, 32);
 }
 
-let inputController=null,skills=null,recall=null,workflowDesktop=null,automations=null,automationHost=null,channelsDesktop=null;
+let inputController=null,skills=null,recall=null,workflowDesktop=null,automations=null,automationHost=null,channelsDesktop=null,channelJourney=null;
 const { modelProfile } = require('./inference/model-profile.cjs');
 const { handoffAccess } = require('./control/handoff-access.cjs');
 function publicConnection(c) {
@@ -1111,6 +1111,9 @@ async function runtimeChat(
     throw Error('Enter a message under 500000 characters');
   const chat = store.state.chats.find((c) => c.id === id);
   if (!chat) throw Error('Chat not found');
+  // Item 6 outbound leg: remember the turn boundary so a channel-originated
+  // turn's completed answer can return through the same channel (same thread).
+  const priorLastId = chat.messages.length ? chat.messages[chat.messages.length - 1].id : null;
   if (!executionBridge || !capabilityControls.snapshot.available)
     throw Error(
       'Runtime execution is unavailable; restart and recover before continuing',
@@ -1159,6 +1162,22 @@ async function runtimeChat(
       sessionService.completed(chat, outcome.result.completion);
       recoveryService?.completed(chat, outcome.result.completion);
       store.save();
+      // Item 6 outbound leg: a channel-originated turn's answer returns through
+      // the same channel. Delivery is honest and never fatal: per-channel
+      // outcomes are journalled; the chat turn stands on its own.
+      if (channelJourney)
+        channelJourney
+          .respond(chat, priorLastId, channelsDesktop && channelsDesktop.service)
+          .then((receipt) => {
+            if (receipt)
+              audit('chat.channel-response', {
+                chat: id,
+                channel: receipt.origin.channelId,
+                delivered: receipt.delivered === true,
+                detail: receipt.delivered === true ? receipt.receipts : receipt.reason,
+              });
+          })
+          .catch(() => {});
     }
     audit('chat.runtime-completed', {
       chat: id,
@@ -1168,6 +1187,8 @@ async function runtimeChat(
     return outcome.result?.compression;
   } catch (error) {
     audit('chat.failed', { chat: id, error: error.message });
+    // A failed turn has no answer to return; drop any channel origin honestly.
+    channelJourney?.abandon(id);
     await inputController?.pause(id).catch(()=>{});
     push('error', { chatId: id, message: error.message });
     if (action === 'compact' || propagateErrors) throw error;
@@ -3320,9 +3341,14 @@ async function main() {
   workflowDesktop=require('./skills/desktop.cjs').register({store,skills,recall,handle,dialog,window:()=>win,emit,generate:buildWorkflowWithPrimary,busy:()=>controllers.size>0||executionBridge?.running()||!!spriteDesktop?.busy()||!!runnerCompatibility?.jobs.size,canFetch:()=>capabilityControls.snapshot.available&&!capabilityControls.snapshot.managed.localOnly,route:workflowRoute});
   // Channels (master doc item 6): official-API adapters over the real vault.
   // Without a keystore the vault is unavailable and channels stay honestly
-  // unavailable — no silent degradation. Inbound routes through the reviewed
-  // chat-input-add seam via inputController.
-  if(credentialVault)channelsDesktop=require('./channels/desktop.cjs').register({store,vault:credentialVault,handle,emit,invoke:(name,payload)=>inputController.enqueue(payload)});
+  // unavailable — no silent degradation. Inbound enters as an ordinary user
+  // message in the bound conversation through the reviewed chat-send seam
+  // (one session state, many doors — never the mid-run input queue); the
+  // completed answer returns through the same channel (same thread).
+  if(credentialVault){
+    channelJourney=require('./channels/journey.cjs').createChannelJourney({send:(chatId,text)=>submitPrompt({id:chatId,text,mode:'auto'},{})});
+    channelsDesktop=require('./channels/desktop.cjs').register({store,vault:credentialVault,handle,emit,invoke:(name,payload)=>{if(name!=='chat-input-add')throw Error('Unsupported channel invoke: '+String(name));return channelJourney.inbound(payload);}});
+  }
   projectMemory = new (require('./projects/memory/service.cjs').ProjectMemory)({
     root: store.root,
     code: projectCode,

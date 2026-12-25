@@ -140,6 +140,45 @@ class ChannelService {
     return adapter.send({ kind, payload, chatId: row.chatId, platform: row.platform });
   }
 
+  // Outbound auto-response leg (item 6): a chat answer returns through every
+  // enabled, connected channel bound to this conversation — the thread the
+  // question came from. Honest per channel: a disconnected or rotated channel
+  // is reported, never silently skipped and never fatal to the chat turn.
+  async respondToChat(chatId, payload) {
+    const results = [];
+    for (const row of this.config.filter(
+      (c) => c.chatId === chatId && c.enabled,
+    )) {
+      const s = this.state.get(row.id);
+      if (!s || s.phase !== 'connected') {
+        results.push({
+          id: row.id,
+          platform: row.platform,
+          delivered: false,
+          reason: 'Channel is not connected',
+        });
+        continue;
+      }
+      try {
+        const receipt = await this.deliver(row.id, { kind: 'text', payload });
+        results.push({
+          id: row.id,
+          platform: row.platform,
+          delivered: true,
+          receipt: receipt ?? null,
+        });
+      } catch (error) {
+        results.push({
+          id: row.id,
+          platform: row.platform,
+          delivered: false,
+          reason: error.message,
+        });
+      }
+    }
+    return results;
+  }
+
   // Restart honesty: every channel starts disconnected; nothing in flight is
   // replayed and no uncertain effect is re-sent (same rule as the web service).
   reconcile() {
