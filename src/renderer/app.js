@@ -369,6 +369,7 @@ $('composer').onsubmit=async e=>{
   if(attention?.pending&&requestedMode!=='chat'){working=false;render();InferintTasks.reply({chat:chat(),item:attention,initialAnswer:text,call:action,refresh:async()=>{state=await action('bootstrap');render();}});return;}
   const route=attention&&requestedMode!=='chat'?await action('task-answer',{chatId:owner,taskId:attention.taskId,attentionId:attention.id,answer:text}):await action('send',{id:owner,text,mode:requestedMode,attachmentIds,imageMode,sourceTools:!!window.InferintComposer?.sourceTools()});
   if(route.saved&&!route.started)notice('Reply saved. '+route.error);if(route.codingNote)notice(route.codingNote);
+  if(route.kind==='research'&&route.reason)notice(route.reason);
   if(route.kind==='startup-setup'){working=false;await InferintLifecycle.open({call:action,profiles:state.profiles,refresh:async()=>{state=await action('bootstrap');render();}});
   }else if(['coding-setup','route-choice'].includes(route.kind)){
    state=await action('bootstrap');render();notice(route.kind==='route-choice'?'Choose Chat or Coding. Your request is saved.':'Coding setup is required. Your request is saved.');

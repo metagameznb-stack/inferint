@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
-const {Store}=require('../src/core.cjs'),{TaskService}=require('../src/tasks/service.cjs'),{PromptRouter,codingIntent,resolveModePin}=require('../src/tasks/prompt-router.cjs');
+const {Store}=require('../src/core.cjs'),{TaskService}=require('../src/tasks/service.cjs'),{PromptRouter,codingIntent,analyzeIntent,researchQuery,resolveModePin}=require('../src/tasks/prompt-router.cjs');
 function fixture(t){const root=fs.mkdtempSync(path.join(os.tmpdir(),'inferint-router-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));const store=new Store(path.join(root,'data')),chat=store.newChat('c','model'),tasks=new TaskService({store});let busy=false;const router=new PromptRouter({store,tasks,busy:()=>busy});return {root,store,chat,tasks,router,setBusy:value=>busy=value};}
 function configured(f){f.tasks.create({chatId:f.chat.id,objective:'Fix the code',criteria:['Check passes'],plan:['Inspect','Fix']});f.store.state.advancedMode=true;f.store.state.taskWorkspaces={[f.chat.taskRecord.id]:{verificationPins:{schema:'harbor.verification-pins/1',files:[]},chatId:f.chat.id,root:(fs.mkdirSync(path.join(f.root,'project'),{recursive:true}),path.join(f.root,'project')),commands:[{name:'check',executable:process.execPath,args:['--version'],timeoutMs:1000}],verifications:[{criterionId:f.chat.taskRecord.criteria[0].id,command:'check'}]}};const config=f.store.state.taskWorkspaces[f.chat.taskRecord.id];config.approval=require('../src/execution/policy.cjs').approvePolicy(config);}
 
@@ -90,4 +90,52 @@ test('per-conversation mode pin overrides the requested mode (item 7)',t=>{
  assert.equal(mode,'chat');
  assert.equal(f.router.stage({chatId:f.chat.id,text:'Fix the login bug',mode}).kind,'chat');
  assert.equal(f.chat.pendingCodingRequest,undefined);
+});
+
+test('analyzeIntent classifies research and scheduling conservatively (item 7)',()=>{
+ // Explicit research phrases route to the research pipeline with a visible reason.
+ for(const text of ['Research quantum computing trends','can you look into the merger?','investigate why the build fails','find out about remote work policy','do some research on battery chemistry','please research solar efficiency']){
+  const d=analyzeIntent(text);assert.equal(d.route,'research',text);assert.match(d.reason,/research engine/i);
+ }
+ // Explicit recurring/unattended phrasing routes to the scheduling pipeline.
+ // A one-off "remind me about …" is still a reminder request: it routes to
+ // scheduling, which degrades honestly to a chat answer with a visible note
+ // (the router never guesses a schedule from free text).
+ for(const text of ['remind me to submit the report','schedule a backup job every night','run the tests every morning','every day fetch the news feed','recurring: check the logs daily','remind me about the meeting time']){
+  const d=analyzeIntent(text);assert.equal(d.route,'scheduling',text);assert.match(d.reason,/Automations/);
+ }
+ // Questions and ordinary chat are never misrouted as jobs.
+ for(const text of ['remind me what the backup command was','What runs every day on this server?','explain how cron works','Write a poem','How do I research papers?'])
+  assert.equal(analyzeIntent(text).route,'chat',text);
+ // Coding keeps precedence over both new routes.
+ assert.equal(codingIntent('research and fix the bug in app.ts'),true);
+ assert.notEqual(analyzeIntent('research and fix the bug in app.ts').route,'research');
+ // Explicit mode pins still short-circuit classification.
+ assert.equal(analyzeIntent('Research fusion energy','chat').route,'chat');
+ assert.equal(analyzeIntent('Research fusion energy','coding').route,'coding');
+});
+
+test('researchQuery derives the topic, not the verb, and degrades to the full text',()=>{
+ assert.equal(researchQuery('Research the state of fusion energy'),'the state of fusion energy');
+ assert.equal(researchQuery('can you look into the merger?'),'the merger?');
+ assert.equal(researchQuery('please research: solar efficiency'),'solar efficiency');
+ assert.equal(researchQuery('research'),'research');
+ assert.equal(researchQuery('  investigate builds failing on CI  '),'builds failing on CI');
+});
+
+test('auto routes research and scheduling requests to their pipelines, pins override (item 7)',t=>{
+ const f=fixture(t);
+ const r=f.router.stage({chatId:f.chat.id,text:'Research the state of fusion energy'});
+ assert.equal(r.kind,'research');assert.match(r.reason,/research engine/i);assert.equal(r.chatId,f.chat.id);
+ // The new routes never create coding state or chat messages — the handoff is explicit.
+ assert.equal(f.chat.pendingCodingRequest,undefined);assert.equal(f.chat.messages.length,0);
+ const s=f.router.stage({chatId:f.chat.id,text:'remind me to submit the report every Friday'});
+ assert.equal(s.kind,'scheduling');assert.match(s.reason,/Automations/);
+ assert.equal(f.chat.pendingCodingRequest,undefined);
+ // Explicit modes override the automatic routes.
+ assert.equal(f.router.stage({chatId:f.chat.id,text:'Research the state of fusion energy',mode:'chat'}).kind,'chat');
+ assert.equal(f.router.stage({chatId:f.chat.id,text:'Research the state of fusion energy',mode:'coding'}).kind,'coding-setup');
+ // Reminder questions and ordinary chat stay plain chat.
+ assert.equal(f.router.stage({chatId:f.chat.id,text:'remind me what the backup command was'}).kind,'chat');
+ assert.equal(f.router.stage({chatId:f.chat.id,text:'What is the weather?'}).kind,'chat');
 });

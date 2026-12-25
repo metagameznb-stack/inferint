@@ -153,7 +153,7 @@ const {
 } = require('./tasks/attention.cjs');
 const { OutputGuard } = require('./tasks/output-guard.cjs');
 const { CODING_TOOLS } = require('./tasks/executor.cjs');
-const { PromptRouter, resolveModePin } = require('./tasks/prompt-router.cjs');
+const { PromptRouter, resolveModePin, researchQuery } = require('./tasks/prompt-router.cjs');
 const { CheckpointService } = require('./execution/checkpoint-service.cjs');
 const { AccountManager } = require('./execution/account-manager.cjs');
 const { pinVerification } = require('./execution/verification-integrity.cjs');
@@ -1280,6 +1280,48 @@ async function submitPrompt(
       imageMode,
       sourceTools,
     });
+  // Item 7 (mode router): research and scheduling are real pipelines.
+  // Research hands the topic to the web research job engine (the same path
+  // the Web view drives); if the engine is unavailable the request degrades
+  // honestly to a chat answer with a visible note — never a silent drop.
+  // Scheduling classifies and advises: Automations is the durable scheduler
+  // and the router will not guess a schedule from free text.
+  if (route.kind === 'research') {
+    try {
+      const result = await nativeWeb.uiTool(
+        'cap_web_research',
+        { query: researchQuery(text), mode: 'research' },
+        id,
+      );
+      if (result.jobId && result.status !== 'needs_input')
+        await capabilityControls.client.call('webMarkReady', {
+          jobId: result.jobId,
+        });
+      await capabilityControls.refresh();
+      if (options.wait) {
+        delete chat.pendingVoiceInput;
+        store.save();
+      }
+      emit();
+      return {
+        kind: 'research',
+        chatId: id,
+        started: true,
+        jobId: result.jobId || null,
+        reason: route.reason,
+      };
+    } catch (error) {
+      route.kind = 'chat';
+      route.codingNote =
+        route.reason +
+        ' The research engine is unavailable (' +
+        error.message +
+        '); answering as chat.';
+    }
+  } else if (route.kind === 'scheduling') {
+    route.kind = 'chat';
+    route.codingNote = route.reason + ' Answering as chat.';
+  }
   if (['coding-setup', 'route-choice'].includes(route.kind)) {
     if (options.wait) {
       delete chat.pendingVoiceInput;

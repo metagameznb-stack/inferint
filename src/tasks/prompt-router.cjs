@@ -6,7 +6,7 @@ const {validateConfig}=require('./workspace.cjs');
 const {reference,validateInput}=require('../chat/attachments.cjs');
 const core=require('../core.cjs');
 
-const {codingIntent,analyzeIntent}=require('../renderer/prompt-intent.js');
+const {codingIntent,analyzeIntent,researchQuery}=require('../renderer/prompt-intent.js');
 
 class PromptRouter {
  constructor({store,tasks,busy=()=>false,projects=null}){Object.assign(this,{store,tasks,busy,projects});}
@@ -30,7 +30,13 @@ class PromptRouter {
   if(!Array.isArray(attachmentIds)||new Set(attachmentIds).size!==attachmentIds.length||attachmentIds.length!==selected.length||attachmentIds.some(id=>!selected.includes(id)))throw Error('Attachments changed; review and send again');
   let input;if(attachmentIds.length){input={text,attachments:attachmentIds.map(id=>reference(chat.attachments.find(a=>a.id===id)||{}))};validateInput(input);if(!['describe','ocr'].includes(imageMode))throw Error('Invalid image mode');}
   const continuation=mode==='auto'&&(chat.pendingCodingRequest?.text===text||(/^\s*(?:continue|resume|keep going|carry on)[.!]?\s*$/i.test(text)&&!!(chat.pendingCodingRequest||this.store.state.taskWorkspaces?.[chat.taskRecord?.id])));
-  if(!codingIntent(text,mode)&&!continuation){if(mode==='chat'&&chat.pendingCodingRequest?.text===text){const pending=chat.pendingCodingRequest;delete chat.pendingCodingRequest;try{this.store.save();}catch(e){chat.pendingCodingRequest=pending;throw e;}}return {kind:'chat',chatId};}
+  if(!codingIntent(text,mode)&&!continuation){if(mode==='chat'&&chat.pendingCodingRequest?.text===text){const pending=chat.pendingCodingRequest;delete chat.pendingCodingRequest;try{this.store.save();}catch(e){chat.pendingCodingRequest=pending;throw e;}}
+   // Item 7 (mode router): research and scheduling are real pipelines — the
+   // research job engine and the Automations scheduler. Recognise them here
+   // (before the generic chat fallback) so the decision is visible and the
+   // handoff is explicit, never a silent drop into chat.
+   if(mode==='auto'){const decision=analyzeIntent(text,mode);if(decision.route==='research')return {kind:'research',chatId,reason:decision.reason};if(decision.route==='scheduling')return {kind:'scheduling',chatId,reason:decision.reason};}
+   return {kind:'chat',chatId};}
   const decision=analyzeIntent(text,mode);
   // Standard chat never blocks on coding setup: in auto mode an ambiguous or
   // unprepared request is answered as a normal chat message with a short note.
@@ -67,4 +73,4 @@ class PromptRouter {
 function resolveModePin(chat, requested = 'auto') {
   return chat.modePin === 'chat' || chat.modePin === 'coding' ? chat.modePin : requested;
 }
-module.exports={PromptRouter,codingIntent,resolveModePin};
+module.exports={PromptRouter,codingIntent,analyzeIntent,researchQuery,resolveModePin};
