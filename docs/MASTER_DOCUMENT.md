@@ -552,7 +552,7 @@ Each of the 22 numbered features has:
 - Restore is staged, validated, and rollback-able; it never mutates before a shown plan.
 - One backup authority (`backup/` + `portable/` modules extended), no parallel snapshot system.
 
-**Where we are today:** `backup/`, `portable/`, `deployment/` modules exist; G-lane tickets partial; the alpha G2 release checker exists and must be **re-baselined Linux-first** (it currently requires every inventory ID to pass on both platforms). Status: implementing.
+**Where we are today:** `backup/`, `portable/`, `deployment/` modules exist; G-lane tickets partial; the alpha G2 release checker is **re-baselined Linux-first** (2026-12-25): `evaluateRelease` qualifies Linux by default and reports `platforms`/`deferred` explicitly; Windows joins only through the explicit `--release-parity` evaluation when it is actually built and qualified. Status: implementing.
 
 ---
 
