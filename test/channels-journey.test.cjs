@@ -71,6 +71,27 @@ test("journey: the completed turn's answer returns through the same channel (sam
   assert.equal(h.journey.origins.size, 0, 'origin consumed exactly once');
 });
 
+test('journey: a conversation bound to two channels returns the answer only to the channel the question came from (no cross-channel leak)', async (t) => {
+  const h = harness(t);
+  const id2 = crypto.randomUUID();
+  h.vault.put(SecretVault.alias('channel', id2), 'tok-two');
+  h.service.configure({ id: id2, platform: h.platform, chatId: h.chatId, credentialAlias: SecretVault.alias('channel', id2) });
+  h.service.adapters[id2] = new LoopbackAdapter({ platform: h.platform });
+  await h.service.connect(h.id);
+  await h.service.connect(id2); // both doors live on the same conversation
+  await h.service.inbound(h.id, { text: 'hello from channel one' });
+  const chat = h.store.state.chats[0];
+  chat.messages.push({ id: crypto.randomUUID(), role: 'assistant', content: 'the real answer', status: 'complete' });
+  const receipt = await h.journey.respond(chat, null, h.service);
+  assert.equal(receipt.delivered, true);
+  assert.equal(receipt.receipts.length, 1, 'scoped to the origin channel only');
+  assert.equal(receipt.receipts[0].id, h.id);
+  assert.equal(receipt.receipts[0].delivered, true);
+  assert.equal(h.service.adapters[h.id].sent.length, 1, 'origin channel got the answer');
+  assert.equal(h.service.adapters[h.id].sent[0].payload, 'the real answer');
+  assert.equal(h.service.adapters[id2].sent.length, 0, 'the other bound channel received nothing');
+});
+
 test('journey: a disconnected channel is reported honestly, never fatal', async (t) => {
   const h = harness(t);
   await h.service.connect(h.id);

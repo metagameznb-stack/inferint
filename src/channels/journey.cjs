@@ -68,9 +68,10 @@ function createChannelJourney({ send }) {
     abandon(chatId) {
       origins.delete(chatId);
     },
-    // Outbound leg: deliver the completed turn's answer through every enabled,
-    // connected channel bound to this conversation. Never fatal to the chat:
-    // per-channel outcomes are reported, failures are data, not crashes.
+    // Outbound leg: deliver the completed turn's answer through the SAME
+    // channel the question came from (the recorded origin) — never fanned out
+    // to other channels bound to the same conversation. Never fatal to the
+    // chat: the channel outcome is reported as data, not a crash.
     async respond(chat, priorLastId, channels) {
       const origin = origins.get(chat.id);
       if (!origin || !channels) return null;
@@ -83,7 +84,11 @@ function createChannelJourney({ send }) {
           reason: 'No completed answer in this turn',
         };
       try {
-        const receipts = await channels.respondToChat(chat.id, answer);
+        const receipts = await channels.respondToChat(
+          chat.id,
+          answer,
+          origin.channelId,
+        );
         return { origin, delivered: true, receipts };
       } catch (error) {
         return { origin, delivered: false, reason: error.message };

@@ -140,14 +140,19 @@ class ChannelService {
     return adapter.send({ kind, payload, chatId: row.chatId, platform: row.platform });
   }
 
-  // Outbound auto-response leg (item 6): a chat answer returns through every
-  // enabled, connected channel bound to this conversation — the thread the
-  // question came from. Honest per channel: a disconnected or rotated channel
-  // is reported, never silently skipped and never fatal to the chat turn.
-  async respondToChat(chatId, payload) {
+  // Outbound auto-response leg (item 6): a chat answer returns through the
+  // SAME thread the question came from. When `channelId` is given (the journey
+  // always passes the recorded origin), delivery is scoped to that one channel;
+  // an answer never fans out to other channels bound to the same conversation.
+  // Without a scope it reports every enabled bound channel honestly (a
+  // disconnected or rotated channel is data, never fatal to the chat turn).
+  async respondToChat(chatId, payload, channelId = null) {
     const results = [];
     for (const row of this.config.filter(
-      (c) => c.chatId === chatId && c.enabled,
+      (c) =>
+        c.chatId === chatId &&
+        c.enabled &&
+        (channelId === null || c.id === channelId),
     )) {
       const s = this.state.get(row.id);
       if (!s || s.phase !== 'connected') {
