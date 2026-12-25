@@ -1,5 +1,12 @@
-"use strict";
+'use strict';
 const core = require("../core.cjs");
+const {
+  compressionPlan,
+  predictGrowth,
+  shouldCompressEarly,
+  mustCompress,
+  taskTypeFor,
+} = require("../context/schema.cjs");
 
 // Only narrow an ordinary, uncommitted text turn. Required tools, approved
 // workflows and conversations with open tool state keep their full contracts.
@@ -46,6 +53,8 @@ async function planTurn({
   flexible = false,
   active = false,
   turns = 1,
+  taskType = null,
+  recentGrowth = null,
 }) {
   const {
     connection: c,
@@ -104,7 +113,43 @@ async function planTurn({
       if (candidate.count.tokens < plan.count.tokens) plan = candidate;
     }
   }
-  const compress = !!(policy.enabled && turns > 1 && pressured());
+  // Schema-driven compression (predictive + hard ceiling). The soft trigger is
+  // task-type-aware: a coding/research turn is predicted to pull in tool output,
+  // so it compresses BEFORE the turn rather than running over. The hard ceiling
+  // is the no-infinite-deferral guarantee — at/above it compression is mandatory
+  // regardless of prediction. For plain chat this reduces to the legacy
+  // pressured() math, so existing behavior is preserved.
+  const schemaTask =
+    taskType ||
+    taskTypeFor({
+      taskRecord: context.taskRecord,
+      mode: context.executionMode || context.mode,
+      origin: context.origin,
+    });
+  const schema = compressionPlan({
+    capacity,
+    taskType: schemaTask,
+    policy: { threshold: policy.threshold },
+  });
+  const schemaEarly = shouldCompressEarly({
+    occupancy: plan.count.tokens,
+    predictedGrowth: predictGrowth({
+      replyReserve: requested,
+      taskType: schemaTask,
+      capacity,
+      recentGrowth,
+    }),
+    plan: schema,
+  });
+  const schemaHard = mustCompress({
+    occupancy: plan.count.tokens,
+    plan: schema,
+  });
+  const compress = !!(
+    policy.enabled &&
+    turns > 1 &&
+    (pressured() || schemaEarly || schemaHard)
+  );
   // A chosen limit is a contract. Only resize the automatic reserve.
   let reply = requested;
   if (!compress && generation.max_tokens == null && available() >= 256)

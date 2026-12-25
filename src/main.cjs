@@ -4477,6 +4477,7 @@ async function main() {
     const plan=await planTurn({context:{...context,tools:context.connection.modelTools===false?[]:grounding.tools(context.tools)},history,
       system:context.system+'\n'+grounding.instructions()+'\n',text:draft,
       active:grounding.active,turns:history.filter(m=>m.role==='user').length,
+      taskType:require('./context/schema.cjs').taskTypeFor({taskRecord:chat.taskRecord,mode:chat.lastExecutionMode}),
       flexible:!chat.taskRecord&&!chat.workflowSelection&&!chat.toolDiscovery&&!require('./chat/turn-plan.cjs').pendingTools(history),
       measure:(messages,tools)=>contextManager.measure(context.connection,messages,tools,{allowRemote:false})});
     return {...plan.report,notice:summary(plan.report)};

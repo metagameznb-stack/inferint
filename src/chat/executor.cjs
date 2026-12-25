@@ -5,6 +5,7 @@ const {TaskService} = require('../tasks/service.cjs');
 const {OutputGuard} = require('../tasks/output-guard.cjs');
 const {planTurn,summary:fitSummary}=require('./turn-plan.cjs');
 const {compress} = require('../context/compression.cjs');
+const {taskTypeFor} = require('../context/schema.cjs');
 const {RunJournal} = require('../execution/run-journal.cjs');
 const {AnswerGrounding} = require('./grounding.cjs');
 
@@ -116,6 +117,7 @@ class ChatExecutor {
             flexible:round===0&&!trackTask&&!spoken.active&&!this.config.input&&!this.config.automation&&!this.config.observationOnly&&
               !chat.workflowSelection&&!chat.toolDiscovery&&!chat.taskRecord&&!require('./turn-plan.cjs').pendingTools(history),
             active:grounding.active, turns:afterCompression?1:history.filter(m=>m.role==='user').length,
+            taskType:taskTypeFor({taskRecord:chat.taskRecord,mode:chat.lastExecutionMode}),
             measure:(messages,tools)=>this.ask('measure',{messages,tools})});
         };
         let choice=await plan(),compressed=false;
