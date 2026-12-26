@@ -29,6 +29,7 @@ function validate(p) {
     "checkIds",
     "limits",
     "events",
+    "delivery",
   ]);
   if (!["reminder", "report", "check", "task"].includes(p.kind))
     throw Error("Choose Reminder, Report, Project checks or a durable task");
@@ -75,6 +76,17 @@ function validate(p) {
     const keys = d.events.map((e) => e.type + "|" + (e.subject ?? ""));
     if (new Set(keys).size !== keys.length)
       throw Error("Duplicate event subscriptions");
+  }
+  // Expanded-journey P3 (delivery-to-target): an optional, reviewed channel
+  // target for completed report fires. Additive and report-only: when absent
+  // the sealed definition stays byte-identical to the legacy shape.
+  if (p.delivery !== undefined) {
+    if (d.kind !== "report")
+      throw Error("Only reports deliver to a channel target");
+    exact(p.delivery, ["channelId"]);
+    if (!uuid(p.delivery.channelId))
+      throw Error("Choose a configured delivery channel");
+    d.delivery = { channelId: p.delivery.channelId };
   }
   if (
     (d.sourceChatId !== null && !uuid(d.sourceChatId)) ||

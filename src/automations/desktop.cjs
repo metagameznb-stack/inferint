@@ -14,6 +14,7 @@ function register({
   remote,
   authorize = () => {},
   background,
+  deliverReport = null,
 }) {
   const service = new Automations({
       rpc: (m, p) => controls.client.call(m, p),
@@ -22,6 +23,7 @@ function register({
       busy,
       onChange: emit,
       background,
+      deliverReport,
     }),
     creator = () => (remote() ? "portal" : "desktop");
   handle("automations-status", () => service.refresh());

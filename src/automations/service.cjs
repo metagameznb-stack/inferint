@@ -13,6 +13,7 @@ class Automations {
     now = Date.now,
     onChange = () => {},
     background = (fn) => fn(),
+    deliverReport = null,
   }) {
     Object.assign(this, {
       rpc,
@@ -22,6 +23,7 @@ class Automations {
       now,
       onChange,
       background,
+      deliverReport,
     });
     this.tickets = new Map();
     this.active = null;
@@ -257,6 +259,27 @@ class Automations {
           ...(outcome.truncated ? { truncated: true } : {}),
         },
       });
+      // Expanded-journey P3 (delivery-to-target): a completed report whose
+      // definition carries a reviewed delivery channel is routed there — that
+      // single reviewed channel only, never fanned out to other channels bound
+      // to the conversation. Best-effort: an outage or credential rotation is
+      // data, never fatal to the already-settled fire.
+      if (
+        (outcome.state || "completed") === "completed" &&
+        fire.definition.kind === "report" &&
+        fire.definition.delivery &&
+        this.deliverReport
+      ) {
+        try {
+          await this.deliverReport({
+            jobId: fire.jobId,
+            fireId: fire.id,
+            channelId: fire.definition.delivery.channelId,
+            title: fire.definition.title,
+            text: String(outcome.text || "Completed.").slice(0, 8000),
+          });
+        } catch {}
+      }
       this.error = null;
     } catch (e) {
       if (fire) {

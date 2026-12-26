@@ -171,6 +171,39 @@
     );
     tools.multiple = true;
     tools.size = 4;
+    // Expanded-journey P3 (delivery-to-target): an optional, reviewed channel
+    // target for completed reports. Desktop-only (channel management stays on
+    // the desktop per the channel-door rule); the choice is part of the
+    // reviewed definition, never a silent fan-out.
+    const delivery = field(form, "Deliver report to", el("select"));
+    option(delivery, "", "No delivery (Automations inbox only)");
+    const deliveryNote = el("p");
+    deliveryNote.hidden = true;
+    form.append(deliveryNote);
+    let channelsLoaded = false;
+    const loadChannels = async () => {
+      if (channelsLoaded || window.inferint?.remote) return;
+      channelsLoaded = true;
+      try {
+        const channels = await o.call("channels-list");
+        const current = delivery.value;
+        delivery.replaceChildren();
+        option(delivery, "", "No delivery (Automations inbox only)");
+        for (const c of channels)
+          option(
+            delivery,
+            c.id,
+            c.platform + (c.enabled ? "" : " (disabled)") + " · " + c.phase,
+          );
+        if ([...delivery.options].some((x) => x.value === current))
+          delivery.value = current;
+      } catch {
+        channelsLoaded = false;
+      }
+    };
+    delivery.onchange = () => {
+      deliveryNote.hidden = true;
+    };
     const checks = field(form, "Already approved project checks", el("select"));
     checks.multiple = true;
     checks.size = 4;
@@ -208,6 +241,8 @@
       time.parentElement.hidden = !["daily", "weekly"].includes(cadence.value);
       days.parentElement.hidden = cadence.value !== "weekly";
       tools.parentElement.hidden = kind.value !== "report";
+      delivery.parentElement.hidden =
+        kind.value !== "report" || !!window.inferint?.remote;
       checks.parentElement.hidden = kind.value !== "check";
       budget.hidden = kind.value === "reminder";
       // Alpha contract §4 (slice 1): durable tasks carry the canonical task
@@ -251,6 +286,12 @@
       kind.value = a.kind;
       prompt.value = a.prompt;
       source.value = a.sourceChatId || "";
+      await loadChannels();
+      delivery.value = a.delivery?.channelId || "";
+      deliveryNote.hidden = !(a.delivery && !delivery.value);
+      if (!deliveryNote.hidden)
+        deliveryNote.textContent =
+          "This schedule's delivery channel is no longer configured. Choose a channel or keep it inbox-only before approving.";
       timeZone.value = a.schedule.timeZone;
       cadence.value = a.schedule.type;
       if (a.schedule.type === "once")
@@ -316,6 +357,9 @@
           kind.value === "check"
             ? [...checks.selectedOptions].map((x) => x.value)
             : [],
+        ...(kind.value === "report" && delivery.value
+          ? { delivery: { channelId: delivery.value } }
+          : {}),
         limits: {
           minutes: Number(duration.value),
           maxOutputTokens: Number(output.value),
@@ -345,6 +389,14 @@
         preview.replaceChildren(
           el("h3", "Review before approval"),
           el("p", review.definition.title + " · " + review.definition.kind),
+          ...(review.definition.delivery
+            ? [
+                el(
+                  "p",
+                  "Delivers each completed report to the selected channel.",
+                ),
+              ]
+            : []),
           el("pre", review.definition.prompt),
         );
         for (const a of review.occurrences)
@@ -629,6 +681,7 @@
     );
     opened = { reload };
     await loadOptions();
+    await loadChannels();
     await reload();
     close.focus();
     if (o.state.automations?.unread) results.scrollIntoView({ block: "start" });
