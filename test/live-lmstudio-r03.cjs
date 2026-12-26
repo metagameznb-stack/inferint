@@ -36,8 +36,9 @@ global.fetch = async (url, init) => {
   const ask = async (c, model, stop = false) => {
     const ctrl = new AbortController();
     let deltas = 0;
+    let r;
     try {
-      const r = await core.complete(
+      r = await core.complete(
         { ...c, model },
         "",
         [
@@ -57,22 +58,25 @@ global.fetch = async (url, init) => {
           },
         },
       );
-      assert(!stop);
-      console.log({
-        model,
-        wire,
-        returned: await seen,
-        deltas,
-        reply: r.content.slice(0, 60),
-      });
-      assert.equal(model, wire);
-      assert.deepEqual(await seen, [model]);
-      assert(deltas > 0);
-      assert.match(r.content, /OK/);
     } catch (e) {
-      if (!stop || !ctrl.signal.aborted) throw e;
+      if (!stop || !ctrl.signal.aborted || e.name !== "AbortError") throw e;
+      assert.equal(model, wire);
+      assert(deltas > 0);
       console.log("cancelled", wire, deltas);
+      return;
     }
+    assert(!stop, "Completion resolved after cancellation");
+    console.log({
+      model,
+      wire,
+      returned: await seen,
+      deltas,
+      reply: r.content.slice(0, 60),
+    });
+    assert.equal(model, wire);
+    assert.deepEqual(await seen, [model]);
+    assert(deltas > 0);
+    assert.match(r.content, /OK/);
   };
   const c = await inspect();
   assert.deepEqual(Object.fromEntries(c.models.map((m) => [m.id, m.context])), {
