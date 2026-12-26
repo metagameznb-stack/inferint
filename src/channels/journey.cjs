@@ -86,7 +86,10 @@ function createChannelJourney({ send }) {
       try {
         const receipts = await channels.respondToChat(
           chat.id,
-          answer,
+          // Real channel adapters read the object form ({text, subject?}); a
+          // bare string would arrive as payload.text === undefined and be
+          // rejected as an empty message. See P3 slice 3 seam notes.
+          { text: answer },
           origin.channelId,
         );
         return { origin, delivered: true, receipts };

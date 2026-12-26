@@ -66,9 +66,35 @@ test("journey: the completed turn's answer returns through the same channel (sam
   const delivered = h.service.adapters[h.id].sent;
   assert.equal(delivered.length, 1);
   assert.equal(delivered[0].kind, 'text');
-  assert.equal(delivered[0].payload, 'the real answer');
+  assert.equal(delivered[0].payload.text, 'the real answer');
   assert.equal(delivered[0].chatId, h.chatId);
   assert.equal(h.journey.origins.size, 0, 'origin consumed exactly once');
+});
+
+test('journey: the answer reaches real-shaped adapters that read payload.text (object-form contract)', async (t) => {
+  const h = harness(t);
+  // Real platform adapters read payload.text and reject an empty message; a
+  // bare-string payload would arrive as payload.text === undefined (P3 slice 3).
+  const deliveredTexts = [];
+  h.service.adapters[h.id] = {
+    platform: h.platform,
+    async start() {},
+    async stop() {},
+    async send({ payload }) {
+      const text = String((payload && payload.text) || '');
+      if (!text.trim()) throw Error('Empty message');
+      deliveredTexts.push(text);
+      return { delivered: true };
+    },
+  };
+  await h.service.connect(h.id);
+  await h.service.inbound(h.id, { text: 'hello' });
+  const chat = h.store.state.chats[0];
+  chat.messages.push({ id: crypto.randomUUID(), role: 'assistant', content: 'the real answer', status: 'complete' });
+  const receipt = await h.journey.respond(chat, null, h.service);
+  assert.equal(receipt.delivered, true);
+  assert.equal(receipt.receipts[0].delivered, true);
+  assert.deepEqual(deliveredTexts, ['the real answer'], 'the adapter actually received the answer text');
 });
 
 test('journey: a conversation bound to two channels returns the answer only to the channel the question came from (no cross-channel leak)', async (t) => {
@@ -88,7 +114,7 @@ test('journey: a conversation bound to two channels returns the answer only to t
   assert.equal(receipt.receipts[0].id, h.id);
   assert.equal(receipt.receipts[0].delivered, true);
   assert.equal(h.service.adapters[h.id].sent.length, 1, 'origin channel got the answer');
-  assert.equal(h.service.adapters[h.id].sent[0].payload, 'the real answer');
+  assert.equal(h.service.adapters[h.id].sent[0].payload.text, 'the real answer');
   assert.equal(h.service.adapters[id2].sent.length, 0, 'the other bound channel received nothing');
 });
 
