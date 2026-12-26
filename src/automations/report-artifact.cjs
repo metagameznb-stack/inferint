@@ -46,6 +46,24 @@ function createReportArchiver({ root }) {
         n = 2;
       while (fs.existsSync(file))
         file = path.join(dir, `${date}-${slug}-${n++}.md`);
+      // Best-effort dedup against the most recent prior notes (Hermes "dedup
+      // against the previous run"): label continuing stories so reused sources
+      // aren't passed off as new. Never blocks the archive.
+      let continues = null;
+      try {
+        const prior = fs
+          .readdirSync(dir)
+          .filter((f) => f.endsWith(".md") && f !== "latest.md")
+          .map((f) => ({ f, m: fs.statSync(path.join(dir, f)).mtimeMs }))
+          .sort((a, b) => b.m - a.m)
+          .slice(0, 3)
+          .map((p) => fs.readFileSync(path.join(dir, p.f), "utf8"));
+        if (prior.length)
+          continues = require("./report-dedup.cjs").continuationsAgainst(
+            text,
+            prior,
+          );
+      } catch {}
       const heading =
           String(title == null || !String(title).trim() ? "Report" : title),
         body = [
@@ -55,6 +73,12 @@ function createReportArchiver({ root }) {
           `date: ${date}`,
           automationId ? `automation: ${automationId}` : null,
           chatId ? `chat: ${chatId}` : null,
+          continues && continues.isContinuation && continues.urls.length
+            ? `continues-urls: ${JSON.stringify(continues.urls)}`
+            : null,
+          continues && continues.isContinuation && continues.headings.length
+            ? `continues-headings: ${JSON.stringify(continues.headings)}`
+            : null,
           "---",
           "",
           `# ${heading}`,
