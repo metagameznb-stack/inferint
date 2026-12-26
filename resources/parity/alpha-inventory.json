@@ -5863,6 +5863,20 @@
       }
     },
     {
+      "id": "panels-view-journey",
+      "group": "panels",
+      "source": "src/renderer/ui-help.js",
+      "description": "view-journey — Setup guide / Everything beyond the basics lives here: one-tap persistence plus short orientation tours that show where each advanced capability lives and how to get good use out of it.",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
       "id": "panels-view-runners",
       "group": "panels",
       "source": "src/renderer/ui-help.js",

@@ -156,6 +156,7 @@ const panels={
  'view-chat':['Chat','Ask questions, attach sources, use voice or work on a coding project in one conversation.'],
  'view-servers':['Connections','Connect Inferint to the programs that run your AI models. An address is required; an access key is optional.'],
  'view-health':['Computer status','Review available memory, model conversation limits and server settings before changing resource-heavy options.'],
+ 'view-journey':['Setup guide','Everything beyond the basics lives here: one-tap persistence plus short orientation tours that show where each advanced capability lives and how to get good use out of it.'],
  'view-runners':['Model servers','Save and review how Inferint starts and restarts a server on this computer.'],
  'view-memory':['Saved knowledge','Keep notes and documents in collections, then choose which collections a conversation may search.'],
  'view-cowork':['Visual help','Ask about a selected page, camera, computer window or video. Review proposed actions before approving them.'],
