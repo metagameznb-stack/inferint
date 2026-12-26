@@ -459,7 +459,8 @@ class AutomationRecords {
       output.text.length > 8000
     )
       throw Error("Invalid automation result");
-    return this.r.transaction(() => {
+    let report = null;
+    const result = this.r.transaction(() => {
       const f = this.fire(id);
       if (
         D.hash(lease) !== f.lease ||
@@ -499,8 +500,28 @@ class AutomationRecords {
       // UA-A01: settle the canonical task associated with a durable task fire
       // in the same transaction as its output receipt.
       if (f.definition.kind === "task") this.settleTask(f, state, now);
+      if (f.definition.kind === "report")
+        report = {
+          title: output.title,
+          text: output.text,
+          automationId: f.job_id,
+          chatId: f.chat_id,
+          at: now,
+        };
       return { settled: true, inboxPublished: true };
     });
+    // Expanded-journey P3 (deep research pipeline): best-effort dated artifact
+    // for completed reports — the Hermes "archive a dated note" layer. Additive:
+    // an archive failure never affects fire settlement or the inbox authority.
+    if (state === "completed" && report && this.r.root) {
+      try {
+        this._reportArchive ??= require("./report-artifact.cjs").createReportArchiver({
+          root: this.r.root,
+        });
+        this._reportArchive.archive(report);
+      } catch {}
+    }
+    return result;
   }
   // UA-A01: task settlement for automation fires. completed -> complete with
   // the fire as acceptance evidence; needs_input -> blocked waiting for user

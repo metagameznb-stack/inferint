@@ -166,6 +166,10 @@ Guided and verified with a test run before activation. No manual cron wiring.
 - **P2 — Persistence quick-enable:** one-tap provisioning of model service + auto-start +
   watchdog, per-platform, with verification.
 - **P3 — Deep research pipeline walkthrough:** scheduled research → report artifact →
-  deliver/dedup/archive, with a test run.
+  deliver/dedup/archive, with a test run. *(Slice 1 landed 2026-12-26 — completed
+  report fires now archive as dated, frontmatter-tagged markdown notes + a canonical
+  `latest.md` under the runtime root (`src/automations/report-artifact.cjs`, wired
+  best-effort into `AutomationRecords.finish()`; additive, never affects settlement).
+  Delivery-to-target, dedup, PDF, and the pre-activation test run remain.)*
 - **P4 — Remaining capability walkthroughs:** runners, semantic memory, automations, channels,
   projects, sprites, backup/recovery.
