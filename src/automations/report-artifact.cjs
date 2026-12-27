@@ -34,10 +34,23 @@ function createReportArchiver({ root }) {
       text,
       automationId = null,
       chatId = null,
+      identity = null,
       at = Date.now(),
     }) {
       if (typeof text !== "string" || !text.trim())
         throw Error("Report artifact needs body text");
+      // Optional identity tag (P3 slice 7): lets the benchmark-research feed
+      // match an archived artifact to a live model/engine/hardware target without
+      // parsing prose. Plain bounded object only; never carries credentials.
+      let identityTag = null;
+      if (identity && typeof identity === "object" && !Array.isArray(identity)) {
+        const clean = {};
+        for (const [k, v] of Object.entries(identity)) {
+          if (typeof v === "string" && v.trim() && v.length <= 128) clean[k] = v.trim();
+          if (Object.keys(clean).length >= 8) break;
+        }
+        if (Object.keys(clean).length) identityTag = clean;
+      }
       fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
       const date = utcDate(at),
         slug = slugify(title);
@@ -73,6 +86,7 @@ function createReportArchiver({ root }) {
           `date: ${date}`,
           automationId ? `automation: ${automationId}` : null,
           chatId ? `chat: ${chatId}` : null,
+          identityTag ? `identity: ${JSON.stringify(identityTag)}` : null,
           continues && continues.isContinuation && continues.urls.length
             ? `continues-urls: ${JSON.stringify(continues.urls)}`
             : null,
