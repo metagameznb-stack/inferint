@@ -21,6 +21,16 @@ function registerMemory({handle,controls,store,dialog,window,emit,qwen}) {
   handle('memory-entries',p=>client.call('memoryEntries',p));
   handle('memory-chat-exclusion',p=>{existing(p.chatId);return update('memoryChatExclusion',p);});
   handle('memory-excluded-chats',()=>client.call('memoryExcludedChats',{}));
+  // Item 9 step 3: the opt-in gate for automatic capture (default off). The
+  // flag lives on the desktop store; the capture surface (memory/capture.cjs)
+  // only offers the memory_remember tool while it is true, and proposals ride
+  // the same entries authority as an explicit remember.
+  handle('memory-auto-capture',p=>{
+    if(p===undefined||p===null)return {enabled:store.state.memoryAutoCapture===true};
+    if(typeof p!=='object'||typeof p.enabled!=='boolean')throw Error('Invalid auto-capture flag');
+    store.state.memoryAutoCapture=p.enabled;store.save();
+    return {enabled:p.enabled};
+  });
   handle('memory-search',async p=>{existing(p.chatId);const context=await client.call('memoryContext',{chatId:p.chatId});return client.call('memoryTool',{name:'cap_memory_search',args:{query:p.query,...(p.mode?{mode:p.mode}:{})},chatId:p.chatId,revision:context.revision});});
   handle('memory-import-file',async p=>{
     await controls.authorize('memory','memory.local');

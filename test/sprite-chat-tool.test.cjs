@@ -196,6 +196,7 @@ test('desktop chat offers image generation as a write and dispatches only for lo
   ].join('\n'), {
     store: { state }, spriteChatTool: tool, skills: null, nativeWeb: null,
     memoryBridge: null, recall: null, sourcesSvc: null, web: null, capabilityBridge: null,
+    captureSurface: null,
     ToolCatalog: require('../src/skills/tool-catalog.cjs'),
     // Item 8 spine: callTool dispatches through the shared tool authority, so
     // the sandbox provides the real registry/authority modules (same pattern

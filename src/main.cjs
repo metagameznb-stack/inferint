@@ -79,9 +79,11 @@ async function ensureRecovery(chatId) {
 }
 const { BrowserHelperServer } = require('./web/helper-server.cjs');
 const { MemoryBridge } = require('./memory/bridge.cjs');
+const { createCaptureSurface } = require('./memory/capture.cjs');
 let nativeWeb,
   browserHelper,
   memoryBridge,
+  captureSurface,
   memoryRuntime,
   speechDesktop,
   visionDesktop,
@@ -96,6 +98,8 @@ const nativeTool = (name) =>
       ? nativeWeb
       : spriteChatTool?.has(name)
         ? spriteChatTool
+        : captureSurface?.has(name)
+          ? captureSurface
         : null;
 let capabilityControls,
   capabilityBridge,
@@ -376,6 +380,7 @@ async function executionHost({ chatId, taskId, config, method, args, signal }) {
     ...(nativeWeb?.tools({ network: config.execution?.network !== 'deny' }) ||
       []),
     ...(memoryBridge?.tools() || []),
+    ...(captureSurface?.tools() || []),
     ...(recall?.tools() || []),
     ...(sourcesSvc?.tools() || []),
   ];
@@ -766,6 +771,7 @@ function tools(chat) {
     ...(skills?.tools()||[]),
     ...(nativeWeb?.tools() || []),
     ...(memoryBridge?.tools() || []),
+    ...(captureSurface?.tools() || []),
     ...(recall?.tools() || []),
     ...(sourcesSvc?.tools() || []),
   ];
@@ -1002,6 +1008,7 @@ async function callTool(name, args, signal, deliveryContext = {}) {
         memoryBridge,
         nativeWeb,
         spriteChatTool,
+        captureSurface,
       ].filter(Boolean),
       capabilityBridge,
       extra,
@@ -3292,6 +3299,9 @@ async function main() {
   });
   nativeWeb = new NativeWebBridge({ controls: capabilityControls, store });
   memoryBridge = new MemoryBridge({ controls: capabilityControls, store });
+  // Item 9 step 3: opt-in automatic capture — the tool exists only while the
+  // owner has enabled it; proposals ride the entries authority (capture.cjs).
+  captureSurface = createCaptureSurface({ controls: capabilityControls, store });
   webContinuation = new WebContinuation({
     controls: capabilityControls,
     store,

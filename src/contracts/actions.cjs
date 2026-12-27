@@ -259,6 +259,8 @@ const rows = [
   ["memory-search", "desktop portal", "read", "memory"],
   ["memory-forget", "desktop portal", "effect", "memory"],
   ["memory-remember", "desktop portal", "effect", "memory"],
+  // Item 9 step 3: the opt-in gate for automatic capture (default off).
+  ["memory-auto-capture", "desktop portal", "effect", "memory"],
   ["memory-correct", "desktop portal", "effect", "memory"],
   ["memory-forget-entry", "desktop portal", "effect", "memory"],
   ["memory-entries", "desktop portal", "read", "memory"],

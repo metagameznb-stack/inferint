@@ -253,6 +253,7 @@ const allowed = new Set([
   'memory-search',
   'memory-forget',
   'memory-remember',
+  'memory-auto-capture',
   'memory-correct',
   'memory-forget-entry',
   'memory-entries',
