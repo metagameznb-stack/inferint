@@ -886,102 +886,139 @@ async function callTool(name, args, signal, deliveryContext = {}) {
   }
   audit('tool.started', { name, keys: Object.keys(args || {}) });
   try {
-    let result;
-    // Item 8 (tool use): chat-host dispatch runs through the SAME tool
-    // authority the execution host uses (item 8 spine). The registry is built
-    // from the live surfaces for this call; validate:false preserves each
-    // surface's own argument handling while dispatch is being unified.
-    if (nativeTool(name) || name.startsWith('cap_')) {
-      const toolRegistry = buildHostRegistry({
-        surfaces: [
-          recall,
-          sourcesSvc,
-          skills,
-          memoryBridge,
-          nativeWeb,
-          spriteChatTool,
-        ].filter(Boolean),
-        capabilityBridge,
-      });
-      const toolAuthority = createToolAuthority({
-        registry: toolRegistry,
-        validate: false,
-      });
-      result = JSON.stringify(
-        await toolAuthority.execute(name, args, {
-          signal,
-          context: deliveryContext,
-          onDelivery: (receipt) => {
-            deliveryContext.receipt = receipt;
-          },
-        }),
-      );
-    } else if (name === 'create_file' && store.state.extensions.files) {
-      if (
-        typeof args.content !== 'string' ||
-        Buffer.byteLength(args.content) > 10e6
-      )
-        throw new Error('Content must be UTF-8 text under 10 MB.');
-      const root = path.join(store.root, 'outputs');
-      fs.mkdirSync(root, { recursive: true });
-      let target = core.outputPath(root, args.path);
-      fs.mkdirSync(path.dirname(target), { recursive: true });
-      target = core.outputPath(root, args.path);
-      fs.writeFileSync(target, args.content, { flag: 'wx', mode: 0o600 });
-      // Index the produced file in the central artifact registry so it is
-      // discoverable across conversations and can be associated with a project.
-      if (artifactRegistry) {
-        const chat = deliveryContext.chatId
-          ? store.state.chats.find((c) => c.id === deliveryContext.chatId)
-          : null;
-        try {
-          artifactRegistry.record({
-            chatId: chat?.id || null,
-            projectId: chat?.projectId || null,
-            kind: 'output',
-            name: path.basename(target),
-            relative: path.relative(store.root, target),
-            bytes: Buffer.byteLength(args.content),
-          });
-        } catch {
-          /* indexing is best-effort; never fail the tool over the index */
-        }
-      }
-      result = JSON.stringify({ created: true, path: target });
-    } else if (name.startsWith('web_') && web) {
-      if (
-        !['web_search_text', 'web_search_news', 'web_extract_content'].includes(
-          name,
-        )
-      )
-        throw Error('Web tool is not enabled');
-      const selected = web,
-        destination = {
-          actorId: 'local-owner',
-          audienceId: 'private',
-          routeId: deliveryContext.chatId ? 'conversation' : 'preview',
-          ...(deliveryContext.chatId ? { chatId: deliveryContext.chatId } : {}),
-          ...(deliveryContext.taskId ? { taskId: deliveryContext.taskId } : {}),
-          ...(deliveryContext.callId ? { callId: deliveryContext.callId } : {}),
-        };
-      result = await capabilityControls.operation(
-        'web',
-        'legacy.strata',
-        { name, args },
-        (saved) => selected.call(saved.name.slice(4), saved.args),
-        {
-          signal,
-          destination,
-          format: 'text',
-          ...(deliveryContext.callId
-            ? { sourceKey: deliveryContext.callId }
-            : {}),
-          onDelivery: (receipt) => {
-            deliveryContext.receipt = receipt;
+    // Item 8 (tool use): ONE dispatch path — every tool the harness exposes
+    // is an adapter in the single registry over the single execution
+    // authority (item 8 spine). Native surfaces and the capability bridge
+    // register as before; the host-only create_file and legacy web_* tools
+    // now register through the registry's `extra` slot (built for exactly
+    // this) with their historical behavior preserved exactly. validate:false
+    // keeps each surface's own argument handling; the typed catalog families
+    // (src/tools/catalog.cjs) are the future contracts and take over
+    // validation per tool once verified.
+    const extra = [];
+    if (store.state.extensions.files) {
+      extra.push({
+        descriptor: {
+          type: 'function',
+          function: {
+            name: 'create_file',
+            description:
+              'Create a UTF-8 text file under the outputs directory. Never executes what it writes.',
+            parameters: {
+              type: 'object',
+              properties: {
+                path: { type: 'string' },
+                content: { type: 'string' },
+              },
+              required: ['path', 'content'],
+            },
           },
         },
-      );
-    } else throw new Error('Tool is not enabled');
+        adapter: async (callArgs) => {
+          if (
+            typeof callArgs.content !== 'string' ||
+            Buffer.byteLength(callArgs.content) > 10e6
+          )
+            throw new Error('Content must be UTF-8 text under 10 MB.');
+          const root = path.join(store.root, 'outputs');
+          fs.mkdirSync(root, { recursive: true });
+          let target = core.outputPath(root, callArgs.path);
+          fs.mkdirSync(path.dirname(target), { recursive: true });
+          target = core.outputPath(root, callArgs.path);
+          fs.writeFileSync(target, callArgs.content, { flag: 'wx', mode: 0o600 });
+          // Index the produced file in the central artifact registry so it is
+          // discoverable across conversations and can be associated with a project.
+          if (artifactRegistry) {
+            const chat = deliveryContext.chatId
+              ? store.state.chats.find((c) => c.id === deliveryContext.chatId)
+              : null;
+            try {
+              artifactRegistry.record({
+                chatId: chat?.id || null,
+                projectId: chat?.projectId || null,
+                kind: 'output',
+                name: path.basename(target),
+                relative: path.relative(store.root, target),
+                bytes: Buffer.byteLength(callArgs.content),
+              });
+            } catch {
+              /* indexing is best-effort; never fail the tool over the index */
+            }
+          }
+          return JSON.stringify({ created: true, path: target });
+        },
+      });
+    }
+    if (web) {
+      for (const webName of [
+        'web_search_text',
+        'web_search_news',
+        'web_extract_content',
+      ]) {
+        extra.push({
+          descriptor: {
+            type: 'function',
+            function: {
+              name: webName,
+              description: `Legacy web provider operation (${webName.slice(4)}), routed through the web custody controls.`,
+              parameters: { type: 'object', properties: {} },
+            },
+          },
+          adapter: async (callArgs, ctx) => {
+            const selected = web,
+              context = ctx.context || {},
+              destination = {
+                actorId: 'local-owner',
+                audienceId: 'private',
+                routeId: context.chatId ? 'conversation' : 'preview',
+                ...(context.chatId ? { chatId: context.chatId } : {}),
+                ...(context.taskId ? { taskId: context.taskId } : {}),
+                ...(context.callId ? { callId: context.callId } : {}),
+              };
+            return capabilityControls.operation(
+              'web',
+              'legacy.strata',
+              { name: webName, args: callArgs },
+              (saved) => selected.call(saved.name.slice(4), saved.args),
+              {
+                signal: ctx.signal,
+                destination,
+                format: 'text',
+                ...(context.callId ? { sourceKey: context.callId } : {}),
+                onDelivery: (receipt) => {
+                  context.receipt = receipt;
+                },
+              },
+            );
+          },
+        });
+      }
+    }
+    const toolRegistry = buildHostRegistry({
+      surfaces: [
+        recall,
+        sourcesSvc,
+        skills,
+        memoryBridge,
+        nativeWeb,
+        spriteChatTool,
+      ].filter(Boolean),
+      capabilityBridge,
+      extra,
+    });
+    const toolAuthority = createToolAuthority({
+      registry: toolRegistry,
+      validate: false,
+    });
+    const result = JSON.stringify(
+      await toolAuthority.execute(name, args, {
+        signal,
+        context: deliveryContext,
+        onDelivery: (receipt) => {
+          deliveryContext.receipt = receipt;
+        },
+      }),
+    );
     audit('tool.completed', { name, resultCharacters: result.length });
     return result;
   } catch (e) {
