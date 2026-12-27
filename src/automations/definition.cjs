@@ -31,6 +31,7 @@ function validate(p) {
     "events",
     "delivery",
     "identity",
+    "outputFormat",
   ]);
   if (!["reminder", "report", "check", "task"].includes(p.kind))
     throw Error("Choose Reminder, Report, Project checks or a durable task");
@@ -111,6 +112,19 @@ function validate(p) {
     if (!Object.keys(id).length)
       throw Error("Research identity needs at least one field");
     d.identity = id;
+  }
+  // P3 slice 7 (user-selected output): an optional report output format.
+  // Additive and report-only: when absent the sealed definition stays
+  // byte-identical to the legacy shape (text delivery). "pdf" routes the fire
+  // to the PDF renderer for a channel attachment; "markdown"/"text" keep the
+  // text path. The choice is reviewed data; rendering stays best-effort
+  // downstream and never changes what was approved.
+  if (p.outputFormat !== undefined) {
+    if (d.kind !== "report")
+      throw Error("Only reports choose an output format");
+    if (!["pdf", "markdown", "text"].includes(p.outputFormat))
+      throw Error("Choose PDF, Markdown or plain-text output");
+    d.outputFormat = p.outputFormat;
   }
   if (
     (d.sourceChatId !== null && !uuid(d.sourceChatId)) ||

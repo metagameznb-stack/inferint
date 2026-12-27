@@ -188,6 +188,43 @@ test("report definitions can carry a bounded research identity (P3 slice 7)", ()
   // An empty identity object is not a valid tag.
   assert.throws(() => D.validate({ ...base, identity: {} }), /at least one field/);
 });
+test("report definitions can carry a user-selected output format (P3 slice 7)", () => {
+  const base = {
+    title: "Bench research",
+    kind: "report",
+    prompt: "Research inference benchmarks",
+    sourceChatId: crypto.randomUUID(),
+    schedule: {
+      type: "interval",
+      timeZone: "America/Halifax",
+      minutes: 5,
+      anchor: initial + 300000,
+    },
+  };
+  // Each accepted format round-trips onto the sealed definition.
+  for (const format of ["pdf", "markdown", "text"]) {
+    const d = D.validate({ ...base, outputFormat: format });
+    assert.equal(d.outputFormat, format);
+  }
+  // Absent outputFormat keeps the sealed definition byte-identical to legacy.
+  assert.equal("outputFormat" in D.validate({ ...base }), false);
+  // Report-only.
+  assert.throws(
+    () =>
+      D.validate({
+        ...base,
+        kind: "reminder",
+        sourceChatId: null,
+        outputFormat: "pdf",
+      }),
+    /Only reports choose an output format/,
+  );
+  // Unknown formats are rejected.
+  assert.throws(
+    () => D.validate({ ...base, outputFormat: "docx" }),
+    /Choose PDF, Markdown or plain-text output/,
+  );
+});
 test("preview and natural-language drafts never create authority; cancel and stale binding reject", async (t) => {
   const f = fixture(t),
     draft = D.quick("Remind me in 10 minutes to take a break", {

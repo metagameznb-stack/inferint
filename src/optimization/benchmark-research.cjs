@@ -192,6 +192,7 @@ function composeBenchmarkResearch({
   sourceChatId,
   schedule,
   topic = 'inference benchmark',
+  outputFormat = 'pdf',
 } = {}) {
   const query = composeQuery({ platformFacts, connection });
   const composed = composeIdentity({ platformFacts, connection });
@@ -219,6 +220,10 @@ function composeBenchmarkResearch({
     schedule: schedule || defaultSchedule,
     identity,
   };
+  // User-selected output format; the research template defaults to PDF (the
+  // "about right" shape). Omitted when falsy so the sealed definition stays
+  // byte-identical to the legacy text shape if a caller opts out.
+  if (outputFormat) fragment.outputFormat = outputFormat;
   if (sourceChatId !== undefined) fragment.sourceChatId = sourceChatId;
   return fragment;
 }
