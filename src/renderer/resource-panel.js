@@ -2,7 +2,7 @@
   'use strict';
   const element = (tag, text) => {const n = document.createElement(tag); if (text !== undefined) n.textContent = text; return n;};
   const bytes = n => n == null ? 'Unknown' : (n / 1024 ** 3).toFixed(2) + ' GiB';
-  function mount(root, {call, base, model, getPatch, onResult = () => {}, controls}) {
+  function mount(root, {call, base, model, chatId, getPatch, onResult = () => {}, controls}) {
     const status = element('p', 'Checking live hardware constraints…'), affected = element('p'), body = element('div'), errors = element('p');
     const heading = element('h3', 'Live hardware constraints'), evidence = element('details'), evidenceBody = element('div');evidence.append(element('summary','Durable activity evidence and suggestions'),evidenceBody); root.append(heading, status, affected, body, errors,evidence); root.className = 'card resource-assessment';
     const coveragePanel=element('details'),coverageContent=element('pre');coveragePanel.append(element('summary','Logging coverage'),coverageContent);evidence.append(coveragePanel);
@@ -58,9 +58,19 @@
     saveSchedule.disabled=runReview.disabled=true;
     const label=(text,input)=>{const n=element('label',text);n.append(input);return n;};
     scheduleHistory.append(element('summary','Recent scheduled review runs'),scheduleHistoryBody);schedulePanel.append(element('h4','Recurring evidence review'),scheduleStatus,label('Enable recurring reviews ',enabled),label('Interval (minutes) ',interval),label('Automatically stage validated improvements ',autoStage),label('Add local model corroboration ',useModel),label('Use enabled public web research (provider quota applies) ',useWeb),label('Optional memory/history context ',sourceChat),saveSchedule,runReview,reloadSchedule,element('p','Runs while InferInt is open and the model is idle. A local model may review cited evidence; its opinion does not replace measured validation. Reviews do not apply settings.'),scheduleHistory);evidence.append(schedulePanel);
-    const advisoryPanel=element('details'),advisoryBody=element('div'),advisoryNote=element('p');
+    const advisoryPanel=element('details'),advisoryBody=element('div'),advisoryNote=element('p'),advisoryCreate=element('button','Create benchmark research task'),advisoryStatus=element('p');
     advisoryNote.textContent='Archived benchmark-research notes matching this model, engine and hardware. Advisory context for a reviewer only — never evidence, and it never gates staging or restarts.';
-    advisoryPanel.append(element('summary','Benchmark research (advisory)'),advisoryNote,advisoryBody);
+    advisoryCreate.onclick=async()=>{
+      advisoryCreate.disabled=true;advisoryStatus.textContent='';
+      try{
+        const review=await call('automations-benchmark-research-preview',{base,model,chatId});
+        const result=await call('automations-create',{token:review.token});
+        if(result.cancelled)advisoryStatus.textContent='Creation cancelled.';
+        else{advisoryStatus.textContent='Benchmark research task approved. It runs on schedule and archives identity-tagged notes.';await loadAdvisory();}
+      }catch(e){advisoryStatus.textContent=String(e.message||e);}
+      finally{advisoryCreate.disabled=false;}
+    };
+    advisoryPanel.append(element('summary','Benchmark research (advisory)'),advisoryNote,advisoryCreate,advisoryStatus,advisoryBody);
     evidence.append(advisoryPanel);
     async function loadAdvisory(){
       try{

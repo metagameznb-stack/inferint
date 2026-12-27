@@ -81,6 +81,23 @@ function register({
       authorize,
     ),
   );
+  // P3 slice 7 (benchmark research feed): compose the pre-made recurring research
+  // template from live platform facts + the connection for this base/model, then
+  // preview it through the SAME custody path as any automation (validate -> binding
+  // -> token -> approve dialog). Advisory research only; the template prompt states
+  // it must not drive autonomous staging or restarts.
+  handle("automations-benchmark-research-preview", async (p) => {
+    const BR = require("../optimization/benchmark-research.cjs");
+    const facts = await new (require("../platform.cjs").PlatformAdapter)().inventory();
+    const connection =
+      store.state.connections.find((c) => c.base === p?.base) || {};
+    const definition = BR.composeBenchmarkResearch({
+      platformFacts: facts,
+      connection: { ...connection, model: p?.model },
+      sourceChatId: p?.chatId,
+    });
+    return service.preview({ definition });
+  });
   for (const [action, operation] of [
     ["automations-pause", "pause"],
     ["automations-remove", "remove"],

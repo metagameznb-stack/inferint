@@ -428,6 +428,7 @@ for (const name of [
   allowed.add(name);
 allowed.add('optimization-draft-register');
 allowed.add('optimization-benchmark-advisory');
+allowed.add('automations-benchmark-research-preview');
 for (const name of [
   'deployment-sources',
   'deployment-status',
