@@ -58,6 +58,25 @@
     saveSchedule.disabled=runReview.disabled=true;
     const label=(text,input)=>{const n=element('label',text);n.append(input);return n;};
     scheduleHistory.append(element('summary','Recent scheduled review runs'),scheduleHistoryBody);schedulePanel.append(element('h4','Recurring evidence review'),scheduleStatus,label('Enable recurring reviews ',enabled),label('Interval (minutes) ',interval),label('Automatically stage validated improvements ',autoStage),label('Add local model corroboration ',useModel),label('Use enabled public web research (provider quota applies) ',useWeb),label('Optional memory/history context ',sourceChat),saveSchedule,runReview,reloadSchedule,element('p','Runs while InferInt is open and the model is idle. A local model may review cited evidence; its opinion does not replace measured validation. Reviews do not apply settings.'),scheduleHistory);evidence.append(schedulePanel);
+    const advisoryPanel=element('details'),advisoryBody=element('div'),advisoryNote=element('p');
+    advisoryNote.textContent='Archived benchmark-research notes matching this model, engine and hardware. Advisory context for a reviewer only — never evidence, and it never gates staging or restarts.';
+    advisoryPanel.append(element('summary','Benchmark research (advisory)'),advisoryNote,advisoryBody);
+    evidence.append(advisoryPanel);
+    async function loadAdvisory(){
+      try{
+        const r=await call('optimization-benchmark-advisory',{base,model});
+        if(stopped)return;
+        advisoryBody.replaceChildren();
+        const entries=Array.isArray(r.entries)?r.entries:[];
+        if(!entries.length){advisoryBody.append(element('p','No archived benchmark research yet for '+(r.model||'this target')+'. A recurring benchmark-research task starts building context as its fires complete.'));return;}
+        advisoryBody.append(element('small','Identity: '+JSON.stringify(r.identity||{})));
+        for(const e of entries){
+          const row=element('article');
+          row.append(element('strong',e.title||e.file),element('p',(e.date||'undated')+(Number.isFinite(e.ageDays)?' · '+e.ageDays+' days ago':'')+(e.stale?' · stale':'')));
+          advisoryBody.append(row);
+        }
+      }catch(e){if(!stopped)advisoryBody.replaceChildren(element('p','Benchmark research feed is unavailable.'));}
+    }
     call('optimization-review-contexts',{}).then(rows=>{if(stopped||!Array.isArray(rows))return;for(const row of rows){const option=element('option',row.title);option.value=row.id;sourceChat.append(option);}for(const option of sourceChat.querySelectorAll('option'))option.selected=option.value===sourceValue;}).catch(()=>{});
     function updateSchedule(s){
       if(!s?.policy){scheduleStatus.textContent='Review schedule unavailable';saveSchedule.disabled=runReview.disabled=true;return;}
@@ -111,6 +130,7 @@
         const recommendations=logging[1].status==='fulfilled'&&Array.isArray(logging[1].value)?logging[1].value:[];
         updateSchedule(logging[2].status==='fulfilled'?logging[2].value:null);
         updateBaseline(logging[3].status==='fulfilled'?logging[3].value:null);
+        loadAdvisory();
         for(const r of recommendations.filter(r=>r.base===base&&r.model===model)){
           const row=element('article');row.append(element('strong',r.state+' · '+r.code),element('p',r.summary),element('small','Evidence: '+r.evidenceIds.join(', ')));
           if(r.patch)row.append(element('pre',JSON.stringify(r.patch,null,2)));

@@ -15,6 +15,7 @@ const {
   identityKey,
   safeTerm,
   ramClass,
+  composeBenchmarkResearch,
 } = require('../src/optimization/benchmark-research.cjs');
 const { createReportArchiver } = require('../src/automations/report-artifact.cjs');
 
@@ -220,4 +221,43 @@ test('advisory() returns nothing when live facts do not match the tag', () => {
     now: Date.UTC(2026, 11, 26),
   });
   assert.equal(result.entries.length, 0);
+});
+
+test('end-to-end: benchmark research template → validated definition → tagged artifact → advisory readback', () => {
+  const D = require('../src/automations/definition.cjs');
+  const root = tmpRoot();
+  const platformFacts = {
+    gpus: [{ vendor: 'AMD', unifiedMemory: { value: true } }],
+    ramTotalBytes: { value: GPU_96GB },
+  };
+  const connection = { kind: 'llama.cpp', model: 'Qwen3-30B-A3B' };
+
+  // 1. The template composes a reviewable report definition from live facts.
+  const fragment = composeBenchmarkResearch({
+    platformFacts,
+    connection,
+    sourceChatId: '11111111-2222-3333-4444-555555555555',
+  });
+  assert.equal(fragment.kind, 'report');
+  assert.equal(fragment.identity.model, 'Qwen3-30B-A3B');
+  assert.ok(fragment.prompt.includes('Qwen3-30B-A3B'));
+  assert.match(fragment.prompt, /advisory context/i);
+
+  // 2. The definition gate accepts the report-only identity.
+  const def = D.validate({ ...fragment });
+  assert.deepEqual(def.identity, fragment.identity);
+
+  // 3. A completed fire archives a research note tagged with the validated identity.
+  createReportArchiver({ root }).archive({
+    title: def.title,
+    text: 'Decode ~95 tok/s at Q4_K_M; 32k context fits.',
+    identity: def.identity,
+    at: Date.UTC(2026, 11, 25),
+  });
+
+  // 4. Advisory reads it back for the same live target.
+  const result = advisory({ root, platformFacts, connection, now: Date.UTC(2026, 11, 26) });
+  assert.equal(result.entries.length, 1);
+  assert.equal(result.entries[0].title, def.title);
+  assert.equal(result.identity.model, 'Qwen3-30B-A3B');
 });

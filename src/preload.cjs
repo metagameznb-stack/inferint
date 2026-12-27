@@ -427,6 +427,7 @@ for (const name of [
 ])
   allowed.add(name);
 allowed.add('optimization-draft-register');
+allowed.add('optimization-benchmark-advisory');
 for (const name of [
   'deployment-sources',
   'deployment-status',

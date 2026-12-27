@@ -179,6 +179,50 @@ function advisory({
   return { identity, entries: feed({ root, identity, maxAgeDays, now, limit }) };
 }
 
+// Template composition: build a reviewable benchmark-research report definition
+// from live platform facts + a connection. This is the pre-made recurring research
+// task — a template the creation flow stamps with a schedule and (optionally) a
+// delivery channel before a reviewer approves it. Query terms stay allowlisted
+// (composeQuery); identity is the {model, engine, hardware} tag that lets the
+// archived artifact be matched back (composeIdentity). Empty identity fields are
+// dropped so the definition passes the report-only identity gate.
+function composeBenchmarkResearch({
+  platformFacts = {},
+  connection = {},
+  sourceChatId,
+  schedule,
+  topic = 'inference benchmark',
+} = {}) {
+  const query = composeQuery({ platformFacts, connection });
+  const composed = composeIdentity({ platformFacts, connection });
+  const identity = {};
+  for (const k of ['model', 'engine', 'hardware']) {
+    const v = composed[k];
+    if (typeof v === 'string' && v.trim()) identity[k] = v.trim();
+  }
+  const model = safeTerm(connection.model) || 'the connected model';
+  const prompt = [
+    'Research current benchmark data and inference-source documentation for: ' + query + '.',
+    'Focus on decode throughput (tokens per second), first-token latency, concurrency, context headroom and quantization trade-offs for ' + model + ' on this engine and hardware.',
+    'Summarize recommended settings (context size, quantization, concurrency) and cite sources. This research is advisory context for configuration guidance only; it must not drive autonomous staging, restarts or execution.',
+  ].join(' ');
+  const defaultSchedule = {
+    type: 'weekly',
+    time: '09:00',
+    days: [1],
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+  };
+  const fragment = {
+    title: ('Benchmark research — ' + (identity.model || topic)).slice(0, 100),
+    kind: 'report',
+    prompt,
+    schedule: schedule || defaultSchedule,
+    identity,
+  };
+  if (sourceChatId !== undefined) fragment.sourceChatId = sourceChatId;
+  return fragment;
+}
+
 module.exports = {
   composeQuery,
   composeIdentity,
@@ -187,4 +231,5 @@ module.exports = {
   identityKey,
   safeTerm,
   ramClass,
+  composeBenchmarkResearch,
 };

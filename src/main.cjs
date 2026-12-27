@@ -4580,6 +4580,25 @@ async function main() {
   );
   handle('optimization-review-run', () => reviewScheduler.requestRun());
   handle('optimization-suggestion-stage', (p) => suggestions.stage(p.id));
+  // P3 slice 7 (benchmark research feed): read matching archived research artifacts
+  // back as ADVISORY context for the live target. Composes the identity from live
+  // platform facts + the connection, then matches tagged report artifacts. Never
+  // evidence and never gates staging — it is prior knowledge for a reviewer.
+  const benchmarkPlatform = new (require('./platform.cjs').PlatformAdapter)();
+  handle('optimization-benchmark-advisory', async (p) => {
+    const BR = require('./optimization/benchmark-research.cjs');
+    const facts = await benchmarkPlatform.inventory();
+    const base = core.normalizeBase(p?.base || '');
+    const connection =
+      store.state.connections.find((c) => core.normalizeBase(c.base) === base) || {};
+    const model = p?.model || (connection.models || [])[0]?.id || '';
+    const result = BR.advisory({
+      root: store.root,
+      platformFacts: facts,
+      connection: { model, engineKind: connection.kind },
+    });
+    return { ...result, base, model };
+  });
   const nativeStaging =
     new (require('./runner-settings-staging.cjs').NativeSettingsStaging)({
       store,
