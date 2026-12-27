@@ -1,0 +1,44 @@
+{
+  "schema": "inferint.acceptance-receipt/1",
+  "item": "14 — coding (master document item 14, old IDs P01–P03)",
+  "verifiedAt": "2026-12-27T21:37:00Z",
+  "revision": {
+    "commit": "401a6217161238e4e53262b82296516bdef78abd",
+    "tree": "clean",
+    "branch": "main"
+  },
+  "platform": {
+    "os": "linux",
+    "arch": "x64",
+    "kernel": "7.3.7-zabbly+",
+    "machine": "Strix Halo integration box (Evo X2)"
+  },
+  "configuration": {
+    "runner": "~/.cache/vision-linux/llama-b11960/llama-server (llama.cpp b11960)",
+    "model": "~/.cache/local-models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "modelSha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "port": 18501,
+    "isolation": "dedicated runner on an isolated scratch port; resident lifeline inference server (:8084) never touched; torn down in a finally block",
+    "driver": "scripts/qualify-coding-dod-live.cjs --run (opt-in; not part of the default gate)"
+  },
+  "run": {
+    "started": "2026-12-27T21:36:09Z",
+    "ended": "2026-12-27T21:37:31Z",
+    "marker": "QUALIFY_CODING_DOD_OK",
+    "exitCode": 0,
+    "evidenceRoot": ".cache/qual-coding-dod/2026-12-27T21-36-09-927Z (kept for inspection: data-a/data-b stores, task-run journals, native receipts, checkpoints, fixture projects)"
+  },
+  "phases": {
+    "phaseA": {
+      "name": "real project modification (planned/coded/tested/diffed/surfaced)",
+      "result": "pass",
+      "evidence": "the model reads, edits and verifies a genuine arithmetic-bug fix on a real fixture project; the acceptance criterion is verified by a real command run (evidence source 'command', never self-report); the journey is surfaced in chat"
+    },
+    "phaseB": {
+      "name": "mid-run crash recovery with no duplicate effects",
+      "result": "pass",
+      "evidence": "the run is SIGKILLed after a durable write; the task is honestly marked interrupted on store reopen; the reviewed recovery transition reconciles the in-flight tool outcome against actual disk state and resumes; the task completes exactly once and the fix is applied exactly once; interrupted + user_recovery events are in the durable task trail"
+    }
+  },
+  "scope": "Full coding definition-of-done live acceptance against a real dedicated runner (master doc item 14). This receipt certifies the source/runtime coding loop on the pinned revision; it is NOT installer qualification — no clean-machine install, endurance soak, or 100-request claim is made here. Those remain governed by docs/plans/2026-12-25-public-alpha-release-checklist.md."
+}
