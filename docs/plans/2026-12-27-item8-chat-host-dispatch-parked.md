@@ -1,6 +1,40 @@
 # Parked work — item 8, chat-host tool dispatch migration (2026-12-27)
 
-**Status: parked by owner decision ("make a note of it and move on").** Not abandoned — resumable with the recipe below.
+**Status: RESOLVED 2026-12-27 (same day) — migration landed; the "gate paradox" was a misdiagnosis.** See the resolution section below; the original parked notes are kept underneath for history.
+
+## Resolution (2026-12-27)
+
+The gate failure was never channels-discord/slack. Those 20 `cancelledByParent`
+entries are a PRE-EXISTING, environment-dependent quirk of this box's Node 22:
+a clean `51fe1a3` tree cancels the same 10+10 tests and exits 1, while CI on
+Node 24.14.0 is green. The earlier session compared `| tail -9` output, which
+masks node's real exit code, and misattributed the constant cancellations to
+the migration.
+
+The ONE real migration failure was `test/sprite-chat-tool.test.cjs:178`
+("desktop chat offers image generation as a write and dispatches only for local
+chat"). That test runs the real `callTool` in a `node:vm` sandbox with an
+explicit dependency list. The migration added two dependencies
+(`buildHostRegistry`, `createToolAuthority`); the sandbox did not provide them,
+so the ReferenceError was swallowed by callTool's catch and the test saw
+`{error}` with no `artifactId` -> `Invalid artifact` at
+`artifact-registry.cjs:67`.
+
+Fix: the sandbox now provides the real modules (same pattern as the existing
+`ToolCatalog` injection); the host code under test is unchanged. After the fix
+the full gate is byte-identical to the clean baseline: 2413 tests / 2375 pass /
+0 fail / 20 cancelled / 18 skipped (the 20 cancellations being the pre-existing
+Node-22 channels quirk).
+
+Lesson: when a gate "paradox" appears, capture the real exit code (no pipe) and
+the exact failing test names, and diff counts against a clean-tree baseline run
+in the same session, before theorizing.
+
+---
+
+## Original parked notes (history)
+
+**Status was: parked by owner decision ("make a note of it and move on").** Not abandoned — resumable with the recipe below.
 
 ## What was built (uncommitted, reverted from the working tree)
 

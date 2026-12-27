@@ -887,9 +887,28 @@ async function callTool(name, args, signal, deliveryContext = {}) {
   audit('tool.started', { name, keys: Object.keys(args || {}) });
   try {
     let result;
-    if (nativeTool(name))
+    // Item 8 (tool use): chat-host dispatch runs through the SAME tool
+    // authority the execution host uses (item 8 spine). The registry is built
+    // from the live surfaces for this call; validate:false preserves each
+    // surface's own argument handling while dispatch is being unified.
+    if (nativeTool(name) || name.startsWith('cap_')) {
+      const toolRegistry = buildHostRegistry({
+        surfaces: [
+          recall,
+          sourcesSvc,
+          skills,
+          memoryBridge,
+          nativeWeb,
+          spriteChatTool,
+        ].filter(Boolean),
+        capabilityBridge,
+      });
+      const toolAuthority = createToolAuthority({
+        registry: toolRegistry,
+        validate: false,
+      });
       result = JSON.stringify(
-        await nativeTool(name).call(name, args, {
+        await toolAuthority.execute(name, args, {
           signal,
           context: deliveryContext,
           onDelivery: (receipt) => {
@@ -897,17 +916,7 @@ async function callTool(name, args, signal, deliveryContext = {}) {
           },
         }),
       );
-    else if (name.startsWith('cap_'))
-      result = JSON.stringify(
-        await capabilityBridge.call(name, args, {
-          signal,
-          context: deliveryContext,
-          onDelivery: (receipt) => {
-            deliveryContext.receipt = receipt;
-          },
-        }),
-      );
-    else if (name === 'create_file' && store.state.extensions.files) {
+    } else if (name === 'create_file' && store.state.extensions.files) {
       if (
         typeof args.content !== 'string' ||
         Buffer.byteLength(args.content) > 10e6
