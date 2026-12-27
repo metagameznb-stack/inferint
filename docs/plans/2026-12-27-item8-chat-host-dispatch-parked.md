@@ -30,6 +30,13 @@ Lesson: when a gate "paradox" appears, capture the real exit code (no pipe) and
 the exact failing test names, and diff counts against a clean-tree baseline run
 in the same session, before theorizing.
 
+**Follow-up (same day):** the Node-22 cancellation quirk was then root-caused
+and FIXED — discord/slack `start()` resolved only through an unref'd probe
+poll, so on a quiet event loop the promise stranded and node:test cancelled
+the file. Both adapters now settle `start()` directly on the connect signal
+(READY/RESUMED / socket open). Full gate on Node 22: 2413/2395/0 fail/
+**0 cancelled**, exit 0 — the local gate is now a true signal.
+
 ---
 
 ## Original parked notes (history)

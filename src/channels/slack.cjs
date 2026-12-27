@@ -55,6 +55,7 @@ function createSlackAdapter({ target = null, connect = wsTransport, request = re
   let botId = null;
   let connected = false;
   let generation = 0;
+  let startSettle = null; // set while start() is pending; onopen settles it directly
 
   function sendJson(payload) {
     try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(payload)); } catch { /* dying socket */ }
@@ -101,7 +102,7 @@ function createSlackAdapter({ target = null, connect = wsTransport, request = re
   function attach(url) {
     const myGen = ++generation;
     ws = connect(url);
-    ws.onopen = () => { connected = true; };
+    ws.onopen = () => { connected = true; if (startSettle) startSettle(); };
     ws.onmessage = (ev) => { try { handleEnvelope(ev.data); } catch { /* one bad envelope never kills the socket */ } };
     ws.onerror = () => { /* onclose follows */ };
     ws.onclose = () => {
@@ -137,15 +138,27 @@ function createSlackAdapter({ target = null, connect = wsTransport, request = re
       botId = identity.bot_id || null;
       await new Promise((resolve, reject) => {
         let settled = false;
-        const done = (err) => { if (!settled) { settled = true; err ? reject(err) : resolve(); } };
-        const probe = setInterval(() => {
-          if (connected) { clearInterval(probe); done(); }
-          else if (!running) { clearInterval(probe); done(Error('Slack adapter stopped during connect')); }
+        let probe = null, deadline = null;
+        const done = (err) => {
+          if (settled) return;
+          settled = true;
+          if (probe) clearInterval(probe);
+          if (deadline) clearTimeout(deadline);
+          if (startSettle === done) startSettle = null;
+          err ? reject(err) : resolve();
+        };
+        // Socket open settles start() directly: resolution must never depend
+        // on the (unref'd) probe poll — on a quiet event loop the poll can
+        // never fire and the promise is stranded (node:test cancels it).
+        startSettle = done;
+        probe = setInterval(() => {
+          if (connected) done();
+          else if (!running) done(Error('Slack adapter stopped during connect'));
         }, 25);
         if (probe.unref) probe.unref();
-        const deadline = setTimeout(() => { clearInterval(probe); done(Error('Slack socket did not connect in time')); }, 15000);
+        deadline = setTimeout(() => done(Error('Slack socket did not connect in time')), 15000);
         if (deadline.unref) deadline.unref();
-        openAndAttach().catch((e) => { clearInterval(probe); done(Error('Slack Socket Mode open failed: ' + e.message)); });
+        openAndAttach().catch((e) => done(Error('Slack Socket Mode open failed: ' + e.message)));
         const prevClose = ws && ws.onclose;
         if (ws) ws.onclose = (ev) => {
           if (prevClose) prevClose(ev);
@@ -159,6 +172,7 @@ function createSlackAdapter({ target = null, connect = wsTransport, request = re
       running = false;
       connected = false;
       generation++; // orphan any pending reconnect
+      if (startSettle) { const settle = startSettle; startSettle = null; settle(Error('Slack adapter stopped during connect')); }
       try { ws && ws.close(1000); } catch { /* already gone */ }
       ws = null;
       onInbound = null;

@@ -66,6 +66,7 @@ function createDiscordAdapter({ target = null, connect = wsTransport, request = 
   let tail = Promise.resolve(); // serialized outbound queue
   let connected = false;
   let generation = 0; // guards against overlapping reconnects
+  let startSettle = null; // set while start() is pending; READY/RESUMED settle it directly
 
   function sendJson(payload) {
     try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(payload)); } catch { /* dying socket */ }
@@ -104,7 +105,7 @@ function createDiscordAdapter({ target = null, connect = wsTransport, request = 
     }
     if (op === 11) { lastAckAt = Date.now(); return; } // heartbeat ACK
     if (op === 0) {
-      if (t === 'READY') { sessionId = d.session_id; connected = true; startHeartbeat(); return; }
+      if (t === 'READY') { sessionId = d.session_id; connected = true; startHeartbeat(); if (startSettle) startSettle(); return; }
       if (t === 'MESSAGE_CREATE') {
         if (d.author && d.author.bot) return; // no echo loops, ours included
         if (typeof d.content !== 'string' || !d.content.trim()) return;
@@ -121,7 +122,7 @@ function createDiscordAdapter({ target = null, connect = wsTransport, request = 
         }
         return;
       }
-      if (t === 'RESUMED') { connected = true; startHeartbeat(); return; }
+      if (t === 'RESUMED') { connected = true; startHeartbeat(); if (startSettle) startSettle(); return; }
     }
     if (op === 9) { // Invalid session: forget it, re-identify on next hello
       sessionId = null; seq = null; connected = false;
@@ -159,13 +160,25 @@ function createDiscordAdapter({ target = null, connect = wsTransport, request = 
       sessionId = null; seq = null; connected = false;
       await new Promise((resolve, reject) => {
         let settled = false;
-        const done = (err) => { if (!settled) { settled = true; err ? reject(err) : resolve(); } };
-        const probe = setInterval(() => {
-          if (connected) { clearInterval(probe); done(); }
-          else if (!running) { clearInterval(probe); done(Error('Discord adapter stopped during connect')); }
+        let probe = null, deadline = null;
+        const done = (err) => {
+          if (settled) return;
+          settled = true;
+          if (probe) clearInterval(probe);
+          if (deadline) clearTimeout(deadline);
+          if (startSettle === done) startSettle = null;
+          err ? reject(err) : resolve();
+        };
+        // READY/RESUMED settles start() directly: resolution must never depend
+        // on the (unref'd) probe poll — on a quiet event loop the poll can
+        // never fire and the promise is stranded (node:test cancels it).
+        startSettle = done;
+        probe = setInterval(() => {
+          if (connected) done();
+          else if (!running) done(Error('Discord adapter stopped during connect'));
         }, 25);
         if (probe.unref) probe.unref();
-        const deadline = setTimeout(() => { clearInterval(probe); done(Error('Discord gateway did not reach READY in time')); }, 15000);
+        deadline = setTimeout(() => done(Error('Discord gateway did not reach READY in time')), 15000);
         if (deadline.unref) deadline.unref();
         attach();
         const prevClose = ws.onclose;
@@ -181,6 +194,7 @@ function createDiscordAdapter({ target = null, connect = wsTransport, request = 
       running = false;
       connected = false;
       generation++; // orphan any pending reconnect
+      if (startSettle) { const settle = startSettle; startSettle = null; settle(Error('Discord adapter stopped during connect')); }
       stopHeartbeat();
       try { ws && ws.close(1000); } catch { /* already gone */ }
       ws = null;
