@@ -415,35 +415,34 @@ const allowed = new Set([
   'save-profile',
   'runner',
   'open-data',
-  'save-transcript'
-]);
-for (const name of [
-  'optimization-baseline-status',
-  'optimization-baseline-start',
-  'optimization-baseline-cancel',
-])
-  allowed.add(name);
-for (const name of [
-  'optimization-status',
-  'optimization-preview',
-  'optimization-start',
-  'optimization-cancel',
-  'optimization-apply',
-  'optimization-recovery-acknowledge',
-])
-  allowed.add(name);
-allowed.add('optimization-draft-register');
-allowed.add('optimization-benchmark-advisory');
-allowed.add('automations-benchmark-research-preview');
-for (const name of [
+  'save-transcript',
+  // Owner ruling 2026-12-27 ("address all of the gaps based on best
+  // practices"): the deployment/optimization/benchmark-research family and
+  // model-currency-adopt were previously added through invisible
+  // allowed.add(...) loops — real handlers, real allowlisting, but no
+  // versioned contract row and blind to the action-contracts parity test.
+  // They now live in the one visible allowlist, with contract rows in
+  // src/contracts/actions.cjs, so parity is checked over the FULL list.
+  'model-currency-adopt',
   'deployment-sources',
   'deployment-status',
   'deployment-inventory',
   'deployment-build',
   'deployment-cancel',
   'deployment-pick-asset',
-])
-  allowed.add(name);
+  'optimization-baseline-status',
+  'optimization-baseline-start',
+  'optimization-baseline-cancel',
+  'optimization-status',
+  'optimization-preview',
+  'optimization-start',
+  'optimization-cancel',
+  'optimization-apply',
+  'optimization-recovery-acknowledge',
+  'optimization-draft-register',
+  'optimization-benchmark-advisory',
+  'automations-benchmark-research-preview',
+]);
 contextBridge.exposeInMainWorld('inferint', {
   call: (name, payload) => {
     if (!allowed.has(name)) throw new Error('Unsupported action');

@@ -377,6 +377,13 @@ const rows = [
   ["setup-cancel", "desktop", "effect", "host"],
   ["setup-hardware-fit", "desktop", "read", "host"],
   ["model-currency-research", "desktop", "read", "host"],
+  // Currency adoption: completes 00d7f71 (handler + renderer button existed
+  // without a contract/preload row — the button threw 'Unsupported action').
+  // Owner ruling 2026-12-27 ("address all of the gaps based on best
+  // practices"): the consent-gated handler (repo@revision, size, URL, SHA-256
+  // stated in the consent dialog; license flagged not-stated; nothing
+  // downloads without the user's explicit choice) is the reviewed authority.
+  ["model-currency-adopt", "desktop", "effect", "host"],
   ["setup-model-list", "desktop", "read", "host"],
   ["setup-runtime-list", "desktop", "read", "host"],
   ["setup-install-model", "desktop", "effect", "host"],
@@ -424,6 +431,32 @@ const rows = [
   ["save-transcript", "desktop portal", "effect", "chat"],
   ["remote-workspace-download", "portal", "effect", "files"],
   ["remote-output-download", "portal", "effect", "files"],
+  // Deployment packaging family (owner ruling 2026-12-27: address all gaps —
+  // these were preload-allowed via allowed.add() loops with real handlers but
+  // no versioned contract row; the parity test only read the literal Set).
+  ["deployment-sources", "desktop", "read", "deployment"],
+  ["deployment-status", "desktop", "read", "deployment"],
+  ["deployment-pick-asset", "desktop", "effect", "deployment"],
+  ["deployment-inventory", "desktop", "effect", "deployment"],
+  ["deployment-build", "desktop", "effect", "deployment"],
+  ["deployment-cancel", "desktop", "effect", "deployment"],
+  // Optimization experiments (bounded, restore-guaranteed runner tuning;
+  // preview creates a consumed-on-start token, so it classifies as effect per
+  // the house inspect=effect convention).
+  ["optimization-status", "desktop", "read", "optimization"],
+  ["optimization-baseline-status", "desktop", "read", "optimization"],
+  ["optimization-benchmark-advisory", "desktop", "read", "optimization"],
+  ["optimization-preview", "desktop", "effect", "optimization"],
+  ["optimization-start", "desktop", "effect", "optimization"],
+  ["optimization-cancel", "desktop", "effect", "optimization"],
+  ["optimization-apply", "desktop", "effect", "optimization"],
+  ["optimization-recovery-acknowledge", "desktop", "effect", "optimization"],
+  ["optimization-baseline-start", "desktop", "effect", "optimization"],
+  ["optimization-baseline-cancel", "desktop", "effect", "optimization"],
+  ["optimization-draft-register", "desktop", "effect", "optimization"],
+  // Benchmark-research automation preview — same custody path as
+  // automations-preview (validate -> binding -> token -> approve dialog).
+  ["automations-benchmark-research-preview", "desktop portal", "effect", "automations"],
 ];
 const descriptors = new Map(
   rows.map(([name, surfaces, classification, group]) => [

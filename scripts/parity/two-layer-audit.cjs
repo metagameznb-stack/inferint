@@ -32,11 +32,13 @@ const C = require('../../src/contracts/actions.cjs');
 const ROOT = path.join(__dirname, '../..');
 
 // The simple-layer view set — the chat-first surface simple mode shows.
+// 'coding' was removed 2026-12-27 (owner ruling: address all gaps): it was a
+// ghost entry with no nav button and no view section — the coding experience
+// lives inside chat via the mode pin, never as a standalone view.
 const SIMPLE_VIEWS = [
   'chat',
   'servers',
   'health',
-  'coding',
   'web',
   'memory',
   'speech',

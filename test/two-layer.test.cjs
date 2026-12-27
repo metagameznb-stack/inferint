@@ -9,26 +9,26 @@ const test = require('node:test'),
 const { audit, SIMPLE_VIEWS, preloadAllowlist } = require('../scripts/parity/two-layer-audit.cjs');
 const C = require('../src/contracts/actions.cjs');
 
-// --- Known-defect ledger (owner review pending, 2026-12-27) ---------------
-// model-currency-adopt: main.cjs has a real handler and the renderer has a
-// wired Adopt button, but the preload allowlist and the action contract have
-// no row for it — the button throws 'Unsupported action' before reaching the
-// handler. MASTER_DOCUMENT item 3 records adoption as deliberately withheld
-// pending a ruling on verifying arbitrary (non-pinned) repos, so the wired
-// button contradicts the documented intent. Resolution is an owner ruling:
-// complete the wiring (contract + preload rows) or remove/hide the button.
-const KNOWN_UNBACKED = ['model-currency-adopt'];
+// --- Known-defect ledger (RESOLVED 2026-12-27) ------------------------------
+// model-currency-adopt was the last unbacked wiring: main.cjs had a real
+// handler and the renderer a wired Adopt button, but no preload/contract row,
+// so the button threw 'Unsupported action'. Owner ruling 2026-12-27 ("address
+// all of the gaps based on best practices"): complete the wiring — the
+// consent-gated handler (repo@revision, size, URL, SHA-256 stated in the
+// consent dialog; license flagged not-stated; nothing downloads without the
+// user's explicit choice) is now the reviewed authority. Ledger stays pinned
+// so any NEW unbacked wiring fails the suite.
+const KNOWN_UNBACKED = [];
 
-// --- Contract-gap ledger (formalization debt, 2026-12-27) ------------------
-// These 18 actions are reachable (preload allows them via allowed.add(...)
-// and real main-process handlers exist in deployment/desktop.cjs,
-// optimization/desktop.cjs and automations/desktop.cjs) but carry no
-// versioned contract row. The action-contracts parity test only extracts the
-// literal Set, so it cannot see allowed.add() entries — a known blind spot.
-// Closing the gap = 18 contract rows (portal/group/kind metadata per action;
-// deployment-build transfers secrets and is an effect) or a documented
-// exemption. Owner decision pending.
-const KNOWN_CONTRACT_GAP = [
+// --- Contract-gap ledger (CLOSED 2026-12-27) --------------------------------
+// The 18 deployment/optimization/automations-benchmark actions that were
+// preload-allowed via allowed.add(...) loops with real handlers but no
+// versioned contract row now all have contract rows in
+// src/contracts/actions.cjs and live in the single visible preload Set; the
+// parity test scans the whole allowlist region, so the blind spot is gone.
+// The names stay pinned here to prove the closure holds: they must remain
+// reachable through the preload AND contracted.
+const CLOSED_CONTRACT_GAP = [
   'automations-benchmark-research-preview',
   'deployment-build',
   'deployment-cancel',
@@ -84,34 +84,34 @@ test('the simple/advanced split is a pinned contract over the real views', () =>
     r.advancedViews,
     ['artifacts', 'channels', 'extensions', 'journey', 'logs', 'projects', 'runners', 'sources', 'studio'],
   );
-  // Known quirk: 'coding' is in the pinned simple allowlist but has no
-  // nav button or view section — the coding experience lives inside chat
-  // (mode pin, coding notices), never as a standalone view. The ghost entry
-  // is dead weight, not a fake panel; cleanup is an owner-approved touch of
-  // app.js. Pinned so the quirk stays understood, not mysterious.
-  assert.deepEqual(r.missingFromHtml, ['coding']);
-  assert.ok(SIMPLE_VIEWS.includes('coding'));
+  // 'coding' was a ghost entry (in the pinned allowlist but with no nav
+  // button and no view section — the coding experience lives inside chat via
+  // the mode pin). Removed 2026-12-27 per owner ruling; pinned so no simple
+  // view is ever missing from the HTML again.
+  assert.deepEqual(r.missingFromHtml, []);
+  assert.ok(!SIMPLE_VIEWS.includes('coding'));
 });
 
 test('every literal renderer control wiring targets a real authority', () => {
   const r = audit();
   assert.ok(r.literalActions.length >= 390, 'control-wiring inventory must stay broad');
-  // No fake panels: the only wiring without an authority is the known
-  // defect, pinned and awaiting an owner ruling. A NEW unbacked name fails
-  // this test — that is the whole point of the audit.
+  // No fake panels: the known defect (model-currency-adopt) is resolved —
+  // it now has a contract + preload row. The ledger stays pinned EMPTY so
+  // any NEW unbacked wiring fails this test — that is the whole point.
   assert.deepEqual(r.unbacked, KNOWN_UNBACKED);
   for (const name of KNOWN_UNBACKED)
     assert.ok(!C.desktopNames.includes(name), `${name} must not be silently contracted`);
 });
 
-test('the preload contract-gap ledger is pinned (handlers exist, contract rows do not)', () => {
+test('the closed contract-gap names stay reachable and contracted (closure holds)', () => {
   const r = audit();
-  assert.deepEqual(r.contractGap, KNOWN_CONTRACT_GAP);
-  // Every gap name is still genuinely reachable through the preload — the
-  // audit reads the live allowlist, so a removed preload entry changes the
-  // ledger and fails here rather than hiding.
+  // The gap ledger must stay empty — a re-emergence fails here.
+  assert.deepEqual(r.contractGap, []);
   const allow = preloadAllowlist();
-  for (const name of KNOWN_CONTRACT_GAP) assert.ok(allow.has(name), name);
+  for (const name of CLOSED_CONTRACT_GAP) {
+    assert.ok(allow.has(name), `${name} must stay reachable through the preload`);
+    assert.ok(C.desktopNames.includes(name), `${name} must stay contracted`);
+  }
 });
 
 test('dynamic renderer wiring is a reviewed ledger, never silent drift', () => {
