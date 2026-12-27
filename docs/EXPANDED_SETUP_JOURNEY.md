@@ -175,6 +175,8 @@ Guided and verified with a test run before activation. No manual cron wiring.
   optional `delivery: {channelId}` on the report definition, delivered best-effort
   through the channel seam with the object-form `{text, subject}` payload (email
   verified as a valid target end-to-end). All additive; none affect fire settlement.
-  PDF and the pre-activation test run remain.)*
+  Completed reports also produce a best-effort PDF sibling (`src/automations/report-pdf.cjs`,
+  a dependency-free base-14 writer validated by pdfjs-dist round-trip; the markdown
+  note stays canonical). The pre-activation test run remains.)*
 - **P4 — Remaining capability walkthroughs:** runners, semantic memory, automations, channels,
   projects, sprites, backup/recovery.

@@ -90,9 +90,25 @@ function createReportArchiver({ root }) {
           .join("\n");
       fs.writeFileSync(file, body, { mode: 0o600 });
       fs.writeFileSync(path.join(dir, "latest.md"), body, { mode: 0o600 });
+      // Best-effort PDF sibling (P3 slice 4): a viewable copy of the same
+      // report. The markdown note stays canonical; a PDF failure never affects
+      // the archive (same posture as the dedup hook above).
+      let pdf = null,
+        latestPdf = null;
+      try {
+        const { renderReportPdf } = require("./report-pdf.cjs");
+        const pdfBytes = renderReportPdf({ title: heading, text });
+        const pdfFile = file.replace(/\.md$/, ".pdf");
+        fs.writeFileSync(pdfFile, pdfBytes, { mode: 0o600 });
+        latestPdf = path.join(dir, "latest.pdf");
+        fs.writeFileSync(latestPdf, pdfBytes, { mode: 0o600 });
+        pdf = pdfFile;
+      } catch {}
       return {
         path: file,
         latest: path.join(dir, "latest.md"),
+        pdf,
+        latestPdf,
         date,
         slug,
       };
