@@ -6805,6 +6805,76 @@ async function main() {
           audit('runner.recovery.failed', { id: p.id, error: e.message });
         }
       }
+  // Master doc item 2: shared reconciliation action pass. Fires the gated
+  // recover (registry grant gate + preflight resource admission — the same
+  // authorities as crash recovery) and the owned-tracked stop for the drift
+  // produced by either the boot reconcile or the continuous health pass. The
+  // guards keep it idempotent on a recurring timer: a runner already running,
+  // mid-restart, no longer desired, or over its recovery budget is skipped, so
+  // repeated passes never double-act. Tamper / budget-exhausted / unhealthy /
+  // stale-grant stay for review; discovered services are never touched.
+  async function reconcileRunnerActions(reconciliation) {
+    for (const s of reconciliation.services) {
+      const p = (store.state.profiles || []).find(
+        (row) => row.id === s.profileId,
+      );
+      if (!p) continue;
+      if (s.action === 'recover') {
+        if (
+          quitting ||
+          restarting.has(p.id) ||
+          running.has(p.id) ||
+          !p.desiredRunning
+        )
+          continue;
+        const verdict = runnerServices.recoveryVerdict(p);
+        if (!verdict.allowed) {
+          audit('runner.reconciliation.hold', {
+            id: p.id,
+            reason: verdict.reason,
+          });
+          continue;
+        }
+        try {
+          await preflightAutomaticRunner(p);
+          if (
+            !quitting &&
+            p.desiredRunning &&
+            !restarting.has(p.id) &&
+            (store.state.profiles || []).find((row) => row.id === p.id) === p &&
+            !running.has(p.id)
+          ) {
+            spawnRunner(p);
+            try {
+              runnerServices.recordRecovery(p);
+            } catch (e) {
+              audit('runner.registry.failed', {
+                id: p.id,
+                error: e.message,
+              });
+            }
+            audit('runner.reconciliation.recovered', { id: p.id });
+          }
+        } catch (e) {
+          audit('runner.reconciliation.recover-failed', {
+            id: p.id,
+            error: e.message,
+          });
+        }
+      } else if (s.action === 'stop') {
+        if (quitting || !running.has(p.id)) continue;
+        try {
+          await stopRunner(p.id);
+          audit('runner.reconciliation.stopped', { id: p.id });
+        } catch (e) {
+          audit('runner.reconciliation.stop-failed', {
+            id: p.id,
+            error: e.message,
+          });
+        }
+      }
+    }
+  }
   // Master doc item 2, step 2: desired/observed reconciliation at boot.
   // Compares persisted intent against the owned-service registry and what is
   // actually tracked. Per the owner ruling (2026-12-23) reconciliation acts on
@@ -6858,67 +6928,7 @@ async function main() {
             action: s.action,
           })),
         });
-      for (const s of reconciliation.services) {
-        const p = (store.state.profiles || []).find(
-          (row) => row.id === s.profileId,
-        );
-        if (!p) continue;
-        if (s.action === 'recover') {
-          if (
-            quitting ||
-            restarting.has(p.id) ||
-            running.has(p.id) ||
-            !p.desiredRunning
-          )
-            continue;
-          const verdict = runnerServices.recoveryVerdict(p);
-          if (!verdict.allowed) {
-            audit('runner.reconciliation.hold', {
-              id: p.id,
-              reason: verdict.reason,
-            });
-            continue;
-          }
-          try {
-            await preflightAutomaticRunner(p);
-            if (
-              !quitting &&
-              p.desiredRunning &&
-              !restarting.has(p.id) &&
-              (store.state.profiles || []).find((row) => row.id === p.id) ===
-                p &&
-              !running.has(p.id)
-            ) {
-              spawnRunner(p);
-              try {
-                runnerServices.recordRecovery(p);
-              } catch (e) {
-                audit('runner.registry.failed', {
-                  id: p.id,
-                  error: e.message,
-                });
-              }
-              audit('runner.reconciliation.recovered', { id: p.id });
-            }
-          } catch (e) {
-            audit('runner.reconciliation.recover-failed', {
-              id: p.id,
-              error: e.message,
-            });
-          }
-        } else if (s.action === 'stop') {
-          if (quitting || !running.has(p.id)) continue;
-          try {
-            await stopRunner(p.id);
-            audit('runner.reconciliation.stopped', { id: p.id });
-          } catch (e) {
-            audit('runner.reconciliation.stop-failed', {
-              id: p.id,
-              error: e.message,
-            });
-          }
-        }
-      }
+      await reconcileRunnerActions(reconciliation);
     }
   } catch (e) {
     audit('runner.reconciliation.failed', {
@@ -6928,9 +6938,11 @@ async function main() {
   // Master doc item 2: continuous health pass. The boot reconcile above runs
   // once at start-up; this keeps the owned-service healthProbe signal live for
   // the lifetime of the app, so a runner that degrades afterwards is still
-  // surfaced. Detect and report only — recovery/stop stay with the boot
-  // reconcile, the crash-recovery path and user control. Probes are best-effort
-  // (local, deadline-bounded); an inconclusive probe only withholds the signal.
+  // surfaced and reconciled. Each pass re-probes the tracked running runners,
+  // reports drift when the picture changes, and fires the same budget/admission-
+  // gated recover + owned-tracked stop as the boot pass (via
+  // reconcileRunnerActions). Probes are best-effort (local, deadline-bounded);
+  // an inconclusive probe only withholds the signal.
   const { reconcile: reconcileRunners } = require('./lifecycle/reconcile.cjs');
   const {
     probeServices: probeRunnerServices,
@@ -6981,6 +6993,11 @@ async function main() {
           })),
         });
       healthDriftKey = drifted.length ? key : '';
+      // Fire the same gated recover/stop authorities as the boot pass. The
+      // guards inside reconcileRunnerActions keep this idempotent across
+      // intervals (a runner already running, mid-restart, or over its recovery
+      // budget is skipped), so a recurring pass never double-acts.
+      await reconcileRunnerActions(reconciliation);
     } catch {
       // A health pass is best-effort; it never crashes the app.
     } finally {
