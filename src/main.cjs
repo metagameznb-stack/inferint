@@ -227,6 +227,7 @@ let notificationStatus = { available: false },
   sessionService,
   environment,
   environmentTimer,
+  runnerHealthTimer,
   web = null,
   quitting = false;
 const running = new Map(),
@@ -6924,6 +6925,68 @@ async function main() {
       reason: String(e.message).slice(0, 200),
     });
   }
+  // Master doc item 2: continuous health pass. The boot reconcile above runs
+  // once at start-up; this keeps the owned-service healthProbe signal live for
+  // the lifetime of the app, so a runner that degrades afterwards is still
+  // surfaced. Detect and report only — recovery/stop stay with the boot
+  // reconcile, the crash-recovery path and user control. Probes are best-effort
+  // (local, deadline-bounded); an inconclusive probe only withholds the signal.
+  const { reconcile: reconcileRunners } = require('./lifecycle/reconcile.cjs');
+  const {
+    probeServices: probeRunnerServices,
+    nodeHttpOk: httpProbeOk,
+    nodePortOpen: portProbeOpen,
+  } = require('./lifecycle/probes.cjs');
+  let healthRefreshing = false,
+    healthDriftKey = '';
+  runnerHealthTimer = setInterval(async () => {
+    if (quitting || !runnerServices || healthRefreshing) return;
+    healthRefreshing = true;
+    try {
+      const healthMap = await probeRunnerServices({
+        registry: runnerServices.registry,
+        serviceIds: [...running.keys()].map((id) => 'runner:' + id),
+        deps: {
+          httpOk: httpProbeOk,
+          portOpen: portProbeOpen,
+          processAlive: () => true,
+        },
+      });
+      const reconciliation = reconcileRunners({
+        profiles: store.state.profiles || [],
+        runnerServices,
+        observed: {
+          isRunning: (id) => running.has(id),
+          health: (serviceId) => healthMap.get(serviceId) || 'unknown',
+        },
+      });
+      const drifted = reconciliation.services.filter(
+        (s) =>
+          s.verdict !== 'in-sync' &&
+          s.verdict !== 'stopped' &&
+          s.verdict !== 'not-adopted',
+      );
+      // Report only when the drift picture changes, so a persistently unhealthy
+      // runner is surfaced once instead of re-journaled every interval.
+      const key = drifted
+        .map((s) => s.serviceId + ':' + s.verdict)
+        .sort()
+        .join('|');
+      if (drifted.length && key !== healthDriftKey)
+        audit('runner.reconciliation.continuous', {
+          drifted: drifted.map((s) => ({
+            id: s.profileId,
+            verdict: s.verdict,
+            action: s.action,
+          })),
+        });
+      healthDriftKey = drifted.length ? key : '';
+    } catch {
+      // A health pass is best-effort; it never crashes the app.
+    } finally {
+      healthRefreshing = false;
+    }
+  }, 30000);
 }
 // 12. Single-instance ownership and orderly shutdown protect one data profile.
 async function acquireProfile(){
@@ -6979,6 +7042,7 @@ app.on('before-quit', (event) => {
   webContinuation?.close();
   voiceDesktop?.stop().catch(() => {});
   clearInterval(environmentTimer);
+  clearInterval(runnerHealthTimer);
   deploymentDesktop?.close();
   for (const c of controllers.values()) c.abort();
   web?.close();

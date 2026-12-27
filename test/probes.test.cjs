@@ -267,3 +267,41 @@ test('a probe reads only the healthProbe descriptor, never the credentialRef', a
   });
   assert.equal(health, 'healthy');
 });
+
+// --- continuous health pass (the periodic monitor's body) ------------------
+
+test('the continuous health pass surfaces a runner that degrades after boot', async (t) => {
+  const { services, profile } = fixture(t);
+  services.adopt(profile);
+  const runningIds = new Set([profile.id]);
+  // Mirrors the periodic monitor in main.cjs: probe the tracked running
+  // runners, reconcile, and keep only actionable drift.
+  const continuousDrift = async (httpOk) => {
+    const healthMap = await probeServices({
+      registry: services.registry,
+      serviceIds: [...runningIds].map((id) => 'runner:' + id),
+      deps: { httpOk, portOpen: async () => true, processAlive: () => true },
+    });
+    const reconciliation = reconcile({
+      profiles: [profile],
+      runnerServices: services,
+      observed: {
+        isRunning: (id) => runningIds.has(id),
+        health: (serviceId) => healthMap.get(serviceId) || 'unknown',
+      },
+    });
+    return reconciliation.services.filter(
+      (s) =>
+        s.verdict !== 'in-sync' &&
+        s.verdict !== 'stopped' &&
+        s.verdict !== 'not-adopted',
+    );
+  };
+  // At boot the runner is healthy: no drift.
+  assert.equal((await continuousDrift(async () => true)).length, 0);
+  // Later the same runner stops answering: the continuous pass surfaces it.
+  const drifted = await continuousDrift(async () => false);
+  assert.equal(drifted.length, 1);
+  assert.equal(drifted[0].verdict, 'unhealthy');
+  assert.equal(drifted[0].action, 'review');
+});
