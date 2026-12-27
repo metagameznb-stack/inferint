@@ -193,6 +193,8 @@ const { ControlService } = require('./control/service.cjs');
 const { createDrivers } = require('./control/drivers.cjs');
 const { ResourceService } = require('./optimization/service.cjs');
 const ToolCatalog=require('./skills/tool-catalog.cjs');
+const { buildHostRegistry }=require('./tools/host-bridge.cjs');
+const { createToolAuthority }=require('./tools/execute.cjs');
 function toolContractRevision(name){const row=capabilities.rowFor(name);return [row.activeVersion,row.approval?.artifactHash];}
 const core = require('./core.cjs');
 const { MCP } = require('./mcp.cjs');
@@ -427,18 +429,19 @@ async function executionHost({ chatId, taskId, config, method, args, signal }) {
     if (!tools.some((t) => t.function.name === args.name))
       throw Error('Runtime capability is no longer authorized');
     let delivery = null;
-    const value = await (nativeTool(args.name) || capabilityBridge).call(
-      args.name,
-      args.args,
-      {
-        signal,
-        network: config.execution?.network !== 'deny',
-        context: { chatId, taskId, turnId: taskId, callId: args.callId },
-        onDelivery: (receipt) => {
-          delivery = receipt;
-        },
+    const toolRegistry = buildHostRegistry({
+      surfaces: [recall, sourcesSvc, skills, memoryBridge, nativeWeb, spriteChatTool].filter(Boolean),
+      capabilityBridge,
+    });
+    const toolAuthority = createToolAuthority({ registry: toolRegistry, validate: false });
+    const value = await toolAuthority.execute(args.name, args.args, {
+      signal,
+      network: config.execution?.network !== 'deny',
+      context: { chatId, taskId, turnId: taskId, callId: args.callId },
+      onDelivery: (receipt) => {
+        delivery = receipt;
       },
-    );
+    });
     return { value, delivery };
   }
   if (method === 'capabilityAck') {

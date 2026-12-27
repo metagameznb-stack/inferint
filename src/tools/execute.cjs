@@ -28,7 +28,11 @@ function redact(value) {
   return value;
 }
 
-function createToolAuthority({ registry, journal = null, authorize = null, yolo = false } = {}) {
+// `validate` defaults on (the typed contract is enforced). The host migration
+// can pass validate:false to preserve a surface's own argument handling exactly
+// while dispatch is being unified; validation is re-enabled per tool once its
+// schema is verified against the surface.
+function createToolAuthority({ registry, journal = null, authorize = null, yolo = false, validate = true } = {}) {
   if (!registry || typeof registry.get !== 'function')
     throw Error('A tool registry is required');
   return {
@@ -36,7 +40,7 @@ function createToolAuthority({ registry, journal = null, authorize = null, yolo 
       const entry = registry.get(name);
       // An unknown tool is a hard failure, never a fallback to another path.
       if (!entry) throw Error(`Tool '${name}' is not registered`);
-      validateArguments(entry.descriptor, args);
+      if (validate) validateArguments(entry.descriptor, args);
       // Permission gate. A tool without an explicit kind keeps its historical
       // behavior (it runs); only tools explicitly marked write/effect widen
       // scope and are approval-gated when YOLO is off. The host supplies the
