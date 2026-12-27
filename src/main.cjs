@@ -6815,10 +6815,33 @@ async function main() {
   try {
     if (runnerServices) {
       const { reconcile } = require('./lifecycle/reconcile.cjs');
+      const { probeServices, nodeHttpOk, nodePortOpen } = require('./lifecycle/probes.cjs');
+      // Master doc item 2: execute the owned-service healthProbe descriptors
+      // (layered readiness: process -> port -> http) for the tracked running
+      // runners, so reconcile's "unhealthy" verdict is a real measured signal
+      // instead of a constant "unknown". Best-effort by construction: at boot
+      // nothing is tracked yet so this is a no-op, every probe is deadline
+      // bounded, and an inconclusive probe can only withhold "unhealthy" — it
+      // can never block a start, a recovery or a stop.
+      const healthMap = await probeServices({
+        registry: runnerServices.registry,
+        serviceIds: [...running.keys()].map((id) => 'runner:' + id),
+        deps: {
+          httpOk: nodeHttpOk,
+          portOpen: nodePortOpen,
+          // These serviceIds are the tracked running runners, so process
+          // liveness is already established; the process layer exists for
+          // descriptor completeness, not as a second source of truth.
+          processAlive: () => true,
+        },
+      });
       const reconciliation = reconcile({
         profiles: store.state.profiles || [],
         runnerServices,
-        observed: { isRunning: (id) => running.has(id) },
+        observed: {
+          isRunning: (id) => running.has(id),
+          health: (serviceId) => healthMap.get(serviceId) || 'unknown',
+        },
       });
       const drifted = reconciliation.services.filter(
         (s) =>
