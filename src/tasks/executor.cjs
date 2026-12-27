@@ -8,6 +8,8 @@ const {assertVerification}=require('../execution/verification-integrity.cjs');
 const {RunJournal}=require('../execution/run-journal.cjs');
 const {TOOLS:PROJECT_TOOLS,ACTIONS:PROJECT_ACTIONS,compact:compactProjectMap,memoryContext,currentMemory}=require('../projects/code/tools.cjs');
 const {DiagnosticRecovery,classify}=require('./diagnostic-recovery.cjs');
+const {classifyPlainStall}=require('./failure-taxonomy.cjs');
+const {probeToolSurface}=require('../inference/tool-probe.cjs');
 const {revalidate,BY_OPERATION}=require('../capabilities/operation-descriptors.cjs');
 function tool(name,description,properties,required=[]){return {type:'function',function:{name,description,parameters:{type:'object',properties,required,additionalProperties:false}}};}
 const str={type:'string'};
@@ -96,7 +98,21 @@ class TaskExecutor {
     if(message.reasoning)message.reasoning=core.sanitizeInput(message.reasoning);
     message.status='complete';message.usage=result.usage;message.timings=result.timings;message.tool_calls=result.tool_calls?.length?result.tool_calls:undefined;this.store.save();
     if(!result.tool_calls?.length){
-     textOnly++;this.tasks.change(chatId,t=>{t.progress.noProgress++;if(textOnly>=3)this.tasks.recover(t,'Repeated plain responses produced no tool evidence. Inspect project state and use a tool or report the missing information.');});
+     textOnly++;
+     // Item 4 / debt D1 (R9): classify the stall honestly — tools offered but
+     // no structured tool_calls is a template/parser/engine signal or a model
+     // text choice, never one undifferentiated "plain response" failure. At
+     // the stall threshold the class is journaled as a task event and carried
+     // in the recovery reason; when the template-gap class fires, the D2
+     // advisory probe MEASURES the surface (best-effort, never blocks).
+     const stall=classifyPlainStall({offeredTools:activeTools,lastText:message.content});
+     let probeNote='';
+     if(textOnly>=3&&stall.class==='tool_surface_suspect'){
+      try{const probe=await probeToolSurface({complete:this.complete,connection:context.connection,key:context.key,signal});
+       if(probe.supported===false)probeNote=' Advisory tool-surface probe: a trivial tool also returned no structured tool_call — the template/parser/engine gap is measured, not assumed.';
+       else if(probe.supported===true)probeNote=' Advisory tool-surface probe: structured tool_calls DO work on this engine, so model-side text choice is more likely.';}
+      catch{ /* the probe is best-effort and never blocks the diagnostic */ }}
+     this.tasks.change(chatId,t=>{t.progress.noProgress++;if(textOnly>=3){this.tasks.event(t,'tool_stall_classified',{rounds:textOnly,failureClass:stall.class,evidence:stall.evidence});this.tasks.recover(t,'Repeated plain responses produced no tool evidence (failure class: '+stall.class+').'+probeNote+' Inspect project state and use a tool or report the missing information.');}});
      if(this.tasks.record(chatId).status==='blocked')return;
      chat.messages.push({id:crypto.randomUUID(),role:'user',content:'Host continuation: the task is not verified complete. Continue with a concrete tool action, propose completion with finish_task, or report a specific blocker.',status:'complete',hostContinuation:true});this.store.save();continue;
     }

@@ -202,3 +202,35 @@ test('UA-C01: with no environment policy the connector dispatches unchanged',asy
  await agent.run({chatId:f.chat.id});
  assert.equal(dispatched,1,'the connector ran once with no policy gating');
 });
+// Item 4 / debt D1 (R9): the stall diagnostic carries an honest failure class
+// instead of blaming the model for every plain response.
+test('repeated plain responses are diagnosed with an honest failure class, never a blanket model blame',async t=>{
+ const f=fixture(t);
+ const agent=executor(f,async(_c,_k,_m,options)=>{const text='I cannot call tools right now.';options?.onDelta?.({text});return{content:text,tool_calls:[]};});
+ agent.projectCode=async action=>action==='map'?{files:[],coverage:{},scope:'fixture'}:{pendingReviews:[]};
+ await agent.run({chatId:f.chat.id});
+ assert.equal(f.chat.taskRecord.status,'blocked');
+ assert.match(f.chat.taskRecord.reason,/failure class: model_text_choice/);
+ const ev=f.chat.taskRecord.events.find(e=>e.type==='tool_stall_classified');
+ assert.ok(ev,'the classification was journaled');
+ assert.equal(ev.detail.failureClass,'model_text_choice');
+ assert.equal(ev.detail.rounds,3);
+});
+// Item 4 / debt D2 (R3): when the template-gap class fires, the advisory
+// probe MEASURES the surface — best-effort, never blocking the diagnostic.
+test('a tool-call-shaped stall is classified as a template/parser/engine signal and the advisory probe measures it',async t=>{
+ const f=fixture(t);let probes=0;
+ const agent=executor(f,async(_c,_k,_m,options)=>{
+  if(options?.tools?.some(x=>x?.function?.name==='probe_surface_answer')){probes++;return{content:'```json\n{"name":"probe_surface_answer","arguments":{"answer":"ok"}}\n```',tool_calls:[]};}
+  const text='I will call it now:\n```json\n{"name":"write_file","arguments":{"path":"answer.txt"}}\n```';
+  options?.onDelta?.({text});
+  return{content:text,tool_calls:[]};});
+ agent.projectCode=async action=>action==='map'?{files:[],coverage:{},scope:'fixture'}:{pendingReviews:[]};
+ await agent.run({chatId:f.chat.id});
+ assert.equal(f.chat.taskRecord.status,'blocked');
+ assert.match(f.chat.taskRecord.reason,/failure class: tool_surface_suspect/);
+ assert.match(f.chat.taskRecord.reason,/template\/parser\/engine gap is measured/);
+ assert.ok(probes>=2,'the advisory probe ran');
+ const ev=f.chat.taskRecord.events.find(e=>e.type==='tool_stall_classified');
+ assert.equal(ev.detail.failureClass,'tool_surface_suspect');
+});

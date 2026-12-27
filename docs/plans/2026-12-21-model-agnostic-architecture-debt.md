@@ -61,3 +61,10 @@ Diagnostics distinguish some classes (`OUTPUT_LOOP`, `UNRESOLVED_TOOL`, command 
 - No product code was modified for this record.
 - The Windows qualification sequence continues with Qwen3-8B strictly as a test fixture.
 - Remediation of D1/D2 is a separate, owner-approved change; this document records debt only.
+
+## Remediation record (2026-12-27)
+Owner approval: "address all of the gaps based on best practices" (2026-12-27). Both debts are now implemented:
+- **D1** — `src/tasks/failure-taxonomy.cjs` (deterministic, dependency-free classifier: `tools_not_offered` / `tool_surface_suspect` / `model_text_choice`) wired into `src/tasks/executor.cjs`: the stall diagnostic journals a `tool_stall_classified` event and carries the class in the recovery reason instead of the old undifferentiated "Repeated plain responses produced no tool evidence." The original R9 evidence (Qwen2.5-Coder-7B on llama.cpp b13368 `--jinja` returning zero structured tool calls) is now diagnosable as a template gap rather than attributed to the model.
+- **D2** — `src/inference/tool-probe.cjs`: advisory tool-surface probe (trivial tool offered; structured `tool_call` verified). Advisory only, never prohibitive (R6): transport problems stay unknown (C1 evidence model), results convert to first-hand harness evidence facts (`verified` / `unsupported` / `unknown` via `inference/evidence.cjs`), and the executor consumes the probe best-effort exactly when the D1 template-gap class fires. Discovery-UI surfacing (cached per-source fact with TTL) is the remaining integration step; the module and evidence seam are ready.
+- Tests: `test/failure-taxonomy.test.cjs`, `test/tool-probe.test.cjs`, and two executor stall tests in `test/executor.test.cjs`.
+The audit text above is preserved as the historical record.
