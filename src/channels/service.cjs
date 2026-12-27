@@ -18,6 +18,7 @@ const { atomic } = require('../core.cjs');
 const Catalog = require('../remote/actions.cjs');
 const { SecretVault } = require('../storage/secret-vault.cjs');
 const { platform, assertSupported } = require('./capabilities.cjs');
+const { classifyChannelFailure } = require('./credential-errors.cjs');
 
 const uid = (x) => typeof x === 'string' && /^[a-f0-9-]{36}$/i.test(x);
 const SCHEMA = 'inferint.channels/1';
@@ -55,7 +56,11 @@ class ChannelService {
   // Non-secret view: phase and platform only — never the credential.
   view(id) {
     const s = this.state.get(id);
-    return { phase: (s && s.phase) || 'disconnected', reason: (s && s.reason) || null };
+    return {
+      phase: (s && s.phase) || 'disconnected',
+      reason: (s && s.reason) || null,
+      failure: (s && s.failure) || null,
+    };
   }
 
   list() {
@@ -84,6 +89,23 @@ class ChannelService {
   }
 
   async connect(id) {
+    try {
+      return await this._connect(id);
+    } catch (error) {
+      // Classify the failure so the owner sees WHAT broke and how to fix it —
+      // a bad credential, an expired token and a dead network are no longer the
+      // same flat string. The original message is preserved; kind/recovery are
+      // added. Never echoes the credential.
+      const failure = classifyChannelFailure(error);
+      this.state.set(id, { phase: 'error', failure, reason: failure.message });
+      throw Object.assign(error, {
+        kind: failure.kind,
+        recovery: failure.recovery,
+        failure,
+      });
+    }
+  }
+  async _connect(id) {
     const row = this.row(id);
     if (!row.enabled) throw Error('Channel is disabled');
     const gate = this.authorize ? this.authorize({ feature: 'channels.' + row.platform }) : null;
@@ -126,7 +148,23 @@ class ChannelService {
     return this.invoke('chat-input-add', { chatId: row.chatId, text: message.text, channel: { id: row.id, platform: row.platform } });
   }
 
-  async deliver(id, { kind = 'text', payload }) {
+  async deliver(id, opts) {
+    try {
+      return await this._deliver(id, opts);
+    } catch (error) {
+      // Classify delivery failures too (rotated credential, provider
+      // rejection, network) so the caller can report the issue honestly. The
+      // connected phase is left intact — one failed delivery does not take a
+      // connected channel down.
+      const failure = classifyChannelFailure(error);
+      throw Object.assign(error, {
+        kind: failure.kind,
+        recovery: failure.recovery,
+        failure,
+      });
+    }
+  }
+  async _deliver(id, { kind = 'text', payload }) {
     const row = this.row(id);
     const s = this.state.get(id);
     if (!row.enabled || !s || s.phase !== 'connected') throw Error('Channel is not connected');
