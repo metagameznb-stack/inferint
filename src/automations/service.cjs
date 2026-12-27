@@ -277,6 +277,7 @@ class Automations {
             channelId: fire.definition.delivery.channelId,
             title: fire.definition.title,
             text: String(outcome.text || "Completed.").slice(0, 8000),
+            outputFormat: fire.definition.outputFormat,
           });
         } catch {}
       }
