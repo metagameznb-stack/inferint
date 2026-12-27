@@ -105,3 +105,26 @@ test('the opt-in gate is a contract row and a preload allowlist entry', () => {
   const src = fs.readFileSync(require.resolve('../src/preload.cjs'), 'utf8');
   assert.ok(src.includes("'memory-auto-capture'"));
 });
+
+test('the auto-capture handler reads on an empty payload and writes only booleans', () => {
+  // Regression: the renderer's boot read sends {} (memory-panel.js); the
+  // handler must treat that as a read, not reject it as an invalid flag.
+  const { registerMemory } = require('../src/memory/desktop.cjs');
+  const handlers = new Map();
+  let saved = 0;
+  const store = { state: { memoryAutoCapture: false }, save() { saved++; } };
+  registerMemory({ handle: (name, fn) => handlers.set(name, fn), store, controls: { client: { call: async () => ({}) }, refresh: async () => {} }, emit: () => {} });
+  const h = handlers.get('memory-auto-capture');
+  assert.equal(typeof h, 'function');
+  assert.deepEqual(h({}), { enabled: false }, 'empty payload reads the gate');
+  assert.deepEqual(h(undefined), { enabled: false }, 'undefined reads the gate');
+  assert.deepEqual(h(null), { enabled: false }, 'null reads the gate');
+  assert.deepEqual(h({ enabled: true }), { enabled: true });
+  assert.equal(store.state.memoryAutoCapture, true);
+  assert.equal(saved, 1, 'the write persisted');
+  assert.deepEqual(h({ enabled: false }), { enabled: false });
+  assert.equal(store.state.memoryAutoCapture, false);
+  assert.throws(() => h({ enabled: 'yes' }), /Invalid auto-capture flag/);
+  assert.throws(() => h({ enabled: 1 }), /Invalid auto-capture flag/);
+  assert.throws(() => h('on'), /Invalid auto-capture flag/);
+});

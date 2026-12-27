@@ -26,7 +26,9 @@ function registerMemory({handle,controls,store,dialog,window,emit,qwen}) {
   // only offers the memory_remember tool while it is true, and proposals ride
   // the same entries authority as an explicit remember.
   handle('memory-auto-capture',p=>{
-    if(p===undefined||p===null)return {enabled:store.state.memoryAutoCapture===true};
+    // Read: undefined/null (legacy) or an object without an 'enabled' key
+    // (the renderer's boot read sends {}). Write: an explicit boolean.
+    if(p===undefined||p===null||(typeof p==='object'&&!('enabled' in p)))return {enabled:store.state.memoryAutoCapture===true};
     if(typeof p!=='object'||typeof p.enabled!=='boolean')throw Error('Invalid auto-capture flag');
     store.state.memoryAutoCapture=p.enabled;store.save();
     return {enabled:p.enabled};
