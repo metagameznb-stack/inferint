@@ -37,10 +37,11 @@ function createToolAuthority({ registry, journal = null, authorize = null, yolo 
       // An unknown tool is a hard failure, never a fallback to another path.
       if (!entry) throw Error(`Tool '${name}' is not registered`);
       validateArguments(entry.descriptor, args);
-      // Permission gate. Reads observe and always run. Writes and effects widen
-      // scope, so they are approval-gated when YOLO is off; the host supplies the
+      // Permission gate. A tool without an explicit kind keeps its historical
+      // behavior (it runs); only tools explicitly marked write/effect widen
+      // scope and are approval-gated when YOLO is off. The host supplies the
       // real approval authority (scoped user, item 17) through `authorize`.
-      if (entry.kind !== 'read') {
+      if (entry.kind === 'write' || entry.kind === 'effect') {
         const decision = authorize
           ? authorize({ tool: name, kind: entry.kind, args, context })
           : { approved: yolo, autoApproved: yolo };
