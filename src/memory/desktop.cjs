@@ -15,6 +15,12 @@ function registerMemory({handle,controls,store,dialog,window,emit,qwen}) {
   handle('memory-details',p=>client.call('memoryDetails',p));
   handle('memory-source',p=>client.call('memoryView',p));
   handle('memory-forget',p=>update('memoryForget',p));
+  handle('memory-remember',p=>{if(p.sourceChatId)existing(p.sourceChatId);return update('memoryRemember',p);});
+  handle('memory-correct',p=>update('memoryCorrect',p));
+  handle('memory-forget-entry',p=>update('memoryForgetEntry',p));
+  handle('memory-entries',p=>client.call('memoryEntries',p));
+  handle('memory-chat-exclusion',p=>{existing(p.chatId);return update('memoryChatExclusion',p);});
+  handle('memory-excluded-chats',()=>client.call('memoryExcludedChats',{}));
   handle('memory-search',async p=>{existing(p.chatId);const context=await client.call('memoryContext',{chatId:p.chatId});return client.call('memoryTool',{name:'cap_memory_search',args:{query:p.query,...(p.mode?{mode:p.mode}:{})},chatId:p.chatId,revision:context.revision});});
   handle('memory-import-file',async p=>{
     await controls.authorize('memory','memory.local');
