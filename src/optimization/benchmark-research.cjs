@@ -151,4 +151,40 @@ function feed({ root, identity, maxAgeDays = 90, now = Date.now(), limit = 10 } 
   return entries.slice(0, limit);
 }
 
-module.exports = { composeQuery, feed, identityKey, safeTerm, ramClass };
+// Compose the stable {model, engine, hardware} identity shared by the
+// archive-time tag and the consumption-time lookup, so feed matching is exact.
+function composeIdentity({ platformFacts = {}, connection = {} } = {}) {
+  const model = safeTerm(connection.model) || '';
+  const engine = safeTerm(connection.engineKind || connection.kind) || '';
+  const gpus = Array.isArray(platformFacts.gpus) ? platformFacts.gpus : [];
+  const g0 = gpus.find((g) => g && typeof g === 'object') || {};
+  const vendor = safeTerm(g0.vendor) || 'unknown';
+  const unified = evidenceValue(g0.unifiedMemory) === true;
+  const ram = ramClass(evidenceValue(platformFacts.ramTotalBytes));
+  const hardware = [vendor, unified ? 'unified' : null, ram].filter(Boolean).join(' ');
+  return { model, engine, hardware };
+}
+
+// Consumption helper: compose the identity from live facts and read matching
+// archived artifacts back as ADVISORY entries. Returns {identity, entries}.
+function advisory({
+  root,
+  platformFacts = {},
+  connection = {},
+  maxAgeDays = 90,
+  now = Date.now(),
+  limit = 10,
+} = {}) {
+  const identity = composeIdentity({ platformFacts, connection });
+  return { identity, entries: feed({ root, identity, maxAgeDays, now, limit }) };
+}
+
+module.exports = {
+  composeQuery,
+  composeIdentity,
+  advisory,
+  feed,
+  identityKey,
+  safeTerm,
+  ramClass,
+};

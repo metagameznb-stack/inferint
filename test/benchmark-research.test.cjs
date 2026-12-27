@@ -9,6 +9,8 @@ const { test } = require('node:test'),
   path = require('node:path');
 const {
   composeQuery,
+  composeIdentity,
+  advisory,
   feed,
   identityKey,
   safeTerm,
@@ -164,4 +166,58 @@ test('identityKey is stable and sanitised', () => {
     identityKey({ model: 'M', engine: 'llama.cpp', hardware: 'AMD' }),
   );
   assert.ok(!identityKey({ model: '/etc/passwd' }).includes('/'));
+});
+
+test('composeIdentity builds a stable {model, engine, hardware} from live facts', () => {
+  const identity = composeIdentity({
+    platformFacts: {
+      gpus: [{ vendor: 'AMD', unifiedMemory: { value: true } }],
+      ramTotalBytes: { value: GPU_96GB },
+    },
+    connection: { kind: 'llama.cpp', model: 'Qwen3-30B-A3B' },
+  });
+  assert.equal(identity.model, 'Qwen3-30B-A3B');
+  assert.equal(identity.engine, 'llama.cpp');
+  assert.equal(identity.hardware, 'AMD unified 96 GB');
+});
+
+test('producer/consumer round-trip: archived identity tag is found by advisory()', () => {
+  const root = tmpRoot();
+  const platformFacts = {
+    gpus: [{ vendor: 'AMD', unifiedMemory: { value: true } }],
+    ramTotalBytes: { value: GPU_96GB },
+  };
+  const connection = { kind: 'llama.cpp', model: 'Qwen3-30B-A3B' };
+  // Producer side: archive with the identity composeIdentity would emit (what
+  // the runtime passthrough forwards from a benchmark-research definition).
+  const identity = composeIdentity({ platformFacts, connection });
+  createReportArchiver({ root }).archive({
+    title: 'Bench Qwen3',
+    text: 'Decode 91 tok/s at 32k context.',
+    identity,
+    at: Date.UTC(2026, 11, 20),
+  });
+  // Consumer side: advisory() recomposes the identity from the same live facts.
+  const result = advisory({ root, platformFacts, connection, now: Date.UTC(2026, 11, 26) });
+  assert.equal(result.identity.hardware, 'AMD unified 96 GB');
+  assert.equal(result.entries.length, 1);
+  assert.equal(result.entries[0].title, 'Bench Qwen3');
+  assert.equal(result.entries[0].stale, false);
+});
+
+test('advisory() returns nothing when live facts do not match the tag', () => {
+  const root = tmpRoot();
+  createReportArchiver({ root }).archive({
+    title: 'Bench Other',
+    text: 'x',
+    identity: { model: 'Other', engine: 'ollama', hardware: 'NVIDIA 24 GB' },
+    at: Date.UTC(2026, 11, 20),
+  });
+  const result = advisory({
+    root,
+    platformFacts: { gpus: [{ vendor: 'AMD', unifiedMemory: { value: true } }], ramTotalBytes: { value: GPU_96GB } },
+    connection: { kind: 'llama.cpp', model: 'Qwen3-30B-A3B' },
+    now: Date.UTC(2026, 11, 26),
+  });
+  assert.equal(result.entries.length, 0);
 });

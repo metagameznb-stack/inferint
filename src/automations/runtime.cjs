@@ -506,6 +506,10 @@ class AutomationRecords {
           text: output.text,
           automationId: f.job_id,
           chatId: f.chat_id,
+          // P3 slice 7: benchmark-research automations carry a stable
+          // {model, engine, hardware} identity so the archived artifact can be
+          // matched back as advisory context. Inert (null) for ordinary reports.
+          identity: f.definition.identity ?? null,
           at: now,
         };
       return { settled: true, inboxPublished: true };
