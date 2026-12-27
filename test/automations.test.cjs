@@ -137,6 +137,57 @@ test("weekly and fractional-offset time zones preserve local calendar intent", (
   assert.throws(() => S.fromLocal("2026-02-31T10:00", "UTC"));
   assert.throws(() => S.zone("Not/A_Zone"));
 });
+test("report definitions can carry a bounded research identity (P3 slice 7)", () => {
+  const base = {
+    title: "Bench research",
+    kind: "report",
+    prompt: "Research inference benchmarks",
+    sourceChatId: crypto.randomUUID(),
+    schedule: {
+      type: "interval",
+      timeZone: "America/Halifax",
+      minutes: 5,
+      anchor: initial + 300000,
+    },
+  };
+  const withId = D.validate({
+    ...base,
+    identity: {
+      model: "Qwen3-30B-A3B",
+      engine: "llama.cpp",
+      hardware: "AMD unified 96 GB",
+    },
+  });
+  assert.deepEqual(withId.identity, {
+    model: "Qwen3-30B-A3B",
+    engine: "llama.cpp",
+    hardware: "AMD unified 96 GB",
+  });
+  // Absent identity keeps the sealed definition byte-identical to the legacy shape.
+  assert.equal("identity" in D.validate({ ...base }), false);
+  // Report-only.
+  assert.throws(
+    () =>
+      D.validate({ ...base, kind: "reminder", sourceChatId: null, identity: { model: "x" } }),
+    /Only reports carry a research identity/,
+  );
+  // Unknown identity fields are rejected by the exact() gate.
+  assert.throws(
+    () => D.validate({ ...base, identity: { model: "x", evil: "y" } }),
+    /Invalid automation fields/,
+  );
+  // Bounded, non-empty strings only.
+  assert.throws(
+    () => D.validate({ ...base, identity: { model: "x".repeat(129) } }),
+    /short non-empty strings/,
+  );
+  assert.throws(
+    () => D.validate({ ...base, identity: { model: "   " } }),
+    /short non-empty strings/,
+  );
+  // An empty identity object is not a valid tag.
+  assert.throws(() => D.validate({ ...base, identity: {} }), /at least one field/);
+});
 test("preview and natural-language drafts never create authority; cancel and stale binding reject", async (t) => {
   const f = fixture(t),
     draft = D.quick("Remind me in 10 minutes to take a break", {

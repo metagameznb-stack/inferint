@@ -30,6 +30,7 @@ function validate(p) {
     "limits",
     "events",
     "delivery",
+    "identity",
   ]);
   if (!["reminder", "report", "check", "task"].includes(p.kind))
     throw Error("Choose Reminder, Report, Project checks or a durable task");
@@ -87,6 +88,29 @@ function validate(p) {
     if (!uuid(p.delivery.channelId))
       throw Error("Choose a configured delivery channel");
     d.delivery = { channelId: p.delivery.channelId };
+  }
+  // P3 slice 7 (benchmark research feed): an optional, bounded research identity
+  // for report fires — {model, engine, hardware} short-string tags that let the
+  // archived artifact be matched back as advisory context for optimization.
+  // Additive and report-only: when absent the sealed definition stays
+  // byte-identical to the legacy shape. Values are composed (and sanitised) by
+  // optimization/benchmark-research.cjs composeIdentity; this gate enforces the
+  // structural bound.
+  if (p.identity !== undefined) {
+    if (d.kind !== "report")
+      throw Error("Only reports carry a research identity");
+    exact(p.identity, ["model", "engine", "hardware"]);
+    const id = {};
+    for (const k of ["model", "engine", "hardware"]) {
+      const v = p.identity[k];
+      if (v === undefined) continue;
+      if (typeof v !== "string" || !v.trim() || v.length > 128)
+        throw Error("Research identity fields must be short non-empty strings");
+      id[k] = v.trim();
+    }
+    if (!Object.keys(id).length)
+      throw Error("Research identity needs at least one field");
+    d.identity = id;
   }
   if (
     (d.sourceChatId !== null && !uuid(d.sourceChatId)) ||
