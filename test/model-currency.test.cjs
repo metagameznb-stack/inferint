@@ -380,3 +380,18 @@ test("adoptionPlans: no revision or no file digest -> no descriptor (never adopt
   assert.deepEqual(adoptionPlans({ entry: noHash }), []);
   assert.deepEqual(adoptionPlans({}), []);
 });
+
+test("adoptionPlans: non-GGUF files never become descriptors (installer is GGUF-only)", () => {
+  const entry = {
+    repoId: "org/speech",
+    evidence: { revision: "rev1", architecture: null },
+    quantizations: [
+      { file: "model.safetensors", quantization: null, sizeBytes: 500, sha256: "b".repeat(64) },
+      { file: "model-GGUF.bin", quantization: null, sizeBytes: 400, sha256: "c".repeat(64) },
+      { file: "m-Q4_K_M.gguf", quantization: "Q4_K_M", sizeBytes: 300, sha256: "a".repeat(64) },
+    ],
+  };
+  const plans = adoptionPlans({ entry });
+  assert.equal(plans.length, 1);
+  assert.equal(plans[0].file, "m-Q4_K_M.gguf"); // safetensors/.bin rejected: the setup-model path would download then fail the GGUF check
+});

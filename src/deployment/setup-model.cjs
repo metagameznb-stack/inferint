@@ -227,6 +227,7 @@ async function install({
 function fromAdoption(descriptor) {
   return {
     id: descriptor.repoId + ":" + descriptor.file,
+    name: descriptor.file, // consent dialog labels the download by file
     repo: descriptor.repoId,
     revision: descriptor.revision,
     filename: descriptor.file,

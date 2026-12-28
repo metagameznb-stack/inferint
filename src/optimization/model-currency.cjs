@@ -356,6 +356,12 @@ function adoptionPlans({ entry } = {}) {
   for (const q of Array.isArray(entry.quantizations) ? entry.quantizations : []) {
     if (!q || typeof q.sha256 !== "string" || !q.sha256) continue;
     if (!Number.isSafeInteger(q.sizeBytes) || q.sizeBytes <= 0) continue;
+    // The setup-model install path is GGUF/llama.cpp-only (temp .gguf + GGUF
+    // architecture check). Adopting a safetensors file here would download
+    // verified bytes the installer then rejects — so only GGUF files become
+    // descriptors; other formats stay a future runtime concern (unknown stays
+    // unknown, never adopted).
+    if (typeof q.file !== "string" || !q.file.toLowerCase().endsWith(".gguf")) continue;
     plans.push({
       repoId: entry.repoId,
       revision,

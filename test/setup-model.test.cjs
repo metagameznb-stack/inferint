@@ -108,6 +108,7 @@ test("fromAdoption maps a currency descriptor onto the install model shape", () 
   assert.equal(m.revision, "rev123");
   assert.equal(m.url, CURRENCY_DESCRIPTOR.url);
   assert.equal(m.license, null); // unknown stays unknown
+  assert.equal(m.name, "m-Q4_K_M.gguf"); // consent dialog labels non-chat downloads by file (was undefined)
 });
 
 test("install adopts a currency descriptor-resolved model behind the same gates", async (t) => {
