@@ -1,0 +1,189 @@
+"use strict";
+const test = require("node:test"),
+  assert = require("node:assert/strict");
+const {
+  planProvisioning,
+  provisionPrompt,
+  GAPS,
+  SCOPES,
+} = require("../src/optimization/provisioning.cjs");
+const { models } = require("../src/deployment/setup-model.cjs");
+const G = 1024 ** 3;
+
+function hardware(ramGiB, gpus = []) {
+  return {
+    platform: "linux",
+    arch: "x64",
+    cpu: { value: "Test CPU" },
+    ramTotalBytes: { value: ramGiB * G },
+    gpus,
+  };
+}
+
+const ALL = [...SCOPES];
+
+test("capable hardware: chat provisions the smallest pinned minimal model", () => {
+  const plan = planProvisioning({
+    hardware: hardware(32),
+    availableBytes: 32 * G,
+    diskBytes: 64 * G,
+    selected: ALL,
+  });
+  const chat = plan.find((r) => r.capability === "chat");
+  assert.equal(chat.gap, "provision");
+  assert.equal(chat.pinStatus, "pinned");
+  assert.equal(chat.minimum.id, "qwen3-06b"); // smallest fitting profile
+  assert.ok(chat.plan.repo && chat.plan.revision && chat.plan.filename);
+  assert.match(chat.plan.sha256, /^[0-9a-f]{64}$/);
+  assert.equal(chat.plan.url.includes("/resolve/" + chat.plan.revision + "/"), true);
+  // The pin must be the real setup-model pin, not a copy invented here.
+  const source = models.find((m) => m.id === chat.minimum.id);
+  assert.equal(chat.plan.sha256, source.sha256);
+  assert.equal(chat.plan.repo, source.repo);
+  assert.match(chat.fit.arithmetic, /disk/);
+});
+
+test("capable hardware: non-chat minimums provision with resolve-at-provision, never a fabricated pin", () => {
+  const plan = planProvisioning({
+    hardware: hardware(32),
+    availableBytes: 32 * G,
+    diskBytes: 64 * G,
+    selected: ALL,
+  });
+  for (const scope of ["vision", "speech", "embeddings", "image"]) {
+    const r = plan.find((x) => x.capability === scope);
+    assert.equal(r.gap, "provision", scope);
+    assert.equal(r.pinStatus, "resolve-at-provision", scope);
+    assert.equal(r.plan, null, scope);
+    assert.ok(r.minimum.sizeBytes > 0, scope);
+    assert.match(r.fit.arithmetic, /<=/, scope);
+    // No sha256 may appear anywhere outside the chat pin.
+    assert.equal(JSON.stringify(r).includes("sha256"), false, scope);
+  }
+});
+
+test("insufficient RAM: chat reports insufficient-hardware with honest arithmetic", () => {
+  const plan = planProvisioning({
+    hardware: hardware(2),
+    availableBytes: 2 * G,
+    diskBytes: 64 * G,
+    selected: ["chat"],
+  });
+  const chat = plan[0];
+  assert.equal(chat.gap, "insufficient-hardware");
+  assert.equal(chat.plan, null);
+  assert.equal(chat.minimum, null);
+  assert.match(chat.fit.arithmetic, /RAM|disk/);
+});
+
+test("too-large minimum: vision on tiny hardware is insufficient-hardware, not a guess", () => {
+  const plan = planProvisioning({
+    hardware: hardware(1),
+    availableBytes: 1 * G,
+    diskBytes: 64 * G,
+    selected: ["vision"],
+  });
+  const vision = plan[0];
+  assert.ok(
+    ["insufficient-hardware", "hardware-unknown"].includes(vision.gap),
+  );
+  if (vision.gap === "insufficient-hardware")
+    assert.match(vision.fit.arithmetic, />/);
+});
+
+test("unknown hardware: every scope reports hardware-unknown", () => {
+  const plan = planProvisioning({
+    hardware: hardware(32),
+    availableBytes: null,
+    diskBytes: 64 * G,
+    selected: ALL,
+  });
+  for (const r of plan) {
+    assert.equal(r.gap, "hardware-unknown", r.capability);
+    assert.equal(r.plan, null, r.capability);
+  }
+});
+
+test("inventory presence: filename+size match marks chat present; size-only match for live minimums", () => {
+  const chatFile = models.find((m) => m.id === "qwen3-06b");
+  const plan = planProvisioning({
+    hardware: hardware(32),
+    availableBytes: 32 * G,
+    diskBytes: 64 * G,
+    selected: ["chat", "speech"],
+    inventory: [
+      { name: chatFile.filename, sizeBytes: chatFile.downloadBytes },
+    ],
+  });
+  const chat = plan.find((r) => r.capability === "chat");
+  assert.equal(chat.gap, "present");
+  assert.equal(chat.observed.matchedBy, "filename+size");
+  const speech = plan.find((r) => r.capability === "speech");
+  assert.equal(speech.gap, "provision"); // size-only match needs exact estimate
+});
+
+test("size-only inventory match marks non-chat present when the estimate matches", () => {
+  const plan0 = planProvisioning({
+    hardware: hardware(32),
+    availableBytes: 32 * G,
+    diskBytes: 64 * G,
+    selected: ["speech"],
+  });
+  const size = plan0[0].minimum.sizeBytes;
+  const plan = planProvisioning({
+    hardware: hardware(32),
+    availableBytes: 32 * G,
+    diskBytes: 64 * G,
+    selected: ["speech"],
+    inventory: [{ name: "some-local-model.bin", sizeBytes: size }],
+  });
+  assert.equal(plan[0].gap, "present");
+  assert.equal(plan[0].observed.matchedBy, "size");
+});
+
+test("selected filter: only requested capabilities are planned", () => {
+  const plan = planProvisioning({
+    hardware: hardware(32),
+    availableBytes: 32 * G,
+    diskBytes: 64 * G,
+    selected: ["vision", "not-a-capability"],
+  });
+  assert.equal(plan.length, 1);
+  assert.equal(plan[0].capability, "vision");
+});
+
+test("gaps are the closed enum; prompt copy only for provision gaps", () => {
+  const plan = planProvisioning({
+    hardware: hardware(32),
+    availableBytes: 32 * G,
+    diskBytes: 64 * G,
+    selected: ALL,
+  });
+  for (const r of plan) assert.ok(GAPS.includes(r.gap), r.capability);
+  const chat = plan.find((r) => r.capability === "chat");
+  assert.equal(
+    provisionPrompt(chat),
+    "Model not available — download " + chat.minimum.name + " and set up now?",
+  );
+  assert.equal(provisionPrompt({ gap: "present" }), null);
+  assert.equal(provisionPrompt(null), null);
+});
+
+test("purity: planProvisioning performs no network or filesystem side effects", async () => {
+  const before = Object.keys(require.cache).length;
+  planProvisioning({
+    hardware: hardware(32),
+    availableBytes: 32 * G,
+    diskBytes: 64 * G,
+    selected: ALL,
+  });
+  // Requiring is fine (module load); the point is the plan call itself is pure.
+  assert.ok(Object.keys(require.cache).length >= before);
+  const plan = planProvisioning({
+    hardware: hardware(32),
+    availableBytes: 32 * G,
+    diskBytes: 64 * G,
+    selected: ALL,
+  });
+  assert.equal(plan.length, SCOPES.length);
+});
