@@ -45,6 +45,37 @@ test("discover: unknown scope and bad shape fail honestly", async () => {
   await assert.rejects(() => discover({ scope: "chat", request: badShape }), /hf_unexpected_shape/);
 });
 
+test("discover: non-chat scopes additively search the catalog minimum family (GGUF), deduped", async () => {
+  const request = mock((url) => {
+    if (String(url).includes("pipeline_tag=image-text-to-text")) {
+      return json([{ id: "big/moe-35b-vl", downloads: 999999, likes: 10, pipeline_tag: "image-text-to-text", tags: ["license:mit"] }]);
+    }
+    if (String(url).includes("search=Qwen2-VL%20GGUF")) {
+      return json([
+        { id: "big/moe-35b-vl", downloads: 999999, likes: 10, pipeline_tag: "image-text-to-text", tags: [] }, // dup: tag feed wins
+        { id: "bartowski/Qwen2-VL-2B-Instruct-GGUF", downloads: 25773, likes: 39, pipeline_tag: "image-text-to-text", tags: ["license:apache-2.0"] },
+      ]);
+    }
+    throw Error("unexpected url: " + url);
+  });
+  const cands = await discover({ scope: "vision", request, limit: 5 });
+  assert.equal(cands.length, 2);
+  assert.equal(cands[0].repoId, "big/moe-35b-vl"); // tag feed first
+  assert.equal(cands[1].repoId, "bartowski/Qwen2-VL-2B-Instruct-GGUF"); // minimal family added
+});
+
+test("discover: minimal-family search failure degrades to the tag feed alone", async () => {
+  const request = mock((url) => {
+    if (String(url).includes("pipeline_tag=automatic-speech-recognition")) {
+      return json([{ id: "openai/whisper-small", downloads: 5000, likes: 5, pipeline_tag: "automatic-speech-recognition", tags: ["license:mit"] }]);
+    }
+    throw Error("hf down"); // family search fails
+  });
+  const cands = await discover({ scope: "speech", request, limit: 5 });
+  assert.equal(cands.length, 1);
+  assert.equal(cands[0].repoId, "openai/whisper-small");
+});
+
 test("estimateSizeBytes: sums SHARD files (one model split up), ignores others, unknown stays unknown", async () => {
   const tree = [
     { path: "model-00001-of-00002.gguf", size: 4 * G },
@@ -404,6 +435,7 @@ test("adoptionPlans: component shards (mmproj/mtp/LoRA) never become descriptors
       { file: "mmproj-BF16.gguf", quantization: null, sizeBytes: 900, sha256: "a".repeat(64) },
       { file: "mtp-Q8_0.gguf", quantization: "Q8_0", sizeBytes: 800, sha256: "b".repeat(64) },
       { file: "model-LoRA.gguf", quantization: null, sizeBytes: 700, sha256: "c".repeat(64) },
+      { file: "dspark-Inkling-2-Mini-Q8_0.gguf", quantization: "Q8_0", sizeBytes: 650, sha256: "e".repeat(64) },
       { file: "model-Q4_K_M.gguf", quantization: "Q4_K_M", sizeBytes: 600, sha256: "d".repeat(64) },
     ],
   };

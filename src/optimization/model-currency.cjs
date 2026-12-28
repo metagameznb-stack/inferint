@@ -36,6 +36,31 @@ async function readJson(request, url, { signal, maxBytes = 8 * 1024 * 1024 } = {
   return body;
 }
 
+// Minimal-model search terms per non-chat scope, derived from the setup-fit
+// catalog minimums (Qwen2-VL 2B for vision, Whisper for speech, small
+// embedding models). The pipeline_tag feed is download-ranked and dominated by
+// large chat-tagged multimodal repos (Phase 5: the vision shortlist held only
+// 35B MoE repos), so provisioning ALSO searches the catalog minimum family as
+// GGUF directly. Additive and deduped; the tag feed stands alone on failure.
+const MINIMAL_SEARCH = Object.freeze({
+  vision: "Qwen2-VL GGUF",
+  speech: "whisper GGUF",
+  embeddings: "embedding GGUF",
+});
+
+const mapCandidate = (m, tag) => {
+  const license = (Array.isArray(m.tags) ? m.tags : []).find((t) => String(t).startsWith("license:"));
+  return {
+    repoId: m.id,
+    url: "https://huggingface.co/" + m.id,
+    downloads: bytes(m.downloads),
+    likes: bytes(m.likes),
+    pipelineTag: typeof m.pipeline_tag === "string" ? m.pipeline_tag : tag,
+    createdAt: typeof m.createdAt === "string" ? m.createdAt : null,
+    license: license ? String(license).slice("license:".length) : null,
+  };
+};
+
 // Scan Hugging Face for the most-downloaded models in a capability scope.
 // `request` is the injected fetch authority (production: web/network.cjs;
 // tests: a mock). Returns candidates with provenance (repo url, popularity,
@@ -47,20 +72,26 @@ async function discover({ scope, request, limit = 12, signal } = {}) {
   const url = HF_API + "?pipeline_tag=" + encodeURIComponent(tag) + "&sort=downloads&direction=-1&limit=" + n;
   const body = await readJson(request, url, { signal });
   if (!Array.isArray(body)) throw Error("hf_unexpected_shape");
-  return body
+  const mapped = body
     .filter((m) => m && typeof m.id === "string" && m.id.includes("/"))
-    .map((m) => {
-      const license = (Array.isArray(m.tags) ? m.tags : []).find((t) => String(t).startsWith("license:"));
-      return {
-        repoId: m.id,
-        url: "https://huggingface.co/" + m.id,
-        downloads: bytes(m.downloads),
-        likes: bytes(m.likes),
-        pipelineTag: typeof m.pipeline_tag === "string" ? m.pipeline_tag : tag,
-        createdAt: typeof m.createdAt === "string" ? m.createdAt : null,
-        license: license ? String(license).slice("license:".length) : null,
-      };
-    });
+    .map((m) => mapCandidate(m, tag));
+  const term = MINIMAL_SEARCH[scope];
+  if (term) {
+    try {
+      const moreUrl = HF_API + "?search=" + encodeURIComponent(term) + "&sort=downloads&direction=-1&limit=" + n;
+      const more = await readJson(request, moreUrl, { signal });
+      if (Array.isArray(more)) {
+        const seen = new Set(mapped.map((m) => m.repoId));
+        for (const m of more) {
+          if (!m || typeof m.id !== "string" || !m.id.includes("/")) continue;
+          if (seen.has(m.id)) continue;
+          seen.add(m.id);
+          mapped.push(mapCandidate(m, tag));
+        }
+      }
+    } catch { /* additive family search is best-effort; the tag feed stands */ }
+  }
+  return mapped;
 }
 
 // Raw weight-file listing from the repo tree (path + exact bytes). Empty
@@ -366,8 +397,10 @@ function adoptionPlans({ entry } = {}) {
     // projectors), mtp-* (multi-token-prediction heads) and *LoRA* adapters
     // accompany a main model and cannot run alone. Adopting one would deliver
     // verified bytes the runtime cannot use (Phase 5: mmproj-BF16.gguf was
-    // adopted for vision and rejected at the architecture check).
-    if (/^(mmproj|mtp)([-._/]|$)/i.test(q.file) || /lora/i.test(q.file)) continue;
+    // adopted for vision and rejected at the architecture check). Component
+    // families seen in the wild: mmproj (vision projectors), mtp (multi-token
+    // prediction heads), LoRA adapters, dspark/dhook (Inkling-family modules).
+    if (/^(mmproj|mtp|dhook|dspark)([-._/]|$)/i.test(q.file) || /lora|adapter/i.test(q.file)) continue;
     plans.push({
       repoId: entry.repoId,
       revision,
