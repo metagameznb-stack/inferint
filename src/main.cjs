@@ -5221,6 +5221,7 @@ async function main() {
       diskBytes:vol.bavail*vol.bsize,
       selected,
       inventory:await provisioningInventory(),
+      receipts:(store.state.provisioning&&store.state.provisioning.receipts)||[],
     });
   };
   handle('provisioning-plan',async(p)=>{

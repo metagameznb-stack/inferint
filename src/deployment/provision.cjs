@@ -34,7 +34,19 @@ function receiptFor(capability, model, file, reused) {
 // (revision + file sha256). The currency pipeline already ranks entries by fit
 // against observed hardware; we take the best VERIFIABLE one, never invent a
 // pin for an unverifiable entry.
-function pickDescriptor(shortlist, budgetBytes) {
+// Catalog-minimum family per capability (the setup-fit minimums): adoption
+// prefers the planned family so provisioning delivers the model the plan
+// promised (Qwen2-VL 2B for vision, Whisper Small for speech), not merely the
+// largest verified file within budget (Phase 5: a Persian whisper-large-v3-turbo
+// fine-tune won the budget race over whisper-small). Family match is a
+// substring test on repoId, case-insensitive; no family known -> no preference.
+const MINIMAL_FAMILY = Object.freeze({
+  vision: "qwen2-vl",
+  speech: "whisper-small",
+  embeddings: "embed",
+});
+
+function pickDescriptor(shortlist, budgetBytes, family) {
   const verified = [];
   for (const entry of Array.isArray(shortlist) ? shortlist : []) {
     const adoption = Array.isArray(entry && entry.adoption) ? entry.adoption : [];
@@ -50,8 +62,14 @@ function pickDescriptor(shortlist, budgetBytes) {
     // honest answer is "none" (the swap/recommendation route covers the rest).
     const within = verified.filter((v) => sizeOf(v) !== null && sizeOf(v) <= budget);
     if (!within.length) return null;
-    // Largest within budget = most capable choice at minimum size.
-    return [...within].sort((a, b) => sizeOf(b) - sizeOf(a))[0];
+    // Planned family first (the model the plan promised); within each group,
+    // the largest that fits = most capable choice at minimum size.
+    const fam = typeof family === "string" && family ? family.toLowerCase() : null;
+    const inFamily = (v) =>
+      !fam || String(v.entry.repoId || "").toLowerCase().includes(fam);
+    const famWithin = within.filter(inFamily);
+    const pool = famWithin.length ? famWithin : within;
+    return [...pool].sort((a, b) => sizeOf(b) - sizeOf(a))[0];
   }
   // No budget: smallest verified descriptor (deterministic; ties keep order).
   const sorted = [...verified].sort((a, b) => {
@@ -102,7 +120,7 @@ async function provision({
   if (typeof research !== "function")
     throw Error("Live pin resolution is unavailable for " + capability + ".");
   const result = await research(capability, hardware);
-  const picked = pickDescriptor(result && result.shortlist, record.requiredBytes);
+  const picked = pickDescriptor(result && result.shortlist, record.requiredBytes, MINIMAL_FAMILY[capability]);
   if (!picked)
     throw Error(
       "No verified Hugging Face model could be resolved for " +

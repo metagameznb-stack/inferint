@@ -67,6 +67,25 @@ function inventoryMatch(inventory, minimum) {
   return null;
 }
 
+// A persisted receipt is the user's explicit consent record: if its file is
+// in the inventory, the capability is provisioned — even when the adopted
+// model is not the catalog minimum's exact size (Phase 5: receipts for
+// Qwen2.5-VL-3B / whisper-large-v3-turbo did not match baseline sizes and the
+// plan nagged "provision" in a loop). Receipt beats the size heuristic.
+function receiptMatch(receipts, scope, inventory) {
+  if (!Array.isArray(receipts)) return null;
+  for (const r of receipts) {
+    if (!r || r.capability !== scope || typeof r.file !== "string") continue;
+    const base = r.file.split("/").pop();
+    for (const item of Array.isArray(inventory) ? inventory : []) {
+      if (item && (item.name === base || item.path === r.file)) {
+        return { matchedBy: "receipt", file: item.name || base };
+      }
+    }
+  }
+  return null;
+}
+
 // The setup-fit catalog is ordered largest→smallest and fit() already applied
 // the disk/memory gates, so the last fitting option is the minimal chat model.
 function chatMinimum(summary) {
@@ -74,7 +93,7 @@ function chatMinimum(summary) {
   return options.length ? options[options.length - 1] : null;
 }
 
-function chatRecord(summary, inventory) {
+function chatRecord(summary, inventory, receipts = []) {
   const minimum = chatMinimum(summary);
   if (!minimum) {
     const reason =
@@ -99,12 +118,14 @@ function chatRecord(summary, inventory) {
     };
   }
   const pin = models.find((m) => m.id === minimum.id) || null;
-  const observed = inventoryMatch(
-    inventory,
-    pin
-      ? { filename: pin.filename, downloadBytes: minimum.downloadBytes }
-      : { downloadBytes: minimum.downloadBytes },
-  );
+  const observed =
+    receiptMatch(receipts, "chat", inventory) ||
+    inventoryMatch(
+      inventory,
+      pin
+        ? { filename: pin.filename, downloadBytes: minimum.downloadBytes }
+        : { downloadBytes: minimum.downloadBytes },
+    );
   return {
     capability: "chat",
     minimum: {
@@ -146,7 +167,7 @@ function chatRecord(summary, inventory) {
   };
 }
 
-function scopeRecord(scope, summary, entry, inventory) {
+function scopeRecord(scope, summary, entry, inventory, receipts = []) {
   const baseline = entry
     ? {
         id: entry.id,
@@ -178,7 +199,9 @@ function scopeRecord(scope, summary, entry, inventory) {
   )
     return unknown;
   const budget = Math.min(summary.ram, summary.disk);
-  const observed = inventoryMatch(inventory, { sizeBytes: entry.sizeBytes });
+  const observed =
+    receiptMatch(receipts, scope, inventory) ||
+    inventoryMatch(inventory, { sizeBytes: entry.sizeBytes });
   if (observed)
     return {
       ...unknown,
@@ -224,6 +247,7 @@ function planProvisioning({
   diskBytes = null,
   selected = SCOPES,
   inventory = [],
+  receipts = [],
 } = {}) {
   const summary = fit({ hardware, availableBytes, diskBytes });
   const scopeFit = Object.fromEntries(
@@ -234,8 +258,8 @@ function planProvisioning({
   );
   return wanted.map((scope) =>
     scope === "chat"
-      ? chatRecord(summary, inventory)
-      : scopeRecord(scope, summary, scopeFit[scope], inventory),
+      ? chatRecord(summary, inventory, receipts)
+      : scopeRecord(scope, summary, scopeFit[scope], inventory, receipts),
   );
 }
 

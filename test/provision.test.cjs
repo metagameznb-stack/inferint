@@ -182,6 +182,23 @@ test("pickDescriptor is strictly minimal: only verified models within the planne
   assert.equal(pickDescriptor(shortlist).descriptor.file, "small.gguf");
 });
 
+test("pickDescriptor prefers the planned catalog family within budget", () => {
+  const shortlist = [
+    { repoId: "givia/whisper-large-v3-turbo-persian-gguf", adoption: [{ file: "w-q4.gguf", sizeBytes: 536_000_000 }] },
+    { repoId: "handy-computer/whisper-small-gguf", adoption: [{ file: "ws-q5.gguf", sizeBytes: 174_000_000 }] },
+  ];
+  // The plan promised Whisper Small: family wins over the larger non-family file.
+  assert.equal(pickDescriptor(shortlist, 536_870_912, "whisper-small").descriptor.file, "ws-q5.gguf");
+  // No family match within budget -> largest non-family within budget.
+  const shortlist2 = [
+    { repoId: "a/other-model", adoption: [{ file: "o.gguf", sizeBytes: 400_000_000 }] },
+    { repoId: "b/whisper-small-gguf", adoption: [{ file: "ws.gguf", sizeBytes: 700_000_000 }] },
+  ];
+  assert.equal(pickDescriptor(shortlist2, 536_870_912, "whisper-small").descriptor.file, "o.gguf");
+  // Nothing verified within budget at all -> honest "none".
+  assert.equal(pickDescriptor(shortlist, 100_000_000, "whisper-small"), null);
+});
+
 test("receiptFor carries provenance, never invented fields", () => {
   const r = receiptFor("chat", { id: "m", repo: null, sha256: null, downloadBytes: 10 }, "/f", true);
   assert.equal(r.reused, true);

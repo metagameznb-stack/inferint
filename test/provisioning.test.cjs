@@ -22,6 +22,38 @@ function hardware(ramGiB, gpus = []) {
 
 const ALL = [...SCOPES];
 
+test("receipts: a persisted receipt marks its capability present (no nag loop)", () => {
+  const base = {
+    hardware: hardware(32),
+    availableBytes: 32 * G,
+    diskBytes: 64 * G,
+    selected: ALL,
+  };
+  const without = planProvisioning(base);
+  assert.equal(without.find((r) => r.capability === "speech").gap, "provision");
+  const withReceipt = planProvisioning({
+    ...base,
+    inventory: [{ name: "whisper-large-v3-turbo-persian-Q4_K_M.gguf", sizeBytes: 536069888 }],
+    receipts: [
+      {
+        capability: "speech",
+        file: "/models/whisper-large-v3-turbo-persian-Q4_K_M.gguf",
+        sha256: "a".repeat(64),
+      },
+    ],
+  });
+  const speech = withReceipt.find((r) => r.capability === "speech");
+  assert.equal(speech.gap, "present");
+  assert.equal(speech.observed.matchedBy, "receipt");
+  // A receipt whose file is no longer in the inventory does not count.
+  const stale = planProvisioning({
+    ...base,
+    inventory: [],
+    receipts: [{ capability: "speech", file: "/models/gone.gguf" }],
+  });
+  assert.equal(stale.find((r) => r.capability === "speech").gap, "provision");
+});
+
 test("capable hardware: chat provisions the smallest pinned minimal model", () => {
   const plan = planProvisioning({
     hardware: hardware(32),
