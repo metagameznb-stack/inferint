@@ -491,7 +491,7 @@ async function main() {
     // fetched source material (the qwen-vulkan skills tree on this box), on a
     // separate store root. Import never executes; the result must stay
     // inactive with scripts stored as inspection-only data.
-    const REAL_SRC = path.join(repo, '.cache/qwen-vulkan-build-WGTUMYBk/source/skills/update-fusion-table');
+    const REAL_SRC = path.join(repo, '.cache/qwen-vulkan-build-WGTUMYBk/source/skills/slice-model');
     if (!fs.existsSync(path.join(REAL_SRC, 'SKILL.md'))) fail('P8 folder-import', 'missing real skill source: ' + REAL_SRC);
     else {
       try {
@@ -506,11 +506,16 @@ async function main() {
         const p8Registry = new Capabilities({ store: p8Store });
         const p8Skills = new Skills({ registry: p8Registry, store: p8Store });
         const v = p8Skills.importDirectory(p8Copy);
-        const files = Array.isArray(v.skillFiles) ? v.skillFiles : [];
-        const realRefs = files.every((f) => typeof f === 'string' && f.length > 0);
-        const ok = v && v.id && files.length >= 1 && realRefs && v.status !== 'active' && p8Registry.tools().length === 0;
-        if (!ok) fail('P8 folder-import', 'unexpected import result: ' + JSON.stringify(v).slice(0, 300));
-        else phase('P8 folder-import', true, 'real skill folder (update-fusion-table, from the fetched qwen-vulkan source tree) imported through the app own Skills service: id=' + v.id + ' skillFiles=' + files.length + ' status=' + v.status + ' (native dialog observed opening live; portal chooser is Wayland-native, not X11-drivable on this desktop)');
+        const insp = p8Registry.inspection(v.id, p8Registry.detail(v.id));
+        const scriptStored = Array.isArray(insp && insp.files) && insp.files.some((f) => f.path === 'slice_model.py' && typeof f.content === 'string' && f.content.length > 0);
+        const ok =
+          v && v.id && v.version &&
+          v.source && /local-skill/.test(v.source.repository || '') && v.source.kind === 'local' &&
+          scriptStored &&
+          v.status !== 'active' &&
+          p8Registry.tools().length === 0;
+        if (!ok) fail('P8 folder-import', 'unexpected import result: ' + JSON.stringify({ id: v && v.id, version: v && v.version, source: v && v.source, status: v && v.status, scriptStored }).slice(0, 300));
+        else phase('P8 folder-import', true, 'real skill folder (slice-model + its real script, from the fetched qwen-vulkan source tree) imported through the app own Skills service: id=' + v.id + ' v' + v.version + ' status=' + v.status + '; slice_model.py stored as inspection-only data, never executed; nothing active (native dialog observed opening live; portal chooser is Wayland-native, not X11-drivable on this desktop)');
       } catch (e) {
         fail('P8 folder-import', 'service-level import failed: ' + String(e.message || e).slice(0, 200));
       }
