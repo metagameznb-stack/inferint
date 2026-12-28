@@ -26,6 +26,26 @@ const cases = {
   strata: {
     "/v1/status": { service: "strata", engine: "fixture", loaded: true },
   },
+  loom: {
+    "/v1/models": {
+      object: "list",
+      data: models.map((id) => ({
+        id,
+        object: "model",
+        context_length: 8192,
+        loom: { registration: "ready", device: "amdgpu", pool: "fixed" },
+      })),
+    },
+    "/v1/status": {
+      object: "list",
+      data: models.map((id) => ({
+        id,
+        context_length: 8192,
+        loom: { registration: "ready" },
+      })),
+      server: { worker_count: 8, held_requests: 0 },
+    },
+  },
   vllm: {
     "/version": { version: "0.12.0" },
     "/v1/models": {
