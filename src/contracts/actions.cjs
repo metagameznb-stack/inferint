@@ -390,6 +390,12 @@ const rows = [
   ["setup-runtime-list", "desktop", "read", "host"],
   ["setup-install-model", "desktop", "effect", "host"],
   ["setup-install-runtime", "desktop", "effect", "host"],
+  // Model provisioning (docs/plans/2026-12-28-model-provisioning.md): desktop-only
+  // capability questionnaire, plan, consented HF provisioning and refusals.
+  ["provisioning-plan", "desktop", "read", "host"],
+  ["provisioning-select", "desktop", "effect", "host"],
+  ["provisioning-provision", "desktop", "effect", "host"],
+  ["provisioning-refuse", "desktop", "effect", "host"],
   ["chat-fit", "desktop", "read", "context"],
   ["context-status", "desktop portal", "read", "context"],
   ["context-policy", "desktop portal", "effect", "context"],

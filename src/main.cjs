@@ -5198,6 +5198,96 @@ async function main() {
     const svc=require('./deployment/setup-model.cjs'),fit=await modelFit();
     return svc.models.map(m=>({...m,...svc.assess(m,fit)}));
   });
+  // Model provisioning (docs/plans/2026-12-28-model-provisioning.md): no packaged
+  // models. The install-time questionnaire selects capabilities; each choice is
+  // provisioned from Hugging Face through the same pinned/verified install path.
+  const provisioningInventory=async()=>{
+    const dir=path.join(store.root,'models');
+    let names=[];
+    try{names=await fs.promises.readdir(dir);}catch{}
+    const out=[];
+    for(const name of names){
+      try{const s=await fs.promises.stat(path.join(dir,name));if(s.isFile())out.push({name,sizeBytes:s.size});}catch{}
+    }
+    return out;
+  };
+  const provisioningPlan=async(selected)=>{
+    const prov=require('./optimization/provisioning.cjs');
+    const hardware=await resourcePlanner.platform.inventory({refresh:true});
+    const vol=await fs.promises.statfs(store.root);
+    return prov.planProvisioning({
+      hardware,
+      availableBytes:require('node:os').freemem(),
+      diskBytes:vol.bavail*vol.bsize,
+      selected,
+      inventory:await provisioningInventory(),
+    });
+  };
+  handle('provisioning-plan',async(p)=>{
+    if(RemoteContext.context.getStore()||HEADLESS)throw Error('Use the desktop to plan provisioning.');
+    const prov=require('./optimization/provisioning.cjs');
+    const saved=store.state.provisioning&&store.state.provisioning.selected;
+    const selected=Array.isArray(p&&p.selected)?p.selected:(Array.isArray(saved)&&saved.length?saved:prov.SCOPES);
+    return provisioningPlan(selected);
+  });
+  handle('provisioning-select',async(p)=>{
+    if(RemoteContext.context.getStore()||HEADLESS)throw Error('Use the desktop to choose capabilities.');
+    const prov=require('./optimization/provisioning.cjs');
+    const selected=Array.isArray(p&&p.selected)?[...new Set(p.selected.filter(s=>prov.SCOPES.includes(s)))]:[];
+    store.state.provisioning={...(store.state.provisioning||{}),selected};
+    store.save();
+    return {selected};
+  });
+  handle('provisioning-refuse',async(p)=>{
+    if(RemoteContext.context.getStore()||HEADLESS)throw Error('Use the desktop to respond.');
+    const prov=require('./optimization/provisioning.cjs');
+    const capability=p&&p.capability;
+    if(!prov.SCOPES.includes(capability))throw Error('Unknown capability.');
+    const prev=store.state.provisioning||{};
+    store.state.provisioning={...prev,refusals:[...(prev.refusals||[]),{capability,at:new Date().toISOString()}]};
+    store.save();
+    return {refused:capability};
+  });
+  const provisioningConfirm=(capability)=>async(m)=>{
+    const choice=await dialog.showMessageBox(win,{
+      title:'Download model',message:'Download '+m.name+' for '+capability+'?',
+      detail:[m.license?m.license+' · '+(m.licenseUrl||''):null,m.downloadBytes+' bytes · '+(m.fit||''),m.url,m.file,'SHA-256: '+m.sha256].filter(Boolean).join('\n\n'),
+      buttons:['Cancel','Download model','View license'],defaultId:0,cancelId:0
+    });
+    if(choice.response===2&&m.licenseUrl)await shell.openExternal(m.licenseUrl);
+    return choice.response===1;
+  };
+  handle('provisioning-provision',async(p)=>{
+    if(RemoteContext.context.getStore()||HEADLESS)throw Error('Install from the desktop app.');
+    if(runtimeInstall)throw Error('An installation is already in progress.');
+    const prov=require('./optimization/provisioning.cjs');
+    const capability=p&&p.capability;
+    if(!prov.SCOPES.includes(capability))throw Error('Unknown capability.');
+    const [record]=await provisioningPlan([capability]);
+    if(record.gap==='present')return {skipped:'present',capability};
+    const svc=require('./deployment/setup-model.cjs'),exec=require('./deployment/provision.cjs');
+    const controller=runtimeInstall=new AbortController();
+    try{
+      const result=await exec.provision({
+        record,
+        hardware:await modelFit(),
+        install:opts=>svc.install({...opts,root:store.root,profiles:store.state.profiles,inspectFit:modelFit,signal:controller.signal,progress:percent=>push('setup-model-progress',percent),confirm:provisioningConfirm(capability)}),
+        research:(scope,hardware)=>require('./optimization/model-currency.cjs').research({scope,hardware,request:require('./web/network.cjs').request,limit:12}),
+        fromAdoption:svc.fromAdoption,
+        signal:controller.signal,
+      });
+      if(result&&result.receipt){
+        const prev=store.state.provisioning||{};
+        store.state.provisioning={...prev,receipts:[...(prev.receipts||[]),result.receipt]};
+        store.save();
+        store.audit('model.provisioned',{capability,file:result.receipt.file,sha256:result.receipt.sha256,reused:result.receipt.reused});
+      }
+      return result;
+    }catch(error){
+      if(controller.signal.aborted)return {cancelled:true,capability};
+      throw error;
+    }finally{runtimeInstall=null;}
+  });
   handle('setup-install-model',async id=>{
     if(RemoteContext.context.getStore()||HEADLESS)throw Error('Install from the desktop app.');
     if(runtimeInstall)throw Error('An installation is already in progress.');
