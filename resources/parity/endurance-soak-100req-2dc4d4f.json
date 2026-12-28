@@ -1,0 +1,874 @@
+{
+  "schema": "inferint.soak-receipt/1",
+  "kind": "endurance",
+  "passed": true,
+  "started": "2026-12-27T23:04:01.079Z",
+  "ended": "2026-12-28T06:59:13.328Z",
+  "uptimeMin": 475,
+  "revision": {
+    "commit": "2dc4d4f293c6c907504cbd5946b1563895e6e660",
+    "dirty": false,
+    "branch": "main"
+  },
+  "platform": {
+    "os": "linux",
+    "arch": "x64",
+    "kernel": "7.3.7-zabbly+",
+    "machine": "Strix Halo integration box (Evo X2)"
+  },
+  "configuration": {
+    "runner": "/home/zaibatsu/.cache/vision-linux/llama-b11960/llama-server",
+    "model": "/home/zaibatsu/.cache/local-models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "modelId": "/home/zaibatsu/.cache/local-models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "modelSha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "port": 18502,
+    "cdpPort": 9333,
+    "app": "real Electron app (src/main.cjs), headless ozone, isolated data root /home/zaibatsu/.hermes/cache/scratch/inferint-linux/repo/.cache/qual-soak/2026-12-27T23-03-56-828Z/data",
+    "lifelineUntouched": true
+  },
+  "requests": {
+    "total": 100,
+    "attempted": 100,
+    "completed": 100,
+    "failed": 0,
+    "records": [
+      {
+        "i": 1,
+        "at": "2026-12-27T23:04:01.109Z",
+        "chatId": "3bf623fa-46b8-4488-9465-789674a1b032",
+        "status": "complete",
+        "answerChars": 31,
+        "appRssMb": 321
+      },
+      {
+        "i": 2,
+        "at": "2026-12-27T23:08:49.163Z",
+        "chatId": "3bf623fa-46b8-4488-9465-789674a1b032",
+        "status": "complete",
+        "answerChars": 31,
+        "appRssMb": 266
+      },
+      {
+        "i": 3,
+        "at": "2026-12-27T23:13:37.097Z",
+        "chatId": "3bf623fa-46b8-4488-9465-789674a1b032",
+        "status": "complete",
+        "answerChars": 113,
+        "appRssMb": 268
+      },
+      {
+        "i": 4,
+        "at": "2026-12-27T23:18:25.173Z",
+        "chatId": "3bf623fa-46b8-4488-9465-789674a1b032",
+        "status": "complete",
+        "answerChars": 511,
+        "appRssMb": 266
+      },
+      {
+        "i": 5,
+        "at": "2026-12-27T23:23:13.182Z",
+        "chatId": "3bf623fa-46b8-4488-9465-789674a1b032",
+        "status": "complete",
+        "answerChars": 562,
+        "appRssMb": 269
+      },
+      {
+        "i": 6,
+        "at": "2026-12-27T23:28:01.171Z",
+        "chatId": "3bf623fa-46b8-4488-9465-789674a1b032",
+        "status": "complete",
+        "answerChars": 1025,
+        "appRssMb": 269
+      },
+      {
+        "i": 7,
+        "at": "2026-12-27T23:32:49.121Z",
+        "chatId": "3bf623fa-46b8-4488-9465-789674a1b032",
+        "status": "complete",
+        "answerChars": 1894,
+        "appRssMb": 269
+      },
+      {
+        "i": 8,
+        "at": "2026-12-27T23:37:37.159Z",
+        "chatId": "3bf623fa-46b8-4488-9465-789674a1b032",
+        "status": "complete",
+        "answerChars": 2329,
+        "appRssMb": 270
+      },
+      {
+        "i": 9,
+        "at": "2026-12-27T23:42:25.181Z",
+        "chatId": "3bf623fa-46b8-4488-9465-789674a1b032",
+        "status": "complete",
+        "answerChars": 2133,
+        "appRssMb": 270
+      },
+      {
+        "i": 10,
+        "at": "2026-12-27T23:47:13.129Z",
+        "chatId": "3bf623fa-46b8-4488-9465-789674a1b032",
+        "status": "complete",
+        "answerChars": 2414,
+        "appRssMb": 269
+      },
+      {
+        "i": 11,
+        "at": "2026-12-27T23:52:01.207Z",
+        "chatId": "ae50fa7c-cfd7-4ae8-8916-c0c27a1ea2d2",
+        "status": "complete",
+        "answerChars": 168,
+        "appRssMb": 271
+      },
+      {
+        "i": 12,
+        "at": "2026-12-27T23:56:49.154Z",
+        "chatId": "ae50fa7c-cfd7-4ae8-8916-c0c27a1ea2d2",
+        "status": "complete",
+        "answerChars": 168,
+        "appRssMb": 269
+      },
+      {
+        "i": 13,
+        "at": "2026-12-28T00:01:37.098Z",
+        "chatId": "ae50fa7c-cfd7-4ae8-8916-c0c27a1ea2d2",
+        "status": "complete",
+        "answerChars": 600,
+        "appRssMb": 266
+      },
+      {
+        "i": 14,
+        "at": "2026-12-28T00:06:25.150Z",
+        "chatId": "ae50fa7c-cfd7-4ae8-8916-c0c27a1ea2d2",
+        "status": "complete",
+        "answerChars": 631,
+        "appRssMb": 267
+      },
+      {
+        "i": 15,
+        "at": "2026-12-28T00:11:13.182Z",
+        "chatId": "ae50fa7c-cfd7-4ae8-8916-c0c27a1ea2d2",
+        "status": "complete",
+        "answerChars": 718,
+        "appRssMb": 268
+      },
+      {
+        "i": 16,
+        "at": "2026-12-28T00:16:01.180Z",
+        "chatId": "ae50fa7c-cfd7-4ae8-8916-c0c27a1ea2d2",
+        "status": "complete",
+        "answerChars": 485,
+        "appRssMb": 270
+      },
+      {
+        "i": 17,
+        "at": "2026-12-28T00:20:49.089Z",
+        "chatId": "ae50fa7c-cfd7-4ae8-8916-c0c27a1ea2d2",
+        "status": "complete",
+        "answerChars": 507,
+        "appRssMb": 271
+      },
+      {
+        "i": 18,
+        "at": "2026-12-28T00:25:37.163Z",
+        "chatId": "ae50fa7c-cfd7-4ae8-8916-c0c27a1ea2d2",
+        "status": "complete",
+        "answerChars": 960,
+        "appRssMb": 269
+      },
+      {
+        "i": 19,
+        "at": "2026-12-28T00:30:25.182Z",
+        "chatId": "ae50fa7c-cfd7-4ae8-8916-c0c27a1ea2d2",
+        "status": "complete",
+        "answerChars": 1885,
+        "appRssMb": 269
+      },
+      {
+        "i": 20,
+        "at": "2026-12-28T00:35:13.178Z",
+        "chatId": "ae50fa7c-cfd7-4ae8-8916-c0c27a1ea2d2",
+        "status": "complete",
+        "answerChars": 2174,
+        "appRssMb": 272
+      },
+      {
+        "i": 21,
+        "at": "2026-12-28T00:40:01.204Z",
+        "chatId": "cb02d8f8-ffeb-444d-a5a2-a7949720d3c0",
+        "status": "complete",
+        "answerChars": 116,
+        "appRssMb": 273
+      },
+      {
+        "i": 22,
+        "at": "2026-12-28T00:44:49.092Z",
+        "chatId": "cb02d8f8-ffeb-444d-a5a2-a7949720d3c0",
+        "status": "complete",
+        "answerChars": 116,
+        "appRssMb": 268
+      },
+      {
+        "i": 23,
+        "at": "2026-12-28T00:49:37.130Z",
+        "chatId": "cb02d8f8-ffeb-444d-a5a2-a7949720d3c0",
+        "status": "complete",
+        "answerChars": 1002,
+        "appRssMb": 270
+      },
+      {
+        "i": 24,
+        "at": "2026-12-28T00:54:25.156Z",
+        "chatId": "cb02d8f8-ffeb-444d-a5a2-a7949720d3c0",
+        "status": "complete",
+        "answerChars": 1058,
+        "appRssMb": 270
+      },
+      {
+        "i": 25,
+        "at": "2026-12-28T00:59:13.094Z",
+        "chatId": "cb02d8f8-ffeb-444d-a5a2-a7949720d3c0",
+        "status": "complete",
+        "answerChars": 489,
+        "appRssMb": 270
+      },
+      {
+        "i": 26,
+        "at": "2026-12-28T01:04:01.180Z",
+        "chatId": "cb02d8f8-ffeb-444d-a5a2-a7949720d3c0",
+        "status": "complete",
+        "answerChars": 520,
+        "appRssMb": 269
+      },
+      {
+        "i": 27,
+        "at": "2026-12-28T01:08:49.111Z",
+        "chatId": "cb02d8f8-ffeb-444d-a5a2-a7949720d3c0",
+        "status": "complete",
+        "answerChars": 605,
+        "appRssMb": 271
+      },
+      {
+        "i": 28,
+        "at": "2026-12-28T01:13:37.112Z",
+        "chatId": "cb02d8f8-ffeb-444d-a5a2-a7949720d3c0",
+        "status": "complete",
+        "answerChars": 483,
+        "appRssMb": 271
+      },
+      {
+        "i": 29,
+        "at": "2026-12-28T01:18:25.179Z",
+        "chatId": "cb02d8f8-ffeb-444d-a5a2-a7949720d3c0",
+        "status": "complete",
+        "answerChars": 505,
+        "appRssMb": 272
+      },
+      {
+        "i": 30,
+        "at": "2026-12-28T01:23:13.175Z",
+        "chatId": "cb02d8f8-ffeb-444d-a5a2-a7949720d3c0",
+        "status": "complete",
+        "answerChars": 1399,
+        "appRssMb": 269
+      },
+      {
+        "i": 31,
+        "at": "2026-12-28T01:28:01.198Z",
+        "chatId": "92dfab44-426e-4778-986a-ce3d558efeca",
+        "status": "complete",
+        "answerChars": 332,
+        "appRssMb": 272
+      },
+      {
+        "i": 32,
+        "at": "2026-12-28T01:32:49.099Z",
+        "chatId": "92dfab44-426e-4778-986a-ce3d558efeca",
+        "status": "complete",
+        "answerChars": 332,
+        "appRssMb": 271
+      },
+      {
+        "i": 33,
+        "at": "2026-12-28T01:37:37.180Z",
+        "chatId": "92dfab44-426e-4778-986a-ce3d558efeca",
+        "status": "complete",
+        "answerChars": 1245,
+        "appRssMb": 271
+      },
+      {
+        "i": 34,
+        "at": "2026-12-28T01:42:25.181Z",
+        "chatId": "92dfab44-426e-4778-986a-ce3d558efeca",
+        "status": "complete",
+        "answerChars": 1359,
+        "appRssMb": 269
+      },
+      {
+        "i": 35,
+        "at": "2026-12-28T01:47:13.181Z",
+        "chatId": "92dfab44-426e-4778-986a-ce3d558efeca",
+        "status": "complete",
+        "answerChars": 2382,
+        "appRssMb": 271
+      },
+      {
+        "i": 36,
+        "at": "2026-12-28T01:52:01.130Z",
+        "chatId": "92dfab44-426e-4778-986a-ce3d558efeca",
+        "status": "complete",
+        "answerChars": 2740,
+        "appRssMb": 271
+      },
+      {
+        "i": 37,
+        "at": "2026-12-28T01:56:49.164Z",
+        "chatId": "92dfab44-426e-4778-986a-ce3d558efeca",
+        "status": "complete",
+        "answerChars": 2759,
+        "appRssMb": 271
+      },
+      {
+        "i": 38,
+        "at": "2026-12-28T02:01:37.121Z",
+        "chatId": "92dfab44-426e-4778-986a-ce3d558efeca",
+        "status": "complete",
+        "answerChars": 50,
+        "appRssMb": 271
+      },
+      {
+        "i": 39,
+        "at": "2026-12-28T02:06:25.101Z",
+        "chatId": "92dfab44-426e-4778-986a-ce3d558efeca",
+        "status": "complete",
+        "answerChars": 129,
+        "appRssMb": 270
+      },
+      {
+        "i": 40,
+        "at": "2026-12-28T02:11:13.183Z",
+        "chatId": "92dfab44-426e-4778-986a-ce3d558efeca",
+        "status": "complete",
+        "answerChars": 477,
+        "appRssMb": 271
+      },
+      {
+        "i": 41,
+        "at": "2026-12-28T02:16:01.211Z",
+        "chatId": "efb22783-e0ad-4bdd-b7d2-c2c012ec51cd",
+        "status": "complete",
+        "answerChars": 287,
+        "appRssMb": 271
+      },
+      {
+        "i": 42,
+        "at": "2026-12-28T02:20:49.182Z",
+        "chatId": "efb22783-e0ad-4bdd-b7d2-c2c012ec51cd",
+        "status": "complete",
+        "answerChars": 971,
+        "appRssMb": 272
+      },
+      {
+        "i": 43,
+        "at": "2026-12-28T02:25:37.169Z",
+        "chatId": "efb22783-e0ad-4bdd-b7d2-c2c012ec51cd",
+        "status": "complete",
+        "answerChars": 1886,
+        "appRssMb": 272
+      },
+      {
+        "i": 44,
+        "at": "2026-12-28T02:30:25.180Z",
+        "chatId": "efb22783-e0ad-4bdd-b7d2-c2c012ec51cd",
+        "status": "complete",
+        "answerChars": 2441,
+        "appRssMb": 272
+      },
+      {
+        "i": 45,
+        "at": "2026-12-28T02:35:13.181Z",
+        "chatId": "efb22783-e0ad-4bdd-b7d2-c2c012ec51cd",
+        "status": "complete",
+        "answerChars": 1767,
+        "appRssMb": 274
+      },
+      {
+        "i": 46,
+        "at": "2026-12-28T02:40:01.182Z",
+        "chatId": "efb22783-e0ad-4bdd-b7d2-c2c012ec51cd",
+        "status": "complete",
+        "answerChars": 2214,
+        "appRssMb": 268
+      },
+      {
+        "i": 47,
+        "at": "2026-12-28T02:44:49.179Z",
+        "chatId": "efb22783-e0ad-4bdd-b7d2-c2c012ec51cd",
+        "status": "complete",
+        "answerChars": 2001,
+        "appRssMb": 267
+      },
+      {
+        "i": 48,
+        "at": "2026-12-28T02:49:37.181Z",
+        "chatId": "efb22783-e0ad-4bdd-b7d2-c2c012ec51cd",
+        "status": "complete",
+        "answerChars": 2518,
+        "appRssMb": 267
+      },
+      {
+        "i": 49,
+        "at": "2026-12-28T02:54:25.101Z",
+        "chatId": "efb22783-e0ad-4bdd-b7d2-c2c012ec51cd",
+        "status": "complete",
+        "answerChars": 950,
+        "appRssMb": 269
+      },
+      {
+        "i": 50,
+        "at": "2026-12-28T02:59:13.183Z",
+        "chatId": "efb22783-e0ad-4bdd-b7d2-c2c012ec51cd",
+        "status": "complete",
+        "answerChars": 1279,
+        "appRssMb": 269
+      },
+      {
+        "i": 51,
+        "at": "2026-12-28T03:04:01.144Z",
+        "chatId": "f45bfa35-3b01-4636-aa62-358ad6be3bf2",
+        "status": "complete",
+        "answerChars": 2,
+        "appRssMb": 273
+      },
+      {
+        "i": 52,
+        "at": "2026-12-28T03:08:49.166Z",
+        "chatId": "f45bfa35-3b01-4636-aa62-358ad6be3bf2",
+        "status": "complete",
+        "answerChars": 398,
+        "appRssMb": 270
+      },
+      {
+        "i": 53,
+        "at": "2026-12-28T03:13:37.180Z",
+        "chatId": "f45bfa35-3b01-4636-aa62-358ad6be3bf2",
+        "status": "complete",
+        "answerChars": 560,
+        "appRssMb": 271
+      },
+      {
+        "i": 54,
+        "at": "2026-12-28T03:18:25.163Z",
+        "chatId": "f45bfa35-3b01-4636-aa62-358ad6be3bf2",
+        "status": "complete",
+        "answerChars": 1500,
+        "appRssMb": 268
+      },
+      {
+        "i": 55,
+        "at": "2026-12-28T03:23:13.148Z",
+        "chatId": "f45bfa35-3b01-4636-aa62-358ad6be3bf2",
+        "status": "complete",
+        "answerChars": 939,
+        "appRssMb": 269
+      },
+      {
+        "i": 56,
+        "at": "2026-12-28T03:28:01.092Z",
+        "chatId": "f45bfa35-3b01-4636-aa62-358ad6be3bf2",
+        "status": "complete",
+        "answerChars": 1277,
+        "appRssMb": 271
+      },
+      {
+        "i": 57,
+        "at": "2026-12-28T03:32:49.119Z",
+        "chatId": "f45bfa35-3b01-4636-aa62-358ad6be3bf2",
+        "status": "complete",
+        "answerChars": 1828,
+        "appRssMb": 269
+      },
+      {
+        "i": 58,
+        "at": "2026-12-28T03:37:37.098Z",
+        "chatId": "f45bfa35-3b01-4636-aa62-358ad6be3bf2",
+        "status": "complete",
+        "answerChars": 2089,
+        "appRssMb": 269
+      },
+      {
+        "i": 59,
+        "at": "2026-12-28T03:42:25.183Z",
+        "chatId": "f45bfa35-3b01-4636-aa62-358ad6be3bf2",
+        "status": "complete",
+        "answerChars": 1691,
+        "appRssMb": 270
+      },
+      {
+        "i": 60,
+        "at": "2026-12-28T03:47:13.182Z",
+        "chatId": "f45bfa35-3b01-4636-aa62-358ad6be3bf2",
+        "status": "complete",
+        "answerChars": 2071,
+        "appRssMb": 271
+      },
+      {
+        "i": 61,
+        "at": "2026-12-28T03:52:01.213Z",
+        "chatId": "913b42b9-2a95-4958-b4f6-1d8ffaa09d11",
+        "status": "complete",
+        "answerChars": 31,
+        "appRssMb": 272
+      },
+      {
+        "i": 62,
+        "at": "2026-12-28T03:56:49.180Z",
+        "chatId": "913b42b9-2a95-4958-b4f6-1d8ffaa09d11",
+        "status": "complete",
+        "answerChars": 31,
+        "appRssMb": 269
+      },
+      {
+        "i": 63,
+        "at": "2026-12-28T04:01:37.122Z",
+        "chatId": "913b42b9-2a95-4958-b4f6-1d8ffaa09d11",
+        "status": "complete",
+        "answerChars": 110,
+        "appRssMb": 271
+      },
+      {
+        "i": 64,
+        "at": "2026-12-28T04:06:25.148Z",
+        "chatId": "913b42b9-2a95-4958-b4f6-1d8ffaa09d11",
+        "status": "complete",
+        "answerChars": 508,
+        "appRssMb": 268
+      },
+      {
+        "i": 65,
+        "at": "2026-12-28T04:11:13.180Z",
+        "chatId": "913b42b9-2a95-4958-b4f6-1d8ffaa09d11",
+        "status": "complete",
+        "answerChars": 559,
+        "appRssMb": 268
+      },
+      {
+        "i": 66,
+        "at": "2026-12-28T04:16:01.153Z",
+        "chatId": "913b42b9-2a95-4958-b4f6-1d8ffaa09d11",
+        "status": "complete",
+        "answerChars": 953,
+        "appRssMb": 270
+      },
+      {
+        "i": 67,
+        "at": "2026-12-28T04:20:49.129Z",
+        "chatId": "913b42b9-2a95-4958-b4f6-1d8ffaa09d11",
+        "status": "complete",
+        "answerChars": 1888,
+        "appRssMb": 270
+      },
+      {
+        "i": 68,
+        "at": "2026-12-28T04:25:37.180Z",
+        "chatId": "913b42b9-2a95-4958-b4f6-1d8ffaa09d11",
+        "status": "complete",
+        "answerChars": 2036,
+        "appRssMb": 270
+      },
+      {
+        "i": 69,
+        "at": "2026-12-28T04:30:25.106Z",
+        "chatId": "913b42b9-2a95-4958-b4f6-1d8ffaa09d11",
+        "status": "complete",
+        "answerChars": 1210,
+        "appRssMb": 271
+      },
+      {
+        "i": 70,
+        "at": "2026-12-28T04:35:13.081Z",
+        "chatId": "913b42b9-2a95-4958-b4f6-1d8ffaa09d11",
+        "status": "complete",
+        "answerChars": 1360,
+        "appRssMb": 270
+      },
+      {
+        "i": 71,
+        "at": "2026-12-28T04:40:01.211Z",
+        "chatId": "6bfa9cba-fe17-47e4-a137-5c4e139b20d1",
+        "status": "complete",
+        "answerChars": 203,
+        "appRssMb": 271
+      },
+      {
+        "i": 72,
+        "at": "2026-12-28T04:44:49.172Z",
+        "chatId": "6bfa9cba-fe17-47e4-a137-5c4e139b20d1",
+        "status": "complete",
+        "answerChars": 203,
+        "appRssMb": 270
+      },
+      {
+        "i": 73,
+        "at": "2026-12-28T04:49:37.181Z",
+        "chatId": "6bfa9cba-fe17-47e4-a137-5c4e139b20d1",
+        "status": "complete",
+        "answerChars": 635,
+        "appRssMb": 269
+      },
+      {
+        "i": 74,
+        "at": "2026-12-28T04:54:25.112Z",
+        "chatId": "6bfa9cba-fe17-47e4-a137-5c4e139b20d1",
+        "status": "complete",
+        "answerChars": 666,
+        "appRssMb": 270
+      },
+      {
+        "i": 75,
+        "at": "2026-12-28T04:59:13.161Z",
+        "chatId": "6bfa9cba-fe17-47e4-a137-5c4e139b20d1",
+        "status": "complete",
+        "answerChars": 754,
+        "appRssMb": 270
+      },
+      {
+        "i": 76,
+        "at": "2026-12-28T05:04:01.097Z",
+        "chatId": "6bfa9cba-fe17-47e4-a137-5c4e139b20d1",
+        "status": "complete",
+        "answerChars": 486,
+        "appRssMb": 269
+      },
+      {
+        "i": 77,
+        "at": "2026-12-28T05:08:49.181Z",
+        "chatId": "6bfa9cba-fe17-47e4-a137-5c4e139b20d1",
+        "status": "complete",
+        "answerChars": 508,
+        "appRssMb": 271
+      },
+      {
+        "i": 78,
+        "at": "2026-12-28T05:13:37.152Z",
+        "chatId": "6bfa9cba-fe17-47e4-a137-5c4e139b20d1",
+        "status": "complete",
+        "answerChars": 996,
+        "appRssMb": 272
+      },
+      {
+        "i": 79,
+        "at": "2026-12-28T05:18:25.141Z",
+        "chatId": "6bfa9cba-fe17-47e4-a137-5c4e139b20d1",
+        "status": "complete",
+        "answerChars": 1843,
+        "appRssMb": 270
+      },
+      {
+        "i": 80,
+        "at": "2026-12-28T05:23:13.182Z",
+        "chatId": "6bfa9cba-fe17-47e4-a137-5c4e139b20d1",
+        "status": "complete",
+        "answerChars": 2092,
+        "appRssMb": 271
+      },
+      {
+        "i": 81,
+        "at": "2026-12-28T05:28:01.190Z",
+        "chatId": "b594a327-9e60-49b6-ba8f-b0b3976a10c2",
+        "status": "complete",
+        "answerChars": 109,
+        "appRssMb": 273
+      },
+      {
+        "i": 82,
+        "at": "2026-12-28T05:32:49.180Z",
+        "chatId": "b594a327-9e60-49b6-ba8f-b0b3976a10c2",
+        "status": "complete",
+        "answerChars": 109,
+        "appRssMb": 270
+      },
+      {
+        "i": 83,
+        "at": "2026-12-28T05:37:37.180Z",
+        "chatId": "b594a327-9e60-49b6-ba8f-b0b3976a10c2",
+        "status": "complete",
+        "answerChars": 827,
+        "appRssMb": 270
+      },
+      {
+        "i": 84,
+        "at": "2026-12-28T05:42:25.139Z",
+        "chatId": "b594a327-9e60-49b6-ba8f-b0b3976a10c2",
+        "status": "complete",
+        "answerChars": 958,
+        "appRssMb": 271
+      },
+      {
+        "i": 85,
+        "at": "2026-12-28T05:47:13.092Z",
+        "chatId": "b594a327-9e60-49b6-ba8f-b0b3976a10c2",
+        "status": "complete",
+        "answerChars": 564,
+        "appRssMb": 270
+      },
+      {
+        "i": 86,
+        "at": "2026-12-28T05:52:01.088Z",
+        "chatId": "b594a327-9e60-49b6-ba8f-b0b3976a10c2",
+        "status": "complete",
+        "answerChars": 595,
+        "appRssMb": 272
+      },
+      {
+        "i": 87,
+        "at": "2026-12-28T05:56:49.182Z",
+        "chatId": "b594a327-9e60-49b6-ba8f-b0b3976a10c2",
+        "status": "complete",
+        "answerChars": 682,
+        "appRssMb": 271
+      },
+      {
+        "i": 88,
+        "at": "2026-12-28T06:01:37.179Z",
+        "chatId": "b594a327-9e60-49b6-ba8f-b0b3976a10c2",
+        "status": "complete",
+        "answerChars": 485,
+        "appRssMb": 272
+      },
+      {
+        "i": 89,
+        "at": "2026-12-28T06:06:25.172Z",
+        "chatId": "b594a327-9e60-49b6-ba8f-b0b3976a10c2",
+        "status": "complete",
+        "answerChars": 507,
+        "appRssMb": 270
+      },
+      {
+        "i": 90,
+        "at": "2026-12-28T06:11:13.156Z",
+        "chatId": "b594a327-9e60-49b6-ba8f-b0b3976a10c2",
+        "status": "complete",
+        "answerChars": 962,
+        "appRssMb": 272
+      },
+      {
+        "i": 91,
+        "at": "2026-12-28T06:16:01.174Z",
+        "chatId": "bb32ffaf-8a0e-47e4-b4dc-a55d3634e618",
+        "status": "complete",
+        "answerChars": 421,
+        "appRssMb": 274
+      },
+      {
+        "i": 92,
+        "at": "2026-12-28T06:20:49.180Z",
+        "chatId": "bb32ffaf-8a0e-47e4-b4dc-a55d3634e618",
+        "status": "complete",
+        "answerChars": 421,
+        "appRssMb": 270
+      },
+      {
+        "i": 93,
+        "at": "2026-12-28T06:25:37.108Z",
+        "chatId": "bb32ffaf-8a0e-47e4-b4dc-a55d3634e618",
+        "status": "complete",
+        "answerChars": 1431,
+        "appRssMb": 270
+      },
+      {
+        "i": 94,
+        "at": "2026-12-28T06:30:25.167Z",
+        "chatId": "bb32ffaf-8a0e-47e4-b4dc-a55d3634e618",
+        "status": "complete",
+        "answerChars": 1544,
+        "appRssMb": 270
+      },
+      {
+        "i": 95,
+        "at": "2026-12-28T06:35:13.181Z",
+        "chatId": "bb32ffaf-8a0e-47e4-b4dc-a55d3634e618",
+        "status": "complete",
+        "answerChars": 2279,
+        "appRssMb": 272
+      },
+      {
+        "i": 96,
+        "at": "2026-12-28T06:40:01.129Z",
+        "chatId": "bb32ffaf-8a0e-47e4-b4dc-a55d3634e618",
+        "status": "complete",
+        "answerChars": 2413,
+        "appRssMb": 272
+      },
+      {
+        "i": 97,
+        "at": "2026-12-28T06:44:49.171Z",
+        "chatId": "bb32ffaf-8a0e-47e4-b4dc-a55d3634e618",
+        "status": "complete",
+        "answerChars": 566,
+        "appRssMb": 270
+      },
+      {
+        "i": 98,
+        "at": "2026-12-28T06:49:37.089Z",
+        "chatId": "bb32ffaf-8a0e-47e4-b4dc-a55d3634e618",
+        "status": "complete",
+        "answerChars": 597,
+        "appRssMb": 272
+      },
+      {
+        "i": 99,
+        "at": "2026-12-28T06:54:25.180Z",
+        "chatId": "bb32ffaf-8a0e-47e4-b4dc-a55d3634e618",
+        "status": "complete",
+        "answerChars": 677,
+        "appRssMb": 270
+      },
+      {
+        "i": 100,
+        "at": "2026-12-28T06:59:13.181Z",
+        "chatId": "bb32ffaf-8a0e-47e4-b4dc-a55d3634e618",
+        "status": "complete",
+        "answerChars": 478,
+        "appRssMb": 273
+      }
+    ]
+  },
+  "endurance": {
+    "minutesTarget": 480,
+    "minutesActual": 475,
+    "rssSamples": [
+      {
+        "atMin": 62,
+        "appRssMb": 267
+      },
+      {
+        "atMin": 120,
+        "appRssMb": 269
+      },
+      {
+        "atMin": 182,
+        "appRssMb": 270
+      },
+      {
+        "atMin": 240,
+        "appRssMb": 273
+      },
+      {
+        "atMin": 302,
+        "appRssMb": 268
+      },
+      {
+        "atMin": 360,
+        "appRssMb": 269
+      },
+      {
+        "atMin": 422,
+        "appRssMb": 270
+      }
+    ],
+    "hourlyMilestones": 7
+  },
+  "failureReason": null,
+  "scope": "Endurance + repeated-request soak of the REAL application on this box against a dedicated runner. NOT installer/clean-machine qualification: no installer build, no clean Ubuntu install, no second-machine claim. Governed by docs/plans/2026-12-25-public-alpha-release-checklist.md."
+}
