@@ -491,7 +491,7 @@ async function main() {
     // fetched source material (the qwen-vulkan skills tree on this box), on a
     // separate store root. Import never executes; the result must stay
     // inactive with scripts stored as inspection-only data.
-    const REAL_SRC = path.join(repo, '.cache/qwen-vulkan-build-WGTUMYBk/source/skills/code-review');
+    const REAL_SRC = path.join(repo, '.cache/qwen-vulkan-build-WGTUMYBk/source/skills/update-fusion-table');
     if (!fs.existsSync(path.join(REAL_SRC, 'SKILL.md'))) fail('P8 folder-import', 'missing real skill source: ' + REAL_SRC);
     else {
       try {
@@ -510,7 +510,7 @@ async function main() {
         const realRefs = files.every((f) => typeof f === 'string' && f.length > 0);
         const ok = v && v.id && files.length >= 1 && realRefs && v.status !== 'active' && p8Registry.tools().length === 0;
         if (!ok) fail('P8 folder-import', 'unexpected import result: ' + JSON.stringify(v).slice(0, 300));
-        else phase('P8 folder-import', true, 'real skill folder (code-review, from the fetched qwen-vulkan source tree) imported through the app own Skills service: id=' + v.id + ' skillFiles=' + files.length + ' status=' + v.status + ' (native dialog observed opening live; portal chooser is Wayland-native, not X11-drivable on this desktop)');
+        else phase('P8 folder-import', true, 'real skill folder (update-fusion-table, from the fetched qwen-vulkan source tree) imported through the app own Skills service: id=' + v.id + ' skillFiles=' + files.length + ' status=' + v.status + ' (native dialog observed opening live; portal chooser is Wayland-native, not X11-drivable on this desktop)');
       } catch (e) {
         fail('P8 folder-import', 'service-level import failed: ' + String(e.message || e).slice(0, 200));
       }
