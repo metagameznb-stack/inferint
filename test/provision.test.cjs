@@ -168,6 +168,20 @@ test("pickDescriptor takes the best VERIFIABLE entry, skipping unverifiable ones
   assert.equal(picked.descriptor.file, "x");
 });
 
+test("pickDescriptor is strictly minimal: only verified models within the planned budget", () => {
+  const shortlist = [
+    { repoId: "big", adoption: [{ file: "big.gguf", sizeBytes: 4_300_000_000 }] },
+    { repoId: "small", adoption: [{ file: "small.gguf", sizeBytes: 400_000_000 }] },
+    { repoId: "mid", adoption: [{ file: "mid.gguf", sizeBytes: 900_000_000 }] },
+  ];
+  // Largest that fits the 1GB plan budget = most capable choice at minimum size.
+  assert.equal(pickDescriptor(shortlist, 1_000_000_000).descriptor.file, "mid.gguf");
+  // Nothing verified within budget -> honest "none" (never a surprise giant).
+  assert.equal(pickDescriptor(shortlist, 300_000_000), null);
+  // No budget -> smallest verified.
+  assert.equal(pickDescriptor(shortlist).descriptor.file, "small.gguf");
+});
+
 test("receiptFor carries provenance, never invented fields", () => {
   const r = receiptFor("chat", { id: "m", repo: null, sha256: null, downloadBytes: 10 }, "/f", true);
   assert.equal(r.reused, true);

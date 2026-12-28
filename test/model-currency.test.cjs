@@ -395,3 +395,19 @@ test("adoptionPlans: non-GGUF files never become descriptors (installer is GGUF-
   assert.equal(plans.length, 1);
   assert.equal(plans[0].file, "m-Q4_K_M.gguf"); // safetensors/.bin rejected: the setup-model path would download then fail the GGUF check
 });
+
+test("adoptionPlans: component shards (mmproj/mtp/LoRA) never become descriptors", () => {
+  const entry = {
+    repoId: "org/vl",
+    evidence: { revision: "rev1", architecture: "qwen2vl" },
+    quantizations: [
+      { file: "mmproj-BF16.gguf", quantization: null, sizeBytes: 900, sha256: "a".repeat(64) },
+      { file: "mtp-Q8_0.gguf", quantization: "Q8_0", sizeBytes: 800, sha256: "b".repeat(64) },
+      { file: "model-LoRA.gguf", quantization: null, sizeBytes: 700, sha256: "c".repeat(64) },
+      { file: "model-Q4_K_M.gguf", quantization: "Q4_K_M", sizeBytes: 600, sha256: "d".repeat(64) },
+    ],
+  };
+  const plans = adoptionPlans({ entry });
+  assert.equal(plans.length, 1);
+  assert.equal(plans[0].file, "model-Q4_K_M.gguf"); // projectors/heads/adapters are not standalone models
+});

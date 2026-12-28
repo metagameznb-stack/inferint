@@ -362,6 +362,12 @@ function adoptionPlans({ entry } = {}) {
     // descriptors; other formats stay a future runtime concern (unknown stays
     // unknown, never adopted).
     if (typeof q.file !== "string" || !q.file.toLowerCase().endsWith(".gguf")) continue;
+    // Component shards are not standalone models: mmproj-* (multimodal
+    // projectors), mtp-* (multi-token-prediction heads) and *LoRA* adapters
+    // accompany a main model and cannot run alone. Adopting one would deliver
+    // verified bytes the runtime cannot use (Phase 5: mmproj-BF16.gguf was
+    // adopted for vision and rejected at the architecture check).
+    if (/^(mmproj|mtp)([-._/]|$)/i.test(q.file) || /lora/i.test(q.file)) continue;
     plans.push({
       repoId: entry.repoId,
       revision,

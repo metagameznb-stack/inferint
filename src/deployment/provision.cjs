@@ -34,12 +34,32 @@ function receiptFor(capability, model, file, reused) {
 // (revision + file sha256). The currency pipeline already ranks entries by fit
 // against observed hardware; we take the best VERIFIABLE one, never invent a
 // pin for an unverifiable entry.
-function pickDescriptor(shortlist) {
+function pickDescriptor(shortlist, budgetBytes) {
+  const verified = [];
   for (const entry of Array.isArray(shortlist) ? shortlist : []) {
     const adoption = Array.isArray(entry && entry.adoption) ? entry.adoption : [];
-    if (adoption.length) return { entry, descriptor: adoption[0] };
+    for (const descriptor of adoption) verified.push({ entry, descriptor });
   }
-  return null;
+  if (!verified.length) return null;
+  const budget = Number.isSafeInteger(budgetBytes) && budgetBytes > 0 ? budgetBytes : null;
+  const sizeOf = (v) => (Number.isSafeInteger(v.descriptor.sizeBytes) ? v.descriptor.sizeBytes : null);
+  if (budget) {
+    // Strict minimal: only verified models within the planned budget are
+    // adopted. A model many times the plan size is not "the minimal model"
+    // the provisioning prompt promises — when nothing verified fits, the
+    // honest answer is "none" (the swap/recommendation route covers the rest).
+    const within = verified.filter((v) => sizeOf(v) !== null && sizeOf(v) <= budget);
+    if (!within.length) return null;
+    // Largest within budget = most capable choice at minimum size.
+    return [...within].sort((a, b) => sizeOf(b) - sizeOf(a))[0];
+  }
+  // No budget: smallest verified descriptor (deterministic; ties keep order).
+  const sorted = [...verified].sort((a, b) => {
+    const as = sizeOf(a), bs = sizeOf(b);
+    if (as === null || bs === null || as === bs) return 0;
+    return as - bs;
+  });
+  return sorted[0];
 }
 
 async function provision({
@@ -82,7 +102,7 @@ async function provision({
   if (typeof research !== "function")
     throw Error("Live pin resolution is unavailable for " + capability + ".");
   const result = await research(capability, hardware);
-  const picked = pickDescriptor(result && result.shortlist);
+  const picked = pickDescriptor(result && result.shortlist, record.requiredBytes);
   if (!picked)
     throw Error(
       "No verified Hugging Face model could be resolved for " +
