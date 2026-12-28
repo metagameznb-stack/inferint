@@ -15,7 +15,7 @@ const path = require("node:path");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
-function createOwnedProcess({ platform, store, request, audit = () => {}, children = new Map() }) {
+function createOwnedProcess({ platform, store, get, audit = () => {}, children = new Map() }) {
   async function poll(fn, timeout = 180000) {
     const deadline = Date.now() + timeout;
     let last;
@@ -125,7 +125,7 @@ function createOwnedProcess({ platform, store, request, audit = () => {}, childr
     child.unref();
     await poll(async () => {
       for (const hp of healthPaths) {
-        const r = await request(b.base + hp);
+        const r = await get(b.base + hp);
         if (!r || r.ok === false) throw new Error("Health gate not ready: " + hp);
       }
       const observed = await recipeOf(b);

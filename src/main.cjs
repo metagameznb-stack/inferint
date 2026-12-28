@@ -2291,12 +2291,36 @@ async function main() {
     }
     return response.json();
   };
+  // GET client for the owned-process control drivers: health/readiness/info/metrics reads
+  // are GET, not POST. Returns parsed JSON when the body is JSON, else the raw text (so
+  // Prometheus /metrics stays parseable). Auth header is attached when the base URL has a
+  // saved connection key.
+  const requestControlGet = async (url) => {
+    const u = new URL(url),
+      c = store.state.connections.find((c) => c.base === u.origin),
+      key = c ? keyFor(c) : '';
+    audit('control.native-get', { url });
+    const response = await fetch(url, {
+      method: 'GET',
+      redirect: 'error',
+      headers: key ? { Authorization: 'Bearer ' + key } : {},
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status + ' for ' + url);
+    const text = await response.text();
+    try {
+      return JSON.parse(text);
+    } catch {
+      return text;
+    }
+  };
   runnerControl = new ControlService({
     store,
     drivers: createDrivers({
       store,
       inspect: inspectControl,
       request: requestControl,
+      get: requestControlGet,
       audit,
     }),
     inspect: inspectControl,

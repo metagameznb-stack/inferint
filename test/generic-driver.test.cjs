@@ -61,7 +61,7 @@ test("sglang driver authorizes only its entrypoint and detects live argv", async
     if (url.endsWith("/health") || url.endsWith("/health_generate")) return { ok: true };
     return { ok: true };
   };
-  const drivers = createDrivers({ store, platform, request, inspect: async () => ({}), audit: () => {} });
+  const drivers = createDrivers({ store, platform, get: request, inspect: async () => ({}), audit: () => {} });
   const d = drivers.sglang;
   const c = { base: "http://127.0.0.1:30000", kind: "sglang", models: [{ id: "m" }], version: "0.4" };
   const authority = await d.authorize(c);
@@ -75,7 +75,7 @@ test("sglang driver authorizes only its entrypoint and detects live argv", async
 test("sglang driver refuses a non-SGLang executable on the same port", async () => {
   const store = { root: "/tmp", save() {} };
   const platform = mockPlatform(["llama-server", "-m", "m"], "/usr/bin/llama-server");
-  const drivers = createDrivers({ store, platform, request: async () => ({}), inspect: async () => ({}), audit: () => {} });
+  const drivers = createDrivers({ store, platform, get: async () => ({}), inspect: async () => ({}), audit: () => {} });
   await assert.rejects(() => drivers.sglang.authorize({ base: "http://127.0.0.1:30000" }), /identified/);
 });
 
@@ -86,7 +86,7 @@ test("tgi driver detects --max-total-tokens and cross-checks /info", async () =>
     if (url.endsWith("/info")) return { body: { max_total_tokens: 4096 } };
     return { ok: true };
   };
-  const drivers = createDrivers({ store, platform, request, inspect: async () => ({}), audit: () => {} });
+  const drivers = createDrivers({ store, platform, get: request, inspect: async () => ({}), audit: () => {} });
   const d = drivers.tgi;
   const c = { base: "http://127.0.0.1:8080", kind: "tgi", models: [{ id: "m" }], version: "2" };
   const authority = await d.authorize(c);
@@ -110,12 +110,12 @@ test("generic driver stages --max-model-len and verifies readback after relaunch
     if (url.endsWith("/v1/models")) return { body: { data: [{ id: "m" }] } };
     return { ok: true };
   };
-  const drivers = createDrivers({ store, platform, request, inspect: async () => ({}), audit: () => {} });
+  const drivers = createDrivers({ store, platform, get: request, inspect: async () => ({}), audit: () => {} });
   const d = drivers.generic;
   const c = { base: "http://127.0.0.1:9000", kind: "generic", models: [{ id: "m" }], version: "1" };
   // authorize against the pre-restart recipe
   const prePlatform = { platform: "linux", processAt: async () => ({ pid: { value: 777 }, startedAt: { value: "t0" }, executable: { value: "/usr/bin/my-server" }, arguments: { value: GENERIC_ARGV } }) };
-  const dPre = createDrivers({ store, platform: prePlatform, request, inspect: async () => ({}), audit: () => {} }).generic;
+  const dPre = createDrivers({ store, platform: prePlatform, get: request, inspect: async () => ({}), audit: () => {} }).generic;
   const authority = await dPre.authorize(c);
   const before = await dPre.read(c, { id: "g", base: c.base, model: "m", authority });
   assert.equal(before.values.context_tokens, 8192);

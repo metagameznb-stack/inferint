@@ -110,7 +110,7 @@ test("driver detects current flags from the live process argv and verifies readb
     if (url.endsWith("/metrics")) return "vllm:num_requests_running 0";
     return { ok: true };
   };
-  const drivers = createDrivers({ store, inspect: async () => ({}), request, platform, audit: () => {} });
+  const drivers = createDrivers({ store, inspect: async () => ({}), get: request, platform, audit: () => {} });
   const d = drivers.vllm;
   const c = { base: "http://127.0.0.1:8000", kind: "vllm", models: [{ id: "qwen3" }], version: "0.6.0" };
   const authority = await d.authorize(c);
@@ -146,7 +146,7 @@ test("driver refuses non-vLLM executables and redacted-credential launches", asy
       executable: { value: "/usr/bin/ollama" }, arguments: { value: ["serve"] },
     }),
   };
-  const drivers = createDrivers({ store, inspect: async () => ({}), request: async () => ({}), platform, audit: () => {} });
+  const drivers = createDrivers({ store, inspect: async () => ({}), get: async () => ({}), platform, audit: () => {} });
   await assert.rejects(() => drivers.vllm.authorize({ base: "http://127.0.0.1:8000" }), /vLLM/);
 
   const redacted = {
@@ -156,6 +156,6 @@ test("driver refuses non-vLLM executables and redacted-credential launches", asy
       executable: { value: "/usr/local/bin/vllm" }, arguments: { value: ["serve", "m", "--api-key", "[REDACTED]"] },
     }),
   };
-  const d2 = createDrivers({ store, inspect: async () => ({}), request: async () => ({}), platform: redacted, audit: () => {} }).vllm;
+  const d2 = createDrivers({ store, inspect: async () => ({}), get: async () => ({}), platform: redacted, audit: () => {} }).vllm;
   await assert.rejects(() => d2.authorize({ base: "http://127.0.0.1:8000" }), /redacted/);
 });

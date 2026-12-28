@@ -127,7 +127,7 @@ function runningFromMetrics(text) {
 }
 
 function createDrivers(context) {
-  const { store, inspect, request, platform, audit = () => {} } = context;
+  const { store, inspect, get, platform, audit = () => {} } = context;
   const children = new Map();
 
   async function poll(fn, timeout = 180000) {
@@ -232,9 +232,9 @@ function createDrivers(context) {
     store.save();
     child.unref();
     await poll(async () => {
-      const live = await request(b.base + "/health");
+      const live = await get(b.base + "/health");
       if (!live || live.ok === false) throw new Error("vLLM liveness not ready");
-      const ready = await request(b.base + "/health_generate");
+      const ready = await get(b.base + "/health_generate");
       if (!ready || ready.ok === false) throw new Error("vLLM readiness not confirmed");
       const observed = await processRecipe({ base: b.base });
       if (observed.pid !== child.pid) throw new Error("New endpoint is not the launched child");
@@ -295,7 +295,7 @@ function createDrivers(context) {
 
     // SAFE RELOAD: drain -> stop -> relaunch with staged argv -> health-gate.
     execute: async (b, before, changes) => {
-      await drainGate({ request: (p) => request(b.base + p) });
+      await drainGate({ request: (p) => get(b.base + p) });
       const args = rewriteArgs(before.recipe.args, changes);
       await stopProcess(b);
       await launch(b, { ...before.recipe, args });

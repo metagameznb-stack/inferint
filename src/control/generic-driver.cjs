@@ -108,7 +108,7 @@ function rewriteArgs(args, fam, changes) {
 }
 
 function createDrivers(context) {
-  const { store, request } = context;
+  const { store, get } = context;
   const owned = createOwnedProcess(context);
   const drivers = {};
 
@@ -117,7 +117,7 @@ function createDrivers(context) {
     const idleProbe = fam.idleProbe
       ? async () => {
           try {
-            const m = await request(fam.idleProbe.path);
+            const m = await get(fam.idleProbe.path);
             const mm = fam.idleProbe.regex.exec(m.body || m || "");
             return mm ? Number(mm[1]) : null;
           } catch {
@@ -141,7 +141,7 @@ function createDrivers(context) {
         const detected = detectArgs(recipe.args, fam);
         let infoContext = null;
         try {
-          const info = await request(c.base + fam.info.path);
+          const info = await get(c.base + fam.info.path);
           const body = info && info.body ? info.body : info;
           if (fam.info.contextField && body && typeof body === "object") infoContext = body[fam.info.contextField] ?? null;
         } catch {
