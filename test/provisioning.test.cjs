@@ -232,3 +232,19 @@ test("assessLocal: non-GGUF files are honest about format and header errors surf
   assert.equal(bad.headerError, "GGUF signature missing");
   assert.equal(bad.headerComplete, false);
 });
+
+const fs = require("node:fs"), nodePath = require("node:path");
+
+test("main-process wiring: the provisioning-provision handler passes consent to provision()", () => {
+  const src = fs.readFileSync(nodePath.join(__dirname, "..", "src", "main.cjs"), "utf8");
+  const start = src.indexOf("handle('provisioning-provision'");
+  assert.notEqual(start, -1, "provisioning-provision handler not found");
+  const end = src.indexOf("handle('setup-install-model'", start);
+  const body = src.slice(start, end === -1 ? start + 4000 : end);
+  assert.match(
+    body,
+    /exec\.provision\(\{[\s\S]*?confirm:\s*provisioningConfirm/,
+    "provision() must receive the consent dialog at the top level (regression: missing confirm threw 'Provisioning requires explicit user consent.' on every call)"
+  );
+});
+
