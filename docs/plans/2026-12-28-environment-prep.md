@@ -23,13 +23,13 @@ Done = a clean-PC acceptance journey (independent machine, mirrors the alpha qua
   - *User-writable runtime builds* (llama.cpp CUDA/Vulkan/ROCm variants): plain downloads into user space — automatable with consent.
   - *OS-level drivers/system packages* (GPU drivers, VC++ redist): vendor-packaged, often need elevation — guided-first, elevation always prompts, never silent.
 - **Driver requirements are already machine-readable** in runtime manifests (`minimum_driver_version`), and observed driver versions are already collected (nvidia-smi `driver`, Win32_VideoController `DriverVersion`, DRM kernel driver). Gap analysis needs no new discovery primitive for the common path.
-- **Model bundles interact with prep** (P5 pending): the 6.3 GB alpha shows bundles exist; prep-plan must account for "model present / absent / bundle-offered" without deciding the bundling strategy here.
+- **Model strategy is decided:** no packaged models — provisioning comes from Hugging Face minimal-model downloads via `2026-12-28-model-provisioning.md`; prep-plan carries models as an item kind referencing that plan.
 
 ## 3. Build order (each phase independently verifiable and shippable)
 
 1. **Phase 1 — prep-plan contract (gap analysis, advisory only).** Extend `backend-compatibility.cjs` (or a new `src/environment/prep-plan.cjs`) to compute *required vs observed*: required framework/target per GPU category, required minimum driver API vs observed driver, OS dependency presence (VC++ redist on Windows), runtime-build presence, model presence. Output is a typed prep-plan record: `{item, kind: runtime|driver|osdep|model, required, observed, gap, source, riskClass, reversible}`. Fixture-unit-tested; no installs. **Camp value even if nothing else ships: better, concrete advice replacing prose recommendations.** Riskiest uncertainty is deliberately NOT here — discovery is proven.
 2. **Phase 2 — consent + install execution.** Prep-plan UI on the first-run/managed-runners surface; per-item explicit approval (matching the existing native launch confirmation pattern); install executed through the native worker with custody checks; checksum verification of every downloaded artifact; per-item receipts; failure → rollback + honest receipt (never a fabricated success). Live proof on a scratch target.
-3. **Phase 3 — installer/first-run integration.** Hook prep into `Setup.cmd` and the first-run discovery screen: after environment approval, offer the prep plan; resume-from-camp semantics (interrupted prep restarts at unverified items only). Offline-bundle option vs download deferred to the P5 decision but the contract must carry both.
+3. **Installer/first-run integration.** Hook prep into `Setup.cmd` and the first-run discovery screen: after environment approval, offer the prep plan; resume-from-camp semantics (interrupted prep restarts at unverified items only). Models are provisioned via the model-provisioning plan (`2026-12-28-model-provisioning.md`): no bundles; HF minimal-model downloads driven by the install-time capability questionnaire.
 4. **Phase 4 — driver class.** Minimum-driver detection vs vendor requirements (manifest field + nvidia-smi/Win32 observed versions); guided vendor download links first; optional consented auto-install **with elevation prompt always visible**; post-install re-verification of the observed driver version (evidence, not assumption).
 5. **Phase 5 — clean-PC acceptance.** Independent-machine qualification journey (the alpha process): bare Windows → first run → prep plan → approvals → installs → working inference. Receipts pinned under `docs/qualification-*/`.
 
@@ -37,7 +37,7 @@ Decisions made for this plan (steerable):
 - **Windows-first** (production install platform; Linux discovery already exists and Phase 1 produces Linux prep-plans too, install execution lands Windows-first).
 - **Drivers: guided + consented, never silent, elevation always prompted.**
 - **Runtime builds: consented auto-install acceptable** (user-writable, checksum-pinned).
-- **Model bundling strategy (P5) is out of scope here**; prep-plan accounts for models as an item kind.
+- **Model strategy decided (Mike, 2026-12-28): no packaged models.** Install-time capability questionnaire + Hugging Face minimal-model provisioning replaces bundling; see `2026-12-28-model-provisioning.md`. Prep-plan carries models as an item kind sourced from that plan.
 
 ## 4. Safety model (non-negotiable)
 
