@@ -1,0 +1,35 @@
+Warning: Permanently added '100.102.17.65' (ED25519) to the list of known hosts.
+wsl: Failed to translate 'D:\Meta Horizon\Support\oculus-runtime'
+Already up to date.
+7501222 fix(provisioning): receipts end the nag loop; strictly minimal + family-preferred adoption
+=== running acceptance ===
+(node:536) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+STEP inventory {"platform":"linux","ramGB":47,"gpus":[{"name":"NVIDIA GeForce RTX 5070 Ti","vramGB":16}]}
+STEP questionnaire-plan [{"capability":"chat","gap":"provision","model":"Qwen3 0.6B","gb":0.37},{"capability":"vision","gap":"provision","model":"Qwen2-VL 2B Instruct","gb":2},{"capability":"speech","gap":"provision","model":"Whisper Small (speech-to-text)","gb":0.5},{"capability":"embeddings","gap":"provision","model":"Small embedding model","gb":0.25},{"capability":"image","gap":"provision","model":"Stable Diffusion Tu
+CONSENT chat Qwen3 0.6B 396705472 bytes
+PROGRESS chat 0%
+PROGRESS chat 25%
+PROGRESS chat 50%
+PROGRESS chat 75%
+PROGRESS chat 100%
+STEP provision-chat {"capability":"chat","modelId":"qwen3-06b","file":"/mnt/e/inferint-acceptance/models/Qwen3-0.6B-Q4_K_M.gguf","sha256":"ac2d97712095a558...","reused":false}
+CONSENT speech whisper-small-F16.gguf 492888480 bytes
+PROGRESS speech 0%
+PROGRESS speech 25%
+PROGRESS speech 50%
+PROGRESS speech 75%
+PROGRESS speech 100%
+STEP provision-speech {"capability":"speech","modelId":"handy-computer/whisper-small-gguf:whisper-small-F16.gguf","file":"/mnt/e/inferint-acceptance/models/whisper-small-F16.gguf","sha256":"bef65e1ac9d01226...","reused":false}
+CONSENT vision Qwen2-VL-2B-Instruct-Q8_0.gguf 1646571488 bytes
+PROGRESS vision 0%
+PROGRESS vision 25%
+PROGRESS vision 50%
+PROGRESS vision 75%
+PROGRESS vision 100%
+STEP provision-vision {"capability":"vision","modelId":"ggml-org/Qwen2-VL-2B-Instruct-GGUF:Qwen2-VL-2B-Instruct-Q8_0.gguf","file":"/mnt/e/inferint-acceptance/models/Qwen2-VL-2B-Instruct-Q8_0.gguf","sha256":"b69ad8c283608862...","reused":false}
+STEP swap-browse-assessments [{"file":"Qwen2-VL-2B-Instruct-Q8_0.gguf","sizeGB":1.53,"format":"gguf","architecture":null,"capabilityGuess":null,"memoryOK":true},{"file":"Qwen3-0.6B-Q4_K_M.gguf","sizeGB":0.37,"format":"gguf","architecture":null,"capabilityGuess":null,"memoryOK":true},{"file":"whisper-small-F16.gguf","sizeGB":0.46,"format":"gguf","architecture":null,"capabilityGuess":null,"memoryOK":true}]
+STEP questionnaire-after [{"capability":"chat","gap":"present"},{"capability":"vision","gap":"present"},{"capability":"speech","gap":"present"},{"capability":"embeddings","gap":"provision"},{"capability":"image","gap":"provision"}]
+STEP swap-recommendations {"shortlist":[{"repo":"openai-community/gpt2","adoptionFiles":[]},{"repo":"ego-ai/Gemma-4-31B-Persona-Voice-GGUF","adoptionFiles":["Gemma-4-31B-Persona-Voice-IQ4_XS.gguf","Gemma-4-31B-Persona-Voice-Q4_K_M.gguf"],"gb":15.59},{"repo":"Qwen/Qwen3-14B","adoptionFiles":[]},{"repo":"Qwen/Qwen3-0.6B","adoptionFiles":[]},{"repo":"Qwen/Qwen3-4B-Instruct-2507","adoptionFiles":[]}]}
+STEP prompt-copy {"capability":"embeddings","prompt":"Model not available — download Small embedding model and set up now?"}
+ACCEPTANCE-DONE

@@ -74,3 +74,7 @@ __pycache__/
 *.db-*
 .DS_Store
 Thumbs.db
+
+# Phase 5 provisioning acceptance receipts (2026-12-28) — pinned evidence.
+!/docs/qualification-provisioning-2026-12-28/acceptance-receipt.json
+!/docs/qualification-provisioning-2026-12-28/run.log
