@@ -127,3 +127,20 @@ test("generic driver stages --max-model-len and verifies readback after relaunch
   const after = await d.read(c, b);
   assert.equal(after.values.context_tokens, 16384);
 });
+
+test("shared owned-process drainGate resolves via the injected GET client and times out while not ready", async () => {
+  const { createOwnedProcess } = require("../src/control/owned-process.cjs");
+  const store = { root: "/tmp", save() {} };
+  const owned = createOwnedProcess({
+    platform: { platform: "linux" },
+    store,
+    get: async (url) => (url.endsWith("/health_generate") ? { ok: true } : { ok: false }),
+    audit: () => {},
+  });
+  // Regression: drainGate must use the injected `get`, not an out-of-scope `request`.
+  assert.equal(await owned.drainGate({ readyPath: "http://127.0.0.1:1/health_generate", timeout: 300, pollMs: 5 }), true);
+  await assert.rejects(
+    () => owned.drainGate({ readyPath: "http://127.0.0.1:1/health", timeout: 60, pollMs: 5 }),
+    /Drain timed out/
+  );
+});

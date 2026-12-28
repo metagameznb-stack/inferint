@@ -145,7 +145,7 @@ function createOwnedProcess({ platform, store, get, audit = () => {}, children =
     let last = "not ready";
     while (Date.now() < deadline) {
       try {
-        const health = await request(readyPath);
+        const health = await get(readyPath);
         if (health && health.ok !== false) {
           if (!idleProbe) return true;
           const running = await idleProbe();
