@@ -123,7 +123,10 @@ class Recall {
           throw Error(
             "Selected history exceeds 8 MiB; select fewer conversations",
           );
-        for (let start = 0; start < m.content.length; start += 1500) {
+        // Review 2026-12-28 claim 2: fixed 1500-char windows split tokens that
+        // straddle a boundary (ORCH|IDBLUE) so neither chunk could match. A
+        // 300-char overlap keeps any token intact in at least one chunk.
+        for (let start = 0; start < m.content.length; start += 1200) {
           if (units.length >= 10000)
             throw Error("Selected history exceeds its indexing budget");
           const text = m.content.slice(start, start + 1500);
@@ -246,7 +249,21 @@ class Recall {
           "SELECT id,bm25(chunks) rank FROM chunks WHERE chunks MATCH ? ORDER BY rank LIMIT 24",
         )
         .all(terms.map((t) => '"' + t + '"').join(" OR ")),
-      scores = new Map(lexical.map((r, i) => [r.id, 1 / (60 + i)]));
+      // Review 2026-12-28 claim 1: OR semantics surface chunks sharing a
+      // single query word ("project picnic" answered "Project database
+      // password"). A chunk must contain at least half of a multi-term
+      // query's terms to count as keyword evidence; single-term queries are
+      // unaffected. Vector evidence is semantic and passes through unfiltered.
+      need = terms.length < 2 ? 1 : Math.ceil(terms.length / 2),
+      texts = new Map(m.units.map((u) => [u.id, (u.text || "").toLowerCase()])),
+      kept = lexical.filter((r) => {
+        const body = texts.get(r.id) || "";
+        let matched = 0;
+        for (const term of terms)
+          if (body.includes(term.toLowerCase())) matched++;
+        return matched >= need;
+      }),
+      scores = new Map(kept.map((r, i) => [r.id, 1 / (60 + i)]));
     let vectorUsed = false,
       note = "Fresh keyword search";
     if (m.profile && m.vectors.size) {

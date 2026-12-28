@@ -62,3 +62,13 @@ test('catalog row substitution cannot rebind encrypted sources or chunks across 
   f.runtime.db.prepare('UPDATE memory_sources SET space_id=? WHERE id=?').run(b.id,source.sourceId);assert.throws(()=>search(f,chatId,'AUTHENTICATED_SOURCE'),/identity failed/);
   f.runtime.db.prepare('UPDATE memory_sources SET space_id=? WHERE id=?').run(a.id,source.sourceId);const second=add(f,b,'OTHER_SOURCE binding');f.runtime.db.prepare('UPDATE memory_chunks SET source_id=? WHERE source_id=?').run(second.sourceId,source.sourceId);assert.throws(()=>search(f,chatId,'AUTHENTICATED_SOURCE'),/identity failed/);
 });
+test('memory search floors single-word overlap (review 2026-12-28 claim 1)',t=>{
+  const f=fixture(t),s=f.memory.create({name:'PICNIC_SPACE'}),chatId=crypto.randomUUID();
+  add(f,s,'The project picnic is Friday.','Picnic');
+  add(f,s,'The project database password is in vault 12.','Credentials');
+  f.memory.select({chatId,spaceIds:[s.id]});
+  const hit=search(f,chatId,'Project database password');
+  assert.equal(hit.insufficient,false);
+  assert.ok(hit.evidence.every(e=>!/picnic/i.test(e.text)),'picnic source shares one query word — related, not useful');
+  assert.ok(hit.evidence.some(e=>/vault 12/.test(e.text)),'the answer-carrying source is returned');
+});

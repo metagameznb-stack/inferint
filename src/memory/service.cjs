@@ -147,9 +147,12 @@ class MemoryService {
   }
   chunk(row,source){const chunk=this.open(row.body,'chunk:'+row.id);if(chunk.sourceId!==source.id||chunk.spaceId!==source.spaceId||!Number.isSafeInteger(chunk.start)||!Number.isSafeInteger(chunk.end)||chunk.start<0||chunk.end<=chunk.start||chunk.text!==source.text.slice(chunk.start,chunk.end))throw Error('Memory chunk identity failed authentication');return chunk;}
   lexical(context,query,limit=40){
-    const terms=[...new Set(text(query,500,'memory query').match(/[\p{L}\p{N}_]+/gu)||[])].slice(0,20);if(!terms.length)throw Error('Enter words or identifiers to search');const expression=terms.map(term=>'"'+term+'"').join(' OR '),evidence=[];
+    // Review 2026-12-28 claim 1 (same floor as recall.cjs): a chunk sharing
+    // one query word is related, not useful — require half of a multi-term
+    // query's terms. Exact identifier matches below bypass this by design.
+    const terms=[...new Set(text(query,500,'memory query').match(/[\p{L}\p{N}_]+/gu)||[])].slice(0,20);if(!terms.length)throw Error('Enter words or identifiers to search');const expression=terms.map(term=>'"'+term+'"').join(' OR '),evidence=[],need=terms.length<2?1:Math.ceil(terms.length/2);
     for(const spaceId of context.spaceIds){const rows=this.index(spaceId).prepare('SELECT chunk_id,source_id,bm25(chunks) AS rank FROM chunks WHERE chunks MATCH ? ORDER BY rank LIMIT ?').all(expression,limit);
-      for(const row of rows){const source=this.source(spaceId,row.source_id),chunk=this.chunk({id:row.chunk_id,...this.db.prepare('SELECT body FROM memory_chunks WHERE id=?').get(row.chunk_id)},source),matched=terms.filter(term=>chunk.text.toLocaleLowerCase().includes(term.toLocaleLowerCase())).length;evidence.push(this.evidence(spaceId,source,row.chunk_id,chunk,{matched,rank:row.rank}));}}
+      for(const row of rows){const source=this.source(spaceId,row.source_id),chunk=this.chunk({id:row.chunk_id,...this.db.prepare('SELECT body FROM memory_chunks WHERE id=?').get(row.chunk_id)},source),matched=terms.filter(term=>chunk.text.toLocaleLowerCase().includes(term.toLocaleLowerCase())).length;if(matched>=need)evidence.push(this.evidence(spaceId,source,row.chunk_id,chunk,{matched,rank:row.rank}));}}
     const exact=this.structured.identifiers(context,query),counts=new Map();return [...exact,...evidence.sort((a,b)=>b.matched-a.matched||a.rank-b.rank)].filter(hit=>{const n=counts.get(hit.spaceId)||0;counts.set(hit.spaceId,n+1);return n<limit;});
   }
   async search(input){

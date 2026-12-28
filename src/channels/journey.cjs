@@ -8,10 +8,11 @@
 // live here; main.cjs supplies the send seam and the completion hook.
 const uuid = (v) => typeof v === 'string' && /^[a-f0-9-]{36}$/i.test(v);
 
-// The answer of the turn that just completed: the last finished assistant
-// message appended after the prior turn boundary. Never invents content.
+// The answer of the turn that just completed: the NEWEST completed assistant
+// message after the prior turn boundary (scan newest-first, first match wins —
+// review 2026-12-28 claim 3a: the old backward-scan overwrite returned the
+// OLDEST message when several completed). Never invents content.
 function lastAssistantAfter(messages, priorLastId) {
-  let answer = null;
   for (let i = messages.length - 1; i >= 0; i--) {
     const m = messages[i];
     if (m.id === priorLastId) break;
@@ -21,15 +22,16 @@ function lastAssistantAfter(messages, priorLastId) {
       typeof m.content === 'string' &&
       m.content.trim()
     )
-      answer = m.content;
+      return m.content;
   }
-  return answer;
+  return null;
 }
 
 function createChannelJourney({ send }) {
   if (typeof send !== 'function')
     throw Error('Channel journey needs a chat-send seam');
   const origins = new Map();
+  let seq = 0;
   return {
     origins,
     // Inbound leg: validate the adapter's message, remember the origin, and
@@ -49,19 +51,33 @@ function createChannelJourney({ send }) {
         typeof channel.platform !== 'string'
       )
         throw Error('Invalid channel origin');
-      origins.set(chatId, {
+      // One origin slot per conversation, guarded per request: a rejected or
+      // never-started second request must not erase a still-pending first
+      // request's destination (review 2026-12-28 claim 3b).
+      const entry = {
         channelId: channel.id,
         platform: channel.platform,
         at: Date.now(),
-      });
+        seq: ++seq,
+      };
+      const prior = origins.get(chatId);
+      origins.set(chatId, entry);
+      const restore = () => {
+        const current = origins.get(chatId);
+        if (current && current.seq === entry.seq) {
+          origins.delete(chatId);
+          if (prior) origins.set(chatId, prior); // put back what we displaced
+        }
+        // A newer request owns the slot now: leave it alone.
+      };
       let result;
       try {
         result = await send(chatId, text);
       } catch (error) {
-        origins.delete(chatId);
+        restore();
         throw error;
       }
-      if (!result || result.started !== true) origins.delete(chatId);
+      if (!result || result.started !== true) restore();
       return { accepted: !!result && result.started === true, chatId };
     },
     // A turn that failed has no answer to return; drop the origin honestly.

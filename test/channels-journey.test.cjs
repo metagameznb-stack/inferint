@@ -160,6 +160,42 @@ test('journey: the answer picker takes the last completed assistant after the bo
   assert.equal(lastAssistantAfter(msgs, b.id), null, 'the boundary stops the scan');
 });
 
+// Review 2026-12-28 claim 3a: with SEVERAL completed assistant messages after
+// the boundary, the picker must return the newest ("I've fixed the problem."),
+// not the first ("I'm looking into that.").
+test('journey: with several completed answers after the boundary the NEWEST wins', () => {
+  const prior = { id: 'p', role: 'user', content: 'question', status: 'complete' };
+  const first = { id: 'm1', role: 'assistant', content: "I'm looking into that.", status: 'complete' };
+  const last = { id: 'm2', role: 'assistant', content: "I've fixed the problem.", status: 'complete' };
+  assert.equal(lastAssistantAfter([prior, first, last], 'p'), "I've fixed the problem.");
+  assert.equal(lastAssistantAfter([prior, first, { id: 'm3', role: 'assistant', content: 'partial', status: 'writing' }, last], 'p'), "I've fixed the problem.", 'incomplete messages are skipped, not returned');
+});
+
+// Review 2026-12-28 claim 3b: a rejected second inbound must not erase the
+// still-pending first request's reply destination.
+test('journey: a rejected second inbound preserves a pending first origin', async () => {
+  let calls = 0;
+  const journey = createChannelJourney({
+    send: async () => {
+      calls++;
+      if (calls === 1) return { started: true };
+      throw Error('provider rejected');
+    },
+  });
+  const chatId = crypto.randomUUID();
+  const ch1 = { id: crypto.randomUUID(), platform: 'telegram' };
+  const ch2 = { id: crypto.randomUUID(), platform: 'discord' };
+  await journey.inbound({ chatId, text: 'first question', channel: ch1 });
+  assert.equal(journey.origins.get(chatId).channelId, ch1.id);
+  await assert.rejects(
+    () => journey.inbound({ chatId, text: 'second question', channel: ch2 }),
+    /provider rejected/,
+  );
+  const origin = journey.origins.get(chatId);
+  assert.ok(origin, 'the first origin survives a rejected second request');
+  assert.equal(origin.channelId, ch1.id, 'destination still points at the first channel');
+});
+
 test('journey: respondToChat reports every bound channel honestly', async (t) => {
   const h = harness(t);
   const id2 = crypto.randomUUID();

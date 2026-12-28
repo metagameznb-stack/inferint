@@ -507,3 +507,68 @@ test("paused pending inputs require review while delivered inputs retain their t
     null,
   );
 });
+
+// Review 2026-12-28 claim 2: a token straddling the old fixed 1500-char
+// window was split (ORCH|IDBLUE) and unfindable. The 300-char overlap must
+// keep it intact in at least one chunk.
+test("recall keeps boundary-straddling tokens intact (review 2026-12-28 claim 2)", async (t) => {
+  const store = new Store(root(t)),
+    owner = store.newChat("s", "m"),
+    source = store.newChat("s", "m");
+  source.messages = [
+    {
+      id: crypto.randomUUID(),
+      role: "user",
+      status: "complete",
+      content: "x".repeat(1493) + " ORCHIDBLUE follows the boundary",
+    },
+  ];
+  const recall = new Recall({ store });
+  t.after(() => recall.close());
+  await recall.configure({ chatId: owner.id, chatIds: [source.id] });
+  const result = await recall.search(owner.id, { query: "ORCHIDBLUE" });
+  assert.equal(
+    result.insufficient,
+    false,
+    "token straddling the old 1500-char window is found via overlap",
+  );
+  assert.ok(result.evidence.some((e) => e.text.includes("ORCHIDBLUE")));
+});
+
+// Review 2026-12-28 claim 1: OR semantics returned a chunk sharing a single
+// query word ("project picnic") as evidence for "Project database password".
+// Multi-term queries now require at least half their terms inside a chunk.
+test("recall floors single-word-overlap evidence (review 2026-12-28 claim 1)", async (t) => {
+  const store = new Store(root(t)),
+    owner = store.newChat("s", "m"),
+    source = store.newChat("s", "m");
+  source.messages = [
+    {
+      id: crypto.randomUUID(),
+      role: "user",
+      status: "complete",
+      content: "The project picnic is Friday.",
+    },
+    {
+      id: crypto.randomUUID(),
+      role: "user",
+      status: "complete",
+      content: "The project database password is in vault 12.",
+    },
+  ];
+  const recall = new Recall({ store });
+  t.after(() => recall.close());
+  await recall.configure({ chatId: owner.id, chatIds: [source.id] });
+  const result = await recall.search(owner.id, {
+    query: "Project database password",
+  });
+  assert.equal(result.insufficient, false);
+  assert.ok(
+    result.evidence.every((e) => !/picnic/i.test(e.text)),
+    "the picnic chunk shares one query word — related, not useful",
+  );
+  assert.ok(
+    result.evidence.some((e) => /vault 12/i.test(e.text)),
+    "the chunk carrying the answer is returned",
+  );
+});
