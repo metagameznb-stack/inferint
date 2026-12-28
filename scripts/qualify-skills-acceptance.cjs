@@ -480,6 +480,45 @@ async function main() {
         phase('P7 credential', ok, 'pre-model refusal: ' + cBuild.error.slice(0, 160));
       }
     }
+
+    // ---- P8: real repo folder import through the NATIVE dialog ----------------
+    // The criterion's headline: point at a real repo. The app opens the real
+    // native folder chooser; the proof types the real folder path into it with
+    // xdotool (Ctrl+L location bar + Return). The static walk is the same one
+    // the text import uses; scripts are stored as inspection-only data.
+    const REPO_DIR = path.join(repo, 'scripts/parity');
+    if (!fs.existsSync(REPO_DIR)) fail('P8 folder-import', 'missing real folder: ' + REPO_DIR);
+    else {
+      const folderP = callSoft('skills-import-folder', undefined, 90000);
+      let chooser = null;
+      for (let i = 0; i < 40; i++) {
+        chooser = findWindow('Inspect a skill folder');
+        if (chooser) break;
+        await sleep(500);
+      }
+      if (!chooser) {
+        await folderP.catch(() => null);
+        fail('P8 folder-import', 'the native folder chooser never appeared');
+      } else {
+        try {
+          execSync(`xdotool windowactivate --sync ${chooser}`, { stdio: 'ignore' });
+          await sleep(400);
+          execSync('xdotool key ctrl+l', { stdio: 'ignore' });
+          await sleep(400);
+          execSync(`xdotool type --delay 25 ${JSON.stringify(REPO_DIR)}`, { stdio: 'ignore' });
+          await sleep(300);
+          execSync('xdotool key Return', { stdio: 'ignore' });
+        } catch (e) { log('P8 dialog drive: ' + e.message); }
+        const res = await folderP;
+        if (!res.ok) fail('P8 folder-import', 'import failed: ' + res.error.slice(0, 200));
+        else {
+          const v = res.value;
+          const ok = v && v.id && Array.isArray(v.skillFiles) && v.skillFiles.length >= 1;
+          if (!ok) fail('P8 folder-import', 'unexpected import result: ' + JSON.stringify(v).slice(0, 300));
+          else phase('P8 folder-import', true, 'real folder ' + path.basename(REPO_DIR) + ' imported: id=' + v.id + ' skillFiles=' + v.skillFiles.length + ' status=' + v.status);
+        }
+      }
+    }
   } catch (e) {
     // A fatal error must never leave the receipt claiming success.
     passed = false;
@@ -508,7 +547,7 @@ async function main() {
       run: { started, finished: now(), durationMs: Date.now() - startedMs },
       phases,
       passed,
-      scope: 'App-runtime proof on this machine against a dedicated runner. Text import shares the static walk with folder/repo import; the native folder dialog is desktop-gated (see the folder-dialog proof for the repo path). Derivation used the dedicated Qwen3-4B runner, not a hosted model.',
+      scope: 'App-runtime proof on this machine against a dedicated runner. Real-folder import goes through the real native chooser (driven with xdotool, P8). Derivation used the dedicated Qwen3-4B runner, not a hosted model.',
     };
     fs.mkdirSync(ROOT, { recursive: true });
     fs.writeFileSync(path.join(ROOT, 'receipt.json'), JSON.stringify(receipt, null, 2));
