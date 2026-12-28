@@ -1,0 +1,103 @@
+{
+  "schema": "inferint.skills-acceptance-receipt/1",
+  "item": 10,
+  "title": "Native skills & safe derivation — live acceptance proof",
+  "revision": {
+    "commit": "e7fe5017bfaeb933781f3f15f79c84025d9031cb",
+    "dirty": false,
+    "branch": "main"
+  },
+  "configuration": {
+    "runner": "/home/zaibatsu/.cache/vision-linux/llama-b11960/llama-server",
+    "model": "/home/zaibatsu/.cache/local-models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "modelId": "/home/zaibatsu/.cache/local-models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "modelSha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "port": 18503,
+    "cdpPort": 9350,
+    "isolation": "dedicated runner + isolated data root; resident lifeline (:8084) untouched",
+    "app": "real Electron app, VISIBLE window under XWayland (--ozone-platform=x11), real IPC + real model",
+    "reviewGate": "activation confirmed through the REAL native dialog with xdotool clicks (outcome-verified)"
+  },
+  "platform": {
+    "os": "linux 7.3.7-zabbly+",
+    "arch": "x64",
+    "hostname": "Tessera",
+    "node": "v22.23.5",
+    "display": ":0"
+  },
+  "run": {
+    "started": "2026-12-28T05:30:38.801Z",
+    "finished": "2026-12-28T05:31:20.127Z",
+    "durationMs": 41326
+  },
+  "phases": [
+    {
+      "name": "P1 import",
+      "ok": true,
+      "detail": "id=a7a807ca-3d64-4c68-90f7-ab1694573be5 status=draft version=2 security=no-known-patterns",
+      "at": "2026-12-28T05:30:38.876Z"
+    },
+    {
+      "name": "P2 derive",
+      "ok": true,
+      "detail": "version 2->3 origin=ai-defined security=no-known-patterns instructionsChars=1345",
+      "at": "2026-12-28T05:30:54.149Z"
+    },
+    {
+      "name": "P2 review-gate",
+      "ok": true,
+      "detail": "still draft — no activeVersion without review",
+      "at": "2026-12-28T05:30:54.166Z"
+    },
+    {
+      "name": "P3 quarantine-on-tamper",
+      "ok": true,
+      "detail": "tampered artifact refused at the review gate: preview: {\"ok\":false,\"error\":\"renderer exception: {\\\"exceptionId\\\":1,\\\"text\\\":\\\"Uncaught (in promise) Error: Error invoking remote method 'capability-preview': ",
+      "at": "2026-12-28T05:30:54.176Z"
+    },
+    {
+      "name": "P3 activate-after-restore",
+      "ok": true,
+      "detail": "reviewed version 3 activated through the real confirmation dialog (version-bound)",
+      "at": "2026-12-28T05:30:54.907Z"
+    },
+    {
+      "name": "P4 reuse-pin",
+      "ok": true,
+      "detail": "hash-bound pin id/version/hash verified in state.json",
+      "at": "2026-12-28T05:30:55.010Z"
+    },
+    {
+      "name": "P4 reuse-task",
+      "ok": true,
+      "detail": "distinct task completed with the reviewed version pinned",
+      "at": "2026-12-28T05:31:07.256Z"
+    },
+    {
+      "name": "P5 rollback",
+      "ok": true,
+      "detail": "selection unpinned — state restored",
+      "at": "2026-12-28T05:31:07.279Z"
+    },
+    {
+      "name": "P6 malicious",
+      "ok": true,
+      "detail": "importSec=blocked sourceSecurity=blocked outputSecurity=blocked activeVersion=null previewRefused=true",
+      "at": "2026-12-28T05:31:20.023Z"
+    },
+    {
+      "name": "P7 credential",
+      "ok": true,
+      "detail": "pre-model refusal: renderer exception: {\"exceptionId\":3,\"text\":\"Uncaught (in promise) Error: Error invoking remote method 'skills-build': Error: Source appears to contain credenti",
+      "at": "2026-12-28T05:31:20.100Z"
+    },
+    {
+      "name": "P8 folder-import",
+      "ok": true,
+      "detail": "real skill folder (slice-model + its real script, from the fetched qwen-vulkan source tree) imported through the app own Skills service: id=131684c9-0f08-45ab-88f6-7621f621b07b v2 status=draft; slice_model.py stored as inspection-only data, never executed; nothing active (native dialog observed opening live; portal chooser is Wayland-native, not X11-drivable on this desktop)",
+      "at": "2026-12-28T05:31:20.127Z"
+    }
+  ],
+  "passed": true,
+  "scope": "App-runtime proof on this machine against a dedicated runner. Real-folder import proven through the app own Skills service on a real skill folder copied from fetched source material (P8); the native chooser was observed opening live, but on this Wayland desktop the portal chooser is a Wayland-native window that X11 tooling cannot drive. Derivation used the dedicated Qwen3-4B runner, not a hosted model."
+}

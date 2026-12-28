@@ -1,0 +1,73 @@
+{
+  "schema": "inferint.help-layer-os-receipt/1",
+  "item": 20,
+  "title": "Help layer — OS-level key injection proof",
+  "revision": {
+    "commit": "e7fe5017bfaeb933781f3f15f79c84025d9031cb",
+    "dirty": false,
+    "branch": "main"
+  },
+  "configuration": {
+    "runner": "/home/zaibatsu/.cache/vision-linux/llama-b11960/llama-server",
+    "model": "/home/zaibatsu/.cache/local-models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "modelId": "/home/zaibatsu/.cache/local-models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "port": 18504,
+    "cdpPort": 9351,
+    "isolation": "dedicated runner + isolated data root; resident lifeline (:8084) untouched",
+    "app": "real Electron app, VISIBLE window under XWayland (--ozone-platform=x11)",
+    "injection": "xdotool XTEST key events through real window activation (not synthetic KeyboardEvents)",
+    "domAssertions": "identical to test/gui-paths-app.cjs (2026-12-24 renderer-level verification)"
+  },
+  "platform": {
+    "os": "linux 7.3.7-zabbly+",
+    "arch": "x64",
+    "hostname": "Tessera",
+    "node": "v22.23.5",
+    "display": ":0"
+  },
+  "run": {
+    "started": "2026-12-28T05:32:40.321Z",
+    "finished": "2026-12-28T05:32:46.452Z",
+    "durationMs": 6131
+  },
+  "phases": [
+    {
+      "name": "H1 alt3-dashboard",
+      "ok": true,
+      "detail": "real OS Alt+3 opened the dashboard view",
+      "at": "2026-12-28T05:32:41.754Z"
+    },
+    {
+      "name": "H1 alt1-chat",
+      "ok": true,
+      "detail": "real OS Alt+1 returned to chat",
+      "at": "2026-12-28T05:32:42.127Z"
+    },
+    {
+      "name": "H2 tooltip-toggle",
+      "ok": true,
+      "detail": "before=null after=\"off\"",
+      "at": "2026-12-28T05:32:42.500Z"
+    },
+    {
+      "name": "H3 shortcut-guide",
+      "ok": true,
+      "detail": "real OS Shift+? opened the registry-built guide",
+      "at": "2026-12-28T05:32:43.754Z"
+    },
+    {
+      "name": "H4 new-conversation",
+      "ok": true,
+      "detail": "chats 0 -> 1 after real OS Ctrl+Shift+N",
+      "at": "2026-12-28T05:32:44.150Z"
+    },
+    {
+      "name": "H5 tooltip-persistence",
+      "ok": true,
+      "detail": "setting after full restart: \"false\" (expected \"false\")",
+      "at": "2026-12-28T05:32:46.452Z"
+    }
+  ],
+  "passed": true,
+  "scope": "OS-level key injection on this box's XWayland session. Coverage audit (100% tooltip coverage) and shortcut registry integrity are pinned by test/ui-help.test.cjs and test/shortcuts.test.cjs in the coding gate."
+}
