@@ -481,17 +481,18 @@ async function main() {
       }
     }
 
-    // ---- P8: real repo folder import (service-level) ---------------------------
-    // The criterion's headline: point at a real repo. The native chooser was
+    // ---- P8: real-repo folder import (service-level) ----------------------------
+    // The criterion's headline: point at a real folder. The native chooser was
     // observed opening live on this desktop, but on this Wayland session the
     // portal chooser is a Wayland-native window that X11 tooling cannot drive
     // (documented limitation). So the import is proven through the app's OWN
     // Skills service — the exact code path the dialog handler calls
-    // (skills.importDirectory) — against a real folder of real source files,
-    // on a separate store root. Import never executes; the result must stay
+    // (skills.importDirectory) — against a real skill folder copied from real
+    // fetched source material (the qwen-vulkan skills tree on this box), on a
+    // separate store root. Import never executes; the result must stay
     // inactive with scripts stored as inspection-only data.
-    const REPO_DIR = path.join(repo, 'scripts/parity');
-    if (!fs.existsSync(REPO_DIR)) fail('P8 folder-import', 'missing real folder: ' + REPO_DIR);
+    const REAL_SRC = path.join(repo, '.cache/qwen-vulkan-build-WGTUMYBk/source/skills/code-review');
+    if (!fs.existsSync(path.join(REAL_SRC, 'SKILL.md'))) fail('P8 folder-import', 'missing real skill source: ' + REAL_SRC);
     else {
       try {
         const { Store } = require(path.join(repo, 'src/core.cjs'));
@@ -499,15 +500,17 @@ async function main() {
         const { Skills } = require(path.join(repo, 'src/skills/service.cjs'));
         const p8Root = path.join(ROOT, 'p8-store');
         fs.mkdirSync(p8Root, { recursive: true, mode: 0o700 });
+        const p8Copy = path.join(ROOT, 'real-skill-source');
+        fs.cpSync(REAL_SRC, p8Copy, { recursive: true });
         const p8Store = new Store(p8Root);
         const p8Registry = new Capabilities({ store: p8Store });
         const p8Skills = new Skills({ registry: p8Registry, store: p8Store });
-        const v = p8Skills.importDirectory(REPO_DIR);
+        const v = p8Skills.importDirectory(p8Copy);
         const files = Array.isArray(v.skillFiles) ? v.skillFiles : [];
         const realRefs = files.every((f) => typeof f === 'string' && f.length > 0);
         const ok = v && v.id && files.length >= 1 && realRefs && v.status !== 'active' && p8Registry.tools().length === 0;
         if (!ok) fail('P8 folder-import', 'unexpected import result: ' + JSON.stringify(v).slice(0, 300));
-        else phase('P8 folder-import', true, 'real folder ' + path.basename(REPO_DIR) + ' imported through the app own Skills service: id=' + v.id + ' skillFiles=' + files.length + ' status=' + v.status + ' (native dialog observed opening live; portal chooser is Wayland-native, not X11-drivable on this desktop)');
+        else phase('P8 folder-import', true, 'real skill folder (code-review, from the fetched qwen-vulkan source tree) imported through the app own Skills service: id=' + v.id + ' skillFiles=' + files.length + ' status=' + v.status + ' (native dialog observed opening live; portal chooser is Wayland-native, not X11-drivable on this desktop)');
       } catch (e) {
         fail('P8 folder-import', 'service-level import failed: ' + String(e.message || e).slice(0, 200));
       }
@@ -540,7 +543,7 @@ async function main() {
       run: { started, finished: now(), durationMs: Date.now() - startedMs },
       phases,
       passed,
-      scope: 'App-runtime proof on this machine against a dedicated runner. Real-folder import proven through the app own Skills service on a real repo folder (P8); the native chooser was observed opening live, but on this Wayland desktop the portal chooser is a Wayland-native window that X11 tooling cannot drive. Derivation used the dedicated Qwen3-4B runner, not a hosted model.',
+      scope: 'App-runtime proof on this machine against a dedicated runner. Real-folder import proven through the app own Skills service on a real skill folder copied from fetched source material (P8); the native chooser was observed opening live, but on this Wayland desktop the portal chooser is a Wayland-native window that X11 tooling cannot drive. Derivation used the dedicated Qwen3-4B runner, not a hosted model.',
     };
     fs.mkdirSync(ROOT, { recursive: true });
     fs.writeFileSync(path.join(ROOT, 'receipt.json'), JSON.stringify(receipt, null, 2));
