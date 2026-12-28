@@ -12,9 +12,20 @@ test("one representative model per capability scope", () => {
     assert.equal(typeof b.sizeBytes, "number");
     assert.ok(b.sizeBytes > 0);
     assert.equal(typeof b.speedClass, "string");
-    assert.equal(b.source, "general-knowledge");
-    assert.equal(b.confidence, "low");
+    assert.equal(typeof b.source, "string");
+    assert.ok(["general-knowledge", "hf-verified"].includes(b.source), `${scope} source`);
+    assert.ok(["low", "high"].includes(b.confidence), `${scope} confidence`);
   }
+  // Grounded 2026-12-28: embeddings + image minimums are HF-tree-verified
+  // (Qwen3-Embedding-0.6B Q8_0; FLUX.2 Klein 4B Q4_0 — the repo's pinned
+  // image pipeline model); chat/vision/speech remain general-knowledge
+  // estimates until measured on target hardware.
+  assert.equal(BASELINES.embeddings.source, "hf-verified");
+  assert.equal(BASELINES.embeddings.confidence, "high");
+  assert.equal(BASELINES.image.source, "hf-verified");
+  assert.equal(BASELINES.image.confidence, "high");
+  assert.equal(BASELINES.chat.source, "general-knowledge");
+  assert.equal(BASELINES.chat.confidence, "low");
 });
 
 test("no evidence yields the general-knowledge baseline at low confidence", () => {

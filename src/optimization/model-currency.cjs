@@ -45,7 +45,8 @@ async function readJson(request, url, { signal, maxBytes = 8 * 1024 * 1024 } = {
 const MINIMAL_SEARCH = Object.freeze({
   vision: "Qwen2-VL GGUF",
   speech: "whisper GGUF",
-  embeddings: "embedding GGUF",
+  embeddings: "Qwen3-Embedding GGUF",
+  image: "FLUX.2-klein GGUF",
 });
 
 const mapCandidate = (m, tag) => {

@@ -43,7 +43,8 @@ function receiptFor(capability, model, file, reused) {
 const MINIMAL_FAMILY = Object.freeze({
   vision: "qwen2-vl",
   speech: "whisper-small",
-  embeddings: "embed",
+  embeddings: "qwen3-embedding",
+  image: "klein",
 });
 
 function pickDescriptor(shortlist, budgetBytes, family) {

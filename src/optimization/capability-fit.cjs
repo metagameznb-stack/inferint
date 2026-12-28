@@ -25,8 +25,14 @@ const BASELINES = Object.freeze({
   chat: { id: "qwen3-4b-instruct", name: "Qwen3 4B Instruct", quant: "Q4_K_M", runtime: "llama.cpp", sizeBytes: 2.5 * G, speedClass: "fast", source: "general-knowledge", asOf: "2026-12", confidence: "low" },
   vision: { id: "qwen2-vl-2b", name: "Qwen2-VL 2B Instruct", quant: "Q4_K_M", runtime: "llama.cpp (multimodal)", sizeBytes: 2 * G, speedClass: "medium", source: "general-knowledge", asOf: "2026-12", confidence: "low" },
   speech: { id: "whisper-small", name: "Whisper Small (speech-to-text)", quant: "Q5", runtime: "whisper.cpp", sizeBytes: 0.5 * G, speedClass: "fast", source: "general-knowledge", asOf: "2026-12", confidence: "low" },
-  embeddings: { id: "embedding-small", name: "Small embedding model", quant: "Q8", runtime: "llama.cpp", sizeBytes: 0.25 * G, speedClass: "fast", source: "general-knowledge", asOf: "2026-12", confidence: "low" },
-  image: { id: "sd-turbo", name: "Stable Diffusion Turbo", quant: "fp16", runtime: "diffusion", sizeBytes: 2.5 * G, speedClass: "medium", source: "general-knowledge", asOf: "2026-12", confidence: "low" },
+  // Grounded 2026-12-28 (HF tree verified, exact bytes): Qwen3-Embedding-0.6B
+  // Q8_0 = 639,150,592 B (official Qwen repo); FLUX.2 Klein 4B Q4_0 =
+  // 2,460,394,048 B — the repo's own pinned image pipeline model
+  // (src/sprite/local-assets.cjs "FLUX.2 Klein 4B Q4_0"). The image runtime
+  // assembles the full pipeline (VAE + text encoder) from existing pinned
+  // assets; provisioning downloads the main diffusion model.
+  embeddings: { id: "qwen3-embedding-0.6b", name: "Qwen3 Embedding 0.6B", quant: "Q8_0", runtime: "llama.cpp", sizeBytes: 0.65 * G, speedClass: "fast", source: "hf-verified", asOf: "2026-12", confidence: "high" },
+  image: { id: "flux2-klein-4b", name: "FLUX.2 Klein 4B", quant: "Q4_0", runtime: "diffusion", sizeBytes: 2.3 * G, speedClass: "medium", source: "hf-verified", asOf: "2026-12", confidence: "high" },
 });
 
 const rank = (c) => CONFIDENCE_RANK[c] ?? -1;
