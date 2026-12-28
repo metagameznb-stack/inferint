@@ -5226,9 +5226,9 @@ async function main() {
   handle('provisioning-plan',async(p)=>{
     if(RemoteContext.context.getStore()||HEADLESS)throw Error('Use the desktop to plan provisioning.');
     const prov=require('./optimization/provisioning.cjs');
-    const saved=store.state.provisioning&&store.state.provisioning.selected;
-    const selected=Array.isArray(p&&p.selected)?p.selected:(Array.isArray(saved)&&saved.length?saved:prov.SCOPES);
-    return provisioningPlan(selected);
+    const saved=store.state.provisioning||{};
+    const selected=Array.isArray(p&&p.selected)?p.selected:(Array.isArray(saved.selected)&&saved.selected.length?saved.selected:prov.SCOPES);
+    return {records:await provisioningPlan(selected),selected:saved.selected||null,refusals:saved.refusals||[]};
   });
   handle('provisioning-select',async(p)=>{
     if(RemoteContext.context.getStore()||HEADLESS)throw Error('Use the desktop to choose capabilities.');

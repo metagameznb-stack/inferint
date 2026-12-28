@@ -6815,6 +6815,20 @@
       }
     },
     {
+      "id": "desktop-setup-capabilities-go",
+      "group": "surface",
+      "source": "src/renderer/index.html",
+      "description": "desktop — Set up selected capabilities",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
       "id": "desktop-ui-tooltips-toggle",
       "group": "surface",
       "source": "src/renderer/index.html",

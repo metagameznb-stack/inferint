@@ -300,7 +300,83 @@ function draftPayload(){if(!chatId)return null;const revision=Math.max(draftVers
 async function persistDraft(payload){if(payload)try{await api.call('prompt-draft',payload);}catch(e){notice('Draft could not be saved: '+e.message);}}
 function flushDraft(){clearTimeout(draftTimer);const payload=queuedDraft;queuedDraft=null;if(payload)persistDraft(payload);}
 function queueDraft(){clearTimeout(draftTimer);queuedDraft=draftPayload();draftTimer=setTimeout(flushDraft,300);}
-function render(){renderProtectedStorage();window.InferintAutomations?.render({state,chatId,call:action,notice,openChat:async id=>{state=await action('bootstrap',{chatId:id});chatId=id;render();setView('chat');}});const storageNotice=$('storage-recovery-notice');if(storageNotice){storageNotice.hidden=!state.storageIssues?.length;storageNotice.textContent=state.storageIssues?.length?'Some saved updates need review. The last full checkpoint remains available. '+(api.remote?'Ask the person running Inferint to inspect preserved update files.':'Open the data folder to inspect the preserved update files.'):'';}window.InferintWorkflows?.render({state,chatId,call:action,notice,refresh:async()=>{state=await action('bootstrap');render();return state;}});window.InferintProjectChecks?.update(state.projectEvidenceStatus||{});window.InferintProjectMemory?.update(state.projectMemoryStatus||{});window.InferintProjectCode?.update(state.projectCodeStatus||{});window.InferintSprite?.selectionChanged();window.InferintBackup?.render(state.backupDestination,{eligible:!!state.environment?.approved||!!state.connections?.length});window.InferintConversationVoice?.selection({view,chatId,model:chat()?.model,connectionId:chat()?.connectionId});const visionIdentity=JSON.stringify([chatId,chat()?.connectionId,chat()?.model,state.connections.find(c=>c.id===chat()?.connectionId)?.base]);if(view==='speech'&&visionIdentity!==lastSpeechIdentity){lastSpeechIdentity=visionIdentity;window.InferintSpeech?.refresh();}if(view==='vision'&&visionIdentity!==lastVisionIdentity){lastVisionIdentity=visionIdentity;window.InferintVision?.refresh();}if(window.InferintMemory)InferintMemory.render($('memory-panel'),{runtime:state.capabilityRuntime,chatId,call:action,refresh:async()=>{state=await action('bootstrap');render();}});if(window.InferintWeb)InferintWeb.render($('web-research-panel'),{runtime:state.capabilityRuntime,chatId,call:action,refresh:async()=>{state=await action('bootstrap');render();},openChat:id=>{chatId=id;connectionId=chat()?.connectionId||connectionId;render();setView('chat');}});if($('execution-background'))$('execution-background').checked=!!state.executionBackground;if($('yolo-mode'))$('yolo-mode').checked=!!state.yolo;if($('yolo-status'))$('yolo-status').hidden=!state.yolo;if(composeOwner!==chatId){flushDraft();composeOwner=chatId;$('input').value=chat()?.composeDraft?.text||'';}window.InferintQueuedInput?.render({state,chatId,working:!!state.busyChatIds?.includes(chatId),call:action,notice});if(window.InferintChannels)window.InferintChannels.render($('channels-panel'),{call:action,notice,chats:state.chats||[]});if(window.InferintSources)window.InferintSources.render($('sources-panel'),{notice});if(window.InferintJourney)InferintJourney.render($('journey-panel'),{call:action,goToView:v=>setView(v),openLifecycle:()=>InferintLifecycle.open({call:action,profiles:state.profiles,refresh:async()=>{state=await action('bootstrap');render();}}).catch(e=>notice(e.message)),openAutomations:()=>{const b=document.getElementById('automations-open');if(b)b.click();}});const waiting=(state.taskAttention||[]).find(x=>x.chatId===chatId&&!x.retry);$('send').textContent=waiting?'Reply and resume':'Send ↑';$('compose-hint').textContent=waiting?'Your reply will continue this paused task':'Enter to send · Shift + Enter for a new line';working=!!state.busyChatIds?.includes(chatId);$('stop').hidden=!working;applyEnvironmentLayout();renderSelectors();renderEnvironmentStatus();renderHistory();renderTaskAttention();renderQueuedRun();renderMessages();renderRecovery();InferintSessions.render($('conversation-state'),chat(),state.sessionStates,action);InferintTasks.render($('task-record'),chat(),{call:action,working,workspace:state.taskWorkspaces?.[chat()?.taskRecord?.id],repository:state.taskRepositories?.[chat()?.taskRecord?.id],refresh:async()=>{state=await action('bootstrap');render();}});$('save-state').disabled=!chatId||working;$('export-session').disabled=!chatId||working;$('saved-states').disabled=!chatId;renderServers();renderProfiles();renderLogs();InferintCapabilityControls.render($('capability-controls'),{runtime:state.capabilityRuntime,call:action,openSource:id=>{if(!state.chats.some(c=>c.id===id))return;chatId=id;connectionId=chat()?.connectionId||connectionId;render();setView('chat');},refresh:async()=>{state=await action('bootstrap');render();}});InferintCapabilities.render($('capability-registry'),{entries:state.capabilities||[],connections:state.connections,call:action,refresh:async()=>{state=await action('bootstrap');render();}});$('toggle-files').textContent=state.extensions.files?'Disable files':'Enable files';$('toggle-web').textContent=state.extensions.web?'Disable web research':'Enable web research';$('platform-line').textContent=(state.platform?.os||'')+' · '+(state.platform?.arch||'');window.InferintComposer?.render();if(view==='health')renderHealth();}
+// Model provisioning (docs/plans/2026-12-28-model-provisioning.md): capability
+// questionnaire at install time and on-demand minimal-model prompts. Desktop
+// only; every download is consented (main-process dialog) and checksum-verified.
+const PROVISIONING_LABELS={chat:'Chat',vision:'Vision & reading',speech:'Voice (recognition & speaking)',image:'Image generation',embeddings:'Embeddings / memory'};
+let provisioningPlanData=null,provisioningBusy=false;
+function provisioningGB(n){return typeof n==='number'&&n>0?(n/(1024**3)).toFixed(1)+' GiB':'size unknown';}
+async function refreshProvisioningPlan(){try{provisioningPlanData=await action('provisioning-plan');}catch(e){provisioningPlanData=null;}return provisioningPlanData;}
+function provisioningRow(rec){
+  const row=el('div','form-row');
+  const label=el('label','check');
+  const box=el('input');box.type='checkbox';box.dataset.provisionCapability=rec.capability;
+  const gapNote=rec.gap==='present'?'already on this computer':rec.gap==='insufficient-hardware'?"does not meet this machine's minimum requirements":rec.gap==='hardware-unknown'?'hardware evidence incomplete':'minimal model: '+((rec.minimum&&rec.minimum.name)||rec.capability)+' · '+provisioningGB(rec.requiredBytes);
+  label.append(box,el('span',null,PROVISIONING_LABELS[rec.capability]||rec.capability),el('small','muted',' — '+gapNote));
+  box.disabled=rec.gap!=='provision'||provisioningBusy;
+  if(rec.gap==='present')box.checked=true;
+  row.append(label);
+  return row;
+}
+function renderProvisioning(){
+  const questionnaire=$('setup-capabilities'),panel=$('provisioning-panel');
+  if(!questionnaire&&!panel)return;
+  const approved=!!state.environment?.approved,desktop=!api.remote;
+  if(!approved||!desktop){questionnaire.hidden=true;if(panel)panel.hidden=true;return;}
+  if(!provisioningPlanData){refreshProvisioningPlan().then(renderProvisioning);return;}
+  const records=(provisioningPlanData.records||[]).filter(r=>r&&r.capability);
+  const refusals=new Set((provisioningPlanData.refusals||[]).map(r=>r&&r.capability));
+  // Install-time questionnaire: the user's answer IS the consent to choose.
+  questionnaire.hidden=false;
+  const list=$('setup-capability-list');
+  if(list){
+    list.replaceChildren();
+    for(const rec of records)list.append(provisioningRow(rec));
+    const go=$('setup-capabilities-go'),status=$('setup-capabilities-status');
+    const boxes=()=>[...list.querySelectorAll('input[data-provision-capability]')];
+    const update=()=>{if(go)go.disabled=provisioningBusy||!boxes().some(b=>b.checked&&!b.disabled);};
+    for(const box of boxes())box.onchange=update;
+    update();
+    if(go)go.onclick=async()=>{
+      const selected=boxes().filter(b=>b.checked&&!b.disabled).map(b=>b.dataset.provisionCapability);
+      if(!selected.length)return;
+      provisioningBusy=true;update();
+      if(status)status.textContent='Saving choices…';
+      try{
+        await action('provisioning-select',{selected});
+        for(const capability of selected){
+          if(status)status.textContent='Preparing '+capability+'…';
+          const result=await action('provisioning-provision',{capability});
+          if(result&&result.cancelled){if(status)status.textContent=capability+': cancelled. Nothing was changed.';continue;}
+          if(result&&result.receipt&&status)status.textContent=capability+': ready'+(result.receipt.reused?' (already on disk)':' (downloaded and verified)')+'.';
+        }
+        await refreshProvisioningPlan();
+      }catch(e){if(status)status.textContent=e.message;}
+      finally{provisioningBusy=false;renderProvisioning();}
+    };
+  }
+  // After-the-fact prompt: any capability still missing (and not refused) gets
+  // "model not available — download minimal and set up now?". Refusals persist.
+  if(panel){
+    const missing=records.filter(r=>r.gap==='provision'&&!refusals.has(r.capability));
+    panel.hidden=!missing.length;
+    if(missing.length){
+      panel.replaceChildren(el('h3',null,'Model provisioning'));
+      for(const rec of missing){
+        const row=el('p');
+        row.append(el('strong',null,(PROVISIONING_LABELS[rec.capability]||rec.capability)+': '),'model not available — download '+((rec.minimum&&rec.minimum.name)||'the minimal model')+' and set up now?');
+        const yes=el('button',null,'Download minimal');yes.type='button';yes.disabled=provisioningBusy;
+        yes.onclick=async()=>{provisioningBusy=true;renderProvisioning();try{const result=await action('provisioning-provision',{capability:rec.capability});if(result&&result.cancelled)notice(rec.capability+': cancelled.');await refreshProvisioningPlan();}catch(e){notice(e.message);}finally{provisioningBusy=false;renderProvisioning();}};
+        const no=el('button',null,'Not now');no.type='button';no.disabled=provisioningBusy;
+        no.onclick=async()=>{try{await action('provisioning-refuse',{capability:rec.capability});await refreshProvisioningPlan();}catch(e){notice(e.message);}renderProvisioning();};
+        row.append(yes,no);
+        panel.append(row);
+      }
+      panel.append(el('p','muted','Nothing downloads without your choice. Refusals are remembered.'));
+    }
+  }
+}
+function render(){renderProtectedStorage();window.InferintAutomations?.render({state,chatId,call:action,notice,openChat:async id=>{state=await action('bootstrap',{chatId:id});chatId=id;render();setView('chat');}});const storageNotice=$('storage-recovery-notice');if(storageNotice){storageNotice.hidden=!state.storageIssues?.length;storageNotice.textContent=state.storageIssues?.length?'Some saved updates need review. The last full checkpoint remains available. '+(api.remote?'Ask the person running Inferint to inspect preserved update files.':'Open the data folder to inspect the preserved update files.'):'';}window.InferintWorkflows?.render({state,chatId,call:action,notice,refresh:async()=>{state=await action('bootstrap');render();return state;}});window.InferintProjectChecks?.update(state.projectEvidenceStatus||{});window.InferintProjectMemory?.update(state.projectMemoryStatus||{});window.InferintProjectCode?.update(state.projectCodeStatus||{});window.InferintSprite?.selectionChanged();window.InferintBackup?.render(state.backupDestination,{eligible:!!state.environment?.approved||!!state.connections?.length});window.InferintConversationVoice?.selection({view,chatId,model:chat()?.model,connectionId:chat()?.connectionId});const visionIdentity=JSON.stringify([chatId,chat()?.connectionId,chat()?.model,state.connections.find(c=>c.id===chat()?.connectionId)?.base]);if(view==='speech'&&visionIdentity!==lastSpeechIdentity){lastSpeechIdentity=visionIdentity;window.InferintSpeech?.refresh();}if(view==='vision'&&visionIdentity!==lastVisionIdentity){lastVisionIdentity=visionIdentity;window.InferintVision?.refresh();}if(window.InferintMemory)InferintMemory.render($('memory-panel'),{runtime:state.capabilityRuntime,chatId,call:action,refresh:async()=>{state=await action('bootstrap');render();}});if(window.InferintWeb)InferintWeb.render($('web-research-panel'),{runtime:state.capabilityRuntime,chatId,call:action,refresh:async()=>{state=await action('bootstrap');render();},openChat:id=>{chatId=id;connectionId=chat()?.connectionId||connectionId;render();setView('chat');}});if($('execution-background'))$('execution-background').checked=!!state.executionBackground;if($('yolo-mode'))$('yolo-mode').checked=!!state.yolo;if($('yolo-status'))$('yolo-status').hidden=!state.yolo;if(composeOwner!==chatId){flushDraft();composeOwner=chatId;$('input').value=chat()?.composeDraft?.text||'';}window.InferintQueuedInput?.render({state,chatId,working:!!state.busyChatIds?.includes(chatId),call:action,notice});if(window.InferintChannels)window.InferintChannels.render($('channels-panel'),{call:action,notice,chats:state.chats||[]});if(window.InferintSources)window.InferintSources.render($('sources-panel'),{notice});if(window.InferintJourney)InferintJourney.render($('journey-panel'),{call:action,goToView:v=>setView(v),openLifecycle:()=>InferintLifecycle.open({call:action,profiles:state.profiles,refresh:async()=>{state=await action('bootstrap');render();}}).catch(e=>notice(e.message)),openAutomations:()=>{const b=document.getElementById('automations-open');if(b)b.click();}});const waiting=(state.taskAttention||[]).find(x=>x.chatId===chatId&&!x.retry);$('send').textContent=waiting?'Reply and resume':'Send ↑';$('compose-hint').textContent=waiting?'Your reply will continue this paused task':'Enter to send · Shift + Enter for a new line';working=!!state.busyChatIds?.includes(chatId);$('stop').hidden=!working;applyEnvironmentLayout();renderSelectors();renderEnvironmentStatus();renderHistory();renderTaskAttention();renderQueuedRun();renderMessages();renderRecovery();InferintSessions.render($('conversation-state'),chat(),state.sessionStates,action);InferintTasks.render($('task-record'),chat(),{call:action,working,workspace:state.taskWorkspaces?.[chat()?.taskRecord?.id],repository:state.taskRepositories?.[chat()?.taskRecord?.id],refresh:async()=>{state=await action('bootstrap');render();}});$('save-state').disabled=!chatId||working;$('export-session').disabled=!chatId||working;$('saved-states').disabled=!chatId;renderServers();renderProfiles();renderLogs();InferintCapabilityControls.render($('capability-controls'),{runtime:state.capabilityRuntime,call:action,openSource:id=>{if(!state.chats.some(c=>c.id===id))return;chatId=id;connectionId=chat()?.connectionId||connectionId;render();setView('chat');},refresh:async()=>{state=await action('bootstrap');render();}});InferintCapabilities.render($('capability-registry'),{entries:state.capabilities||[],connections:state.connections,call:action,refresh:async()=>{state=await action('bootstrap');render();}});$('toggle-files').textContent=state.extensions.files?'Disable files':'Enable files';$('toggle-web').textContent=state.extensions.web?'Disable web research':'Enable web research';$('platform-line').textContent=(state.platform?.os||'')+' · '+(state.platform?.arch||'');window.InferintComposer?.render();renderProvisioning();if(view==='health')renderHealth();}
 
 $('lifecycle-setup').onclick=()=>InferintLifecycle.open({call:action,profiles:state.profiles,refresh:async()=>{state=await action('bootstrap');render();}}).catch(e=>notice(e.message));
 
