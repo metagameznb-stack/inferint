@@ -380,6 +380,33 @@ function render(){renderProtectedStorage();window.InferintAutomations?.render({s
 
 $('lifecycle-setup').onclick=()=>InferintLifecycle.open({call:action,profiles:state.profiles,refresh:async()=>{state=await action('bootstrap');render();}}).catch(e=>notice(e.message));
 
+// Phase 4 model swap routes (docs/plans/2026-12-28-model-provisioning.md):
+// browse to a local model file and assess it before choosing, or jump to the
+// currency research for recommendations. Desktop only; nothing is replaced
+// without an explicit choice.
+const modelSwapBtn=$('model-swap');
+if(modelSwapBtn){
+  modelSwapBtn.hidden=!!api.remote;
+  modelSwapBtn.onclick=()=>{const panel=$('model-swap-panel');panel.hidden=!panel.hidden;};
+  $('model-swap-browse').onclick=async()=>{
+    const out=$('model-swap-assessment');
+    try{
+      out.textContent='Choosing a model file…';
+      const file=await action('pick-runner-model');
+      if(!file){out.textContent='';return;}
+      out.textContent='Assessing…';
+      const a=await action('provisioning-assess-file',{file});
+      const fitText=a.memoryOK===null?'fit unknown':a.memoryOK?'fits this machine':'does not fit this machine';
+      out.textContent=(a.format==='gguf'?'GGUF model':'Unknown format ('+a.format+')')+(a.architecture?' · architecture '+a.architecture:'')+' · '+provisioningGB(a.sizeBytes)+' · '+fitText+'. '+a.arithmetic+(a.capabilityGuess?' · likely '+a.capabilityGuess.capability+' (general knowledge)':'')+(a.headerError?' · header: '+a.headerError:'')+'. To use it with a managed runner, open Model servers and set it as the launch model.';
+    }catch(e){out.textContent=e.message;}
+  };
+  $('model-swap-recommend').onclick=()=>{
+    $('model-swap-panel').hidden=true;
+    setView('health');
+    notice('Choose a capability scope under Model currency to research current models and adopt a verified pick.');
+  };
+}
+
 function bindSuggestions(){for(const b of document.querySelectorAll('[data-prompt]'))b.onclick=()=>{$('input').value=b.dataset.prompt;$('input').focus();};}
 
 // A model choice applies to this thread and the shared primary selection.

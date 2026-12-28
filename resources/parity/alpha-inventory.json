@@ -6885,10 +6885,52 @@
       }
     },
     {
+      "id": "desktop-model-swap",
+      "group": "surface",
+      "source": "src/renderer/index.html",
+      "description": "desktop — ⇄ Swap…",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
       "id": "desktop-mode-pin",
       "group": "surface",
       "source": "src/renderer/index.html",
       "description": "desktop — Conversation mode",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
+      "id": "desktop-model-swap-browse",
+      "group": "surface",
+      "source": "src/renderer/index.html",
+      "description": "desktop — Browse to a model file…",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
+      "id": "desktop-model-swap-recommend",
+      "group": "surface",
+      "source": "src/renderer/index.html",
+      "description": "desktop — Get recommendations…",
       "windows": {
         "result": "unknown",
         "evidence": []

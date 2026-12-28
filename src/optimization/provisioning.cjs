@@ -250,4 +250,44 @@ function provisionPrompt(record) {
   return `Model not available — download ${name} and set up now?`;
 }
 
-module.exports = { planProvisioning, provisionPrompt, GAPS, SCOPES };
+// Phase 4 browse route: assess a locally browsed model file. Pure given the
+// IO results (stat + bounded GGUF header read supplied by the caller). The
+// memory rule matches setup-model.assess: file size + 1 GiB headroom <= RAM.
+// Capability guesses come only from a general-knowledge architecture map —
+// never invented; unknown stays null.
+const ARCH_CAPABILITY = Object.freeze({
+  qwen2vl: "vision",
+  llava: "vision",
+  whisper: "speech",
+});
+function assessLocal({ file = "", sizeBytes = null, gguf = null, ram = null } = {}) {
+  const format = /\.gguf$/i.test(file) ? "gguf" : "unknown";
+  const architecture =
+    gguf && typeof gguf === "object" && typeof gguf.architecture === "string"
+      ? gguf.architecture
+      : null;
+  const memoryOK =
+    typeof sizeBytes !== "number" || ram == null
+      ? null
+      : sizeBytes + GIB <= ram;
+  const arithmetic =
+    ram == null
+      ? "Available RAM unknown"
+      : memoryOK
+        ? `load estimate ${fmt(sizeBytes)} + 1 GiB headroom <= RAM ${fmt(ram)}`
+        : `load estimate ${fmt(sizeBytes)} + 1 GiB headroom exceeds RAM ${fmt(ram)}`;
+  const guess = architecture && ARCH_CAPABILITY[architecture];
+  return {
+    file,
+    sizeBytes,
+    format,
+    architecture,
+    memoryOK,
+    arithmetic,
+    capabilityGuess: guess ? { capability: guess, source: "general-knowledge" } : null,
+    headerComplete: gguf && typeof gguf === "object" ? !!gguf.complete : null,
+    headerError: gguf && typeof gguf === "object" && gguf.reason ? gguf.reason : null,
+  };
+}
+
+module.exports = { planProvisioning, provisionPrompt, assessLocal, GAPS, SCOPES };

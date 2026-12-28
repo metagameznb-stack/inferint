@@ -187,3 +187,48 @@ test("purity: planProvisioning performs no network or filesystem side effects", 
   });
   assert.equal(plan.length, SCOPES.length);
 });
+
+const { assessLocal } = require("../src/optimization/provisioning.cjs");
+
+test("assessLocal: GGUF architecture yields an honest capability guess or none", () => {
+  const a = assessLocal({
+    file: "/models/vision.gguf",
+    sizeBytes: 2 * G,
+    gguf: { architecture: "qwen2vl", complete: true },
+    ram: 8 * G,
+  });
+  assert.equal(a.format, "gguf");
+  assert.equal(a.architecture, "qwen2vl");
+  assert.deepEqual(a.capabilityGuess, { capability: "vision", source: "general-knowledge" });
+  assert.equal(a.memoryOK, true);
+  const b = assessLocal({
+    file: "/models/mystery.gguf",
+    sizeBytes: 2 * G,
+    gguf: { architecture: "some-arch", complete: true },
+    ram: 8 * G,
+  });
+  assert.equal(b.capabilityGuess, null); // never invented
+});
+
+test("assessLocal: unknown RAM stays unknown; oversized files report the exceed arithmetic", () => {
+  const unknown = assessLocal({ file: "/m.gguf", sizeBytes: G, gguf: null, ram: null });
+  assert.equal(unknown.memoryOK, null);
+  assert.match(unknown.arithmetic, /RAM unknown/);
+  const over = assessLocal({ file: "/m.gguf", sizeBytes: 8 * G, gguf: null, ram: 4 * G });
+  assert.equal(over.memoryOK, false);
+  assert.match(over.arithmetic, /exceeds/);
+});
+
+test("assessLocal: non-GGUF files are honest about format and header errors surface", () => {
+  const a = assessLocal({ file: "/m.safetensors", sizeBytes: G, gguf: null, ram: 8 * G });
+  assert.equal(a.format, "unknown");
+  assert.equal(a.architecture, null);
+  const bad = assessLocal({
+    file: "/m.gguf",
+    sizeBytes: G,
+    gguf: { architecture: null, complete: false, reason: "GGUF signature missing" },
+    ram: 8 * G,
+  });
+  assert.equal(bad.headerError, "GGUF signature missing");
+  assert.equal(bad.headerComplete, false);
+});

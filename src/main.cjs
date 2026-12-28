@@ -5248,6 +5248,24 @@ async function main() {
     store.save();
     return {refused:capability};
   });
+  // Phase 4 browse route: assess a locally browsed model file (format, GGUF
+  // architecture via the bounded header reader, size vs RAM). Read-only.
+  handle('provisioning-assess-file',async(p)=>{
+    if(RemoteContext.context.getStore()||HEADLESS)throw Error('Use the desktop to assess a model.');
+    const file=p&&p.file;
+    if(typeof file!=='string'||!path.isAbsolute(file))throw Error('Choose a model file with an absolute path.');
+    const stat=await fs.promises.stat(file).catch(()=>null);
+    if(!stat||!stat.isFile())throw Error('That model file could not be read.');
+    let gguf=null;
+    if(/\.gguf$/i.test(file)){
+      try{
+        const meta=require('./context/metadata.cjs').readGguf(file);
+        gguf={architecture:meta.fields['general.architecture']||null,complete:meta.complete,reason:meta.reason};
+      }catch(e){gguf={architecture:null,complete:false,reason:e.message};}
+    }
+    const fit=await modelFit();
+    return require('./optimization/provisioning.cjs').assessLocal({file,sizeBytes:stat.size,gguf,ram:fit.ram});
+  });
   const provisioningConfirm=(capability)=>async(m)=>{
     const choice=await dialog.showMessageBox(win,{
       title:'Download model',message:'Download '+m.name+' for '+capability+'?',

@@ -404,6 +404,7 @@ const allowed = new Set([
   'provisioning-select',
   'provisioning-provision',
   'provisioning-refuse',
+  'provisioning-assess-file',
   'setup-runtime-list',
   'setup-install-model',
   'setup-install-runtime',

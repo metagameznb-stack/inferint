@@ -396,6 +396,7 @@ const rows = [
   ["provisioning-select", "desktop", "effect", "host"],
   ["provisioning-provision", "desktop", "effect", "host"],
   ["provisioning-refuse", "desktop", "effect", "host"],
+  ["provisioning-assess-file", "desktop", "read", "host"],
   ["chat-fit", "desktop", "read", "context"],
   ["context-status", "desktop portal", "read", "context"],
   ["context-policy", "desktop portal", "effect", "context"],
