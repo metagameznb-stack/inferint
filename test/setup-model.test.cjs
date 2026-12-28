@@ -131,3 +131,35 @@ test("install adopts a currency descriptor-resolved model behind the same gates"
   );
   assert.deepEqual(await fs.readdir(opts.root), []);
 });
+
+test("install: unknown adoption architecture does not block hash-verified GGUF; a wrong claim still does", async (t) => {
+  const opts = await setup(t);
+  const crypto = require("node:crypto");
+  const { fromAdoption } = require("../src/deployment/setup-model.cjs");
+  const u32 = (n) => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; };
+  const u64 = (n) => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt(n)); return b; };
+  const str = (s) => Buffer.concat([u64(Buffer.byteLength(s)), Buffer.from(s)]);
+  const bytes = Buffer.concat([
+    Buffer.from("GGUF"), u32(3), u64(0), u64(1),
+    str("general.architecture"), u32(8), str("llama"),
+  ]);
+  const sha256 = crypto.createHash("sha256").update(bytes).digest("hex");
+  const fetcher = async (url) => ({ ok: true, url, body: Readable.from([bytes]) });
+  const unknown = fromAdoption({
+    repoId: "org/m", revision: "rev1", file: "m-Q4_K_M.gguf", quantization: "Q4_K_M",
+    sizeBytes: bytes.length, sha256, architecture: null,
+    url: "https://huggingface.co/org/m/resolve/rev1/m-Q4_K_M.gguf",
+  });
+  // HF exposed no GGUF block -> architecture claim is null; SHA-256+size still
+  // pin the bytes, so the install must NOT reject on the missing claim.
+  const res = await install({ ...opts, model: unknown, fetcher });
+  assert.ok(res.file.endsWith("m-Q4_K_M.gguf"));
+  assert.equal((await fs.stat(res.file)).size, bytes.length);
+  // A stated-but-wrong architecture claim still rejects (claim check intact).
+  // Fresh root so the reuse check does not short-circuit the download path.
+  const opts2 = await setup(t);
+  await assert.rejects(
+    install({ ...opts2, model: { ...unknown, architecture: "qwen3" }, fetcher }),
+    /Unexpected GGUF architecture/,
+  );
+});

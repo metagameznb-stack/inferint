@@ -202,7 +202,11 @@ async function install({
     );
     if (size !== model.downloadBytes || checksum.digest("hex") !== model.sha256)
       throw Error("Incomplete or corrupt model. Retry the download.");
-    if (readGguf(temp).fields["general.architecture"] !== model.architecture)
+    // Architecture is a claim check, not an identity check: bundled pins always
+    // state it; live adoption descriptors may carry null when Hugging Face does
+    // not expose the GGUF block. When the claim is unknown there is nothing to
+    // contradict — the SHA-256 + size already pin the exact bytes.
+    if (model.architecture && readGguf(temp).fields["general.architecture"] !== model.architecture)
       throw Error("Unexpected GGUF architecture.");
     bounded.throwIfAborted();
     // Same-volume link publishes the verified bytes without replacing another file.
