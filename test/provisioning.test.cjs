@@ -246,5 +246,10 @@ test("main-process wiring: the provisioning-provision handler passes consent to 
     /exec\.provision\(\{[\s\S]*?confirm:\s*provisioningConfirm/,
     "provision() must receive the consent dialog at the top level (regression: missing confirm threw 'Provisioning requires explicit user consent.' on every call)"
   );
+  assert.match(
+    body,
+    /researchWithCapabilities\(/,
+    "non-chat pin resolution must attach adoption descriptors (regression: plain research() left pickDescriptor with nothing to verify)"
+  );
 });
 

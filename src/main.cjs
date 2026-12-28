@@ -5291,7 +5291,7 @@ async function main() {
         hardware:await modelFit(),
         confirm:provisioningConfirm(capability),
         install:opts=>svc.install({...opts,root:store.root,profiles:store.state.profiles,inspectFit:modelFit,signal:controller.signal,progress:percent=>push('setup-model-progress',percent),confirm:provisioningConfirm(capability)}),
-        research:(scope,hardware)=>require('./optimization/model-currency.cjs').research({scope,hardware,request:require('./web/network.cjs').request,limit:12}),
+        research:(scope,hardware)=>require('./optimization/model-currency.cjs').researchWithCapabilities({scope,hardware,request:require('./web/network.cjs').request,limit:12}),
         fromAdoption:svc.fromAdoption,
         signal:controller.signal,
       });
