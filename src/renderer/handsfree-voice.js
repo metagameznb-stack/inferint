@@ -14,7 +14,7 @@
  async function start({sessionId:id,deviceId,allowInterruptions=false}){
   stop();const ticket=epoch;sessionId=id;starting=true;interruptions=allowInterruptions;vad=new window.InferintVoiceActivity();changed('Preparing hands-free recognition…');
   try{const lease=await api.call('voice-listen-start',{sessionId:id});if(ticket!==epoch)return;leaseDeadline=now()+14000;heartbeat=setInterval(()=>ping(ticket),5000);
-   const opened=await navigator.mediaDevices.getUserMedia({audio:{...(deviceId?{deviceId:{exact:deviceId}}:{}),channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+   const opened=await navigator.mediaDevices.getUserMedia({audio:{...(deviceId?{deviceId:{ideal:deviceId}}:{}),channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
    if(ticket!==epoch||document.hidden){opened.getTracks().forEach(t=>t.stop());if(ticket===epoch)throw Error('Hands-free start cancelled');return;}
    stream=opened;echoCancellation=opened.getAudioTracks()[0]?.getSettings?.().echoCancellation===true;
    stream.getTracks().forEach(t=>t.onended=()=>{if(ticket===epoch)fail(Error('Microphone disconnected'));});
