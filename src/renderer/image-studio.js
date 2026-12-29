@@ -371,7 +371,7 @@ window.InferintImageStudio = (function () {
     actions.append(
       button(
         busy
-          ? "Working…"
+          ? "Generating…"
           : id === "custom"
             ? "Choose references and generate…"
             : "Generate image",
