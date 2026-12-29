@@ -437,6 +437,7 @@ function showVisionActivation(reason){const box=$('vision-activation');if(!box)r
  box.append(el('p',null,String(reason||'The vision sidecar, model or adapter is not active.')));
  const how=el('p','muted');how.textContent='How to enable: run a resident model with image input — it activates automatically. Or enable local vision to use the on-device sidecar, or import a compatible vision profile under Images & reading. Your message stays ready in the composer; press Send again once vision is active.';
  box.append(how);
+ box.append(el('p','muted','Declining is completely fine — vision simply stays off and nothing is lost. You can enable it any time under Images & reading.'));
  const enable=el('button',null,'Enable local vision');enable.type='button';enable.onclick=async()=>{try{await action('vision-enable',true);state=await action('bootstrap');render();notice('Local vision enabled. Press Send again to analyze the image. If assets are not staged yet, open Images & reading to import a vision model.');box.hidden=true;}catch(e2){notice(e2.message);}};
  const open=el('button',null,'Open image settings');open.type='button';open.onclick=()=>{box.hidden=true;setView('vision');};
  const dismiss=el('button',null,'Dismiss');dismiss.type='button';dismiss.onclick=()=>{box.hidden=true;};
@@ -446,6 +447,7 @@ function showSpeechSetup(reason){const box=$('speech-activation');if(!box)return
  box.append(el('strong',null,'Speech setup needed'));
  box.append(el('p',null,String(reason||'Speech has not been set up on this machine yet. Enable it and prepare the local speech sources to use conversational speech, transcription and read-aloud.')));
  box.append(el('p','muted','Hardware selection is automatic: recognition and speaking models are matched to this machine (GPU headroom and memory are checked before loading), and preparation stages the compatible local candidates. Sources, devices and model profiles live under Voice & audio.'));
+ box.append(el('p','muted','Declining is completely fine — speech simply stays off and nothing is lost. You can enable it any time under Voice & audio.'));
  const row=el('div','form-row'),label=el('label',null,'Preferred voice mode'),select=el('select');
  for(const [id,name] of Object.entries(speechModes)){const option=el('option',null,name);option.value=id;select.append(option);}
  const wanted=(state.uiPrefs||{}).voiceMode||'auto';
