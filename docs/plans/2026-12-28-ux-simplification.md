@@ -281,7 +281,33 @@ commit (message via file) → push → CI green → lessons checkpointed to skil
 - **Camp 7 — Environment detection/branching.** Each detected environment
   (Strata, llama.cpp, ollama, kobold, …) exposes its REAL controls; branching
   paths per environment instead of one-size-fits-all. ("strata gets detected
-  but does not expose any control".) Verify: detection→controls mapping test.
+  but does not expose any control.") Verify: detection→controls mapping test.
+
+### Progress — this ladder run (all gate-verified, pushed to main)
+
+- `2de3f5c` — this checkpoint ladder (docs only).
+- **Camp 0 (slice 1)** `ef29f27` — honest "assets not staged" reason replaces
+  raw `ENOENT` on missing speech/vision bundle manifests (+3 tests). Slice 2
+  (runtime download/staging) still needs network + real asset provisioning.
+- **Camp 2** `5f11479` — "Thinking…"/"Generating…" labels, conversational BASE
+  tone, and the inference-only advisory ("based only on what it can infer or
+  recall") when web research is unavailable/declined/unverifiable.
+- **Camp 1** `4debd2c` + `485302a` — reassuring decline copy on both speech and
+  vision setup cards, plus explicit "No thanks — keep X off" decline buttons.
+- **Camp 4** `1096ade` — easy decline on browser-assist handoffs: "Skip — answer
+  without this source" moves the handoff to a terminal `declined` state, releases
+  the job to `ready`, and lets the model answer from its own knowledge with the
+  Camp 2 advisory. Full wiring (service→worker→main→preload→contract→renderer)
+  pinned in test/web.test.cjs.
+- **Camp 5** — diagnosed, not patched: co-work "never connects" traces to stale
+  `{exact:deviceId}` (OverconstrainedError on pre-permission ids) + capability
+  cascade from missing bundles + silent failure. Fix plan (`{ideal:id}` +
+  re-enumerate-and-match) recorded below; needs a live browser + audio devices
+  to verify, so it is intentionally left unshipped rather than rushed.
+
+Remaining (Camp 0 slice 2, 3, 5, 6, 7) each need real-environment access
+(browser + audio/video devices, a Strata endpoint, Windows build) or carry
+test-breaking risk that can't be verified headless — flagged, not forced.
 
 Order rationale: Camp 0 first (riskiest uncertainty — if staging can't work in
 alpha, Camp 3+ design changes); Camp 1+2 small and independent (ship early);
