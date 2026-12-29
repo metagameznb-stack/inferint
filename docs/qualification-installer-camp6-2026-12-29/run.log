@@ -1,0 +1,59 @@
+=== BUILD LOG (E:\build-camp6.log, TheComputer, completed 2026-12-29T13:21:21Z) ===
+=== BUILD-START === 
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  InferintWorker -> E:\inferint\.cache\worker-build\bin\win-x64\Release\net10.0\win-x64\InferintWorker.dll
+  InferintWorker -> E:\inferint\.cache\worker-build\win-x64\
+Published win-x64 .NET 10 worker: src\native\InferintWorker.exe
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  InferintSupervisor -> E:\inferint\.cache\worker-build\supervisor-bin\win-x64\Release\net10.0\win-x64\InferintSupervisor.dll
+  InferintSupervisor -> E:\inferint\.cache\worker-build\supervisor\win-x64\
+  • electron-builder  version=26.18.0 os=10.0.26300
+  • loaded configuration  file=E:\inferint-installer-camp6\build-metadata\electron-builder.json
+  • skipped dependencies rebuild  reason=npmRebuild is set to false
+  • packaging       platform=win32 arch=x64 electron=45.0.0 appOutDir=installer-camp6\win-unpacked
+  • using custom electronDist zip file  zipFile=E:\inferint\.cache\platform-tools\win-x64\electron-v45.0.0.zip
+  • searching for node modules  pm=npm searchDir=E:\inferint
+  • duplicate dependency references  dependencies=["domhandler@6.0.1","domhandler@6.0.1","domhandler@5.0.3","domhandler@5.0.3"]
+  • updating asar integrity executable resource  executablePath=installer-camp6\win-unpacked\Inferint Alpha.exe
+  • executable resource editing and code signing skipped — signAndEditExecutable is false. To skip only code signing while keeping icon and metadata applied, use signExecutable: false instead.  exe=installer-camp6\win-unpacked\Inferint Alpha.exe
+  • building        target=nsis file=installer-camp6\Inferint-0.54.4-win32-x64-alpha.exe archs=x64 oneClick=false perMachine=false
+  • default Electron icon is used  reason=application icon is not set
+  • no code signing certificate configured, signing is skipped  path=installer-camp6\Inferint-0.54.4-win32-x64-alpha.__uninstaller.exe
+  • no code signing certificate configured, signing is skipped  path=installer-camp6\Inferint-0.54.4-win32-x64-alpha.exe
+  • building block map  blockMapFile=installer-camp6\Inferint-0.54.4-win32-x64-alpha.exe.blockmap
+Built alpha release: E:\inferint-installer-camp6
+=== BUILD-DONE === 
+
+=== VERIFY SUITE LOG (E:\verify-camp6.log, 2026-12-29T13:22:51Z, node v24.14.0 Windows) ===
+✔ fresh installed Windows profiles live outside binaries and keep the same location after an update (27.6652ms)
+﹣ Linux profile adoption, cache separation and initialized locator survive an executable update (0.1323ms) # SKIP
+﹣ new Linux browser layout and data remain stable across reopening and unsafe locators are rejected (0.1787ms) # SKIP
+✔ all five platform findings stay enumerated with stable ids and severities (2.0157ms)
+✔ assess is advisory-only: it never activates authority and lists activation state (0.4346ms)
+✔ an observed AMD unified-memory APU activates the hardware intelligence entry (0.2921ms)
+✔ the platform adapter marks AMD APU unified memory from the GTT-over-VRAM signature (3.8766ms)
+✔ a discrete NVIDIA card is never classified unified (1.1908ms)
+✔ the optimization service classifies unified APUs without creating a VRAM pool (0.4564ms)
+✔ parity ledger covers every component, workflow and actual Windows-only test guard (15.2301ms)
+✔ a new or forgotten Windows-only check fails the parity audit instead of silently increasing Linux skips (14.8689ms)
+✔ a nonexistent Linux counterpart cannot stand in for native evidence (3.9342ms)
+✔ WSL/source evidence cannot be upgraded to physical reference-host qualification (0.5846ms)
+✔ requirements cannot lose ownership, platform providers, criteria or workflow coverage (4.1505ms)
+✔ repository evidence cannot point to an external absolute path or an escaping file (0.2104ms)
+✔ changed workload definitions require explicit baseline review (15.0163ms)
+✔ reference validator rejects a symlink escaping the checked repository (3.6845ms)
+✔ Linux release excludes Windows helpers and marks the limited preview; cross-platform build paths are portable (5.2211ms)
+✔ native artifact verifier checks actual bytes, architecture, both notices and traversal (75.8539ms)
+✔ Linux installed profile is writable XDG data; explicit and existing portable profiles remain usable (4.0164ms)
+✔ Linux launcher rejects incomplete packages before profile creation (0.9951ms)
+✔ staged model inventories reject absent assets, duplicate names and traversal (6.6411ms)
+ℹ tests 51
+ℹ suites 0
+ℹ pass 49
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 1282.7029

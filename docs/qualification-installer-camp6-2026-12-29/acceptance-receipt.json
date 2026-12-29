@@ -1,0 +1,102 @@
+{
+  "schema": "inferint.installer-acceptance-receipt/1",
+  "camp": 6,
+  "title": "Installer build + clean-install qualification - TheComputer (W3)",
+  "revision": {
+    "commit": "1f0498d3ed646994ea0c9cd747ebb335d9ea1935",
+    "branch": "main",
+    "dirty": true,
+    "dirtyDetail": "6 mode-only diffs on the build host (scripts/run-*.sh 755->644, zero content change); src/, package.json, schemas/ and the build script unmodified. The artifact is pinned by SHA-256 as actually built."
+  },
+  "configuration": {
+    "profile": "alpha",
+    "artifact": "Inferint-0.54.4-win32-x64-alpha.exe",
+    "stableCopy": "E:\\Inferint-0.54.4-installer-camp6.exe",
+    "sha256": "4844b8ff6cd4f79761391fe7fb161937fd5ec3f96fc32886d84b58300349b86c",
+    "bytes": 191431815,
+    "buildOutput": "E:\\inferint-installer-camp6 (fresh directory)",
+    "installDir": "E:\\Inferint-camp6 (fresh directory, removed after the test)",
+    "toolchain": {
+      "node": "v24.14.0 (Windows side, pinned)",
+      "electron": "45.0.0",
+      "dotnetSdk": "10.0.404",
+      "dotnetRuntime": "10.0.15"
+    },
+    "nativeProvenance": {
+      "manifest": "build-metadata/native-artifacts.json (schema native-artifacts/2)",
+      "InferintWorker.exe": "e2e3ec440a59887969a072868e5170ae2e33fc951c639ec8ab5dcf692516d948",
+      "InferintSupervisor.exe": "69397ff4c05626b424370f84eebb5ef74c92f164a8c25e0712fbeb194e9ff968"
+    }
+  },
+  "platform": {
+    "os": "windows 10.0.26300.10251",
+    "arch": "x64",
+    "hostname": "thecomputer",
+    "tier": "W3 physical hardware",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti 16GB (not used by packaging)",
+    "access": "ssh session 0 (headless)"
+  },
+  "run": {
+    "synced": "2026-12-29T13:17Z approx (E:\\inferint fast-forward 7d0e036 -> 1f0498d)",
+    "buildStarted": "2026-12-29T13:18Z approx (schtasks one-shot InferintCamp6Build)",
+    "buildCompleted": "2026-12-29T13:21:21Z (=== BUILD-DONE ===, build-camp6.log mtime)",
+    "verifySuiteCompleted": "2026-12-29T13:22:51Z (verify-camp6.log mtime)",
+    "installAndUninstallCompleted": "2026-12-29T13:24Z approx"
+  },
+  "phases": [
+    {
+      "name": "sync",
+      "result": "pass",
+      "detail": "E:\\inferint fast-forwarded 7d0e036 -> 1f0498d (Camp 5-7 ladder commits); node v24.14.0 on the Windows side"
+    },
+    {
+      "name": "build",
+      "result": "pass",
+      "detail": "Detached scheduled task; node scripts\\build-platform-release.cjs --profile alpha --output E:\\inferint-installer-camp6; === BUILD-DONE === at 13:21:21Z; 'Built alpha release' marker present"
+    },
+    {
+      "name": "artifact-hash",
+      "result": "pass",
+      "detail": "certutil SHA-256 4844b8ff6cd4f79761391fe7fb161937fd5ec3f96fc32886d84b58300349b86c matches build-metadata/artifacts.json (inferint.release-files/1, 191,431,815 bytes); stable copy E:\\Inferint-0.54.4-installer-camp6.exe"
+    },
+    {
+      "name": "native-provenance",
+      "result": "pass",
+      "detail": "Packaged InferintWorker.exe e2e3ec44... and InferintSupervisor.exe 69397ff4... in win-unpacked match native-artifacts.json (dotnet sdk 10.0.404, runtime 10.0.15)"
+    },
+    {
+      "name": "verify-suite",
+      "result": "pass",
+      "detail": "node --test test/alpha-*.test.cjs test/desktop-profile.test.cjs test/platform-*.test.cjs: 51 tests, 49 pass, 0 fail, 2 skipped (Linux-only), 1.28s on Windows node v24.14.0"
+    },
+    {
+      "name": "clean-install",
+      "result": "pass",
+      "detail": "NSIS silent /S /D=E:\\Inferint-camp6 into a fresh directory: 'Inferint Alpha.exe', 'Uninstall Inferint Alpha.exe', resources and START-HERE.txt placed; no desktop shortcut created; exe VersionInfo reports Electron 45.0.0 (signAndEditExecutable false)"
+    },
+    {
+      "name": "cleanup",
+      "result": "pass",
+      "detail": "Silent uninstaller removed E:\\Inferint-camp6 (Test-Path False afterwards); one-shot scheduled task deleted; no registry or desktop residue on the build host"
+    }
+  ],
+  "scope": {
+    "verified": "Installer build from the pinned revision, artifact hash vs build manifest, native worker/supervisor provenance, Windows verification suite, silent clean-install placement into a fresh directory, and silent uninstall - all executed on TheComputer over SSH (W3 tier).",
+    "deferred-unknown": "Desktop rendering, the interactive wizard and attended app launch: headless SSH runs in session 0 with no interactive desktop (same limitation as the p1-0.54.4 receipt). Requires an attended desktop session to certify.",
+    "data-placement": "Alpha Windows builds pin profile data to %APPDATA%\\inferint-alpha by design (alpha isolation in src/storage/desktop-profile.cjs); the portable E: data layout applies to non-alpha profiles. The live alpha profile on this machine was not touched, redirected or junctioned.",
+    "release-ledger": "This is a Track-2 qualification receipt, not a Track-1 alpha-receipt/1 release certification; resources/parity was left untouched - release decisions belong to Mike."
+  },
+  "companionReceipts": [
+    {
+      "path": "docs/qualification-provisioning-2026-12-28/README.md",
+      "revision": "7501222",
+      "covers": "Recommendation-engine half of Camp 6: questionnaire -> plan -> provision -> receipts -> no nag loop (Phase 5 clean-PC acceptance)"
+    }
+  ],
+  "priorArtifact": {
+    "path": "E:\\Inferint-0.54.4-installer.exe",
+    "sha256": "77281befdff16196395db6eaee724bc783bc492966e6de65c169b6376329cd95",
+    "baseline": "7d0e036",
+    "note": "Unchanged by this run; kept for contrast"
+  }
+}
