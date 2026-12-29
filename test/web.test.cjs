@@ -39,6 +39,22 @@ test('Cloudflare verification is a single durable handoff, never article evidenc
   const f=fixture(t,{headers:{'cf-mitigated':'challenge'},html:'<html><title>Just a moment...</title><body>Verifying your connection.</body></html>'}),first=await f.call('open',{url:'https://example.org/protected'}),again=await f.call('open',{url:'https://example.org/protected'});
   assert.equal(first.status,'needs_input');assert.equal(first.reason,'challenge_required');assert.equal(again.handoffId,first.handoffId);assert.equal(f.requests.filter(u=>u.endsWith('/protected')).length,1);assert.equal(f.service.load(first.jobId).sources.length,0);
 });
+test('declining a browser handoff releases the job to answer from the model\'s own knowledge',async t=>{
+  const f=fixture(t,{headers:{'cf-mitigated':'challenge'},html:'<html><title>Just a moment...</title><body>Verifying your connection.</body></html>'});
+  const r=await f.call('open',{url:'https://example.org/protected'});
+  assert.equal(r.status,'needs_input');assert.equal(r.reason,'challenge_required');
+  assert.equal(f.service.details(r.jobId).pending.length,1);
+  assert.equal(f.service.load(r.jobId).phase,'waiting_user');
+  const after=f.service.decline({handoffId:r.handoffId});
+  assert.equal(after.pending.length,0);
+  const job=f.service.load(r.jobId);
+  assert.equal(job.phase,'ready');
+  assert.match(job.reason,/declined/);
+  assert.equal(job.handoffs.find(h=>h.id===r.handoffId).state,'declined');
+  assert.throws(()=>f.service.decline({handoffId:r.handoffId}),/declined or expired/);
+  await assert.rejects(f.share(r.handoffId,r.url),/already shared/);
+  assert.throws(()=>f.service.decline({handoffId:crypto.randomUUID()}),/not found/);
+});
 
 test('a watched page grants one automatic continuation only after valid evidence; duplicates and changed queries fail',async t=>{
  const f=fixture(t),r=await f.call('open',{url:'https://example.org/protected?item=one',assisted:true}),g=await f.service.grantWatch({handoffId:r.handoffId});

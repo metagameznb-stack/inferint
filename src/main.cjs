@@ -3572,6 +3572,12 @@ async function main() {
     emit();
     return result;
   });
+  handle('web-decline', async (p) => {
+    const result = await capabilityControls.client.call('webDecline', p);
+    await capabilityControls.refresh();
+    emit();
+    return result;
+  });
   handle('web-delete', async (p) => {
     const result = await capabilityControls.client.call('webDelete', p);
     await capabilityControls.refresh();

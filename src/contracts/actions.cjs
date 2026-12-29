@@ -280,6 +280,7 @@ const rows = [
   ["web-open-handoff", "desktop portal", "effect", "web"],
   ["web-open-url", "desktop portal", "effect", "web"],
   ["web-share", "desktop portal", "effect", "web"],
+  ["web-decline", "desktop portal", "effect", "web"],
   ["web-assist-prepare", "desktop portal", "effect", "web"],
   ["web-assist-complete", "desktop portal", "effect", "web"],
   ["web-assist-cancel", "desktop portal", "effect", "web"],
