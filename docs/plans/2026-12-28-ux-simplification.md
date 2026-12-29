@@ -299,13 +299,24 @@ commit (message via file) → push → CI green → lessons checkpointed to skil
   the job to `ready`, and lets the model answer from its own knowledge with the
   Camp 2 advisory. Full wiring (service→worker→main→preload→contract→renderer)
   pinned in test/web.test.cjs.
-- **Camp 5** — diagnosed, not patched: co-work "never connects" traces to stale
-  `{exact:deviceId}` (OverconstrainedError on pre-permission ids) + capability
-  cascade from missing bundles + silent failure. Fix plan (`{ideal:id}` +
-  re-enumerate-and-match) recorded below; needs a live browser + audio devices
-  to verify, so it is intentionally left unshipped rather than rushed.
+- **Camp 5** `7a73128` — shipped: capture now uses `{ideal:deviceId}` +
+  re-enumerate-and-match so stale pre-permission ids never hard-fail;
+  capability-cascade failures surface reason + staging path. CI green on both
+  platform gates (run 52466836789, after one Windows timing-flake rerun).
+- **Camp 7** — shipped: detection→controls mapping test (`test/
+  detection-controls-mapping.test.cjs`) pins that every detected environment
+  exposes its real control branch — native lifecycle drivers (llama.cpp,
+  lmstudio, ollama, strata; defs mirror the shipped runner schemas) or the
+  environment-named scoped-request branch (koboldcpp, tabbyapi, tgi, vllm,
+  sglang, halogen, mlx-lm, lmdeploy, openai-compatible). Scoped scope-lines
+  now name their environment instead of sharing one anonymous panel; the
+  unmapped-kind error names the detected runner and points at the scoped
+  branch. Strata engine settings stay read-only per docs/RUNNER_CONTROL.md
+  until a validated writer exists — the mapping test pins that its actions +
+  scoped request controls are always exposed, so "detected but no controls"
+  cannot regress.
 
-Remaining (Camp 0 slice 2, 3, 5, 6, 7) each need real-environment access
+Remaining (Camp 0 slice 2, 3, 6) each need real-environment access
 (browser + audio/video devices, a Strata endpoint, Windows build) or carry
 test-breaking risk that can't be verified headless — flagged, not forced.
 
