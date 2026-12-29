@@ -62,7 +62,7 @@ test('activation card explains why, offers a one-click enable toggle and keeps t
   assert.match(box.textContent, /How to enable/);
   assert.match(box.textContent, /resident model with image input/i);
   const buttons = [...box.querySelectorAll('button')];
-  assert.deepEqual(buttons.map((b) => b.textContent), ['Enable local vision', 'Open image settings', 'Dismiss']);
+  assert.deepEqual(buttons.map((b) => b.textContent), ['Enable local vision', 'Open image settings', 'No thanks — keep vision off']);
   await buttons[0].onclick();
   assert.deepEqual(h.calls.map((c) => c.name), ['vision-enable', 'bootstrap']);
   assert.equal(h.calls[0].p, true);

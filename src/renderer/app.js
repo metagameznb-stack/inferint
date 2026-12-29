@@ -440,7 +440,7 @@ function showVisionActivation(reason){const box=$('vision-activation');if(!box)r
  box.append(el('p','muted','Declining is completely fine — vision simply stays off and nothing is lost. You can enable it any time under Images & reading.'));
  const enable=el('button',null,'Enable local vision');enable.type='button';enable.onclick=async()=>{try{await action('vision-enable',true);state=await action('bootstrap');render();notice('Local vision enabled. Press Send again to analyze the image. If assets are not staged yet, open Images & reading to import a vision model.');box.hidden=true;}catch(e2){notice(e2.message);}};
  const open=el('button',null,'Open image settings');open.type='button';open.onclick=()=>{box.hidden=true;setView('vision');};
- const dismiss=el('button',null,'Dismiss');dismiss.type='button';dismiss.onclick=()=>{box.hidden=true;};
+ const dismiss=el('button',null,'No thanks — keep vision off');dismiss.type='button';dismiss.onclick=()=>{box.hidden=true;};
  box.append(enable,open,dismiss);box.hidden=false;}
 const speechModes={auto:'Auto · conversational by default',dictation:'Transcription / dictation',conversation:'Conversational speech','read-aloud':'Read answers aloud'};
 function showSpeechSetup(reason){const box=$('speech-activation');if(!box)return;box.replaceChildren();
@@ -456,7 +456,7 @@ function showSpeechSetup(reason){const box=$('speech-activation');if(!box)return
  row.append(label,select);box.append(row);
  const prepare=el('button',null,'Enable and prepare speech');prepare.type='button';prepare.onclick=async()=>{try{await action('speech-enable',true);await action('speech-prepare',{chatId:null});state=await action('bootstrap');render();box.hidden=true;notice('Speech sources prepared. Voice conversation, dictation and read-aloud are ready.');}catch(e2){showSpeechSetup(e2.message);}};
  const open=el('button',null,'Open speech settings');open.type='button';open.onclick=()=>{box.hidden=true;setView('speech');};
- const dismiss=el('button',null,'Dismiss');dismiss.type='button';dismiss.onclick=()=>{box.hidden=true;};
+ const dismiss=el('button',null,'No thanks — keep speech off');dismiss.type='button';dismiss.onclick=()=>{box.hidden=true;};
  box.append(prepare,open,dismiss);box.hidden=false;}
 $('composer').onsubmit=async e=>{
  e.preventDefault();let text=$('input').value.trim();const hasImage=(window.InferintComposer?.attachmentIds()||[]).some(id=>chat()?.attachments?.find(a=>a.id===id)?.kind==='image');if(!text&&hasImage)text=imageDraftPrompt(window.InferintComposer?.imageMode()||'describe');if(!text||modelSwitching)return;$('vision-activation').hidden=true;let owner=chatId;
