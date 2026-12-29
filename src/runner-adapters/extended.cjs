@@ -1,7 +1,7 @@
 "use strict";
 // Passive, source-backed identities. Never identify by port or model name alone.
 module.exports=({valid,reading,standardAttachment})=>{
- const make=(id,sources,settings,extra)=>({id,priority:110,control:()=>require('../control/request-driver.cjs').create(),nativeSettings:require('../native-settings-mappings.cjs')[id],schema:{id:id+'/read-only-v1',runner:id,contractVersion:'harbor.runner-schema/2',revision:1,sources,settings},staging:{revision:1,scopes:['request','startup','environment','model'],settings:[],sources},...extra});
+ const make=(id,sources,settings,extra)=>({id,priority:110,control:()=>require('../control/request-driver.cjs').create({kind:id}),nativeSettings:require('../native-settings-mappings.cjs')[id],schema:{id:id+'/read-only-v1',runner:id,contractVersion:'harbor.runner-schema/2',revision:1,sources,settings},staging:{revision:1,scopes:['request','startup','environment','model'],settings:[],sources},...extra});
  const row=(id,label,type,readSource,unit=null)=>({id,label,type,readSource,unit,provenance:'runtime',editable:false});
  const tabbySource='https://github.com/theroyallab/tabbyAPI/blob/220bcaaa04cd3ac13a4fc06eff0e99016e5ecb38/endpoints/core/router.py',tabbyRows=[row('context.active','Loaded model context','integer','parameters.max_seq_len','tokens'),row('runner.parallel','Loaded batch capacity','integer','parameters.max_batch_size')];
  const koboldSource='https://github.com/LostRuins/koboldcpp/blob/69dedbeb1de423945b7f5f9a8330008bcf330aac/koboldcpp.py',koboldRows=[row('runner.version','KoboldCpp version','string','version'),row('context.configured','Configured context capacity','integer','value','tokens'),row('capability.vision','Advertised vision','boolean','vision')];

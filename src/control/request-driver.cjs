@@ -1,11 +1,29 @@
 "use strict";
 // Scoped request control for inference-only adapters. No process/model lifecycle
 // authority is granted merely to use native fields in Inferint's own requests.
-function create() {
+// Camp 7: every inference-only environment names itself in its branch. The scope
+// line is what the control dashboard shows, so a scoped environment must never
+// present an anonymous, one-size-fits-all panel.
+const ENVIRONMENTS = {
+  "openai-compatible": "OpenAI-compatible server",
+  tabbyapi: "TabbyAPI",
+  koboldcpp: "KoboldCpp",
+  tgi: "Text Generation Interface",
+  vllm: "vLLM",
+  sglang: "SGLang",
+  halogen: "Halogen",
+  "mlx-lm": "MLX-LM",
+  lmdeploy: "LMDeploy",
+};
+function create(info = {}) {
+  const kind = String(info.kind || "");
+  const env = ENVIRONMENTS[kind] || kind;
   return {
     defs: [],
     actions: [],
-    scope: "Inferint request settings only; no server lifecycle control",
+    scope: env
+      ? env + ": Inferint request settings only; no server lifecycle control"
+      : "Inferint request settings only; no server lifecycle control",
     authorize: async (_c, model) => ({
       mode: "inferint-request-settings-only",
       model,
@@ -42,4 +60,4 @@ function create() {
     },
   };
 }
-module.exports = { create };
+module.exports = { create, ENVIRONMENTS };

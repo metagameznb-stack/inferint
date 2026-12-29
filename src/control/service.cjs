@@ -20,7 +20,7 @@ class ControlService{
 
  assertLocal(base){const u=new URL(core.normalizeBase(base));if(!['127.0.0.1','localhost','[::1]'].includes(u.hostname))throw new Error('Lifecycle control is restricted to approved loopback endpoints');}
 
- driverFor(b){return b.requestOnly===true?require('./request-driver.cjs').create():this.drivers[b.kind];}
+ driverFor(b){return b.requestOnly===true?require('./request-driver.cjs').create({kind:b.kind}):this.drivers[b.kind]}
 
  async enable(base,model,options={}){
  const requestOnly=options.requestOnly===true;
@@ -29,7 +29,7 @@ class ControlService{
   const existing=this.binding(base,model);
   if(existing&&!existing.requestOnly)throw Error('Scoped controls are already enabled');
  }else this.assertLocal(base);
- if(this.locks.has(base)||this.busy(base))throw new Error('Runner is busy');const c=await this.inspect(base);if(!c.models.some(m=>m.id===model))throw new Error('Model no longer listed');const driver=this.driverFor({kind:c.kind,requestOnly});if(!driver)throw new Error('No control adapter for this runner');const authority=await driver.authorize(c,model,options);const prior=this.binding(base,model);
+ if(this.locks.has(base)||this.busy(base))throw new Error('Runner is busy');const c=await this.inspect(base);if(!c.models.some(m=>m.id===model))throw new Error('Model no longer listed');const driver=this.driverFor({kind:c.kind,requestOnly});if(!driver)throw new Error('No control adapter for detected runner "'+c.kind+'"; scoped request controls remain available');const authority=await driver.authorize(c,model,options);const prior=this.binding(base,model);
  if(this.locks.has(base)||this.busy(base))throw Error('Runner is busy');
  if(requestOnly&&prior&&!prior.requestOnly)throw Error('Scoped controls are already enabled');
  const b={id:this.key(base,model),base,model,kind:c.kind,authority,...(requestOnly?{requestOnly:true}:{}),...(prior?.kind===c.kind&&prior.nativeRequest?{nativeRequest:prior.nativeRequest}:{}),overrides:prior?.kind===c.kind?prior.overrides:{},requested:prior?.kind===c.kind?prior.requested:{},approvedAt:new Date().toISOString(),status:'authorized',cachePolicy:'Rebuild KV from durable conversation history; no KV persistence promised'};for(const [token,plan] of this.plans)if(plan.bindingId===b.id)this.plans.delete(token);
