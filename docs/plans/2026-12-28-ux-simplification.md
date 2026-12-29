@@ -315,9 +315,23 @@ commit (message via file) → push → CI green → lessons checkpointed to skil
   until a validated writer exists — the mapping test pins that its actions +
   scoped request controls are always exposed, so "detected but no controls"
   cannot regress.
+- **Camp 6** — verified: installer + recommendation engine. The
+  recommendation-engine half was receipted by the Phase 5 clean-PC provisioning
+  acceptance (`docs/qualification-provisioning-2026-12-28/`, revision `7501222`):
+  hardware-matched questionnaire → plan → provision → receipts, no nag loop.
+  The installer half was receipted on TheComputer at `1f0498d`
+  (`docs/qualification-installer-camp6-2026-12-29/`): alpha NSIS installer built
+  from a fresh sync (SHA-256 `4844b8ff…` matches the build manifest; packaged
+  worker/supervisor hashes match native provenance), Windows verification suite
+  49 pass / 0 fail / 2 Linux-only skips, then a silent clean install into a
+  fresh `E:\Inferint-camp6` followed by silent uninstall — zero residue on the
+  build host. Desktop rendering and the interactive wizard stay deferred to an
+  attended session (session-0 limitation, same as the p1-0.54.4 receipt). Alpha
+  data placement remains pinned to `%APPDATA%\inferint-alpha` by design; the
+  portable E: layout applies to non-alpha profiles.
 
-Remaining (Camp 0 slice 2, 3, 6) each need real-environment access
-(browser + audio/video devices, a Strata endpoint, Windows build) or carry
+Remaining (Camp 0 slice 2, 3) each need real-environment access
+(browser + audio/video devices, a Strata endpoint) or carry
 test-breaking risk that can't be verified headless — flagged, not forced.
 
 Order rationale: Camp 0 first (riskiest uncertainty — if staging can't work in
