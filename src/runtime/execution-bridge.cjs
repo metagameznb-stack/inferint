@@ -440,11 +440,16 @@ class ExecutionBridge {
       meta: null,
     });
     const onAbort = () => {
+      const stopOnce = () => this.client.call('executionStop', { chatId, epoch: entry.epoch,
+        cause: combined.reason?.name==='TimeoutError'||combined.reason?.code==='EXECUTION_TIMEOUT'?'deadline':'cancelled' });
       if (entry.epoch)
-        this.client
-          .call('executionStop', { chatId, epoch: entry.epoch,
-            cause: combined.reason?.name==='TimeoutError'||combined.reason?.code==='EXECUTION_TIMEOUT'?'deadline':'cancelled' })
-          .catch(() => {});
+        stopOnce().catch(() => stopOnce().catch((stopError) => {
+          // A stop the runtime never received must not pass silently: retry
+          // once, then record the failure so the run outcome carries the
+          // reason and the UI is alerted that the run may outlive cancellation.
+          entry.failure = entry.failure || 'Stop request could not be delivered to the runtime: ' + String(stopError?.message || stopError).slice(0, 160);
+          this.onAttention(chatId);
+        }));
       else if (entry.queued) {
         // UA-T04 4c-2 stage 1.5: aborted while still queued for capacity —
         // cancel the waiting admission and settle the run; it never acquired

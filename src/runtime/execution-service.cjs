@@ -45,7 +45,10 @@ class RuntimeExecutionService {
     entry.heartbeat = setInterval(() => { try { this.runtime.leases.heartbeat({kind: 'model_endpoint', resourceKey: 'runtime-execution:' + meta.chat_id, owner: meta.chat_id, epoch: meta.epoch}); } catch {} }, 40000);
     entry.heartbeat.unref?.();
     // A durable ownership record exists before the acknowledgement or first model request.
-    entry.done = new Promise(resolve => setImmediate(resolve)).then(() => this.run(entry)).catch(() => {this.active.delete(meta.chat_id); this.notify({type: 'execution-stopped', chatId: meta.chat_id, epoch: meta.epoch, failure: 'Runtime execution failed before its checkpoint could be finalized; recover before continuing'});});
+    // A pre-run failure (setup throwing before runObserved's own try/finally)
+    // must clean up exactly like the finally at the end of runObserved: clear
+    // the heartbeat, release the admission leases, free the slot and drain.
+    entry.done = new Promise(resolve => setImmediate(resolve)).then(() => this.run(entry)).catch(() => {clearInterval(entry.heartbeat); this.releaseLeases(meta.chat_id); this.active.delete(meta.chat_id); this.notify({type: 'execution-stopped', chatId: meta.chat_id, epoch: meta.epoch, failure: 'Runtime execution failed before its checkpoint could be finalized; recover before continuing'}); this._drain();});
     return meta;
   }
   _enqueue(input) {

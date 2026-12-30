@@ -55,6 +55,26 @@ test('cancellation aborts the run and releases the lease', async t => {
   assert.ok(events.some(e => e.type === 'execution-stopped' && e.chatId === chatId));
 });
 
+test('pre-run failure clears the heartbeat, releases leases, frees the slot and drains', async t => {
+  const {store, service, chatId, assetId, events} = fixture(t);
+  const handles = [], cleared = new Set();
+  const realSet = global.setInterval, realClear = global.clearInterval;
+  global.setInterval = (...a) => {const h = realSet(...a); handles.push(h); return h;};
+  global.clearInterval = (h) => {cleared.add(h); return realClear(h);};
+  t.after(() => {global.setInterval = realSet; global.clearInterval = realClear;});
+  // A setup failure before runObserved's own try/finally must clean up exactly
+  // like the normal finally: heartbeat cleared, leases released, slot freed.
+  service.run = () => {throw Error('setup failure before checkpoint');};
+  const before = handles.length;
+  service.start({assetId, expectedRevision: 0});
+  await service.active.get(chatId).done;
+  assert.equal(store.leases.held('model_endpoint', leaseKey(chatId)), null, 'pre-run failure released the lease');
+  assert.equal(service.active.has(chatId), false, 'pre-run failure freed the slot');
+  assert.ok(events.some(e => e.type === 'execution-stopped' && /before its checkpoint/.test(e.failure || '')), 'stop event surfaced');
+  assert.ok(handles.length > before, 'heartbeat timer was armed during admission');
+  assert.ok(handles.slice(before).every(h => cleared.has(h)), 'heartbeat timer cleared on pre-run failure');
+});
+
 test('shutdown releases every active lease and stale dead-epoch leases reclaim', async t => {
   const hanging = (request, signal) => new Promise((resolve, reject) => {
     const abort = () => reject(Error('aborted'));

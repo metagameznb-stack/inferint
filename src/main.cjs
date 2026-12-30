@@ -1844,14 +1844,31 @@ function validateProfile(p) {
     : require('./native-settings-mappings.cjs').validateEnvironment(
         p.runnerKind && p.runnerKind !== 'auto' ? p.runnerKind : store.state.connections.find(c=>c.base===core.normalizeBase(p.base))?.kind || 'openai-compatible', p.environment || {}, core.normalizeBase(p.base), require('./runner-adapters.cjs').settings(p.runnerKind && p.runnerKind !== 'auto' ? p.runnerKind : store.state.connections.find(c=>c.base===core.normalizeBase(p.base))?.kind || 'openai-compatible'),
       );
+  // Only explicitly validated fields are persisted. The previous raw `...p`
+  // spread carried unvalidated renderer keys (cwd, desiredRunning, _attempts,
+  // arbitrary junk) into the stored profile that spawnRunner later trusts.
+  let cwd = existing?.cwd;
+  if (p.cwd !== undefined && p.cwd !== null) {
+    if (
+      typeof p.cwd !== 'string' ||
+      !path.isAbsolute(p.cwd) ||
+      !fs.existsSync(p.cwd) ||
+      !fs.statSync(p.cwd).isDirectory()
+    )
+      throw Error('Runner working directory must be an existing absolute path.');
+    cwd = p.cwd;
+  }
   return {
     ...existing,
-    ...p,
+    command: p.command,
+    args: p.args,
+    runnerKind: p.runnerKind === undefined ? existing?.runnerKind : p.runnerKind,
     environment,
     id: p.id || crypto.randomUUID(),
     name: p.name.slice(0, 80),
     base: core.normalizeBase(p.base),
     recover: !!p.recover,
+    ...(cwd === undefined ? {} : { cwd }),
   };
 }
 // 7. Own only the process trees started here. Crash retry is bounded and rechecks
@@ -3942,9 +3959,19 @@ async function main() {
     capabilities.clearCredential(id),
   );
   handle('capability-test', async (p) => {
-    if (typeof p.name !== 'string' || !p.name.startsWith('cap_'))
+    if (typeof p?.name !== 'string' || !p.name.startsWith('cap_'))
       throw Error('Choose an active connector tool');
-    return capabilityBridge.call(p.name, p.args);
+    // Test arguments arrive straight from the renderer: bound them to a
+    // serializable, size-limited value before they reach the bridge.
+    let args;
+    try {
+      args = JSON.parse(JSON.stringify(p.args ?? {}));
+    } catch {
+      throw Error('Tool arguments must be valid JSON');
+    }
+    if (Buffer.byteLength(JSON.stringify(args)) > 65536)
+      throw Error('Tool arguments are too large');
+    return capabilityBridge.call(p.name, args);
   });
 
   handle('github-status', () => github.status());
@@ -4833,6 +4860,8 @@ async function main() {
     if (!p || Object.keys(p).some((k) => k !== 'chatId'))
       throw Error('Choose a conversation');
     chatAttachments.editable(p.chatId);
+    if (controllers.has(p.chatId) || executionBridge?.owns(p.chatId))
+      throw Error('Conversation is busy or requires checkpoint recovery');
     const picked = await dialog.showOpenDialog(win, {
       title: 'Attach a file to this conversation',
       properties: ['openFile'],
@@ -4891,7 +4920,7 @@ async function main() {
     try {
       return await pending;
     } finally {
-      controllers.delete(p.chatId);
+      if (controllers.get(p.chatId) === controller) controllers.delete(p.chatId);
       push('progress', {
         chatId: p.chatId,
         label: 'PDF import finished',
@@ -4912,6 +4941,8 @@ async function main() {
     )
       throw Error('Choose a local file');
     chatAttachments.editable(p.chatId);
+    if (controllers.has(p.chatId) || executionBridge?.owns(p.chatId))
+      throw Error('Conversation is busy or requires checkpoint recovery');
     const stat = await fs.promises.stat(p.path).catch(() => null);
     if (!stat?.isFile()) throw Error('The dropped file is not readable');
     const controller = new AbortController();
@@ -4925,7 +4956,7 @@ async function main() {
     try {
       return await pending;
     } finally {
-      controllers.delete(p.chatId);
+      if (controllers.get(p.chatId) === controller) controllers.delete(p.chatId);
       emit();
     }
   });
@@ -4992,6 +5023,8 @@ async function main() {
     if (!['pdf', 'office'].includes(a.kind))
       return chatAttachments.preview(p.chatId, p.id);
     chatAttachments.editable(p.chatId);
+    if (controllers.has(p.chatId) || executionBridge?.owns(p.chatId))
+      throw Error('Conversation is busy or requires checkpoint recovery');
     const controller = new AbortController();
     controllers.set(p.chatId, controller);
     emit();
@@ -5001,7 +5034,7 @@ async function main() {
         onProgress: (value) => push('progress', { chatId: p.chatId, ...value }),
       });
     } finally {
-      controllers.delete(p.chatId);
+      if (controllers.get(p.chatId) === controller) controllers.delete(p.chatId);
       push('progress', {
         chatId: p.chatId,
         label: 'PDF preview finished',
