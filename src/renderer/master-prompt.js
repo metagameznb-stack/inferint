@@ -215,7 +215,7 @@
       error.textContent = e.message;
     }
   }
-  const footer = document.querySelector(".sidebar-bottom");
+  const footer = document.querySelector("#settings-master-prompt-slot");
   if (footer) {
     const controls = el("div");
     controls.className = "master-prompt-controls";
@@ -223,7 +223,7 @@
     b.type = "button";
     b.onclick = open;
     controls.append(b);
-    footer.before(controls);
+    footer.append(controls);
   }
   window.InferintMasterPrompt = { open };
 })();

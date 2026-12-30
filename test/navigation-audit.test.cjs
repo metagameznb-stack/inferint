@@ -7,10 +7,13 @@ test("U1 navigation audit maps every documented control and panel", () => {
   const r = audit();
   assert.equal(r.schema, "inferint.navigation-audit/1");
   assert.equal(r.counts.controls, 148);
-  assert.equal(r.counts.panels, 28);
-  assert.equal(r.counts.mapped, 176);
-  assert.equal(r.views.length, 17);
+  // 2026-12-30 (UI proposal 03): the Settings view joined the panel catalog
+  // (theme/tooltip/backup/export/master-prompt moved out of the sidebar).
+  assert.equal(r.counts.panels, 29);
+  assert.equal(r.counts.mapped, 177);
+  assert.equal(r.views.length, 18);
   assert.ok(r.views.includes("view-chat"));
+  assert.ok(r.views.includes("view-settings"));
   // No unreachable, duplicate or deeper-than-two-menu paths.
   assert.deepEqual(r.flags.dead, []);
   assert.deepEqual(r.flags.duplicates, []);

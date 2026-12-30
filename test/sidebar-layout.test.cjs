@@ -47,13 +47,7 @@ test("short windows compact the sidebar chrome", () => {
 });
 
 test("new conversation, search, sort and history stay in the sidebar", () => {
-  for (const id of [
-    "new-chat",
-    "history-search",
-    "history-sort",
-    "history",
-    "theme-mode",
-  ]) {
+  for (const id of ["new-chat", "history-search", "history-sort", "history"]) {
     assert.ok(html.includes(`id="${id}"`), `${id} missing from sidebar markup`);
   }
   const aside = /<aside class="sidebar">([\s\S]*?)<\/aside>/.exec(html);
@@ -64,4 +58,28 @@ test("new conversation, search, sort and history stay in the sidebar", () => {
       `${id} must live inside the sidebar`,
     );
   }
+});
+
+test("settings surface hosts the relocated preferences (proposal 03)", () => {
+  // 2026-12-30: theme, tooltips, backup, export and the master prompt moved
+  // out of the sidebar into the Settings view; the sidebar keeps only the
+  // conversation-first furniture above.
+  const settings = /<section id="view-settings"[\s\S]*?<\/section>/.exec(html);
+  assert.ok(settings, "view-settings section missing");
+  for (const id of [
+    "theme-mode",
+    "ui-tooltips-toggle",
+    "settings-backup-slot",
+    "settings-export-slot",
+    "settings-master-prompt-slot",
+  ]) {
+    assert.ok(settings[0].includes(`id="${id}"`), `${id} missing from settings`);
+  }
+  const aside = /<aside class="sidebar">([\s\S]*?)<\/aside>/.exec(html);
+  assert.ok(aside, "sidebar aside missing");
+  assert.ok(!aside[1].includes('id="theme-mode"'), "theme select left the sidebar");
+  assert.ok(
+    !aside[1].includes('id="ui-tooltips-toggle"'),
+    "tooltip toggle left the sidebar",
+  );
 });

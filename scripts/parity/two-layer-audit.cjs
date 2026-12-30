@@ -35,6 +35,11 @@ const ROOT = path.join(__dirname, '../..');
 // 'coding' was removed 2026-12-27 (owner ruling: address all gaps): it was a
 // ghost entry with no nav button and no view section — the coding experience
 // lives inside chat via the mode pin, never as a standalone view.
+// 'settings' joined 2026-12-30 (UI proposal 03): theme, tooltips, backup,
+// export and the master prompt moved out of the sidebar into a Settings
+// surface; it is basic workspace furniture, so simple mode keeps it visible.
+// Frequent advanced destinations stay reachable via per-destination pins
+// (app.js navPins), which do not change this contract.
 const SIMPLE_VIEWS = [
   'chat',
   'servers',
@@ -44,6 +49,7 @@ const SIMPLE_VIEWS = [
   'speech',
   'vision',
   'cowork',
+  'settings',
 ];
 
 function rendererSources(root = ROOT) {

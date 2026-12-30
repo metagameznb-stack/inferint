@@ -168,6 +168,7 @@ const panels={
  'view-sources':['Data sources','Point the assistant at folders and files it may search on demand — Obsidian vaults, SQLite databases, CSV files. Nothing is uploaded; sources are read locally when you ask.'],
  'view-extensions':['Tools and features','Choose which tools the model can use and review requests that need permission.'],
  'view-logs':['Activity','Review what Inferint tried, what finished and what needs attention. Technical details help diagnose problems.'],
+ 'view-settings':['Settings','Choose the interface theme, tooltip help, backup and restore, setup export and the master prompt. Pin frequent destinations from the WORKSPACE menu.'],
  'context-panel':['Conversation space','Check how much text the model can work with and choose when to summarize earlier messages.'],
  'runner-control-panel':['Model server settings','Adjust supported settings, review the changes and check whether a model reload or server restart is required.'],
  'runner-settings-dashboard':['Reported server settings','These values describe what the server reports. A requested startup option is not proof that it is active.'],

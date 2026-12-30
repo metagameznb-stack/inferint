@@ -254,11 +254,11 @@
       error.textContent = failure.message;
     }
   }
-  const sidebar = document.querySelector(".sidebar-bottom");
+  const sidebar = document.querySelector("#settings-backup-slot");
   if (sidebar) {
     const controls = element("div");
     controls.className = "backup-repository-controls";
-    sidebar.before(controls);
+    sidebar.append(controls);
     button(
       controls,
       "Backup and restore…",

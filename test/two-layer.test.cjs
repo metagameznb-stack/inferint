@@ -79,7 +79,10 @@ test('the simple/advanced split is a pinned contract over the real views', () =>
   // app.js gates its navigation with exactly the pinned list (nav hiding +
   // forced-view logic) — the split cannot drift silently.
   assert.ok(r.pinCount >= 2, 'allowlist must gate both nav hiding and forced view');
-  assert.equal(r.simpleViews.length, 8);
+  // 2026-12-30 (UI proposal 03): 'settings' joined the simple layer — the
+  // sidebar's theme/tooltip/backup/export/master-prompt controls moved into
+  // the Settings view, which simple mode keeps visible.
+  assert.equal(r.simpleViews.length, 9);
   assert.deepEqual(
     r.advancedViews,
     ['artifacts', 'channels', 'extensions', 'journey', 'logs', 'projects', 'runners', 'sources', 'studio'],

@@ -6031,6 +6031,20 @@
       }
     },
     {
+      "id": "panels-view-settings",
+      "group": "panels",
+      "source": "src/renderer/ui-help.js",
+      "description": "view-settings — Settings / Choose the interface theme, tooltip help, backup and restore, setup export and the master prompt. Pin frequent destinations from the WORKSPACE menu.",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
       "id": "panels-context-panel",
       "group": "panels",
       "source": "src/renderer/ui-help.js",
@@ -6829,20 +6843,6 @@
       }
     },
     {
-      "id": "desktop-ui-tooltips-toggle",
-      "group": "surface",
-      "source": "src/renderer/index.html",
-      "description": "desktop — Tooltips: on",
-      "windows": {
-        "result": "unknown",
-        "evidence": []
-      },
-      "linux": {
-        "result": "unknown",
-        "evidence": []
-      }
-    },
-    {
       "id": "desktop-history-search",
       "group": "surface",
       "source": "src/renderer/index.html",
@@ -7001,6 +7001,20 @@
       "group": "surface",
       "source": "src/renderer/index.html",
       "description": "desktop — yolo-mode",
+      "windows": {
+        "result": "unknown",
+        "evidence": []
+      },
+      "linux": {
+        "result": "unknown",
+        "evidence": []
+      }
+    },
+    {
+      "id": "desktop-ui-tooltips-toggle",
+      "group": "surface",
+      "source": "src/renderer/index.html",
+      "description": "desktop — Tooltips: on",
       "windows": {
         "result": "unknown",
         "evidence": []
