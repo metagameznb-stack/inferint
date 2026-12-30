@@ -87,7 +87,8 @@ body[data-onboarding=true]>.sidebar,body[data-onboarding=true]>main{display:none
 .recovery-dialog section>button{margin-top:8px}
 .backup-repository-controls{padding:8px 0}.backup-repository-controls>button{width:100%;text-align:left;font-size:12px}
 #backup-repository-prompt{margin:12px 24px;padding:14px 18px;flex-shrink:0}#backup-repository-prompt p{margin:6px 0;font-size:12px}#backup-repository-prompt button,#backup-repository-dialog button{margin:4px 8px 4px 0}
-.sidebar nav{min-height:120px;overflow-y:auto}.sidebar>#history{min-height:0}.backup-repository-controls{flex-shrink:0}.sidebar-bottom{flex-shrink:0;flex-wrap:wrap}
+.sidebar nav{min-height:96px;max-height:34vh;overflow-y:auto;overscroll-behavior:contain}.sidebar>#history{min-height:118px;flex:1 1 auto}.backup-repository-controls{flex-shrink:0}.sidebar-bottom{flex-shrink:0;flex-wrap:wrap}
+@media (max-height:820px){.sidebar{padding-top:14px}.brand{margin-bottom:14px}.new{margin-bottom:12px}.history-label{margin-top:12px}.sidebar nav{max-height:26vh}}
 
 #backup-snapshots{margin-top:24px;border-top:1px solid var(--t143);padding-top:12px}#backup-snapshots label{display:block}#backup-snapshots button{margin:6px 8px 6px 0;white-space:normal}#backup-snapshots textarea{width:100%;box-sizing:border-box;min-height:180px;resize:vertical;font-size:12px}#backup-snapshots fieldset{margin:12px 0;border:1px solid var(--t143)}#backup-snapshots .backup-snapshot-row{padding:8px 0;border-bottom:1px solid var(--t143)}
 
