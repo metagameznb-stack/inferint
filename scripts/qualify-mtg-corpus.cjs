@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs/promises'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {RuntimeStore}=require('../src/runtime/store.cjs'),{load,prepare,PIN}=require('./prepare-mtg-memory.cjs');
-const questions=require('../docs/benchmarks/topic-memory-mtg/development.json').questions,ROOT=path.resolve(__dirname,'..');
+const questions=require('./benchmark-input.cjs')('topic-memory-mtg/development.json').questions,ROOT=path.resolve(__dirname,'..');
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
 (async()=>{
  const corpus=await load(),bytes=await fs.readFile(path.join(ROOT,PIN.cacheFile)),changed=Buffer.from(bytes);changed[10]^=1;assert.throws(()=>prepare(changed),/SHA-256/);

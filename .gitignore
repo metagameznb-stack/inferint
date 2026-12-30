@@ -33,6 +33,9 @@
 !/docs/qualification-vision/fixtures/screenshot.png
 !/docs/benchmarks/memory-grounding/prompt.txt
 !/docs/benchmarks/memory-grounding/rubric.json
+!/docs/benchmarks/topic-memory-mtg/corpus.json
+!/docs/benchmarks/topic-memory-mtg/development.json
+!/docs/benchmarks/brimstone-reference/corpus.json
 
 # Generated dependencies, native binaries and downloaded model weights.
 node_modules/

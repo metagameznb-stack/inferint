@@ -32,6 +32,7 @@ class ChannelService {
     this.file = path.join(store.root, 'channels', 'config.json');
     this.config = this.load();
     this.state = new Map();
+    this.connecting = new Map();
     this.reconcile();
   }
 
@@ -79,7 +80,9 @@ class ChannelService {
     if (target !== null && (typeof target !== 'string' || !target.trim() || target.length > 256))
       throw Error('Channel target must be a short non-empty string (platform chat id or handle)');
     const row = this.config.find((c) => c.id === id);
-    const next = { id, platform: pid, chatId, enabled, credentialAlias, ...(target !== null ? { target: target.trim() } : {}) };
+    if (this.connecting.has(id) || this.state.get(id)?.session)
+      throw Error('Disconnect the channel before changing its configuration');
+    const next = { id, platform: pid, chatId, enabled, credentialAlias, target: target?.trim() ?? null };
     if (row) Object.assign(row, next);
     else this.config.push(next);
     this.save();
@@ -89,8 +92,12 @@ class ChannelService {
   }
 
   async connect(id) {
+    if (this.connecting.has(id) || this.state.get(id)?.session)
+      throw Error('Channel already connected or changing connection');
+    const attempt = this._connect(id);
+    this.connecting.set(id, attempt);
     try {
-      return await this._connect(id);
+      return await attempt;
     } catch (error) {
       // Classify the failure so the owner sees WHAT broke and how to fix it —
       // a bad credential, an expired token and a dead network are no longer the
@@ -103,6 +110,8 @@ class ChannelService {
         recovery: failure.recovery,
         failure,
       });
+    } finally {
+      this.connecting.delete(id);
     }
   }
   async _connect(id) {
@@ -123,15 +132,34 @@ class ChannelService {
     const alias = SecretVault.alias('channel', id);
     if (!this.vault.has(alias)) throw Error('Channel credential missing; store it in the vault under alias ' + alias);
     const credential = this.vault.get(alias); // resolved only at point of use
-    await adapter.start({ credential, onInbound: (message) => this.inbound(id, message) });
-    this.state.set(id, { phase: 'connected', fingerprint: this.vault.fingerprint(alias) });
+    const session = Symbol('channel session');
+    const fingerprint = this.vault.fingerprint(alias);
+    try {
+      await adapter.start({ credential, onInbound: (message) => {
+        if (this.state.get(id)?.session !== session) return { accepted: false };
+        return this.inbound(id, message);
+      } });
+    } catch (error) {
+      await adapter.stop?.();
+      throw error;
+    }
+    this.state.set(id, { phase: 'connected', fingerprint, session });
     return this.view(id);
   }
 
   async disconnect(id) {
+    if (this.connecting.has(id)) await this.connecting.get(id).catch(() => {});
     const s = this.state.get(id);
     const adapter = this.adapters[id];
-    if (adapter && s && s.phase === 'connected' && typeof adapter.stop === 'function') await adapter.stop();
+    if (s?.phase === 'disconnecting') throw Error('Channel is disconnecting');
+    if (s?.session) {
+      this.state.set(id, { phase: 'disconnecting', session: Symbol('closing') });
+      try { await adapter.stop(); }
+      catch (error) {
+        this.state.set(id, { phase: 'error', session: Symbol('stop failed'), reason: error.message });
+        throw error;
+      }
+    }
     this.state.set(id, { phase: 'disconnected' });
     return this.view(id);
   }
@@ -145,7 +173,7 @@ class ChannelService {
     // One session state, many doors: the message enters through the reviewed
     // chat action catalog — the same seam the remote portal uses.
     if (!Catalog.permits('chat-input-add')) throw Error('chat-input-add is not a permitted channel action');
-    return this.invoke('chat-input-add', { chatId: row.chatId, text: message.text, channel: { id: row.id, platform: row.platform } });
+    return this.invoke('chat-input-add', { chatId: row.chatId, text: message.text, channel: { id: row.id, platform: row.platform } }, s.session);
   }
 
   async deliver(id, opts) {

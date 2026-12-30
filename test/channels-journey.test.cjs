@@ -28,10 +28,10 @@ function harness(t, platform = 'telegram') {
   const store = { root, state: { chats: [{ id: crypto.randomUUID(), messages: [] }] } };
   const chatId = store.state.chats[0].id;
   const sent = [];
-  const journey = createChannelJourney({ send: async (id, text) => { sent.push({ chatId: id, text }); return { kind: 'chat', started: true }; } });
-  const service = new ChannelService({ store, invoke: async (name, payload) => {
+  const journey = createChannelJourney({ send: async (id, text, origin) => { sent.push({ chatId: id, text, origin }); return { kind: 'chat', started: true }; } });
+  const service = new ChannelService({ store, invoke: async (name, payload, session) => {
     if (name !== 'chat-input-add') throw Error('Unsupported channel invoke: ' + String(name));
-    return journey.inbound(payload);
+    return journey.inbound(payload, session);
   }, vault, adapters: {} });
   const id = crypto.randomUUID();
   vault.put(SecretVault.alias('channel', id), 'tok-secret-value');
@@ -48,7 +48,7 @@ test('journey: inbound enters the bound conversation through the chat-send seam'
   assert.equal(h.sent.length, 1);
   assert.equal(h.sent[0].chatId, h.chatId);
   assert.equal(h.sent[0].text, 'hello from my phone');
-  assert.equal(h.journey.origins.get(h.chatId).channelId, h.id, 'origin remembered for the outbound leg');
+  assert.equal(h.sent[0].origin.channelId, h.id, 'origin remembered for the outbound leg');
 });
 
 test("journey: the completed turn's answer returns through the same channel (same thread)", async (t) => {
@@ -61,14 +61,14 @@ test("journey: the completed turn's answer returns through the same channel (sam
     { id: crypto.randomUUID(), role: 'assistant', content: 'still writing', status: 'writing' },
     { id: crypto.randomUUID(), role: 'assistant', content: 'the real answer', status: 'complete' },
   );
-  const receipt = await h.journey.respond(chat, null, h.service);
+  const receipt = await h.journey.respond(chat, null, h.service, h.sent[0].origin);
   assert.equal(receipt.delivered, true);
   const delivered = h.service.adapters[h.id].sent;
   assert.equal(delivered.length, 1);
   assert.equal(delivered[0].kind, 'text');
   assert.equal(delivered[0].payload.text, 'the real answer');
   assert.equal(delivered[0].chatId, h.chatId);
-  assert.equal(h.journey.origins.size, 0, 'origin consumed exactly once');
+  assert.equal(await h.journey.respond(chat, null, h.service, h.sent[0].origin), null);
 });
 
 test('journey: the answer reaches real-shaped adapters that read payload.text (object-form contract)', async (t) => {
@@ -91,7 +91,7 @@ test('journey: the answer reaches real-shaped adapters that read payload.text (o
   await h.service.inbound(h.id, { text: 'hello' });
   const chat = h.store.state.chats[0];
   chat.messages.push({ id: crypto.randomUUID(), role: 'assistant', content: 'the real answer', status: 'complete' });
-  const receipt = await h.journey.respond(chat, null, h.service);
+  const receipt = await h.journey.respond(chat, null, h.service, h.sent[0].origin);
   assert.equal(receipt.delivered, true);
   assert.equal(receipt.receipts[0].delivered, true);
   assert.deepEqual(deliveredTexts, ['the real answer'], 'the adapter actually received the answer text');
@@ -108,7 +108,7 @@ test('journey: a conversation bound to two channels returns the answer only to t
   await h.service.inbound(h.id, { text: 'hello from channel one' });
   const chat = h.store.state.chats[0];
   chat.messages.push({ id: crypto.randomUUID(), role: 'assistant', content: 'the real answer', status: 'complete' });
-  const receipt = await h.journey.respond(chat, null, h.service);
+  const receipt = await h.journey.respond(chat, null, h.service, h.sent[0].origin);
   assert.equal(receipt.delivered, true);
   assert.equal(receipt.receipts.length, 1, 'scoped to the origin channel only');
   assert.equal(receipt.receipts[0].id, h.id);
@@ -125,10 +125,9 @@ test('journey: a disconnected channel is reported honestly, never fatal', async 
   await h.service.disconnect(h.id);
   const chat = h.store.state.chats[0];
   chat.messages.push({ id: crypto.randomUUID(), role: 'assistant', content: 'answer', status: 'complete' });
-  const receipt = await h.journey.respond(chat, null, h.service);
-  assert.equal(receipt.delivered, true, 'the respond leg completes; the channel outcome is data');
-  assert.equal(receipt.receipts[0].delivered, false);
-  assert.match(receipt.receipts[0].reason, /not connected/);
+  const receipt = await h.journey.respond(chat, null, h.service, h.sent[0].origin);
+  assert.equal(receipt.delivered, false);
+  assert.match(receipt.reason, /disconnected/);
 });
 
 test('journey: invalid inbound is refused and leaves no stale origin', async (t) => {
@@ -136,18 +135,21 @@ test('journey: invalid inbound is refused and leaves no stale origin', async (t)
   await assert.rejects(() => h.journey.inbound({ chatId: 'nope', text: 'hi', channel: { id: crypto.randomUUID(), platform: 'telegram' } }), /Invalid channel conversation/);
   await assert.rejects(() => h.journey.inbound({ chatId: h.chatId, text: '   ', channel: { id: crypto.randomUUID(), platform: 'telegram' } }), /Invalid channel message/);
   await assert.rejects(() => h.journey.inbound({ chatId: h.chatId, text: 'hi', channel: { id: 'nope', platform: 'telegram' } }), /Invalid channel origin/);
-  assert.equal(h.journey.origins.size, 0);
   assert.equal(h.sent.length, 0);
 });
 
 test('journey: a turn that never starts or fails leaves no stale origin', async () => {
-  let mode = 'not-started';
-  const journey = createChannelJourney({ send: async () => mode === 'fail' ? Promise.reject(Error('Conversation is busy')) : { kind: 'startup-setup', started: false } });
-  await journey.inbound({ chatId: crypto.randomUUID(), text: 'hi', channel: { id: crypto.randomUUID(), platform: 'telegram' } });
-  assert.equal(journey.origins.size, 0, 'a never-started turn leaves no origin');
-  mode = 'fail';
-  await assert.rejects(() => journey.inbound({ chatId: crypto.randomUUID(), text: 'hi', channel: { id: crypto.randomUUID(), platform: 'telegram' } }), /busy/);
-  assert.equal(journey.origins.size, 0, 'a failed send clears the origin');
+  const chatId = crypto.randomUUID();
+  const origins = [];
+  const journey = createChannelJourney({ send: async (_, text, origin) => {
+    origins.push(origin);
+    if (text === 'fail') throw Error('Conversation is busy');
+    return { started: false };
+  } });
+  const input = { chatId, text: 'hi', channel: { id: crypto.randomUUID(), platform: 'telegram' } };
+  await journey.inbound(input);
+  await assert.rejects(journey.inbound({ ...input, text: 'fail' }), /busy/);
+  for (const origin of origins) assert.equal(await journey.respond({ id: chatId }, null, {}, origin), null);
 });
 
 test('journey: the answer picker takes the last completed assistant after the boundary', () => {
@@ -171,29 +173,30 @@ test('journey: with several completed answers after the boundary the NEWEST wins
   assert.equal(lastAssistantAfter([prior, first, { id: 'm3', role: 'assistant', content: 'partial', status: 'writing' }, last], 'p'), "I've fixed the problem.", 'incomplete messages are skipped, not returned');
 });
 
-// Review 2026-12-28 claim 3b: a rejected second inbound must not erase the
-// still-pending first request's reply destination.
-test('journey: a rejected second inbound preserves a pending first origin', async () => {
-  let calls = 0;
-  const journey = createChannelJourney({
-    send: async () => {
-      calls++;
-      if (calls === 1) return { started: true };
-      throw Error('provider rejected');
-    },
-  });
+test('a pending second request cannot capture the first reply or a local turn', async () => {
   const chatId = crypto.randomUUID();
-  const ch1 = { id: crypto.randomUUID(), platform: 'telegram' };
-  const ch2 = { id: crypto.randomUUID(), platform: 'discord' };
-  await journey.inbound({ chatId, text: 'first question', channel: ch1 });
-  assert.equal(journey.origins.get(chatId).channelId, ch1.id);
-  await assert.rejects(
-    () => journey.inbound({ chatId, text: 'second question', channel: ch2 }),
-    /provider rejected/,
-  );
-  const origin = journey.origins.get(chatId);
-  assert.ok(origin, 'the first origin survives a rejected second request');
-  assert.equal(origin.channelId, ch1.id, 'destination still points at the first channel');
+  const chat = { id: chatId, messages: [{ id: '1', role: 'assistant', status: 'complete', content: 'first' }] };
+  const origins = [], destinations = [];
+  const second = Promise.withResolvers();
+  const journey = createChannelJourney({ send: async (_, text, origin) => {
+    origins.push(origin);
+    return text === 'first' ? { started: true } : second.promise;
+  } });
+  const channels = { respondToChat: async (_, payload, id) => {
+    destinations.push(id);
+    return [{ id, delivered: false, reason: 'offline' }];
+  } };
+  const input = text => ({ chatId, text, channel: { id: crypto.randomUUID(), platform: 'telegram' } });
+  const first = input('first');
+  await journey.inbound(first);
+  const pending = journey.inbound(input('second'));
+  assert.equal(await journey.respond(chat, null, channels), null);
+  const result = await journey.respond(chat, null, channels, origins[0]);
+  assert.equal(result.delivered, false);
+  assert.equal(result.reason, 'offline');
+  second.reject(Error('busy'));
+  await assert.rejects(pending, /busy/);
+  assert.deepEqual(destinations, [first.channel.id]);
 });
 
 test('journey: respondToChat reports every bound channel honestly', async (t) => {

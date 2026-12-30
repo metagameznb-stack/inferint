@@ -224,3 +224,14 @@ test('service integration: real adapter routes inbound through the reviewed cata
   assert.equal(service.view(id).phase, 'disconnected');
   fs.rmSync(root, { recursive: true, force: true });
 });
+test('failed authentication and Socket Mode setup both allow retry on the same adapter', async () => {
+  const t = mockTransport();
+  const adapter = createSlackAdapter(t);
+  for (const method of ['auth.test', 'apps.connections.open']) {
+    t.push(method, { status: 401, data: { ok: false, error: 'invalid_auth' } });
+    await assert.rejects(adapter.start({ credential: CRED }), /invalid_auth/);
+  }
+  await adapter.start({ credential: CRED });
+  assert.equal(t.sockets.length, 1);
+  await adapter.stop();
+});

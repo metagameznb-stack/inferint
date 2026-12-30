@@ -55,6 +55,7 @@ function createSlackAdapter({ target = null, connect = wsTransport, request = re
   let botId = null;
   let connected = false;
   let generation = 0;
+  let lifecycle = 0;
   let startSettle = null; // set while start() is pending; onopen settles it directly
 
   function sendJson(payload) {
@@ -102,18 +103,20 @@ function createSlackAdapter({ target = null, connect = wsTransport, request = re
   function attach(url) {
     const myGen = ++generation;
     ws = connect(url);
-    ws.onopen = () => { connected = true; if (startSettle) startSettle(); };
-    ws.onmessage = (ev) => { try { handleEnvelope(ev.data); } catch { /* one bad envelope never kills the socket */ } };
+    ws.onopen = () => { if (!running || myGen !== generation) return; connected = true; if (startSettle) startSettle(); };
+    ws.onmessage = (ev) => { if (!running || myGen !== generation) return; try { handleEnvelope(ev.data); } catch { /* one bad envelope never kills the socket */ } };
     ws.onerror = () => { /* onclose follows */ };
     ws.onclose = () => {
-      connected = false;
       if (!running || myGen !== generation) return;
+      connected = false;
       setTimeout(() => { if (running && myGen === generation) openAndAttach().catch(() => {}); }, reconnectDelayMs).unref?.();
     };
   }
 
   async function openAndAttach() {
+    const epoch = lifecycle;
     const opened = await call('apps.connections.open', { body: {}, token: appToken });
+    if (!running || epoch !== lifecycle) return;
     if (!opened || typeof opened.url !== 'string') throw Error('Slack did not return a Socket Mode URL');
     attach(opened.url);
   }
@@ -133,42 +136,45 @@ function createSlackAdapter({ target = null, connect = wsTransport, request = re
       onInbound = sink;
       running = true;
       connected = false;
-      // Validate both tokens against the platform before claiming connected.
-      const identity = await call('auth.test', { body: {} });
-      botId = identity.bot_id || null;
-      await new Promise((resolve, reject) => {
-        let settled = false;
-        let probe = null, deadline = null;
-        const done = (err) => {
-          if (settled) return;
-          settled = true;
-          if (probe) clearInterval(probe);
-          if (deadline) clearTimeout(deadline);
-          if (startSettle === done) startSettle = null;
-          err ? reject(err) : resolve();
-        };
-        // Socket open settles start() directly: resolution must never depend
-        // on the (unref'd) probe poll — on a quiet event loop the poll can
-        // never fire and the promise is stranded (node:test cancels it).
-        startSettle = done;
-        probe = setInterval(() => {
-          if (connected) done();
-          else if (!running) done(Error('Slack adapter stopped during connect'));
-        }, 25);
-        if (probe.unref) probe.unref();
-        deadline = setTimeout(() => done(Error('Slack socket did not connect in time')), 15000);
-        if (deadline.unref) deadline.unref();
-        openAndAttach().catch((e) => done(Error('Slack Socket Mode open failed: ' + e.message)));
-        const prevClose = ws && ws.onclose;
-        if (ws) ws.onclose = (ev) => {
-          if (prevClose) prevClose(ev);
-          if (!settled && !running) done(Error('Slack socket closed before connect'));
-        };
-      });
-      return { phase: 'connected', platform: 'slack' };
+      const epoch = ++lifecycle;
+      try {
+        // Validate both tokens against the platform before claiming connected.
+        const identity = await call('auth.test', { body: {} });
+        if (epoch !== lifecycle) throw Error('Slack adapter stopped during connect');
+        botId = identity.bot_id || null;
+        await new Promise((resolve, reject) => {
+          let settled = false;
+          let probe = null, deadline = null;
+          const done = (err) => {
+            if (settled) return;
+            settled = true;
+            if (probe) clearInterval(probe);
+            if (deadline) clearTimeout(deadline);
+            if (startSettle === done) startSettle = null;
+            err ? reject(err) : resolve();
+          };
+          // Socket open settles start() directly: resolution must never depend
+          // on the (unref'd) probe poll — on a quiet event loop the poll can
+          // never fire and the promise is stranded (node:test cancels it).
+          startSettle = done;
+          probe = setInterval(() => {
+            if (connected) done();
+            else if (!running) done(Error('Slack adapter stopped during connect'));
+          }, 25);
+          if (probe.unref) probe.unref();
+          deadline = setTimeout(() => done(Error('Slack socket did not connect in time')), 15000);
+          if (deadline.unref) deadline.unref();
+          openAndAttach().catch((e) => done(Error('Slack Socket Mode open failed: ' + e.message)));
+        });
+        return { phase: 'connected', platform: 'slack' };
+      } catch (error) {
+        if (epoch === lifecycle) await adapter.stop();
+        throw error;
+      }
     },
 
     async stop() {
+      lifecycle++;
       running = false;
       connected = false;
       generation++; // orphan any pending reconnect
@@ -176,6 +182,7 @@ function createSlackAdapter({ target = null, connect = wsTransport, request = re
       try { ws && ws.close(1000); } catch { /* already gone */ }
       ws = null;
       onInbound = null;
+      appToken = botToken = botId = null;
       return { phase: 'disconnected', platform: 'slack' };
     },
 

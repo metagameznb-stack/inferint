@@ -30,14 +30,13 @@ function lastAssistantAfter(messages, priorLastId) {
 function createChannelJourney({ send }) {
   if (typeof send !== 'function')
     throw Error('Channel journey needs a chat-send seam');
-  const origins = new Map();
-  let seq = 0;
+  // Only the runtime invocation given this object may consume its reply.
+  const pending = new WeakSet();
   return {
-    origins,
     // Inbound leg: validate the adapter's message, remember the origin, and
     // enter it through the chat-send seam. A send that never starts a turn
     // (or fails) leaves no stale origin behind.
-    async inbound({ chatId, text, channel }) {
+    async inbound({ chatId, text, channel }, session) {
       if (!uuid(chatId)) throw Error('Invalid channel conversation');
       if (
         typeof text !== 'string' ||
@@ -51,47 +50,29 @@ function createChannelJourney({ send }) {
         typeof channel.platform !== 'string'
       )
         throw Error('Invalid channel origin');
-      // One origin slot per conversation, guarded per request: a rejected or
-      // never-started second request must not erase a still-pending first
-      // request's destination (review 2026-12-28 claim 3b).
-      const entry = {
-        channelId: channel.id,
-        platform: channel.platform,
-        at: Date.now(),
-        seq: ++seq,
-      };
-      const prior = origins.get(chatId);
-      origins.set(chatId, entry);
-      const restore = () => {
-        const current = origins.get(chatId);
-        if (current && current.seq === entry.seq) {
-          origins.delete(chatId);
-          if (prior) origins.set(chatId, prior); // put back what we displaced
-        }
-        // A newer request owns the slot now: leave it alone.
-      };
-      let result;
+      const origin = Object.freeze({
+        chatId, channelId: channel.id, platform: channel.platform,
+        session,
+      });
+      pending.add(origin);
       try {
-        result = await send(chatId, text);
+        const result = await send(chatId, text, origin);
+        const accepted = result?.started === true;
+        if (!accepted) pending.delete(origin);
+        return { accepted, chatId };
       } catch (error) {
-        restore();
+        pending.delete(origin);
         throw error;
       }
-      if (!result || result.started !== true) restore();
-      return { accepted: !!result && result.started === true, chatId };
-    },
-    // A turn that failed has no answer to return; drop the origin honestly.
-    abandon(chatId) {
-      origins.delete(chatId);
     },
     // Outbound leg: deliver the completed turn's answer through the SAME
     // channel the question came from (the recorded origin) — never fanned out
     // to other channels bound to the same conversation. Never fatal to the
     // chat: the channel outcome is reported as data, not a crash.
-    async respond(chat, priorLastId, channels) {
-      const origin = origins.get(chat.id);
-      if (!origin || !channels) return null;
-      origins.delete(chat.id);
+    async respond(chat, priorLastId, channels, origin) {
+      if (!origin || origin.chatId !== chat.id || !pending.delete(origin)) return null;
+      if (!channels || (origin.session && channels.state.get(origin.channelId)?.session !== origin.session))
+        return { origin, delivered: false, reason: 'Channel disconnected or changed before reply' };
       const answer = lastAssistantAfter(chat.messages || [], priorLastId);
       if (answer === null)
         return {
@@ -108,6 +89,9 @@ function createChannelJourney({ send }) {
           { text: answer },
           origin.channelId,
         );
+        const outcome = receipts.find((r) => r.id === origin.channelId);
+        if (outcome?.delivered !== true)
+          return { origin, delivered: false, receipts, reason: outcome?.reason || 'No matching channel destination' };
         return { origin, delivered: true, receipts };
       } catch (error) {
         return { origin, delivered: false, reason: error.message };

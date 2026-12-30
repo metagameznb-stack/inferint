@@ -1157,6 +1157,7 @@ async function runtimeChat(
     hostContinuation = false,
     automation,
     signal: parentSignal,
+    channelOrigin,
     propagateErrors = false,
   } = {},
 ) {
@@ -1225,9 +1226,9 @@ async function runtimeChat(
       // Item 6 outbound leg: a channel-originated turn's answer returns through
       // the same channel. Delivery is honest and never fatal: per-channel
       // outcomes are journalled; the chat turn stands on its own.
-      if (channelJourney)
+      if (channelJourney && channelOrigin)
         channelJourney
-          .respond(chat, priorLastId, channelsDesktop && channelsDesktop.service)
+          .respond(chat, priorLastId, channelsDesktop?.service, channelOrigin)
           .then((receipt) => {
             if (receipt)
               audit('chat.channel-response', {
@@ -1247,8 +1248,6 @@ async function runtimeChat(
     return outcome.result?.compression;
   } catch (error) {
     audit('chat.failed', { chat: id, error: error.message });
-    // A failed turn has no answer to return; drop any channel origin honestly.
-    channelJourney?.abandon(id);
     await inputController?.pause(id).catch(()=>{});
     push('error', { chatId: id, message: error.message });
     if (action === 'compact' || propagateErrors) throw error;
@@ -1294,7 +1293,7 @@ async function submitPrompt(
     require('./lifecycle/intent.cjs').startupIntent(text, mode, attachmentIds)
   )
     return { kind: 'startup-setup', chatId: id, started: false };
-  const automaticVisual = ensureComposerVisual(id);
+  const automaticVisual = options.channelOrigin ? null : ensureComposerVisual(id);
   if (automaticVisual) attachmentIds = [...attachmentIds, automaticVisual.id];
   const priorMessages = new Set(chat.messages.map((m) => m.id));
   if (options.wait&&!options.queuedInput) {
@@ -1450,6 +1449,7 @@ async function submitPrompt(
   }
   const completion = sendChat(id, prepared?.text || text, {
     trackTask: false,
+    channelOrigin: options.channelOrigin,
     spokenAnswer: options.spokenAnswer === true,
     propagateErrors: options.spokenAnswer === true||options.queuedInput===true,
     sourceTools,
@@ -3500,8 +3500,8 @@ async function main() {
   // (one session state, many doors — never the mid-run input queue); the
   // completed answer returns through the same channel (same thread).
   if(credentialVault){
-    channelJourney=require('./channels/journey.cjs').createChannelJourney({send:(chatId,text)=>submitPrompt({id:chatId,text,mode:'auto'},{})});
-    channelsDesktop=require('./channels/desktop.cjs').register({store,vault:credentialVault,handle,emit,invoke:(name,payload)=>{if(name!=='chat-input-add')throw Error('Unsupported channel invoke: '+String(name));return channelJourney.inbound(payload);}});
+    channelJourney=require('./channels/journey.cjs').createChannelJourney({send:(chatId,text,channelOrigin)=>submitPrompt({id:chatId,text,mode:'auto'},{channelOrigin})});
+    channelsDesktop=require('./channels/desktop.cjs').register({store,vault:credentialVault,handle,emit,invoke:(name,payload,session)=>{if(name!=='chat-input-add')throw Error('Unsupported channel invoke: '+String(name));return channelJourney.inbound(payload,session);}});
   }
   projectMemory = new (require('./projects/memory/service.cjs').ProjectMemory)({
     root: store.root,

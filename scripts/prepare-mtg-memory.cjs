@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs/promises'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {TextDecoder}=require('node:util');
-const ROOT=path.resolve(__dirname,'..'),PIN=require('../docs/benchmarks/topic-memory-mtg/corpus.json');
+const ROOT=path.resolve(__dirname,'..'),PIN=require('./benchmark-input.cjs')('topic-memory-mtg/corpus.json');
 const digest=value=>crypto.createHash('sha256').update(value).digest('hex');
 const TITLES=['1. Game Concepts','2. Parts of a Card','3. Card Types','4. Zones','5. Turn Structure','6. Spells, Abilities, and Effects','7. Additional Rules','8. Multiplayer Rules','9. Casual Variants','Glossary','Credits'];
 const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');

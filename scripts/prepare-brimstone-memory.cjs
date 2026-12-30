@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs/promises'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict'),{TextDecoder}=require('node:util');
-const PIN=require('../docs/benchmarks/brimstone-reference/corpus.json'),ROOT=path.resolve(__dirname,'..'),CACHE=path.join(ROOT,'.cache/brimstone-reference'),sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+const PIN=require('./benchmark-input.cjs')('brimstone-reference/corpus.json'),ROOT=path.resolve(__dirname,'..'),CACHE=path.join(ROOT,'.cache/brimstone-reference'),sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 function verify(bytes,entry){assert.equal(bytes.length,entry.bytes);assert.equal(crypto.createHash('sha1').update(Buffer.from('blob '+bytes.length+'\0')).update(bytes).digest('hex'),entry.gitBlobSha,'Pinned Git blob differs: '+entry.path);return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}
 async function load(){
  await fs.mkdir(path.join(CACHE,'raw'),{recursive:true});const documents=[],files=[];

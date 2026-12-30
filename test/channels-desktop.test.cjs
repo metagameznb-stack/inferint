@@ -125,3 +125,21 @@ test('close disconnects every configured channel (honest shutdown)', async (t) =
   await h.channels.close();
   assert.equal(svc.view(id).phase, 'disconnected');
 });
+test('changing destination requires a completed disconnect and fences stale callbacks', async t => {
+  const h = harness(t), svc = h.channels.service, id = crypto.randomUUID();
+  const row = { id, platform: 'telegram', chatId: h.chatId, credentialAlias: SecretVault.alias('channel', id) };
+  h.vault.put(row.credentialAlias, 'fixture');
+  svc.configure({ ...row, target: 'old' });
+  let oldSink, stops = 0;
+  svc.adapters[id] = { start: async p => { oldSink = p.onInbound; }, stop: async () => { stops++; } };
+  await svc.connect(id);
+  assert.throws(() => svc.configure({ ...row, target: null }), /Disconnect/);
+  await svc.disconnect(id);
+  assert.equal(stops, 1);
+  svc.configure({ ...row, target: null });
+  assert.equal(svc.row(id).target, null);
+  svc.adapters[id] = { start: async () => {}, stop: async () => {} };
+  await svc.connect(id);
+  assert.deepEqual(await oldSink({ text: 'late' }), { accepted: false });
+  await svc.disconnect(id);
+});
