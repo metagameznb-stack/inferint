@@ -39,10 +39,15 @@ function registerCowork({handle,controls,window,push,dialog,BrowserWindow,sessio
   await authorize('vision.browser');
   stopCamera();await co.stop();
   const taskId=crypto.randomUUID(),{coWorkTaskRecord}=require('./task-actions.cjs');
-  await client.call('taskAdmit',{taskId,originKind:'cowork',originKey:'cowork:'+taskId+':'+crypto.randomUUID(),chatId:p?.chatId||null,task:coWorkTaskRecord({taskId,objective})});
+  const admitted=await client.call('taskAdmit',{taskId,originKind:'cowork',originKey:'cowork:'+taskId+':'+crypto.randomUUID(),chatId:p?.chatId||null,task:coWorkTaskRecord({taskId,objective})});
   const browser=traced(new CoBrowser({BrowserWindow,session,testOrigins,onInterrupt:reason=>co.interrupt(reason)}),'cowork-browser');
   try{await browser.start(url);await co.start(browser,'browser');co.bindTask(taskId,taskBindings);}
-  catch(error){await browser.close();throw error;}
+  catch(error){await browser.close();
+   // The task was already admitted; a launch failure must not leave it active
+   // with no session. Cancel it honestly (best-effort) so the ledger never
+   // carries an orphaned active cowork task, then rethrow the real error.
+   await client.call('taskCancel',{taskId,expectedRevision:admitted.revision,reason:'Co-work browser failed to open: '+String(error.message||error).slice(0,300)}).catch(()=>{});
+   throw error;}
   return {...state(),taskId};
  });
  handle('cowork-pc-list',async()=>{await authorize('vision.screen');return pc.list();});

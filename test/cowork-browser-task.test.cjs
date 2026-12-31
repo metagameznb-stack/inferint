@@ -125,3 +125,43 @@ test('sessions without a task binding never call the bindings layer', async (t) 
   assert.equal(r.verified.actionDispatched, true);
   assert.equal(calls, 0);
 });
+
+test('a failed browser launch cancels the admitted task instead of orphaning it', async (t) => {
+  const { registerCowork } = require('../src/cowork/desktop.cjs');
+  const handlers = new Map(), calls = [];
+  const ses = {
+    setPermissionRequestHandler() {}, setPermissionCheckHandler() {}, setDevicePermissionHandler() {},
+    on() {}, webRequest: { onBeforeRequest() {} },
+    async clearStorageData() {}, async clearCache() {},
+  };
+  const wc = {
+    setWindowOpenHandler() {}, on() {},
+    loadURL: async () => { throw Error('launch failed'); },
+  };
+  class FakeWindow {
+    constructor() { this.webContents = wc; }
+    on() {} isDestroyed() { return false; } destroy() {} show() {} focus() {}
+    async loadURL() { throw Error('launch failed'); }
+  }
+  const controls = {
+    feature: () => ({ effective: true, revision: 1 }),
+    authorize: async () => ({}),
+    configure: async () => ({}),
+    client: { call: async (method, p) => { calls.push({ method, p }); if (method === 'taskAdmit') return { revision: 1 }; return {}; } },
+  };
+  const desktop = registerCowork({
+    handle: (n, fn) => handlers.set(n, fn), controls, window: () => ({}), push: () => {},
+    BrowserWindow: FakeWindow, session: { fromPartition: () => ses },
+  });
+  t.after(() => desktop.close());
+  await assert.rejects(
+    handlers.get('cowork-browser-task-open')({ url: 'https://a.example/one', objective: 'Browse' }),
+    /launch failed/,
+  );
+  const admit = calls.find((c) => c.method === 'taskAdmit');
+  const cancel = calls.find((c) => c.method === 'taskCancel');
+  assert.ok(admit, 'the task is admitted before the browser launches');
+  assert.ok(cancel, 'the admitted task is cancelled when the browser failed to launch');
+  assert.equal(cancel.p.expectedRevision, 1);
+  assert.match(cancel.p.reason, /failed to open/);
+});
