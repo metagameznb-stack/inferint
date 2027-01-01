@@ -396,3 +396,38 @@ test('a transient SMTP failure is retried once; the retry delivers', async (t) =
   assert.equal(smtpAttempts, 2, 'one transient retry was made');
   await adapter.stop();
 });
+
+test('SMTP: a pipelined response after the matched line is not discarded', async (t) => {
+  const h = harness(t, { pollMs: 30 });
+  const userB64 = Buffer.from('inferint@example.com').toString('base64');
+  const passB64 = Buffer.from('app-password').toString('base64');
+  const adapter = createEmailAdapter({
+    target: 'mike@example.com', stateDir: h.root, pollMs: 30, sleepFn: async () => {},
+    connectSocket: ({ port }) => {
+      if (port === 993) return imapMock();
+      // The server pipelines the MAIL FROM '250' into the same chunk as the
+      // '235' auth result. expect() must consume only up to the MATCHED line —
+      // the old consumed=lines.length bookkeeping discarded the pipelined '250'
+      // and the send stranded until the 30s timeout.
+      return new MockSocket({
+        greeting: '220 mock ESMTP ready' + CRLF,
+        script: [
+          { match: 'EHLO', respond: '250-mock greets' + CRLF + '250 AUTH LOGIN' + CRLF },
+          { match: 'AUTH LOGIN', respond: '334 VXNlcm5hbWU6' + CRLF },
+          { match: userB64, respond: '334 UGFzc3dvcmQ6' + CRLF },
+          { match: passB64, respond: '235 auth ok' + CRLF + '250 ok' + CRLF },
+          // MAIL FROM deliberately gets NO scripted reply: its 250 already
+          // arrived pipelined with the 235 above.
+          { match: 'RCPT TO', respond: '250 ok' + CRLF },
+          { match: 'DATA', respond: '354 send it' + CRLF },
+          { match: 'Subject:', respond: '250 queued' + CRLF },
+          { match: 'QUIT', respond: '221 bye' + CRLF },
+        ],
+      });
+    },
+  });
+  await adapter.start({ credential: creds });
+  const res = await adapter.send({ kind: 'text', payload: { text: 'hello', subject: 's' } });
+  assert.equal(res.delivered, true, 'pipelined 250 satisfied the MAIL FROM wait');
+  await adapter.stop();
+});

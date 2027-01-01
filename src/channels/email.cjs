@@ -482,16 +482,20 @@ class SmtpSession {
         if (/^\d{3}[^-\d]/.test(line)) return { ok: false, line }; // 'NNN-' continuations fall through
         return null;
       };
-      const onLine = (line) => { const r = decide(line); if (r) finish(r); };
+      // finish records the MATCHED line's index, not the buffer end: lines that
+      // arrived after it in the same chunk belong to later commands and must
+      // stay visible to the next expect() (a pipelined '250' after a '334'
+      // challenge was being discarded, stranding the send until timeout).
+      const onLine = (line) => { const r = decide(line); if (r) finish(r, this.lines.length - 1); };
       const drop = () => { const i = this.waiters.indexOf(onLine); if (i >= 0) this.waiters.splice(i, 1); };
-      const finish = (r) => {
+      const finish = (r, matchedIndex) => {
         drop();
-        this.consumed = this.lines.length;
+        this.consumed = matchedIndex + 1;
         r.ok ? resolve(r.line) : reject(Error('SMTP unexpected: ' + r.line.slice(0, 120)));
       };
       for (let i = this.consumed; i < this.lines.length; i++) {
         const r = decide(this.lines[i]);
-        if (r) { finish(r); return; }
+        if (r) { finish(r, i); return; }
       }
       this.waiters.push(onLine);
       const t = setTimeout(() => { drop(); reject(Error('SMTP timeout waiting for ' + code)); }, 30000);
@@ -603,6 +607,10 @@ function createEmailAdapter({
   function ackCursor(next) {
     if (!Number.isSafeInteger(next) || next < cursor) return; // never rewind
     cursor = next;
+    // Prune routing memory for uids the cursor now covers: pollOnce skips
+    // uids <= cursor, so their routedUids entries are dead weight — without
+    // this the set grows with every message for the life of the connection.
+    for (const uid of routedUids) if (Number(uid) <= cursor) routedUids.delete(uid);
     if (cursorFile) { const { atomic } = require('../core.cjs'); atomic(cursorFile, { cursor }); }
   }
   function recordSkip(entry) {

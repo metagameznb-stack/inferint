@@ -124,7 +124,10 @@ function createDiscordAdapter({ target = null, connect = wsTransport, request = 
       }
       if (t === 'RESUMED') { connected = true; startHeartbeat(); if (startSettle) startSettle(); return; }
     }
-    if (op === 9) { // Invalid session: forget it, re-identify on next hello
+    if (op === 9) { // Invalid session: the documented recovery is a fresh IDENTIFY,
+      // sent right away (IDENTIFY is legal on an open socket). Waiting for a new
+      // Hello would risk a silent stall — the heartbeat keeps ACKing a dead
+      // session, so the socket never drops and no message ever routes again.
       sessionId = null; seq = null; connected = false;
       identify();
     }

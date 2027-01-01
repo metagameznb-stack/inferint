@@ -221,3 +221,20 @@ test('service integration: real adapter routes inbound through the reviewed cata
   assert.equal(service.view(id).phase, 'disconnected');
   fs.rmSync(root, { recursive: true, force: true });
 });
+test('invalid session (op 9) re-identifies immediately — no silent stall', async () => {
+  resetSockets();
+  const adapter = createDiscordAdapter({ connect: (url) => new MockSocket(url), reconnectDelayMs: 5 });
+  await adapter.start({ credential: 'bot-token', onInbound: async () => {} });
+  const sock = sockets[0];
+  const identifiesBefore = sock.sent.filter((p) => p.op === 2).length;
+  assert.ok(identifiesBefore >= 1, 'initial identify happened');
+  // The gateway invalidates the session. The adapter must send a FRESH identify
+  // right away: waiting for a new Hello would stall silently, because the
+  // heartbeat keeps ACKing the dead session and the socket never drops.
+  sock.emit({ op: 9 });
+  await waitFor(() => sock.sent.filter((p) => p.op === 2).length > identifiesBefore, 're-identify after op 9');
+  const last = sock.sent.filter((p) => p.op === 2).at(-1);
+  assert.equal(last.d.token, 'bot-token');
+  assert.equal(last.d.intents, INTENTS);
+  await adapter.stop();
+});
