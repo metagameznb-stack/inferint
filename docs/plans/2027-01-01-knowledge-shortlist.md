@@ -75,3 +75,27 @@ deterministic; `offered` preserves the catalog's original order (membership, not
   A proposal is visibility + a hook, never a permission. New `test/skills-retrieval.test.cjs` (6 tests).
 
 Local qualified gate on the combined tree: 2589 tests / 2571 pass / 0 fail / 18 skipped.
+
+## Eval task set landed 2027-01-01 (`scripts/eval-shortlist-recall.cjs`)
+
+Rigged the real eval task set (the remaining-work item above). 11 tasks across three
+buckets — small (1-5 required tools), medium (5-15), large (one comprehensive workflow
+requiring 30) — over a representative 38-tool/skill catalog grounded in the live tool
+surface (core families from `src/tools/catalog.cjs` + the chat/memory/sources/voice-
+vision/skill/comms names). Runs in lexical (deterministic) and semantic (spawns the real
+pinned Qwen3-Embedding-0.6B) modes; measures recall@k plus the never-miss safety chain.
+
+Findings (k=8, floor=0.15):
+- small (1-5): **100% recall**, both modes.
+- medium (5-15): **78% lexical / 85% semantic** (min 50-60%) — semantic recovers synonyms
+  lexical misses (e.g. web_search vs cap_web_search vs cap_web_extract).
+- large (30 required): **33%** — the k=8 shortlist offers 14 (8 ranked + 6 core) and hides
+  20 needed tools. Fail-open did NOT trigger: the broad kitchen-sink query still clears the
+  relevance floor, so it gets a narrow shortlist instead of the full catalog.
+- Safety chain holds: never-invent PASS (0 invented across 22 runs), core-always-offered PASS.
+
+Takeaway: default k=8 trades recall for context savings on comprehensive tasks. Hidden
+tools stay callable (`chatTool` validates the full list) and findable (`cap_tool_search`),
+so it is not a hard failure — but the model must actively discover them. Raising k, raising
+the floor, or making k adaptive to task breadth are owner decisions; the eval is the
+instrument to measure any change.
