@@ -158,4 +158,22 @@ function createToolShortlist({
   return { rank, createToolShortlist: true };
 }
 
-module.exports = { createToolShortlist, tokenize, lexical, cosine, toolText, schemaKey, CORE, DEFAULTS };
+// Coverage contract (requirement A: "never be missing a needed tool"). The
+// shortlist may only ever REMOVE tools from the offered set. It must never
+// introduce a tool absent from the input catalog, and it must consider the
+// ENTIRE catalog as retrieval candidates (nothing silently outside scoring).
+// `coverage` makes that contract explicit and testable:
+//   - invented: offered tools absent from the catalog (must always be empty)
+//   - hidden:   catalog tools the shortlist removed (informational; they stay
+//               callable through the deterministic authority and findable via
+//               the always-on discovery trio)
+function coverage(offered, catalog) {
+  const names = (t) => (t && t.function && t.function.name) || '';
+  const inCatalog = new Set((Array.isArray(catalog) ? catalog : []).map(names));
+  const offeredNames = (Array.isArray(offered) ? offered : []).map(names);
+  const invented = offeredNames.filter((n) => !inCatalog.has(n));
+  const hidden = [...inCatalog].filter((n) => !offeredNames.includes(n));
+  return { complete: invented.length === 0, invented, hidden };
+}
+
+module.exports = { createToolShortlist, tokenize, lexical, cosine, toolText, schemaKey, coverage, CORE, DEFAULTS };

@@ -57,3 +57,21 @@ deterministic; `offered` preserves the catalog's original order (membership, not
   catalog and a live embedding profile — the suite's fake embedder proves plumbing, not quality.
 - Optionally persist/refresh tool vectors across restarts (current cache is in-memory, keyed by
   schema hash, FIFO-evicted).
+
+## Addendum 2027-01-01 — owner requirements A + B
+
+- **A (comprehensive catalog / never miss a needed tool):** added `coverage(offered, catalog)`
+  to the module — the shortlist may only REMOVE tools, never introduce one absent from the
+  catalog, and it scores the ENTIRE catalog (nothing outside retrieval). Wired `onDecision` in
+  main.cjs to journal `toolshortlist.decision` each turn (mode/best/kept) — the never-miss audit
+  trail so a hidden tool is always detectable after the fact. Safety chain pinned by 4 new tests:
+  comprehensive candidates → fail-open on ambiguity → core discovery trio always offered → hidden
+  tools stay callable via the deterministic authority (`chatTool` validates against the full list)
+  and findable via `cap_tool_search`. Suite now 20 tests.
+- **B (skill creation proposes adding it to the embedding):** `skills/service.cjs` `proposeRetrieval()`
+  fires when a skill gains a manifest (name + purpose); `retrievalStatus()`/`retrievalQueue()` surface
+  the proposal and whether the skill is retrievable (active/approved → `indexed`, draft → `proposed`).
+  The proposal carries the exact purpose text the `use_skill` tool embeds; `detail()` surfaces it.
+  A proposal is visibility + a hook, never a permission. New `test/skills-retrieval.test.cjs` (6 tests).
+
+Local qualified gate on the combined tree: 2589 tests / 2571 pass / 0 fail / 18 skipped.

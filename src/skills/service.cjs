@@ -9,6 +9,10 @@ const INSTRUCTIONS = `Build a new instruction-only workflow from supplied source
 class Skills {
   constructor({ registry, store, inspect = Sources.remote }) {
     Object.assign(this, { registry, store, inspect });
+    // Retrieval proposals: skills the user created are proposed for the
+    // discovery shortlist's embedding here, then become retrievable once the
+    // skill is activated/approved (it flows into the offered tool catalog).
+    this.retrieval = new Map();
   }
   // 1. Preserve inspection evidence as data and create an inactive registry entry.
   create(source) {
@@ -133,6 +137,9 @@ class Skills {
     if (Buffer.byteLength(JSON.stringify(artifact)) > 240000)
       throw Error("Workflow exceeds its storage budget");
     this.registry.append(id, artifact);
+    // Requirement B: a user-created skill is proposed for the retrieval
+    // embedding at the moment it gains a manifest (name + purpose).
+    this.proposeRetrieval(id, manifest);
     return this.detail(id);
   }
   // 3. The primary model can propose text only; source/version checks survive awaits.
@@ -252,6 +259,45 @@ class Skills {
       analysis: { kind: "skill", intent: purpose, evidence: value.evidence },
     });
   }
+  // Requirement B: propose a user-created skill for the discovery shortlist's
+  // embedding. The proposal carries the exact retrievable purpose text (the
+  // skill's use_skill description) so the owner sees precisely what enters the
+  // retrieval corpus. A proposal is visibility + a hook, never a permission:
+  // the skill becomes retrievable only once it is activated/approved through
+  // the normal review gate, and retrieval itself only ever ranks relevance.
+  proposeRetrieval(id, manifest) {
+    if (!manifest || typeof manifest.name !== "string" || !manifest.name.trim())
+      return null;
+    const name = manifest.name.trim(),
+      purpose = String(manifest.description || "").trim().slice(0, 1000),
+      proposal = {
+        id,
+        name,
+        purpose,
+        // The text the shortlist embeds for this skill (its use_skill tool
+        // description): name + purpose. Kept identical to kinds.tools() output.
+        text: `use_skill ${name} ${purpose}`.trim(),
+        status: "proposed",
+        at: new Date().toISOString(),
+      };
+    this.retrieval.set(id, proposal);
+    return proposal;
+  }
+  retrievalStatus(id) {
+    const proposal = this.retrieval.get(id);
+    if (!proposal) return null;
+    let retrievable = false;
+    try {
+      const row = this.registry.entry(id);
+      retrievable = row.status === "active" && !!row.activeVersion;
+    } catch {
+      retrievable = false;
+    }
+    return { ...proposal, retrievable, status: retrievable ? "indexed" : "proposed" };
+  }
+  retrievalQueue() {
+    return [...this.retrieval.keys()].map((id) => this.retrievalStatus(id));
+  }
   detail(id) {
     const artifact = this.registry.detail(id),
       source = this.registry.inspection(id, artifact);
@@ -264,6 +310,7 @@ class Skills {
       sourceSecurity: Security.scan(source.files),
       coverage: source.coverage || "Selected repository files only",
       sourceKind: source.kind || "repository",
+      retrieval: this.retrievalStatus(id),
     };
   }
   taskSource(chatId) {

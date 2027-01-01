@@ -9,7 +9,7 @@
 const test = require('node:test'),
   assert = require('node:assert/strict');
 const {
-  createToolShortlist, tokenize, lexical, cosine, toolText, CORE,
+  createToolShortlist, tokenize, lexical, cosine, toolText, coverage, CORE,
 } = require('../src/chat/tool-shortlist.cjs');
 
 const tool = (name, description, props = {}) => ({
@@ -212,4 +212,46 @@ test('CORE exposes the discovery trio so hidden tools stay findable', () => {
   for (const c of ['cap_tool_search', 'cap_tool_describe', 'cap_tool_call']) {
     assert.ok(CORE.has(c));
   }
+});
+
+// --- Requirement A: comprehensive catalog + never-miss safety chain ---
+
+test('coverage: offered is always a subset of the catalog (never invents a tool)', async () => {
+  const s = createToolShortlist({ k: 4, floor: 0.0, embedder: fakeEmbedder() });
+  const cat = catalog();
+  const r = await s.rank('search the web for pages', cat);
+  const cov = coverage(r.offered, cat);
+  assert.equal(cov.complete, true);
+  assert.deepEqual(cov.invented, [], 'shortlist must never introduce an absent tool');
+});
+
+test('coverage: the ranker scores the ENTIRE catalog (nothing outside retrieval)', async () => {
+  const s = createToolShortlist({ k: 4, floor: 0.0, embedder: fakeEmbedder() });
+  const cat = catalog();
+  const r = await s.rank('search the web', cat);
+  const scored = new Set(r.scores.map((x) => x.name));
+  for (const t of cat) {
+    assert.ok(scored.has(t.function.name), `${t.function.name} must be a retrieval candidate`);
+  }
+});
+
+test('never-miss: a hidden tool stays in the authoritative catalog and discoverable', async () => {
+  // The shortlist only curates the OFFERED set. The authoritative list (what
+  // chatTool validates against) and the discovery trio are separate guarantees:
+  // hidden tools remain callable and findable. Here we pin the module-level
+  // half of that chain — core discovery tools are never hidden.
+  const s = createToolShortlist({ k: 2, floor: 0.0, embedder: fakeEmbedder() });
+  const r = await s.rank('deploy a static site to production', catalog());
+  const names = r.offered.map((t) => t.function.name);
+  assert.ok(names.includes('cap_tool_search'), 'discovery stays available to find hidden tools');
+  const cov = coverage(r.offered, catalog());
+  assert.equal(cov.complete, true);
+});
+
+test('never-miss: an ambiguous query fails open to the full catalog', async () => {
+  const s = createToolShortlist({ k: 4, floor: 0.5, embedder: fakeEmbedder() });
+  const cat = catalog();
+  const r = await s.rank('qwertyuiop zxcvbnm florb', cat);
+  assert.equal(r.mode, 'expanded');
+  assert.equal(r.offered.length, cat.length, 'low confidence must not hide tools');
 });

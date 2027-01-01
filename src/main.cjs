@@ -3500,7 +3500,9 @@ async function main() {
   sourcesSvc=new(require('./sources/service.cjs').SourcesService)({busy:()=>controllers.size>0||executionBridge?.running()||!!spriteDesktop?.busy(),embedder:require('./sources/embedder.cjs').memoryEmbedder(projectMemoryProvider)});
   // Item 8/10 discovery shortlist: same policy-gated embedder seam as Sources.
   // Ranks relevance only; never gates schemas/permissions/execution. Default off.
-  toolShortlist=require('./chat/tool-shortlist.cjs').createToolShortlist({embedder:require('./sources/embedder.cjs').memoryEmbedder(projectMemoryProvider)});
+  // onDecision journals each turn's curation (mode/best/kept) so a hidden tool
+  // is always detectable after the fact — the "never miss a needed tool" audit trail.
+  toolShortlist=require('./chat/tool-shortlist.cjs').createToolShortlist({embedder:require('./sources/embedder.cjs').memoryEmbedder(projectMemoryProvider),onDecision:(d)=>{try{diagnostics.observe(store.root,'toolshortlist.decision',d);}catch{}}} );
   // SourceConfig owns sources.json (list/add/remove + atomic persistence); applying changes re-indexes the live service.
   sourcesSvc.config=new(require('./sources/config.cjs').SourceConfig)({file:path.join(store.root,'sources.json'),apply:(sources)=>sourcesSvc.configure({sources})});
   sourcesSvc.config.load();
