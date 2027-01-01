@@ -166,7 +166,7 @@ async function startServer() {
 async function runMode(mode, embedder) {
   const cat = catalog();
   const decisions = [];
-  const shortlist = createToolShortlist({ embedder, k: K, floor: FLOOR, onDecision: (d) => decisions.push(d) });
+  const shortlist = createToolShortlist({ embedder, k: K, floor: FLOOR, adaptive: mode === 'adaptive', onDecision: (d) => decisions.push(d) });
   const rows = [];
   for (const task of TASKS) {
     const r = await shortlist.rank(task.query, cat);
@@ -203,9 +203,9 @@ async function main() {
   }
 
   const allRows = [];
-  for (const mode of ['lexical', 'semantic']) {
-    if (mode === 'semantic' && !embedder) continue;
-    const rows = await runMode(mode, mode === 'semantic' ? embedder : null);
+  for (const mode of ['lexical', 'semantic', 'adaptive']) {
+    if ((mode === 'semantic' || mode === 'adaptive') && !embedder) continue;
+    const rows = await runMode(mode, embedder);
     allRows.push({ mode, rows });
   }
 

@@ -91,6 +91,9 @@ function createToolShortlist({
   floor = DEFAULTS.floor,
   alpha = DEFAULTS.alpha,
   cacheLimit = DEFAULTS.cacheLimit,
+  adaptive = false,
+  beta = 0.6,
+  maxK = null,
   onDecision = null,
 } = {}) {
   const cache = new Map(); // schemaKey -> vector|null (FIFO-evicted)
@@ -147,7 +150,19 @@ function createToolShortlist({
     const ranked = rankable.slice().sort((a, b) =>
       b.score - a.score || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
     const keep = new Set(scored.filter((s) => s.core).map((s) => s.name));
-    for (const s of ranked.slice(0, k)) keep.add(s.name);
+    // Adaptive k: offer at least the fixed k, but scale up to however many
+    // tools are close to the best score. The cutoff is RELATIVE to `best`, not
+    // the raw fail-open floor: a focused query has one clear winner, so few
+    // tools sit near it (lean shortlist); a broad query's relevance is spread
+    // across many tools, so more sit near the top (offer more). Bounded by maxK.
+    let effK = k;
+    if (adaptive) {
+      const cut = Math.max(floor, beta * best);
+      const near = rankable.filter((s) => s.score >= cut).length;
+      const cap = maxK == null ? rankable.length : Math.min(maxK, rankable.length);
+      effK = Math.min(cap, Math.max(k, near));
+    }
+    for (const s of ranked.slice(0, effK)) keep.add(s.name);
     // Preserve the catalog's original order among kept tools: the shortlist
     // decides membership, not prompt ordering.
     const offered = list.filter((t) => keep.has((t && t.function && t.function.name) || ''));

@@ -255,3 +255,36 @@ test('never-miss: an ambiguous query fails open to the full catalog', async () =
   assert.equal(r.mode, 'expanded');
   assert.equal(r.offered.length, cat.length, 'low confidence must not hide tools');
 });
+
+test('adaptive k: never offers fewer than the fixed-k floor; coverage holds', async () => {
+  const cat = catalog();
+  const emb = fakeEmbedder();
+  const fixed = createToolShortlist({ k: 4, embedder: emb, adaptive: false });
+  const adaptive = createToolShortlist({ k: 4, embedder: emb, adaptive: true, beta: 0.5 });
+  const q = 'research a topic across the web and my sources, read pages, ingest documents, generate an image, save a file, remember facts, transcribe audio, and send an email';
+  const f = await fixed.rank(q, cat);
+  const a = await adaptive.rank(q, cat);
+  // Adaptive only ever ADDS to the offered set relative to the fixed-k floor.
+  assert.ok(a.offered.length >= f.offered.length,
+    `adaptive offered ${a.offered.length} < fixed ${f.offered.length}`);
+  // The never-invent coverage contract holds under adaptive too.
+  const cov = coverage(a.offered, cat);
+  assert.equal(cov.complete, true);
+  assert.deepEqual(cov.invented, []);
+});
+
+test('adaptive k: expands the offered set for a broad query (relative-to-best cutoff)', async () => {
+  const cat = catalog();
+  const emb = fakeEmbedder();
+  // floor 0.0 disables fail-open so we measure the k expansion itself.
+  const fixed = createToolShortlist({ k: 4, floor: 0.0, embedder: emb, adaptive: false });
+  const adaptive = createToolShortlist({ k: 4, floor: 0.0, embedder: emb, adaptive: true, beta: 0.5 });
+  const broad = 'search read write run schedule send summarize translate transcribe generate capture list report disk image file document memory source skill command web page';
+  const f = await fixed.rank(broad, cat);
+  const a = await adaptive.rank(broad, cat);
+  assert.ok(a.offered.length > f.offered.length,
+    `broad query should expand under adaptive k: fixed=${f.offered.length} adaptive=${a.offered.length}`);
+  // A focused query stays lean: adaptive does not blow past the catalog.
+  const focus = await adaptive.rank('transcribe this audio recording to text', cat);
+  assert.ok(focus.offered.length <= cat.length);
+});

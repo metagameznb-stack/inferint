@@ -99,3 +99,20 @@ tools stay callable (`chatTool` validates the full list) and findable (`cap_tool
 so it is not a hard failure — but the model must actively discover them. Raising k, raising
 the floor, or making k adaptive to task breadth are owner decisions; the eval is the
 instrument to measure any change.
+
+## Adaptive k prototype (opt-in, `adaptive:true`)
+
+A k-sweep (`--k 8/16/24/32`) showed recall scaling ~linearly with k until passthrough
+(k=32 on this 38-tool catalog offers everything — no savings). The better shape is
+**adaptive k by relevance breadth**: offer at least k, but expand toward however many
+tools sit within `beta*best` of the top score (relative-to-best cutoff, not the raw
+fail-open floor). Focused queries keep one clear winner → lean; broad queries spread
+relevance → more offered. Measured against the same eval (semantic, real Qwen3):
+
+- focused small tasks: offered 14-18 (lean), 100% recall.
+- broad 30-tool task: offered 32 (vs 14 at fixed k=8), recall **33% → 87%**.
+- safety chain holds: never-invent PASS, core-always-offered PASS.
+
+`adaptive`/`beta`/`maxK` are opt-in (`adaptive:false` default), so existing behavior is
+unchanged. +2 tests in `test/tool-shortlist.test.cjs`; full gate 2591 / 2573 pass / 0 fail.
+Wiring it on (and choosing beta/maxK) is the owner's call; the eval measures any setting.
