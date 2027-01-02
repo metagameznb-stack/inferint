@@ -80,9 +80,16 @@ this tree pins build **b11960** (`schemas/generated/`, version check `/^b11960(?
   - `GET /models/sse` — real-time events incl. `model_memory` measurements.
   - `--sleep-idle-seconds N` — server sleeps after idleness; `GET /props` reports sleeping
     (`is_sleeping`); a later request wakes/reloads it.
-- ⚠ **Flag drift**: router/service-sock routes are verified on **main**, not on the pinned
-  b11960. Feature-probe (`GET /models`, `GET /service/status`) before relying on them; the
-  b11960 single-model path remains the qualified default.
+- ⚠ **Flag drift — probed 2027-01-02**: the pinned b11960 (build 11960, commit
+  8642541b2) **does** expose router mode over TCP: `--models-dir`/`--models-preset`/
+  `--models-max`/`--models-autoload`/`--sleep-idle-seconds` are in its `--help`, and a
+  scratch-port probe (empty models dir, port 18099, killed by PID, no strays) confirmed
+  live routes: `GET /props` → `{"role":"router","max_instances":4,"models_autoload":true}`,
+  `GET /models` → per-model status/args, `POST /models/load` → proper 404 for unknown
+  models, `POST /models/unload` → proper 400 "model is not found". What remains main-only
+  on b11960: `--service-sock` (the UNIX-socket service API: `/service/spawn|status|stop|logs`).
+  Still feature-probe any router route before relying on it; the single-model b11960 path
+  remains the qualified default.
 
 **Settings** (all RESTART unless noted; written by rewriting staged argv, then verified restart)
 
