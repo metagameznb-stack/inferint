@@ -328,3 +328,50 @@ test("main-process wiring: provisioning-plan records carry the 10-Mbps estimate"
   );
 });
 
+test("disk guard: ample RAM but a too-small profile volume is insufficient-hardware naming the disk", () => {
+  const plan = planProvisioning({
+    hardware: hardware(32),
+    availableBytes: 32 * G,
+    diskBytes: 0.5 * G, // below the smallest profile's downloadBytes + 512 MiB allowance
+    selected: ["chat"],
+  });
+  const chat = plan[0];
+  assert.equal(chat.gap, "insufficient-hardware");
+  assert.equal(chat.minimum, null);
+  assert.equal(chat.plan, null);
+  assert.match(chat.fit.arithmetic, /free disk/);
+});
+
+test("hardware-unknown: known RAM but an unknown profile volume is not guessed", () => {
+  const plan = planProvisioning({
+    hardware: hardware(32),
+    availableBytes: 32 * G,
+    diskBytes: null, // profile volume size unknown
+    selected: ["chat"],
+  });
+  const chat = plan[0];
+  assert.equal(chat.gap, "hardware-unknown");
+  assert.equal(chat.plan, null);
+  assert.equal(chat.minimum, null);
+});
+
+test("main-process wiring: provisioning-refuse validates the capability and persists the refusal", () => {
+  const src = fs.readFileSync(
+    nodePath.join(__dirname, "..", "src", "main.cjs"),
+    "utf8",
+  );
+  const start = src.indexOf("handle('provisioning-refuse'");
+  assert.notEqual(start, -1, "provisioning-refuse handler not found");
+  const end = src.indexOf("handle('provisioning-assess-file'", start);
+  const body = src.slice(start, end === -1 ? start + 800 : end);
+  // The capability must be validated against the closed SCOPES enum.
+  assert.match(body, /prov\.SCOPES\.includes\(capability\)/);
+  assert.match(body, /Unknown capability\./);
+  // The refusal is appended with a timestamp and persisted.
+  assert.match(
+    body,
+    /refusals:\[\.\.\.\(prev\.refusals\|\|\[\]\),\{capability,at:new Date\(\)\.toISOString\(\)\}\]/,
+  );
+  assert.match(body, /store\.save\(\)/);
+});
+
