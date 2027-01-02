@@ -46,7 +46,7 @@ module.exports=({valid,reading,at,standardAttachment})=>{
      if(typeof m.key!=='string'||!m.key.trim()||(instances?.length&&(typeof inst?.id!=='string'||!inst.id.trim())))throw Error('Invalid LM Studio model or instance identifier');
      const scope={model:m.key,instance:inst?.id||null},cfg=inst?.config||{};
      add('model.loaded',instances?!!inst:null,'GET /api/v1/models.loaded_instances',scope);
-     for(const [id,key]of [['context.active','context_length'],['runner.parallel','parallel'],['compute.batch','eval_batch_size'],['compute.flash_attention','flash_attention'],['cache.gpu_offload','offload_kv_cache_to_gpu']])add(id,cfg[key],'GET /api/v1/models.loaded_instances[].config.'+key,scope);
+     for(const [id,key]of [['context.active','context_length'],['runner.parallel','parallel'],['compute.batch','eval_batch_size'],['compute.experts','num_experts'],['compute.flash_attention','flash_attention'],['cache.gpu_offload','offload_kv_cache_to_gpu']])add(id,cfg[key],'GET /api/v1/models.loaded_instances[].config.'+key,scope);
      add('model.quantization',m.quantization?.name,'GET /api/v1/models.quantization.name',scope);add('context.model_limit',m.max_context_length,'GET /api/v1/models.max_context_length (metadata)',scope);add('capability.vision',m.capabilities?.vision,'GET /api/v1/models.capabilities.vision',scope);add('capability.tools',m.capabilities?.trained_for_tool_use,'GET /api/v1/models.capabilities.trained_for_tool_use',scope);
      models.push({id:inst?.id||m.key,key:m.key,...(typeof m.capabilities?.trained_for_tool_use==="boolean"?{supports_tools:m.capabilities.trained_for_tool_use}:{}),loaded:instances?!!inst:null,context:valid(cfg.context_length,'integer')?cfg.context_length:null});
     }}

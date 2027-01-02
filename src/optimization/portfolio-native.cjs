@@ -19,7 +19,7 @@ function nativeClass(OwnedActor){return class NativeActor extends OwnedActor{
  async controlReload(b,before,changes,action,rollback=false){
   const key=this.keyFor(this.store.state.connections.find(c=>c.base===b.base)),client=await this.client(b.base,key),loaded=await client.llm.listLoaded(),current=loaded.find(m=>m.identifier===b.authority.instanceId);if(loaded.some(m=>m.identifier!==b.authority.instanceId))throw Error('optimization_single_loaded_native_model_required');
   if(current&&!rollback&&hash(await current.getLoadConfig())!==hash(before.sdkConfig))throw Error('optimization_native_configuration_changed');
-  const cfg=clone(before.sdkConfig||b.authority.optimization.nativeConfig),names={context_tokens:'contextLength',eval_batch_size:'evalBatchSize',flash_attention:'flashAttention',offload_kv_cache_to_gpu:'offloadKVCacheToGpu'};
+  const cfg=clone(before.sdkConfig||b.authority.optimization.nativeConfig),names={context_tokens:'contextLength',parallel:'maxParallelPredictions',eval_batch_size:'evalBatchSize',num_experts:'numExperts',flash_attention:'flashAttention',offload_kv_cache_to_gpu:'offloadKVCacheToGpu'};
   for(const [k,v]of Object.entries(changes)){if(!names[k])throw Error('optimization_native_control_unavailable');cfg[names[k]]=v;}
   const a=b.authority.optimization.artifact;if(a&&(await this.resources.artifact(a.observedPath||a.path)).fingerprint!==a.fingerprint)throw Error('optimization_model_changed');
   if(action!=='unload'){

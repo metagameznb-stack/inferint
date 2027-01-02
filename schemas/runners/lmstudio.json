@@ -118,6 +118,23 @@
       "editable": false
     },
     {
+      "id": "compute.experts",
+      "label": "Mixture-of-experts limit",
+      "type": "integer",
+      "unit": null,
+      "readSource": "loaded_instances[].config.num_experts",
+      "provenance": "configuration",
+      "default": null,
+      "validRange": null,
+      "restartScope": "not-editable",
+      "resourceEstimate": {
+        "bytes": null,
+        "confidence": "unknown"
+      },
+      "validationRule": "Read-only structural validation; absent or wrong-type values remain unknown; loaded-instance configuration does not independently verify backend execution",
+      "editable": false
+    },
+    {
       "id": "model.quantization",
       "label": "Model quantization",
       "type": "string",
@@ -222,6 +239,24 @@
         }
       },
       {
+        "id": "parallel",
+        "label": "Concurrent predictions",
+        "type": "integer",
+        "min": 1,
+        "max": 16,
+        "scope": "reload",
+        "rangeSource": "Conservative Inferint editor policy, not the runner maximum",
+        "resourceEstimate": {
+          "bytes": null,
+          "confidence": "unknown"
+        },
+        "ui": {
+          "group": "capacity",
+          "widget": "slider",
+          "step": 1
+        }
+      },
+      {
         "id": "eval_batch_size",
         "label": "Evaluation batch size",
         "type": "integer",
@@ -237,6 +272,24 @@
           "group": "compute",
           "widget": "slider",
           "step": 32
+        }
+      },
+      {
+        "id": "num_experts",
+        "label": "Mixture-of-experts limit",
+        "type": "integer",
+        "min": 1,
+        "max": 512,
+        "scope": "reload",
+        "rangeSource": "Conservative Inferint editor policy, not the runner maximum",
+        "resourceEstimate": {
+          "bytes": null,
+          "confidence": "unknown"
+        },
+        "ui": {
+          "group": "compute",
+          "widget": "slider",
+          "step": 1
         }
       },
       {
