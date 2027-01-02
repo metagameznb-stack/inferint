@@ -179,6 +179,7 @@ async function install({
       );
     let size = 0,
       last = -1;
+    const started = Date.now();
     const checksum = createHash("sha256");
     const meter = new Transform({
       transform(chunk, encoding, done) {
@@ -189,7 +190,18 @@ async function install({
         const percent = Math.floor((100 * size) / model.downloadBytes);
         if (percent > last) {
           last = percent;
-          progress(percent);
+          const elapsed = Math.max(0.001, (Date.now() - started) / 1000);
+          const bytesPerSec = size / elapsed;
+          progress({
+            percent,
+            bytes: size,
+            total: model.downloadBytes,
+            mbPerSec: bytesPerSec / (1024 * 1024),
+            etaSeconds:
+              bytesPerSec > 0
+                ? Math.round((model.downloadBytes - size) / bytesPerSec)
+                : null,
+          });
         }
         done(null, chunk);
       },

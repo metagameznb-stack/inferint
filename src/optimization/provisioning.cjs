@@ -314,4 +314,31 @@ function assessLocal({ file = "", sizeBytes = null, gguf = null, ram = null } = 
   };
 }
 
-module.exports = { planProvisioning, provisionPrompt, assessLocal, GAPS, SCOPES };
+// Approximate download time at a nominal line rate (default 10 Mbps). Advisory
+// copy only — the real transfer rate is whatever the network delivers. 10 Mbps
+// = 1.25 MB/s (decimal megabits, the standard unit for line rates).
+function formatDuration(seconds) {
+  if (seconds < 60) return "under a minute";
+  const m = Math.round(seconds / 60);
+  if (m < 60) return "about " + m + " min";
+  const h = Math.floor(m / 60),
+    r = m % 60;
+  return r ? "about " + h + " h " + r + " min" : "about " + h + " h";
+}
+function estimateDownload(bytes, mbps = 10) {
+  const n = Number(bytes),
+    rate = Number(mbps);
+  if (!Number.isFinite(n) || n <= 0 || !Number.isFinite(rate) || rate <= 0)
+    return { seconds: null, label: "size unknown" };
+  const seconds = Math.max(1, Math.round(n / ((rate * 1e6) / 8)));
+  return { seconds, label: formatDuration(seconds) };
+}
+
+module.exports = {
+  planProvisioning,
+  provisionPrompt,
+  assessLocal,
+  estimateDownload,
+  GAPS,
+  SCOPES,
+};

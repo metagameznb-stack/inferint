@@ -5270,7 +5270,7 @@ async function main() {
     const prov=require('./optimization/provisioning.cjs');
     const hardware=await resourcePlanner.platform.inventory({refresh:true});
     const vol=await fs.promises.statfs(store.root);
-    return prov.planProvisioning({
+    const records=await prov.planProvisioning({
       hardware,
       availableBytes:require('node:os').freemem(),
       diskBytes:vol.bavail*vol.bsize,
@@ -5278,6 +5278,7 @@ async function main() {
       inventory:await provisioningInventory(),
       receipts:(store.state.provisioning&&store.state.provisioning.receipts)||[],
     });
+    return records.map((r)=>({...r,estimate:prov.estimateDownload(r.requiredBytes)}));
   };
   handle('provisioning-plan',async(p)=>{
     if(RemoteContext.context.getStore()||HEADLESS)throw Error('Use the desktop to plan provisioning.');
@@ -5325,7 +5326,7 @@ async function main() {
   const provisioningConfirm=(capability)=>async(m)=>{
     const choice=await dialog.showMessageBox(win,{
       title:'Download model',message:'Download '+m.name+' for '+capability+'?',
-      detail:[m.license?m.license+' · '+(m.licenseUrl||''):null,m.downloadBytes+' bytes · '+(m.fit||''),m.url,m.file,'SHA-256: '+m.sha256].filter(Boolean).join('\n\n'),
+      detail:[m.license?m.license+' · '+(m.licenseUrl||''):null,m.downloadBytes+' bytes · '+(m.fit||''),require('./optimization/provisioning.cjs').estimateDownload(m.downloadBytes).label+' at 10 Mbps',m.url,m.file,'SHA-256: '+m.sha256].filter(Boolean).join('\n\n'),
       buttons:['Cancel','Download model','View license'],defaultId:0,cancelId:0
     });
     if(choice.response===2&&m.licenseUrl)await shell.openExternal(m.licenseUrl);
@@ -5346,7 +5347,7 @@ async function main() {
         record,
         hardware:await modelFit(),
         confirm:provisioningConfirm(capability),
-        install:opts=>svc.install({...opts,root:store.root,profiles:store.state.profiles,inspectFit:modelFit,signal:controller.signal,progress:percent=>push('setup-model-progress',percent),confirm:provisioningConfirm(capability)}),
+        install:opts=>svc.install({...opts,root:store.root,profiles:store.state.profiles,inspectFit:modelFit,signal:controller.signal,progress:p=>push('setup-model-progress',p),confirm:provisioningConfirm(capability)}),
         research:(scope,hardware)=>require('./optimization/model-currency.cjs').researchWithCapabilities({scope,hardware,request:require('./web/network.cjs').request,limit:12}),
         fromAdoption:svc.fromAdoption,
         signal:controller.signal,
@@ -5370,7 +5371,7 @@ async function main() {
     try{
       return await require('./deployment/setup-model.cjs').install({
         id,root:store.root,profiles:store.state.profiles,inspectFit:modelFit,signal:controller.signal,
-        progress:percent=>push('setup-model-progress',percent),
+        progress:p=>push('setup-model-progress',p),
         confirm:async m=>{
           const choice=await dialog.showMessageBox(win,{
             title:'Download GGUF model',message:'Download '+m.name+' Q4_K_M?',
@@ -5396,7 +5397,7 @@ async function main() {
     try{
       return await svc.install({
         model:svc.fromAdoption(d),root:store.root,profiles:store.state.profiles,inspectFit:modelFit,signal:controller.signal,
-        progress:percent=>push('setup-model-progress',percent),
+        progress:p=>push('setup-model-progress',p),
         confirm:async m=>{
           const choice=await dialog.showMessageBox(win,{
             type:'question',title:'Download GGUF model',message:'Download '+(m.quantization||'model')+' from '+(m.repo||'Hugging Face')+'?',

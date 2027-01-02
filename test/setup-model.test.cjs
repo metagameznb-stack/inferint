@@ -163,3 +163,38 @@ test("install: unknown adoption architecture does not block hash-verified GGUF; 
     /Unexpected GGUF architecture/,
   );
 });
+
+test("install reports rich Windows-style progress (percent, bytes, speed, ETA) while streaming", async (t) => {
+  const opts = await setup(t);
+  const { fromAdoption } = require("../src/deployment/setup-model.cjs");
+  const model = fromAdoption(CURRENCY_DESCRIPTOR); // downloadBytes: 500
+  const events = [];
+  const controller = new AbortController();
+  async function* stream() {
+    yield Buffer.alloc(125); // 25% of 500
+    yield Buffer.alloc(125); // 50%
+    controller.abort();
+  }
+  await assert.rejects(
+    install({
+      ...opts,
+      model,
+      signal: controller.signal,
+      progress: (p) => events.push(p),
+      fetcher: async (url) => ({ ok: true, url, body: Readable.from(stream()) }),
+    }),
+  );
+  assert.ok(events.length >= 1, "progress fired during streaming");
+  const first = events[0];
+  assert.equal(typeof first.percent, "number");
+  assert.equal(first.bytes, 125);
+  assert.equal(first.total, 500);
+  assert.equal(typeof first.mbPerSec, "number");
+  assert.ok(first.mbPerSec >= 0, "speed is a non-negative number");
+  assert.equal(typeof first.etaSeconds, "number");
+  assert.ok(first.etaSeconds >= 0, "ETA is a non-negative number");
+  // Percent is monotonic and never exceeds 100.
+  for (let i = 1; i < events.length; i++)
+    assert.ok(events[i].percent >= events[i - 1].percent, "monotonic");
+  for (const e of events) assert.ok(e.percent >= 0 && e.percent <= 100);
+});

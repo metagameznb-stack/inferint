@@ -4,6 +4,7 @@ const test = require("node:test"),
 const {
   planProvisioning,
   provisionPrompt,
+  estimateDownload,
   GAPS,
   SCOPES,
 } = require("../src/optimization/provisioning.cjs");
@@ -282,6 +283,48 @@ test("main-process wiring: the provisioning-provision handler passes consent to 
     body,
     /researchWithCapabilities\(/,
     "non-chat pin resolution must attach adoption descriptors (regression: plain research() left pickDescriptor with nothing to verify)"
+  );
+});
+
+test("estimateDownload: approximates download time at a nominal 10 Mbps line", () => {
+  // 10 Mbps = 1.25 MB/s (decimal megabits). 1.25 GB -> 1000 s -> about 17 min.
+  const r = estimateDownload(1_250_000_000);
+  assert.equal(r.seconds, 1000);
+  assert.equal(r.label, "about 17 min");
+  // Sub-minute transfers get an honest floor, not "0 min".
+  assert.equal(estimateDownload(1_000_000).seconds, 1);
+  assert.equal(estimateDownload(1_000_000).label, "under a minute");
+  // Multi-hour formatting.
+  const h = estimateDownload(12_500_000_000); // 10000 s
+  assert.equal(h.seconds, 10000);
+  assert.equal(h.label, "about 2 h 47 min");
+  // Unknown or non-positive sizes stay honest — never a fabricated estimate.
+  assert.deepEqual(estimateDownload(null), {
+    seconds: null,
+    label: "size unknown",
+  });
+  assert.deepEqual(estimateDownload(0), { seconds: null, label: "size unknown" });
+  assert.deepEqual(estimateDownload(-5), {
+    seconds: null,
+    label: "size unknown",
+  });
+  // A custom line rate is honored (100 Mbps -> 12.5 MB/s).
+  assert.equal(estimateDownload(125_000_000, 100).seconds, 10);
+});
+
+test("main-process wiring: provisioning-plan records carry the 10-Mbps estimate", () => {
+  const src = fs.readFileSync(
+    nodePath.join(__dirname, "..", "src", "main.cjs"),
+    "utf8",
+  );
+  const start = src.indexOf("const provisioningPlan=");
+  assert.notEqual(start, -1, "provisioningPlan not found");
+  const end = src.indexOf("handle('provisioning-plan'", start);
+  const body = src.slice(start, end === -1 ? start + 1200 : end);
+  assert.match(
+    body,
+    /estimate:\s*prov\.estimateDownload\(r\.requiredBytes\)/,
+    "plan records must carry the download-time estimate for the questionnaire + consent dialog",
   );
 });
 

@@ -310,14 +310,38 @@ function queueDraft(){clearTimeout(draftTimer);queuedDraft=draftPayload();draftT
 // questionnaire at install time and on-demand minimal-model prompts. Desktop
 // only; every download is consented (main-process dialog) and checksum-verified.
 const PROVISIONING_LABELS={chat:'Chat',vision:'Vision & reading',speech:'Voice (recognition & speaking)',image:'Image generation',embeddings:'Embeddings / memory'};
-let provisioningPlanData=null,provisioningBusy=false;
+let provisioningPlanData=null,provisioningBusy=false,provisioningDownloadEl=null;
 function provisioningGB(n){return typeof n==='number'&&n>0?(n/(1024**3)).toFixed(1)+' GiB':'size unknown';}
+function provisioningSize(n){if(typeof n!=='number'||n<0)return '?';if(n>=1024**3)return (n/1024**3).toFixed(2)+' GiB';if(n>=1024**2)return (n/1024**2).toFixed(1)+' MiB';return Math.max(1,Math.round(n/1024))+' KiB';}
+function provisioningEta(s){if(typeof s!=='number'||!Number.isFinite(s)||s<0)return '';if(s<60)return s+' sec left';const m=Math.round(s/60);if(m<60)return m+' min left';const h=Math.floor(m/60);return h+' h '+(m%60)+' min left';}
+function clearProvisioningProgress(){if(provisioningDownloadEl){provisioningDownloadEl.remove();provisioningDownloadEl=null;}}
+function renderProvisioningProgress(data){
+  const section=$('setup-capabilities');if(!section)return;
+  if(!provisioningDownloadEl){
+    provisioningDownloadEl=el('div','provisioning-progress');
+    const bar=el('progress');bar.max=100;bar.value=0;
+    const text=el('p','muted','Preparing download…');
+    provisioningDownloadEl.append(bar,text);
+    const status=$('setup-capabilities-status');
+    if(status&&status.parentNode)status.parentNode.insertBefore(provisioningDownloadEl,status);else section.append(provisioningDownloadEl);
+  }
+  const bar=provisioningDownloadEl.querySelector('progress'),text=provisioningDownloadEl.querySelector('p');
+  const d=data&&typeof data==='object'?data:{};
+  const pct=typeof d.percent==='number'?d.percent:0;
+  bar.value=pct;
+  const parts=[];
+  if(typeof d.bytes==='number'&&typeof d.total==='number')parts.push(provisioningSize(d.bytes)+' of '+provisioningSize(d.total));
+  parts.push(pct+'%');
+  if(typeof d.mbPerSec==='number'&&d.mbPerSec>0)parts.push(d.mbPerSec.toFixed(1)+' MB/s');
+  if(typeof d.etaSeconds==='number')parts.push(provisioningEta(d.etaSeconds));
+  text.textContent='Downloading… '+parts.join(' · ');
+}
 async function refreshProvisioningPlan(){try{provisioningPlanData=await action('provisioning-plan');}catch(e){provisioningPlanData=null;}return provisioningPlanData;}
 function provisioningRow(rec){
   const row=el('div','form-row');
   const label=el('label','check');
   const box=el('input');box.type='checkbox';box.dataset.provisionCapability=rec.capability;
-  const gapNote=rec.gap==='present'?'already on this computer':rec.gap==='insufficient-hardware'?"does not meet this machine's minimum requirements":rec.gap==='hardware-unknown'?'hardware evidence incomplete':'minimal model: '+((rec.minimum&&rec.minimum.name)||rec.capability)+' · '+provisioningGB(rec.requiredBytes);
+  const gapNote=rec.gap==='present'?'already on this computer':rec.gap==='insufficient-hardware'?"does not meet this machine's minimum requirements":rec.gap==='hardware-unknown'?'hardware evidence incomplete':'minimal model: '+((rec.minimum&&rec.minimum.name)||rec.capability)+' · '+provisioningGB(rec.requiredBytes)+(rec.estimate&&rec.estimate.label?' · '+rec.estimate.label+' at 10 Mbps':'');
   label.append(box,el('span',null,PROVISIONING_LABELS[rec.capability]||rec.capability),el('small','muted',' — '+gapNote));
   box.disabled=rec.gap!=='provision'||provisioningBusy;
   if(rec.gap==='present')box.checked=true;
@@ -325,6 +349,7 @@ function provisioningRow(rec){
   return row;
 }
 function renderProvisioning(){
+  if(!provisioningBusy)clearProvisioningProgress();
   const questionnaire=$('setup-capabilities'),panel=$('provisioning-panel');
   if(!questionnaire&&!panel)return;
   const approved=!!state.environment?.approved,desktop=!api.remote;
@@ -563,7 +588,7 @@ async function runProfile(profile,actionName){
 // Reuse the same profile editor and Start operation from ordinary first-run setup.
 // Moving these nodes preserves one form and one source of launch authority.
 api.onEvent(event=>{
- if(event.type==='setup-model-progress'&&runnerSetupDialog)runnerSetupNotice('Downloading model… '+event.data+'%');
+ if(event.type==='setup-model-progress'){const d=event.data,pct=d&&typeof d==='object'?d.percent:d;if(runnerSetupDialog)runnerSetupNotice('Downloading model… '+pct+'%');else if(provisioningBusy)renderProvisioningProgress(d);}
  // Guided runtime install (master doc item 2, step 1): surface real progress
  // instead of a silent wait. Percent never leads the bytes actually written.
  if(event.type==='setup-install-runtime-progress'&&setupPage==='local'&&!runnerSetupDialog){
